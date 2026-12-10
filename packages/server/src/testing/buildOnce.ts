@@ -31,7 +31,7 @@ export function ensureServerBuild(timeoutMs = 180_000): void {
   }
   try {
     if (!ready()) {
-      execFileSync('npm', ['run', 'build', '-w', '@qh/contracts', '-w', '@qh/server'], {
+      execFileSync('npm', ['run', 'build', '-w', '@qh/contracts', '-w', '@qh/sim', '-w', '@qh/mind', '-w', '@qh/server'], {
         cwd: repoRoot,
         stdio: 'ignore',
       });

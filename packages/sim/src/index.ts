@@ -1,1 +1,14 @@
-export {};
+export { Sim, SimError, tileTemperature, biomeName } from './sim.js';
+export type { SimInit } from './sim.js';
+export { canonicalStringify, fnv1a64Hex } from './core/canonical.js';
+export { encodeSnapshot, decodeSnapshot } from './core/snapshot.js';
+export type { WorldState, TileMapState, ResourceNodeState, HerdState, FireState } from './core/state.js';
+export { generateWorld, generateOnce, checkWorld, constraintProblems, GenFailure } from './worldgen/generate.js';
+export type { GeneratedWorld, WorldGenChecks } from './worldgen/generate.js';
+export { ensureWeatherThrough, weatherDay, regenerateWeatherTable, WARMUP_START } from './weather/table.js';
+export { weatherNow, forecast, tileTempC } from './weather/now.js';
+export { ecologyDaily, ecologyHourly } from './ecology/ecology.js';
+export { tryIgnite, FIRE_DURATION_TICKS, FIRE_REGROW_DELAY_DAYS, regrowNodes } from './ecology/nodes.js';
+export { animalsFor, carryingCapacity } from './ecology/animals.js';
+export { herdHungry } from './ecology/nodes.js';
+export { buildStaticMap } from './views/staticMap.js';

@@ -9,6 +9,8 @@ import { createApp } from './http/app.js';
 import { registerSetupRoutes } from './http/routes/setup.js';
 import { registerAuthRoutes } from './http/routes/auth.js';
 import { registerWorldRoutes } from './http/routes/worlds.js';
+import { WorldRegistry } from './world/registry.js';
+import { registerWsHub } from './ws/hub.js';
 import { registerStatusRoutes } from './http/routes/status.js';
 import { registerSettingsRoutes } from './http/routes/settings.js';
 import { ensureSetupCode } from './auth/setupCode.js';
@@ -19,13 +21,14 @@ export const TEST_ORIGIN = 'http://localhost:80';
 export interface TestApp {
   app: FastifyInstance;
   db: Db;
+  worlds: WorldRegistry;
   dir: string;
   logLines: string[];
   code: string;
   close(): Promise<void>;
 }
 
-export async function makeTestApp(opts: { now?: () => number } = {}): Promise<TestApp> {
+export async function makeTestApp(opts: { now?: () => number; worlds?: WorldRegistry } = {}): Promise<TestApp> {
   const dir = mkdtempSync(join(tmpdir(), 'qh-app-'));
   const db = openDb(join(dir, 'test.db'));
   migrate(db);
@@ -37,20 +40,23 @@ export async function makeTestApp(opts: { now?: () => number } = {}): Promise<Te
     error: (m) => logLines.push(m),
   };
   const code = ensureSetupCode(db, dir, log) ?? '';
-  const app = createApp({ db, dataDir: dir, features: ['setup'], secretKey, log, now: opts.now });
+  const app = createApp({ db, dataDir: dir, features: ['setup', 'worlds'], secretKey, log, now: opts.now, worlds: opts.worlds });
   await registerSetupRoutes(app);
   await registerAuthRoutes(app);
   await registerSettingsRoutes(app);
 await registerStatusRoutes(app);
 await registerWorldRoutes(app);
+await registerWsHub(app);
   await app.ready();
   return {
     app,
     db,
+    worlds: app.qhWorlds,
     dir,
     logLines,
     code,
     async close() {
+      app.qhWorlds.closeAll();
       await app.close();
       db.close();
     },

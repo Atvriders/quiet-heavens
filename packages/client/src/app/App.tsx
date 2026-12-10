@@ -5,8 +5,14 @@ import { SetupWizard } from '../ui/SetupWizard.js';
 import { Login } from '../ui/Login.js';
 import { WorldsPage } from '../ui/WorldsPage.js';
 import { SettingsPage } from '../ui/SettingsPage.js';
+import { WorldPage } from '../ui/WorldPage.js';
+import { NewWorldWizard } from '../ui/NewWorldWizard.js';
 
-const KNOWN = ['/setup', '/login', '/worlds', '/settings'];
+const STATIC = ['/setup', '/login', '/worlds', '/settings'];
+
+function known(path: string): boolean {
+  return STATIC.includes(path) || path === '/worlds/new' || /^\/worlds\/w_[a-z2-7]{12}$/.test(path);
+}
 
 export function App() {
   const [path] = useRoute();
@@ -18,7 +24,7 @@ export function App() {
 
   useEffect(() => {
     if (needsSetup === null || auth === 'unknown') return;
-    const target = KNOWN.includes(path) ? path : null;
+    const target = known(path) ? path : null;
     if (needsSetup) {
       if (target !== '/setup') navigate('/setup', true);
       return;
@@ -36,7 +42,16 @@ export function App() {
   }, [needsSetup, auth, path]);
 
   const ready = needsSetup !== null && auth !== 'unknown';
-  const view = !ready ? null : path === '/setup' ? <SetupWizard /> : path === '/settings' ? <SettingsPage /> : path === '/worlds' ? <WorldsPage /> : <Login />;
+  let view = null;
+  if (ready) {
+    if (path === '/setup') view = <SetupWizard />;
+    else if (path === '/settings') view = <SettingsPage />;
+    else if (path === '/worlds') view = <WorldsPage />;
+    else if (path === '/worlds/new') view = <NewWorldWizard />;
+    else if (path.startsWith('/worlds/')) view = <WorldPage worldId={path.split('/')[2] ?? ''} />;
+    else view = <Login />;
+  }
+  const flush = path.startsWith('/worlds/');
 
   return (
     <div className="qh-shell">
@@ -64,7 +79,7 @@ export function App() {
           ) : null}
         </nav>
       </header>
-      <main className="qh-main">{view}</main>
+      <main className={`qh-main${flush ? ' flush' : ''}`}>{view}</main>
     </div>
   );
 }

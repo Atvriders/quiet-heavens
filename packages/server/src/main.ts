@@ -4,6 +4,8 @@ import { openDb } from './db/db.js';
 import { migrate } from './db/migrate.js';
 import { loadOrCreateSecretKey } from './crypto/secretKey.js';
 import { createApp } from './http/app.js';
+import { WorldRegistry } from './world/registry.js';
+import { registerWsHub } from './ws/hub.js';
 import { createLogger } from './log.js';
 import { FEATURES } from './features.js';
 import { ensureSetupCode } from './auth/setupCode.js';
@@ -31,12 +33,15 @@ migrate(db);
 const secretKey = loadOrCreateSecretKey(config.dataDir);
 ensureSetupCode(db, config.dataDir, log);
 
-const app = createApp({ db, dataDir: config.dataDir, features: FEATURES, secretKey, log });
+const worlds = new WorldRegistry({ db, now: Date.now });
+worlds.loadAll();
+const app = createApp({ db, dataDir: config.dataDir, features: FEATURES, secretKey, log, worlds });
 await registerSetupRoutes(app);
 await registerAuthRoutes(app);
 await registerSettingsRoutes(app);
 await registerStatusRoutes(app);
 await registerWorldRoutes(app);
+await registerWsHub(app);
 await registerStatic(app);
 
 const host = bindHost(config.nodeEnv);
@@ -49,6 +54,7 @@ async function shutdown(signal: string) {
   shuttingDown = true;
   log.info('shutting down', { signal });
   try {
+    worlds.closeAll();
     await app.close();
   } finally {
     db.close();

@@ -1,9 +1,63 @@
-import type { FastifyInstance } from 'fastify';
-import type { WorldSummary } from '@qh/contracts';
+import type { FastifyInstance, FastifyReply } from 'fastify';
+import type { SpeedIndex, WorldConfig } from '@qh/contracts';
 import { requireSession } from '../security.js';
 
-/** GET /api/worlds. In P0 there are no worlds yet; P1 wires the sim in. */
+function notFound(reply: FastifyReply) {
+  return reply.status(404).send({ error: 'not_found', message: 'No such world.' });
+}
+
 export async function registerWorldRoutes(app: FastifyInstance): Promise<void> {
   const deps = app.qhDeps;
-  app.get('/api/worlds', { preHandler: requireSession(deps) }, async (): Promise<WorldSummary[]> => []);
+  const registry = app.qhWorlds;
+
+  app.get('/api/worlds', { preHandler: requireSession(deps) }, async () => registry.list().map((r) => r.summary()));
+
+  app.post('/api/worlds', { preHandler: requireSession(deps) }, async (req, reply) => {
+    const body = (req.body ?? {}) as { config?: Partial<WorldConfig> };
+    const runner = registry.create(body.config ?? {});
+    return reply.status(201).send(runner.summary());
+  });
+
+  app.get<{ Params: { id: string } }>('/api/worlds/:id', { preHandler: requireSession(deps) }, async (req, reply) => {
+    const runner = registry.get(req.params.id);
+    if (!runner) return notFound(reply);
+    return runner.summary();
+  });
+
+  app.delete<{ Params: { id: string } }>('/api/worlds/:id', { preHandler: requireSession(deps) }, async (req, reply) => {
+    if (!registry.delete(req.params.id)) return notFound(reply);
+    return reply.status(204).send();
+  });
+
+  app.get<{ Params: { id: string } }>('/api/worlds/:id/map', { preHandler: requireSession(deps) }, async (req, reply) => {
+    const runner = registry.get(req.params.id);
+    if (!runner) return notFound(reply);
+    return runner.sim.views.staticMap();
+  });
+
+  app.post<{ Params: { id: string } }>('/api/worlds/:id/control', { preHandler: requireSession(deps) }, async (req, reply) => {
+    const runner = registry.get(req.params.id);
+    if (!runner) return notFound(reply);
+    const body = (req.body ?? {}) as { speed?: SpeedIndex; fastForwardYears?: number };
+    if (body.fastForwardYears !== undefined) {
+      return reply.status(501).send({ error: 'not_implemented_until_P7', message: 'Fast-forward arrives in P7.' });
+    }
+    if (body.speed === undefined || ![0, 1, 2, 3, 4, 5].includes(body.speed)) {
+      return reply.status(400).send({ error: 'bad_speed', message: 'speed must be 0..5' });
+    }
+    runner.setSpeed(body.speed);
+    runner.start();
+    return runner.summary();
+  });
+
+  app.get<{ Params: { id: string }; Querystring: { days?: string } }>(
+    '/api/worlds/:id/forecast',
+    { preHandler: requireSession(deps) },
+    async (req, reply) => {
+      const runner = registry.get(req.params.id);
+      if (!runner) return notFound(reply);
+      const days = Math.max(1, Math.min(240, Number.parseInt(req.query.days ?? '7', 10) || 7));
+      return runner.sim.views.forecast(days);
+    },
+  );
 }

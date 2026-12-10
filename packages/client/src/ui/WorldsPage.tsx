@@ -25,6 +25,15 @@ export function WorldsPage() {
     <section className="qh-panel wide" aria-labelledby="worlds-title">
       <h1 id="worlds-title">Worlds</h1>
       {error ? <div className="qh-error">{error}</div> : null}
+      <p>
+        <button
+          onClick={() => {
+            navigate('/worlds/new');
+          }}
+        >
+          Make a world
+        </button>
+      </p>
       {worlds === null ? (
         <p className="qh-hint">Looking for worlds…</p>
       ) : worlds.length === 0 ? (
