@@ -1,0 +1,117 @@
+import { TICKS_PER_DAY, TICKS_PER_YEAR, calendarAt, type HumanCreateInput, type HumanDetail, type HumanView, type PeopleView, type StatsView } from '@qh/contracts';
+import type { WorldState } from '../core/state.js';
+import type { Human } from './model.js';
+import { ageOf, clamp01, round3, stageFor } from './model.js';
+import { relationshipsFor } from '../social/relationships.js';
+import { urgentNeed } from './model.js';
+
+export function humanView(_state: WorldState, h: Human, tick: number): HumanView {
+  return {
+    id: h.id,
+    name: h.name,
+    sex: h.sex,
+    ageYears: Math.floor(ageOf(h, tick)),
+    stage: stageFor(ageOf(h, tick)),
+    peopleId: h.peopleId,
+    x: h.x,
+    y: h.y,
+    action: h.action?.kind ?? null,
+    lod: h.lod,
+    alive: h.alive,
+    roles: h.roles.slice(0, 2),
+    faith: round3(h.belief.faith),
+    awareness: h.belief.awareness,
+    appearance: h.appearance,
+  };
+}
+
+export function humanDetail(state: WorldState, h: Human): HumanDetail {
+  const base = humanView(state, h, state.tick);
+  const thoughts: Array<{ tick: number; text: string }> = [];
+  const need = urgentNeed(h.needs);
+  if (need) thoughts.push({ tick: state.tick, text: `I am ${need === 'hydration' ? 'thirsty' : need === 'satiety' ? 'hungry' : need === 'warmth' ? 'cold' : need === 'energy' ? 'tired' : need}.` });
+  if (h.action) thoughts.push({ tick: h.action.startedTick, text: `${h.action.kind} in progress.` });
+  return {
+    ...base,
+    birthTick: h.birthTick,
+    generation: h.generation,
+    parents: h.parents,
+    partnerId: h.partnerId,
+    children: h.children,
+    householdId: h.householdId,
+    traits: h.traits,
+    needs: h.needs,
+    mood: h.mood,
+    knowledge: [...h.knowledge],
+    skills: h.skills,
+    inventory: h.inventory.map((i) => ({ item: i.item as import('@qh/contracts').ItemKind, qty: i.qty })),
+    plan: null,
+    belief: {
+      heardVoice: h.belief.heardVoice,
+      firstHeardTick: h.belief.firstHeardTick,
+      conception: h.belief.conception,
+      stance: h.belief.stance,
+      doubts: h.belief.doubts,
+      faith: h.belief.faith,
+      components: h.belief.components,
+      awareness: h.belief.awareness,
+      sightings: h.belief.sightings,
+      knownRules: h.belief.knownRules,
+      messenger: h.belief.messenger,
+      trustInVoice: h.belief.trustInVoice,
+      devotions: h.belief.devotions,
+    },
+    relationships: relationshipsFor(state, h),
+    recentThoughts: thoughts,
+    pendingMind: 0,
+    deathTick: h.deathTick,
+    deathCause: h.deathCause,
+  };
+}
+
+export function peoplesView(state: WorldState): PeopleView[] {
+  return state.people.map((p) => {
+    const members = state.humans.filter((h) => h.alive && h.peopleId === p.id);
+    const faith = members.length === 0 ? 0 : round3(members.reduce((s, h) => s + h.belief.faith, 0) / members.length);
+    const awareness = members.length === 0 ? 0 : Math.max(...members.map((h) => h.belief.awareness));
+    return {
+      id: p.id,
+      name: p.name,
+      gloss: p.gloss,
+      hue: p.hue,
+      foundedTick: p.foundedTick,
+      parentId: p.parentId,
+      population: members.length,
+      faith,
+      awareness,
+      settlements: [],
+      intelligibility: [],
+    };
+  });
+}
+
+export function statsView(state: WorldState): StatsView {
+  const cal = calendarAt(state.tick);
+  const living = state.humans.filter((h) => h.alive);
+  const faith = living.length === 0 ? 0 : round3(living.reduce((s, h) => s + h.belief.faith, 0) / living.length);
+  return {
+    tick: state.tick,
+    calendar: cal,
+    faith,
+    awareness: living.length === 0 ? 0 : Math.max(...living.map((h) => h.belief.awareness)),
+    population: living.length,
+    followers: null,
+    murmurPressure: state.murmurAwakeTick === null ? null : 0,
+    peoples: state.people.length,
+  };
+}
+
+export function createHumanInputCheck(input: HumanCreateInput): string | null {
+  if (!input.name || !/^[A-Za-z][A-Za-z '-]{0,23}$/.test(input.name)) return 'invalid_input';
+  if (input.sex !== 'F' && input.sex !== 'M') return 'invalid_input';
+  if (input.ageYears !== undefined && (input.ageYears < 16 || input.ageYears > 40)) return 'invalid_input';
+  if (input.surprise && input.traits) return 'invalid_input';
+  return null;
+}
+
+export { TICKS_PER_DAY, TICKS_PER_YEAR, clamp01 };

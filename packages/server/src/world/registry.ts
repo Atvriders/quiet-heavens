@@ -139,6 +139,11 @@ export class WorldRunner {
     void reason;
   }
 
+  /** Public wrapper for events produced outside the pump (e.g. a new human). */
+  recordEvents(events: SimEvent[]): void {
+    this.persistEvents(events);
+  }
+
   private persistEvents(events: SimEvent[]): void {
     if (events.length === 0) return;
     const db = this.host.db;

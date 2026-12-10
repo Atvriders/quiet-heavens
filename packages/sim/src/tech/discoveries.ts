@@ -1,0 +1,202 @@
+import type { Discovery } from '@qh/contracts';
+import { Rng } from '@qh/contracts';
+import type { WorldState } from '../core/state.js';
+import { emit } from '../core/events.js';
+import type { Human } from '../humans/model.js';
+import { round3 } from '../humans/model.js';
+
+export type TriggerKind =
+  | 'flint'
+  | 'stone'
+  | 'night'
+  | 'cook'
+  | 'eat_raw'
+  | 'hunt_fail'
+  | 'drink'
+  | 'reeds'
+  | 'spring'
+  | 'lean_to'
+  | 'clay'
+  | 'goat_days'
+  | 'idle'
+  | 'blocked_by_river'
+  | 'storage'
+  | 'care_sick'
+  | 'sky'
+  | 'idle_office'
+  | 'winter'
+  | 'devotees'
+  | 'bury_respected';
+
+export interface DiscoveryDef {
+  discovery: Discovery;
+  prereqs: Discovery[];
+  trigger: TriggerKind;
+  chance: number;
+  /** which trait scales the chance: chance × (0.5 + trait) */
+  trait: 'curiosity' | 'diligence' | 'pride' | null;
+  note?: string;
+}
+
+export const DISCOVERY_DEFS: DiscoveryDef[] = [
+  { discovery: 'FIRE', prereqs: [], trigger: 'flint', chance: 0.004, trait: 'curiosity' },
+  { discovery: 'SHELTER', prereqs: [], trigger: 'night', chance: 0.04, trait: 'diligence' },
+  { discovery: 'COOKING', prereqs: ['FIRE'], trigger: 'eat_raw', chance: 0.15, trait: 'curiosity' },
+  { discovery: 'STONE_TOOLS', prereqs: [], trigger: 'flint', chance: 0.01, trait: 'curiosity' },
+  { discovery: 'SPEAR', prereqs: ['STONE_TOOLS'], trigger: 'hunt_fail', chance: 0.05, trait: 'curiosity' },
+  { discovery: 'FISHING', prereqs: [], trigger: 'drink', chance: 0.01, trait: 'curiosity' },
+  { discovery: 'BASKETRY', prereqs: [], trigger: 'reeds', chance: 0.03, trait: 'curiosity' },
+  { discovery: 'FARMING', prereqs: [], trigger: 'spring', chance: 0.02, trait: 'curiosity' },
+  { discovery: 'HUT', prereqs: ['SHELTER', 'STONE_TOOLS'], trigger: 'lean_to', chance: 0.05, trait: 'curiosity' },
+  { discovery: 'POTTERY', prereqs: ['FIRE'], trigger: 'clay', chance: 0.05, trait: 'curiosity' },
+  { discovery: 'DOMESTICATION', prereqs: ['FARMING'], trigger: 'goat_days', chance: 0.02, trait: 'curiosity' },
+  { discovery: 'CARVING', prereqs: ['STONE_TOOLS'], trigger: 'idle', chance: 0.01, trait: 'pride' },
+  { discovery: 'RAFT', prereqs: ['STONE_TOOLS', 'BASKETRY'], trigger: 'blocked_by_river', chance: 0.05, trait: 'curiosity' },
+  { discovery: 'COUNTING', prereqs: [], trigger: 'storage', chance: 0.01, trait: 'curiosity' },
+  { discovery: 'MEDICINE', prereqs: [], trigger: 'care_sick', chance: 0.03, trait: 'curiosity' },
+  { discovery: 'ASTRONOMY', prereqs: ['FARMING', 'COUNTING'], trigger: 'sky', chance: 0.05, trait: 'curiosity' },
+  { discovery: 'WRITING', prereqs: ['COUNTING'], trigger: 'idle_office', chance: 0.02, trait: 'curiosity' },
+  { discovery: 'WEAVING', prereqs: ['BASKETRY'], trigger: 'winter', chance: 0.02, trait: 'curiosity' },
+  { discovery: 'MASONRY', prereqs: ['CARVING'], trigger: 'devotees', chance: 0.02, trait: 'curiosity' },
+  { discovery: 'TOMBS', prereqs: ['CARVING'], trigger: 'bury_respected', chance: 0.3, trait: 'curiosity' },
+];
+
+export function defsFor(trigger: TriggerKind): DiscoveryDef[] {
+  return DISCOVERY_DEFS.filter((d) => d.trigger === trigger);
+}
+
+export function knowsAll(h: Human): Discovery[] {
+  return h.knowledge;
+}
+
+export function grant(state: WorldState, h: Human, d: Discovery): boolean {
+  if (h.knowledge.includes(d)) return false;
+  h.knowledge.push(d);
+  emit(state, 'human.discovered', { humanId: h.id, discovery: d });
+  return true;
+}
+
+/** The trigger every discovery's test situation uses (C-TECH). */
+export function situationFor(trigger: TriggerKind): string {
+  const map: Record<TriggerKind, string> = {
+    flint: 'gather flint or craft with flint',
+    stone: 'gather stone',
+    night: 'a night outdoors with warmth < 40 or rain',
+    cook: 'cook at a fire',
+    eat_raw: 'eat raw meat or fish beside a fire',
+    hunt_fail: 'a failed hunt',
+    drink: 'drink or sit by water with fish',
+    reeds: 'gather reeds',
+    spring: 'a spring day in a settled household',
+    lean_to: 'complete a lean-to while settled',
+    clay: 'gather clay within 3 tiles of a fire',
+    goat_days: 'goats near the settlement',
+    idle: 'idle with stone or wood',
+    blocked_by_river: 'a path blocked by the river while carrying wood',
+    storage: 'manage 20 stored items',
+    care_sick: 'care for the sick',
+    sky: 'observe the sky on a night after 10 nights',
+    idle_office: 'idle in office with a story',
+    winter: 'a winter day with warmth < 30 and reeds',
+    devotees: 'ten devotees of one deity',
+    bury_respected: 'bury a person of mean respect >= 70',
+  };
+  return map[trigger];
+}
+
+export interface DiscoverContext {
+  /** optional multiplier from mind ideas */
+  idea?: Discovery;
+  /** fixed extra days of idea boost */
+  ideaDays?: number;
+}
+
+/**
+ * Roll every discovery that this trigger can produce.
+ * Chance is multiplied by (0.5 + trait) unless the def's trait is null.
+ */
+export function tryDiscover(state: WorldState, h: Human, trigger: TriggerKind, ctx: DiscoverContext): Discovery | null {
+  const rng = new Rng([...state.rng.discovery!] as [number, number, number, number]);
+  const multiplier = state.discoveryChanceMultiplier ?? 1;
+  let found: Discovery | null = null;
+  for (const def of DISCOVERY_DEFS) {
+    if (def.trigger !== trigger) continue;
+    if (h.knowledge.includes(def.discovery)) continue;
+    if (!def.prereqs.every((p) => h.knowledge.includes(p))) continue;
+    let p = def.chance * (def.trait ? 0.5 + h.traits[def.trait] : 1);
+    if (ctx.idea === def.discovery) p *= 5;
+    p *= multiplier;
+    if (rng.next() < p) {
+      grant(state, h, def.discovery);
+      found = def.discovery;
+    }
+  }
+  state.rng.discovery = rng.s;
+  void round3;
+  return found;
+}
+
+/** Group knowledge = union over the living (never cached). */
+export function groupKnowledge(state: WorldState): Discovery[] {
+  const set = new Set<Discovery>();
+  for (const h of state.humans) if (h.alive) for (const d of h.knowledge) set.add(d);
+  return [...set];
+}
+
+/** Teaching: p = 0.5 + 0.3·curiosity (+0.2 parent → child). */
+export function teachChance(teacher: Human, student: Human): number {
+  const parent = student.parents.includes(teacher.id);
+  return 0.5 + 0.3 * teacher.traits.curiosity + (parent ? 0.2 : 0);
+}
+
+export function tryTeach(state: WorldState, teacher: Human, student: Human): Discovery | null {
+  const missing = teacher.knowledge.filter((d) => !student.knowledge.includes(d));
+  if (missing.length === 0) return null;
+  const rng = new Rng([...state.rng.discovery!] as [number, number, number, number]);
+  const target = missing[Math.floor(rng.next() * missing.length)]!;
+  const p = teachChance(teacher, student);
+  const roll = rng.next();
+  state.rng.discovery = rng.s;
+  if (roll >= p) return null;
+  grant(state, student, target);
+  teacher.skills.speaking = Math.min(100, teacher.skills.speaking + 0.5);
+  emit(state, 'human.taught', { from: teacher.id, to: student.id, discovery: target });
+  return target;
+}
+
+/** Observation: watching a knowledgeable person act within 3 tiles transfers at p 0.02/hour. */
+export function observeHourly(state: WorldState, watcher: Human): Discovery | null {
+  if (watcher.action === null) return null;
+  const teacher = state.humans.find(
+    (o) =>
+      o.id !== watcher.id &&
+      o.alive &&
+      o.action !== null &&
+      Math.max(Math.abs(o.x - watcher.x), Math.abs(o.y - watcher.y)) <= 3 &&
+      o.knowledge.some((d) => !watcher.knowledge.includes(d)),
+  );
+  if (!teacher) return null;
+  const rng = new Rng([...state.rng.discovery!] as [number, number, number, number]);
+  const roll = rng.next();
+  state.rng.discovery = rng.s;
+  if (roll >= 0.02) return null;
+  const missing = teacher.knowledge.filter((d) => !watcher.knowledge.includes(d));
+  const d = missing[Math.floor(roll / 0.02 * missing.length)] ?? missing[0]!;
+  grant(state, watcher, d);
+  return d;
+}
+
+/** Skill gain: +0.01·(1 − skill) per successful use. */
+export function gainSkill(h: Human, skill: keyof Human['skills']): void {
+  h.skills[skill] = round3(h.skills[skill] + 0.01 * (1 - h.skills[skill] / 100) * 100 * 0.01);
+}
+
+/** Daily triggers that have no action call site (spring, winter, storage...). */
+export function dailyTriggers(state: WorldState, h: Human, season: 'spring' | 'summer' | 'autumn' | 'winter', goatsNear: boolean): void {
+  if (season === 'spring') tryDiscover(state, h, 'spring', {});
+  if (season === 'winter' && h.needs.warmth < 30 && h.inventory.some((i) => i.item === 'reeds')) tryDiscover(state, h, 'winter', {});
+  if (goatsNear) tryDiscover(state, h, 'goat_days', {});
+  const stored = h.inventory.reduce((s, i) => s + i.qty, 0);
+  if (stored >= 20) tryDiscover(state, h, 'storage', {});
+  if (h.action === null && (h.inventory.some((i) => i.item === 'stone' || i.item === 'wood'))) tryDiscover(state, h, 'idle', {});
+}

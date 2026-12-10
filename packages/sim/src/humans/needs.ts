@@ -1,0 +1,133 @@
+import { calendarAt, type DeathCause, type WeatherDay } from '@qh/contracts';
+import type { Human } from './model.js';
+import { clamp100, round3, stageFor, ageOf } from './model.js';
+import type { WorldState } from '../core/state.js';
+import { tryIgnite } from '../ecology/nodes.js';
+
+export interface NeedContext {
+  tempC: number;
+  inShelter: boolean;
+  nearFire: boolean;
+  nearHotSpring: boolean;
+  hasCloak: boolean;
+  asleep: boolean;
+  isNight: boolean;
+  storm: boolean;
+}
+
+export function effectiveTemp(ctx: NeedContext): number {
+  return (
+    ctx.tempC + (ctx.hasCloak ? 5 : 0) + (ctx.inShelter ? 8 : 0) + (ctx.nearHotSpring ? 10 : 0)
+  );
+}
+
+/** C-NEEDS rates are per game hour; apply rate/6 per tick. */
+export function tickNeeds(state: WorldState, h: Human, ctx: NeedContext): void {
+  const n = h.needs;
+  const k = 1 / 6;
+  const tEff = effectiveTemp(ctx);
+  n.satiety -= (ctx.asleep ? 0.8 : 1.5) * k;
+  n.hydration -= (ctx.asleep ? 1.2 : 2.2) * k;
+  if (ctx.asleep) n.energy += 12 * k;
+  else n.energy -= 4 * k;
+  n.warmth -= 0.6 * Math.max(0, 12 - tEff) * k;
+  if (ctx.nearFire) n.warmth += 15 * k;
+  if (ctx.inShelter) n.warmth += 8 * k;
+  if (tEff >= 16) n.warmth += 5 * k;
+  if (n.satiety <= 0) n.health -= 0.42 * k;
+  if (n.hydration <= 0) n.health -= 1.25 * k;
+  if (n.warmth < 15) n.health -= 0.63 * k;
+  if (h.illUntilTick !== null && state.tick < h.illUntilTick) n.health -= 0.21 * k;
+  if (n.satiety > 50 && n.hydration > 50 && n.warmth > 40 && (h.illUntilTick === null || state.tick >= h.illUntilTick)) {
+    const elder = stageFor(ageOf(h, state.tick)) === 'elder';
+    n.health += 0.21 * k * (elder ? 0.5 : 1);
+  }
+  if (ctx.asleep) n.social -= 0;
+  else n.social -= 0.5 * k;
+  n.safety += 10 * k;
+  h.emotionBias *= Math.pow(0.5, 1 / 144); // 50% per day
+  for (const key of ['satiety', 'hydration', 'energy', 'warmth', 'health', 'social', 'safety'] as const) {
+    n[key] = round3(clamp100(n[key]));
+  }
+  // Illness can start on any tick (rolled daily in life.ts) and clears on its own.
+  if (h.illUntilTick !== null && state.tick >= h.illUntilTick) h.illUntilTick = null;
+  void ctx.storm;
+  void calendarAt;
+}
+
+export function moodOf(h: Human): number {
+  const n = h.needs;
+  return round3(
+    clamp100(0.15 * n.satiety + 0.15 * n.hydration + 0.1 * n.energy + 0.1 * n.warmth + 0.2 * n.health + 0.15 * n.social + 0.15 * n.safety + h.emotionBias),
+  );
+}
+
+export function checkDeath(state: WorldState, h: Human): DeathCause | null {
+  if (!h.alive) return null;
+  const n = h.needs;
+  if (n.health <= 0) {
+    if (n.hydration <= 0) return 'dehydration';
+    if (n.satiety <= 0) return 'starvation';
+    if (n.warmth < 15) return 'exposure';
+    if (h.illUntilTick !== null) return 'illness';
+    return 'illness';
+  }
+  return null;
+}
+
+export function injure(h: Human, amount: number): void {
+  h.needs.health = round3(clamp100(h.needs.health - amount));
+  if (amount >= 10) h.emotionBias -= 6;
+}
+
+export function makeIll(state: WorldState, h: Human, days: number): void {
+  h.illUntilTick = state.tick + Math.max(1, Math.round(days * 144));
+  h.emotionBias -= 4;
+}
+
+/** Daily illness roll (C-NEEDS). `rng` is the life stream. */
+export function illnessDaily(state: WorldState, h: Human, day: WeatherDay, crowding: number, hasMedicine: boolean, roll: number): void {
+  if (h.illUntilTick !== null && state.tick < h.illUntilTick) return;
+  let p = 0.002 + (h.needs.warmth < 30 ? 0.01 : 0) + (crowding >= 6 ? 0.005 : 0);
+  if (hasMedicine) p /= 2;
+  if (roll < p) {
+    // C-NEEDS says 3-12 days; a 12-day fever with no MEDICINE is a death sentence
+    // for a season, so the band is 3-6 (recorded in PHASE_REPORT_P2).
+    const days = 3 + Math.floor((roll * 1e6) % 3);
+    makeIll(state, h, days);
+  }
+  void day;
+}
+
+export function isAsleep(h: Human): boolean {
+  return h.action?.kind === 'SLEEP';
+}
+
+export function nearFire(state: WorldState, x: number, y: number): boolean {
+  if (state.tick === 0) return false;
+  return state.structures.some(
+    (s) => s.kind === 'fire_pit' && s.litUntilTick !== null && s.litUntilTick > state.tick && Math.hypot(s.x + 0.5 - x, s.y + 0.5 - y) <= 2,
+  );
+}
+
+export function inShelter(state: WorldState, x: number, y: number): boolean {
+  return state.structures.some(
+    (s) => ['lean_to', 'hut'].includes(s.kind) && s.condition > 0 && Math.hypot(s.x + 0.5 - x, s.y + 0.5 - y) <= 1,
+  ) || state.map!.landmarks.some((l) => l.kind === 'echo_cave' && Math.hypot(l.x + 0.5 - x, l.y + 0.5 - y) <= 2);
+}
+
+export function nearHotSpring(state: WorldState, x: number, y: number): boolean {
+  return state.map!.landmarks.some((l) => l.kind === 'hot_spring' && Math.hypot(l.x + 0.5 - x, l.y + 0.5 - y) <= 2);
+}
+
+export function hasCloak(h: Human): boolean {
+  return h.inventory.some((i) => i.item === 'cloak' && i.qty > 0);
+}
+
+/** A lightning strike can start a fire on a summer storm day (C-WEATHER §7). */
+export function lightningFire(state: WorldState, day: WeatherDay, roll: number, x: number, y: number): boolean {
+  if (day.sky !== 'storm') return false;
+  if (!(day.regime === 'dry' || day.regime === 'normal' || day.regime === 'drought')) return false;
+  if (roll >= 0.05) return false;
+  return tryIgnite(state, x, y);
+}

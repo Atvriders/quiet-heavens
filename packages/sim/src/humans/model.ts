@@ -1,0 +1,217 @@
+import type {
+  ActionKind,
+  Appearance,
+  DeathCause,
+  Discovery,
+  LifeStage,
+  Lod,
+  NeedName,
+  Needs,
+  Role,
+  Sex,
+  Skill,
+  Traits,
+  TraitName,
+} from '@qh/contracts';
+import { LIFE_STAGE_START_YEARS, NEEDS, SKILLS, TRAITS, TICKS_PER_YEAR } from '@qh/contracts';
+
+export type TargetRef =
+  | { kind: 'human'; id?: number }
+  | { kind: 'node'; id?: number }
+  | { kind: 'structure'; id?: number }
+  | { kind: 'landmark'; id?: string }
+  | { kind: 'tile'; x: number; y: number }
+  | { kind: 'resourceKind'; id: string };
+
+export interface PlanStep {
+  action: ActionKind;
+  target: TargetRef | null;
+  when: 'morning' | 'midday' | 'afternoon' | 'evening' | 'night' | 'any';
+  source: 'llm' | 'template';
+}
+
+export interface InventorySlot {
+  item: string;
+  qty: number;
+  /** tick the item was gathered; used for spoilage */
+  acquiredTick: number;
+}
+
+export interface ActionInstance {
+  kind: ActionKind;
+  target: TargetRef | null;
+  startedTick: number;
+  durationTicks: number;
+  /** extra data per action (e.g. the node id being foraged) */
+  data?: Record<string, number | string | null>;
+}
+
+export interface BeliefState {
+  heardVoice: boolean;
+  firstHeardTick: number | null;
+  conception: string;
+  stance: number;
+  doubts: string[];
+  faith: number;
+  components: { T: number; A: number; X: number };
+  counts: { T: number; A: number; X: number };
+  awareness: 0 | 1 | 2 | 3;
+  sightings: { sky: number | null; riverbed: number | null; summit: number | null };
+  knownRules: Array<{ ruleId: number; fidelity: number }>;
+  messenger: { messengerId: number | null; status: 'unaware' | 'heard' | 'follower' | 'rejecter' | 'undecided' };
+  trustInVoice: number;
+  devotions: Array<{ deityId: number; devotion: number }>;
+  pendingFacts: Array<{ factId: number; toldTick: number }>;
+}
+
+export interface Human {
+  id: number;
+  name: string;
+  sex: Sex;
+  birthTick: number;
+  generation: number;
+  parents: [number | null, number | null];
+  partnerId: number | null;
+  children: number[];
+  peopleId: number;
+  householdId: number | null;
+  appearance: Appearance;
+  traits: Traits;
+  needs: Needs;
+  mood: number;
+  emotionBias: number;
+  x: number;
+  y: number;
+  action: ActionInstance | null;
+  /** the tile path currently being walked */
+  path: Array<[number, number]> | null;
+  pathIndex: number;
+  inventory: InventorySlot[];
+  knowledge: Discovery[];
+  skills: Record<Skill, number>;
+  roles: Role[];
+  lod: Lod;
+  planSteps: PlanStep[];
+  forcedAction: ActionKind | null;
+  belief: BeliefState;
+  alive: boolean;
+  deathTick: number | null;
+  deathCause: DeathCause | null;
+  illUntilTick: number | null;
+  conceivedTick: number | null;
+  pregnantUntilTick: number | null;
+  postpartumUntilTick: number | null;
+  carerId: number | null;
+  followingId: number | null;
+  homeX: number;
+  homeY: number;
+  /** actions started, newest last (bounded) */
+  recentActions: Array<{ kind: ActionKind; tick: number }>;
+  actionCounts: Partial<Record<ActionKind, number>>;
+  /** tiles this person has seen (for EXPLORE) */
+  visited: string[];
+  lastUnderRoofTick: number | null;
+  bondsTestedDay: number | null;
+}
+
+export function freshTraits(partial?: Partial<Traits>): Traits {
+  const out = {} as Traits;
+  for (const t of TRAITS) out[t] = partial?.[t] ?? 0.5;
+  return out;
+}
+
+export function fullNeeds(): Needs {
+  const out = {} as Needs;
+  for (const n of NEEDS) out[n] = n === 'social' ? 70 : 100;
+  return out;
+}
+
+export function freshSkills(): Record<Skill, number> {
+  const out = {} as Record<Skill, number>;
+  for (const s of SKILLS) out[s] = 0;
+  return out;
+}
+
+export function freshBelief(): BeliefState {
+  return {
+    heardVoice: false,
+    firstHeardTick: null,
+    conception: '',
+    stance: 0,
+    doubts: [],
+    faith: 0,
+    components: { T: 0, A: 0, X: 0 },
+    counts: { T: 0, A: 0, X: 0 },
+    awareness: 0,
+    sightings: { sky: null, riverbed: null, summit: null },
+    knownRules: [],
+    messenger: { messengerId: null, status: 'unaware' },
+    trustInVoice: 0,
+    devotions: [],
+    pendingFacts: [],
+  };
+}
+
+export function stageFor(ageYears: number): LifeStage {
+  if (ageYears >= LIFE_STAGE_START_YEARS.elder) return 'elder';
+  if (ageYears >= LIFE_STAGE_START_YEARS.adult) return 'adult';
+  if (ageYears >= LIFE_STAGE_START_YEARS.adolescent) return 'adolescent';
+  if (ageYears >= LIFE_STAGE_START_YEARS.child) return 'child';
+  return 'infant';
+}
+
+export function ageOf(h: Human, tick: number): number {
+  return (tick - h.birthTick) / TICKS_PER_YEAR;
+}
+
+const STAGE_ORDER: LifeStage[] = ['infant', 'child', 'adolescent', 'adult', 'elder'];
+export function stageAtLeast(stage: LifeStage, min: LifeStage): boolean {
+  return STAGE_ORDER.indexOf(stage) >= STAGE_ORDER.indexOf(min);
+}
+
+export const NAME_RE = /^[A-Za-z][A-Za-z '-]{0,23}$/;
+
+export function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, v));
+}
+export function clamp100(v: number): number {
+  return Math.max(0, Math.min(100, v));
+}
+export function round3(v: number): number {
+  return Math.round(v * 1000) / 1000;
+}
+
+export function needsText(n: Needs): string {
+  const parts: string[] = [];
+  if (n.hydration < 30) parts.push('thirsty');
+  else if (n.hydration < 55) parts.push('a little thirsty');
+  if (n.satiety < 30) parts.push('hungry');
+  else if (n.satiety < 55) parts.push('peckish');
+  if (n.energy < 30) parts.push('tired');
+  if (n.warmth < 30) parts.push('cold');
+  if (n.health < 50) parts.push('unwell');
+  if (n.social < 30) parts.push('lonely');
+  if (n.safety < 40) parts.push('afraid');
+  return parts.length ? parts.join(', ') : 'content';
+}
+
+export function urgentNeed(n: Needs): NeedName | null {
+  if (n.hydration < 30) return 'hydration';
+  if (n.satiety < 30) return 'satiety';
+  if (n.energy < 30) return 'energy';
+  if (n.warmth < 30) return 'warmth';
+  if (n.social < 30) return 'social';
+  if (n.safety < 30) return 'safety';
+  return null;
+}
+
+export function traitName(t: TraitName): string {
+  return t;
+}
+
+export function moodWord(m: number): string {
+  if (m >= 75) return 'glad';
+  if (m >= 55) return 'steady';
+  if (m >= 40) return 'low';
+  return 'wretched';
+}

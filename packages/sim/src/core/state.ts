@@ -1,4 +1,6 @@
-import type { RngState, StarView, WeatherDay, WorldConfig } from '@qh/contracts';
+import type { RngState, SimEvent, StarView, WeatherDay, WorldConfig } from '@qh/contracts';
+import type { Human } from '../humans/model.js';
+import type { StructureState } from '../build/basic.js';
 
 export interface TileMapState {
   size: number;
@@ -76,6 +78,21 @@ export interface WorldState {
   weatherCursor: { regime: 'normal' | 'wet' | 'dry' | 'drought'; droughtAge: number; riverLevel: number; lastFrontEnd: number } | null;
   /** 0 while no era runs; the fraction while one does */
   eraFraction: number | null;
+  humans: Human[];
+  structures: StructureState[];
+  people: PeopleState[];
+  households: HouseholdState[];
+  regards: RegardState[];
+  ties: TieState[];
+  stories: StoryState[];
+  rules: unknown[];
+  facts: HiddenFactState[];
+  nextPrayerId: number;
+  /** test hook: multiplies every discovery chance (C-TECH tests use 1e6) */
+  discoveryChanceMultiplier?: number;
+  creationWindowClosed?: boolean;
+  /** events emitted during the current tick, drained by Sim.step */
+  eventBuffer: SimEvent[];
   worldSeed: number;
   murmurAwakeTick: number | null;
 }
@@ -84,3 +101,66 @@ export type EngineState = WorldState;
 
 /** Type-only re-exports keep state.ts free of runtime imports. */
 export type { RngState, WeatherDay, WorldConfig, StarView };
+
+export interface PeopleState {
+  id: number;
+  name: string;
+  gloss: string;
+  hue: number;
+  foundedTick: number;
+  parentId: number | null;
+  /** phonology: consonants, vowels, syllable weights, sound-change rule ids */
+  consonants: string[];
+  vowels: string[];
+  soundRules: number[];
+}
+
+export interface HouseholdState {
+  id: number;
+  peopleId: number;
+  memberIds: number[];
+  homeStructureId: number | null;
+  createdTick: number;
+}
+
+export interface RegardState {
+  from: number;
+  to: number;
+  affinity: number;
+  trust: number;
+  respect: number;
+  lastTalkTick?: number;
+}
+
+export interface TieState {
+  a: number;
+  b: number;
+  familiarity: number;
+  bond: 'none' | 'friend' | 'partner' | 'rival';
+}
+
+export interface StoryState {
+  id: number;
+  originKind: 'creator_message' | 'commandment' | 'event' | 'prophecy';
+  originalText: string;
+  originTick: number;
+  versions: Array<{
+    holderId: number;
+    text: string;
+    fidelity: number;
+    generation: number;
+    learnedTick: number;
+    fromId: number | null;
+    written: boolean;
+  }>;
+}
+
+export interface HiddenFactState {
+  id: number;
+  object: { kind: 'node' | 'structure' | 'artifact' | 'tile'; id?: number; x?: number; y?: number };
+  kind: 'flaw' | 'buried' | 'interior' | 'future_weather';
+  text: string;
+  revealBy: 'BREAK' | 'DIG' | 'INSPECT' | 'TIME';
+  revealed: boolean;
+  revealedTick: number | null;
+}

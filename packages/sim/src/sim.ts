@@ -1,8 +1,8 @@
 import {
+  Rng,
   RNG_STREAMS,
   calendarAt,
   crossesMidnight,
-  type Calendar,
   type HumanCreateInput,
   type HumanDetail,
   type HumanView,
@@ -35,6 +35,11 @@ import { weatherNow as computeWeatherNow, forecast as computeForecast, tileTempC
 import { ecologyDaily, ecologyHourly } from './ecology/ecology.js';
 import { animalsFor } from './ecology/animals.js';
 import { buildStaticMap } from './views/staticMap.js';
+import { buildHuman } from './humans/utility.js';
+import { createHumanInputCheck, humanDetail, humanView, peoplesView, statsView } from './humans/views.js';
+import { humansDaily, humansHourly, humanTick } from './humans/tick.js';
+import { structureView } from './build/basic.js';
+import { SEASONS } from '@qh/contracts';
 
 export class SimError extends Error {
   constructor(public code: string) {
@@ -83,8 +88,39 @@ export class Sim {
       eraFraction: null,
       worldSeed: init.config.seed >>> 0,
       murmurAwakeTick: null,
+      humans: [],
+      structures: [],
+      people: [
+        {
+          id: 1,
+          name: 'the First People',
+          gloss: 'the first',
+          hue: 24,
+          foundedTick: 0,
+          parentId: null,
+          consonants: [],
+          vowels: [],
+          soundRules: [],
+        },
+      ],
+      households: [],
+      regards: [],
+      ties: [],
+      stories: [],
+      rules: [],
+      facts: [],
+      nextPrayerId: 0,
+      eventBuffer: [],
     };
+    state.counters.people = 1;
     for (const stream of RNG_STREAMS) state.rng[stream] = generated.rngStates[stream]!;
+    // sfc32 has a fixed point at all-zero state: every stream must start from the seed.
+    for (const stream of RNG_STREAMS) {
+      const cur = state.rng[stream]!;
+      if (cur[0] === 0 && cur[1] === 0 && cur[2] === 0 && cur[3] === 0) {
+        state.rng[stream] = Rng.fromSeed(state.worldSeed, stream).s;
+      }
+    }
     ensureWeatherThrough(state, 0);
     return new Sim(state);
   }
@@ -109,27 +145,69 @@ export class Sim {
       this.state.tick = prev + 1;
       const cal = calendarAt(this.state.tick);
       if (crossesMidnight(prev, this.state.tick)) {
-        out.push(...this.daily(cal.dayIndex));
+        this.daily(cal.dayIndex);
       }
       if (this.state.tick % 6 === 0) {
         ecologyHourly(this.state);
       }
+      // humans in ascending id (C-RULES 2)
+      const humans = this.state.humans;
+      for (let i = 0; i < humans.length; i++) {
+        const h = humans[i]!;
+        if (!h.alive) continue;
+        humanTick(this.state, h);
+      }
+      if (this.state.tick % 6 === 0) humansHourly(this.state);
+      if (this.state.eventBuffer.length > 0) out.push(...this.state.eventBuffer.splice(0));
     }
     return out;
   }
 
-  private daily(dayIndex: number): SimEvent[] {
-    const out: SimEvent[] = [];
+  /**
+   * Everything emitted here lands in `state.eventBuffer`, which step() drains
+   * at the end of the tick; callers never need to collect the result.
+   */
+  private daily(dayIndex: number): void {
     ensureWeatherThrough(this.state, dayIndex);
     const day = weatherDay(this.state, dayIndex);
-    out.push(emit(this.state, 'day.started', { dayIndex }));
-    out.push(emit(this.state, 'weather.day', { day }));
+    emit(this.state, 'day.started', { dayIndex });
+    emit(this.state, 'weather.day', { day });
     ecologyDaily(this.state, day);
-    return out;
+    const season = SEASONS[Math.floor((dayIndex % 120) / 30)] as 'spring' | 'summer' | 'autumn' | 'winter';
+    humansDaily(this.state, season);
   }
 
-  createHuman(_input: HumanCreateInput): { humanId: number; events: SimEvent[] } {
-    throw new SimError('not_implemented');
+  createHuman(input: HumanCreateInput): { humanId: number; events: SimEvent[] } {
+    if (this.state.creationWindowClosed) throw new SimError('creation_window_closed');
+    const reason = createHumanInputCheck(input);
+    if (reason) throw new SimError(reason);
+    if (!this.validTile(input.x, input.y)) throw new SimError('invalid_tile');
+    const human = buildHuman(this.state, {
+      name: input.name,
+      sex: input.sex,
+      traits: input.traits,
+      surprise: input.surprise,
+      ageYears: input.ageYears,
+      x: input.x,
+      y: input.y,
+    });
+    this.state.humans.push(human);
+    emit(this.state, 'human.created', { humanId: human.id });
+    const events = this.state.eventBuffer.splice(0);
+    return { humanId: human.id, events };
+  }
+
+  private validTile(x: number, y: number): boolean {
+    const size = this.state.map!.size;
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= size || y >= size) return false;
+    const biome = this.state.map!.biome[y * size + x]!;
+    const name = BIOMES[biome];
+    return !['ocean', 'shallows', 'lake', 'river'].includes(name ?? '');
+  }
+
+  /** Test-only: the world's creation window closes once a human is born. */
+  markCreationWindowClosed(): void {
+    this.state.creationWindowClosed = true;
   }
 
   deliverCreatorMessage(_m: {
@@ -182,24 +260,14 @@ export class Sim {
 
   readonly views = {
     staticMap: (): StaticMap => buildStaticMap(this.state),
-    humans: (): HumanView[] => [],
-    human: (_id: number): HumanDetail => {
-      throw new SimError('not_implemented');
+    humans: (): HumanView[] => this.state.humans.filter((h) => h.alive).map((h) => humanView(this.state, h, this.state.tick)),
+    human: (id: number): HumanDetail => {
+      const h = this.state.humans.find((o) => o.id === id);
+      if (!h) throw new SimError('not_found');
+      return humanDetail(this.state, h);
     },
-    peoples: (): PeopleView[] => [],
-    stats: (): StatsView => {
-      const cal: Calendar = calendarAt(this.state.tick);
-      return {
-        tick: this.state.tick,
-        calendar: cal,
-        faith: 0,
-        awareness: 0,
-        population: 0,
-        followers: null,
-        murmurPressure: null,
-        peoples: 0,
-      };
-    },
+    peoples: (): PeopleView[] => peoplesView(this.state),
+    stats: (): StatsView => statsView(this.state),
     weatherNow: (): WeatherNow => computeWeatherNow(this.state),
     forecast: (days: number): WeatherDay[] => computeForecast(this.state, days),
     stories: (): StoryView[] => [],
@@ -214,9 +282,9 @@ export class Sim {
     }),
     hiddenFacts: (_o: HiddenFact['object']): HiddenFact[] => [],
     dynamicSnapshot: (): DynamicSnapshot => ({
-      humans: [],
+      humans: this.views.humans(),
       animals: animalsFor(this.state),
-      structures: [],
+      structures: this.state.structures.map(structureView),
       weather: computeWeatherNow(this.state),
       age: { index: 0, messengerId: null, startTick: 0, endTick: null },
       murmur: {

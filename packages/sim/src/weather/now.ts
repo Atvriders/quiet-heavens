@@ -14,7 +14,10 @@ export function tileTempC(state: WorldState, x: number, y: number, tick: number)
   const day = weatherDay(state, cal.dayIndex);
   const mean = (day.tMinC + day.tMaxC) / 2;
   const elev01 = state.map ? (state.map.elevation[Math.round(y) * state.map.size + Math.round(x)] ?? 0) : 0;
-  const atTile = mean - 12 * elev01;
+  // Temperature is relative to the meadow: lowlands sit at the seasonal mean,
+  // hills and peaks are colder (a lapse rate, not an absolute elevation penalty).
+  const meadowElev = state.map ? (state.map.elevation[state.map.meadow[1] * state.map.size + state.map.meadow[0]] ?? 0.3) : 0.3;
+  const atTile = mean - 10 * Math.max(0, elev01 - meadowElev) - 4 * meadowElev;
   return Math.round(diurnalC(atTile, cal.minuteOfDay) * 10) / 10;
 }
 
