@@ -9,7 +9,7 @@ import { STRUCTURE_DEFS, createStructure, type StructureKind } from '../build/ba
 import { makeIll } from './needs.js';
 import { tryDiscover } from '../tech/discoveries.js';
 import { tryConversation } from '../social/relationships.js';
-import { biomeNameOf } from './path.js';
+import { biomeNameOf, pathFinderFor } from './path.js';
 
 /** Which tile an action happens at (null = where you stand). */
 export function targetTile(state: WorldState, t: TargetRef | null, h: Human): [number, number] | null {
@@ -220,9 +220,22 @@ export function canStart(state: WorldState, h: Human, kind: ActionKind, target: 
 }
 
 /** Start an action; false when a precondition fails. Arrival is part of the action. */
+/** Can this person actually walk to the target? (unreachable targets trap the AI) */
+export function canReachTarget(state: WorldState, h: Human, kind: ActionKind, target: TargetRef | null): boolean {
+  if (!target) return true;
+  const tile = targetTile(state, target, h);
+  if (!tile) return false;
+  const rule = ACTION_RULES[kind];
+  const dest = nearestPassable(state, tile, rule?.range ?? 0);
+  if (!dest) return false;
+  if (Math.max(Math.abs(dest[0] - h.x), Math.abs(dest[1] - h.y)) <= (rule?.range ?? 0)) return true;
+  return pathFinderFor(state).find([h.x, h.y], dest) !== null;
+}
+
 export function startAction(state: WorldState, h: Human, kind: ActionKind, target: TargetRef | null): boolean {
   if (h.action) return false;
   if (!canStart(state, h, kind, target)) return false;
+  if (!canReachTarget(state, h, kind, target)) return false;
   const rule = ACTION_RULES[kind];
   const work = rule.work(state, h, target);
   h.action = { kind, target, startedTick: state.tick, durationTicks: work, data: {} };
@@ -504,12 +517,21 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       break;
     }
     case 'CARE': {
+      // A carer tends the child in front of them and any other small child
+      // huddled with them (infants cannot eat or drink on their own).
       const t = state.humans.find((o) => o.id === (target?.kind === 'human' ? target.id : -1));
       if (t && t.alive) {
         t.needs.satiety = clamp100(t.needs.satiety + 40);
         t.needs.hydration = clamp100(t.needs.hydration + 40);
         t.carerId = h.id;
         h.needs.social = clamp100(h.needs.social + 5);
+        for (const o of state.humans) {
+          if (!o.alive || o.id === t.id || ageOf(o, state.tick) >= 3) continue;
+          if (Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) > 2) continue;
+          o.needs.satiety = clamp100(o.needs.satiety + 25);
+          o.needs.hydration = clamp100(o.needs.hydration + 25);
+          o.carerId = h.id;
+        }
       }
       break;
     }
@@ -583,10 +605,16 @@ function addProgressLocal(state: WorldState, s: { progress: number; builtTick: n
 
 /** Start a new shelter at the builder's feet when materials allow (SHELTER/HUT). */
 export function beginShelter(state: WorldState, h: Human): { kind: StructureKind; x: number; y: number; progress: number; builtTick: number | null; builderId: number | null; id: number } | null {
-  const kind: StructureKind | null = hasDiscovery(h, 'HUT') && haveAll(h, STRUCTURE_DEFS.hut.needs) ? 'hut' : hasDiscovery(h, 'SHELTER') && haveAll(h, STRUCTURE_DEFS.lean_to.needs) ? 'lean_to' : null;
-  if (!kind) return null;
-  takeAll(h, STRUCTURE_DEFS[kind].needs);
-  const created = createStructure(state, kind, h.x, h.y, h.id);
+  let kind: StructureKind | null = null;
+  if (hasDiscovery(h, 'HUT') && haveAll(h, STRUCTURE_DEFS.hut.needs)) kind = 'hut';
+  else if (hasDiscovery(h, 'SHELTER') && haveAll(h, STRUCTURE_DEFS.lean_to.needs)) kind = 'lean_to';
+  // Where reeds do not grow nearby, a brush lean-to is woven from wood alone.
+  const brush = kind === null && hasDiscovery(h, 'SHELTER') && countItem(h, 'wood') >= 6;
+  if (kind === null && !brush) return null;
+  if (brush) removeItem(h, 'wood', 6);
+  else takeAll(h, STRUCTURE_DEFS[kind!].needs);
+  const created = createStructure(state, kind ?? 'lean_to', h.x, h.y, h.id);
+  if (brush) created.condition = 70;
   created.progress = 40;
   h.homeX = h.x;
   h.homeY = h.y;

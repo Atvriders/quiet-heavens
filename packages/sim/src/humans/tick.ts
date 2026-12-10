@@ -5,10 +5,10 @@ import type { Human } from './model.js';
 import { ageOf, clamp100, round3, stageFor } from './model.js';
 import { tickNeeds, checkDeath, moodOf, inShelter, nearFire, nearHotSpring, hasCloak, isAsleep, effectiveTemp } from './needs.js';
 import { tickAction, isWaterTile, startAction, canStart } from './actions.js';
-import { decide, isNightTick } from './utility.js';
+import { careTargetFor, decide, isNightTick, nearestNode, nearestWater } from './utility.js';
 import { checkHabits } from './habits.js';
 import { lifeDaily, kill, careTick } from './life.js';
-import { PathFinder } from './path.js';
+import { pathFinderFor } from './path.js';
 import { weatherDay } from '../weather/table.js';
 import { tileTempC } from '../weather/now.js';
 import { socialHourly } from '../social/relationships.js';
@@ -17,22 +17,8 @@ import { structureDecayDaily } from '../build/basic.js';
 import { illnessDaily, lightningFire } from './needs.js';
 import { Rng } from '@qh/contracts';
 
-const finders = new Map<string, PathFinder>();
-
-export function finderFor(state: WorldState): PathFinder {
-  const key = `${state.map!.size}:${state.map!.seed}`;
-  let f = finders.get(key);
-  if (!f) {
-    f = new PathFinder(
-      state.map!.size,
-      Uint8Array.from(state.map!.biome),
-      () => state.weatherCursor?.riverLevel ?? 0.3,
-      new Set(state.structures.filter((s) => s.kind === 'raft' && s.builtTick !== null).map((s) => `${s.x},${s.y}`)),
-      new Set(state.structures.filter((s) => ['hut', 'shrine', 'tomb'].includes(s.kind) && s.builtTick !== null).map((s) => `${s.x},${s.y}`)),
-    );
-    finders.set(key, f);
-  }
-  return f;
+export function finderFor(state: WorldState) {
+  return pathFinderFor(state);
 }
 
 function walk(state: WorldState, h: Human, dest: [number, number]): boolean {
@@ -82,6 +68,26 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
   tickNeeds(state, h, ctx);
   careTick(state, h);
 
+  // Last-resort survival before anything else: thirst outranks habits and work.
+  if (!h.action && h.needs.hydration < 30) {
+    const w = nearestWater(state, h.x, h.y);
+    if (w) {
+      const far = Math.max(Math.abs(w[0] - h.x), Math.abs(w[1] - h.y)) > 1;
+      startAction(state, h, 'DRINK', far ? { kind: 'tile', x: w[0], y: w[1] } : null);
+    }
+  }
+  if (!h.action && h.needs.satiety < 20) {
+    if (!startAction(state, h, 'EAT', null)) {
+      const nf = nearestNode(state, ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs'], h.x, h.y, 60);
+      if (nf) startAction(state, h, 'FORAGE', { kind: 'node', id: nf.id });
+    }
+  }
+  if (!h.action) {
+    const ward = careTargetFor(state, h);
+    if (ward && startAction(state, h, 'CARE', { kind: 'human', id: ward.id })) {
+      // care outranks habits and work
+    }
+  }
   if (!h.action) {
     const habit = checkHabits(state, h);
     if (habit && canStart(state, h, habit.kind, habit.target)) {
@@ -89,7 +95,6 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
     } else {
       decide(state, h);
     }
-    if (process.env.QH_DEBUG_DECIDE && !h.action) console.log('stuck', h.id, state.tick, JSON.stringify(h.needs));
   }
   if (h.action) tickAction(state, h, (hh, to) => walk(state, hh, to));
   h.mood = moodOf(h);

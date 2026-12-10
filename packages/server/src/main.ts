@@ -12,6 +12,7 @@ import { ensureSetupCode } from './auth/setupCode.js';
 import { registerSetupRoutes } from './http/routes/setup.js';
 import { registerAuthRoutes } from './http/routes/auth.js';
 import { registerWorldRoutes } from './http/routes/worlds.js';
+import { registerHumanRoutes } from './http/routes/humans.js';
 import { registerStatusRoutes } from './http/routes/status.js';
 import { registerSettingsRoutes } from './http/routes/settings.js';
 import { registerStatic } from './http/static.js';
@@ -41,6 +42,7 @@ await registerAuthRoutes(app);
 await registerSettingsRoutes(app);
 await registerStatusRoutes(app);
 await registerWorldRoutes(app);
+await registerHumanRoutes(app);
 await registerWsHub(app);
 await registerStatic(app);
 

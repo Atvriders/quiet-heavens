@@ -66,7 +66,16 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
         send({ t: 'stats', stats: runner.sim.views.stats() });
       }
       for (const ev of events) {
-        if (ev.type === 'speech' || ev.type === 'thought' || ev.type === 'whisper' || ev.type === 'prayer') {
+        if (
+          ev.type === 'speech' ||
+          ev.type === 'thought' ||
+          ev.type === 'whisper' ||
+          ev.type === 'prayer' ||
+          ev.type === 'human.born' ||
+          ev.type === 'human.died' ||
+          ev.type === 'human.discovered' ||
+          ev.type === 'autopause'
+        ) {
           send({ t: 'event', event: ev });
         }
       }

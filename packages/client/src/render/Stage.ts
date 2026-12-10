@@ -1,7 +1,8 @@
 // The eval-free polyfills: the app's CSP forbids unsafe-eval (O-FIRSTRUN §7).
 import 'pixi.js/unsafe-eval';
 import { Application, Container, Graphics } from 'pixi.js';
-import { BIOMES, type AnimalView, type StaticMap, type WeatherNow } from '@qh/contracts';
+import { BIOMES, type AnimalView, type HumanView, type StaticMap, type WeatherNow } from '@qh/contracts';
+import { actionGlyph, clothingColor, figureScale, hairColor, skinColor } from './humans.js';
 
 export const TILE_W = 64;
 export const TILE_H = 32;
@@ -22,6 +23,8 @@ export class Stage {
   private world = new Container();
   private terrain = new Graphics();
   private animals = new Graphics();
+  private humans = new Graphics();
+  private selection = new Graphics();
   private landmarks = new Graphics();
   private weatherFx = new Graphics();
   private nightOverlay = new Graphics();
@@ -29,6 +32,12 @@ export class Stage {
   private map: StaticMap | null = null;
   private weather: WeatherNow | null = null;
   private animalsData: AnimalView[] = [];
+  private humansData: HumanView[] = [];
+  private selectedId: number | null = null;
+  private followedId: number | null = null;
+  private onTile: ((x: number, y: number) => void) | null = null;
+  private onHuman: ((id: number) => void) | null = null;
+  private downAt: { x: number; y: number } | null = null;
   private drag: { x: number; y: number; wx: number; wy: number } | null = null;
   private rainPhase = 0;
   private destroyed = false;
@@ -41,11 +50,23 @@ export class Stage {
     }
     host.appendChild(this.app.canvas);
     this.app.stage.addChild(this.world);
-    this.world.addChild(this.terrain, this.animals, this.landmarks, this.weatherFx, this.nightOverlay, this.droughtOverlay);
+    this.world.addChild(this.terrain, this.animals, this.landmarks, this.humans, this.selection, this.weatherFx, this.nightOverlay, this.droughtOverlay);
     this.app.ticker.add(() => this.animate());
     const canvas = this.app.canvas;
     canvas.addEventListener('pointerdown', (e) => {
       this.drag = { x: e.clientX, y: e.clientY, wx: this.world.x, wy: this.world.y };
+      this.downAt = { x: e.clientX, y: e.clientY };
+    });
+    canvas.addEventListener('click', (e) => {
+      if (!this.downAt) return;
+      const moved = Math.hypot(e.clientX - this.downAt.x, e.clientY - this.downAt.y);
+      this.downAt = null;
+      if (moved > 6 || !this.map) return;
+      const tile = this.tileAt(e.clientX, e.clientY);
+      if (!tile) return;
+      const picked = this.humansData.find((h) => h.x === tile[0] && h.y === tile[1]);
+      if (picked) this.onHuman?.(picked.id);
+      else this.onTile?.(tile[0], tile[1]);
     });
     window.addEventListener('pointermove', (e) => {
       if (!this.drag) return;
@@ -81,6 +102,50 @@ export class Stage {
       this.droughtOverlay.rect(-5000, -5000, 10000, 10000).fill({ color: 0x8a6a2a, alpha: 0.10 });
     }
     void this.weatherFx;
+  }
+
+  setHumans(list: HumanView[]): void {
+    this.humansData = list;
+    this.drawHumans();
+    if (this.followedId !== null) {
+      const f = list.find((h) => h.id === this.followedId);
+      if (f) this.centreOn(f.x, f.y);
+    }
+  }
+
+  select(id: number | null): void {
+    this.selectedId = id;
+    this.drawHumans();
+  }
+
+  follow(id: number | null): void {
+    this.followedId = id;
+  }
+
+  onTileClick(cb: (x: number, y: number) => void): void {
+    this.onTile = cb;
+  }
+
+  onHumanClick(cb: (id: number) => void): void {
+    this.onHuman = cb;
+  }
+
+  /** Screen point → tile coordinates (inverse of the isometric projection). */
+  tileAt(clientX: number, clientY: number): [number, number] | null {
+    if (!this.map) return null;
+    const rect = this.app.canvas.getBoundingClientRect();
+    const wx = (clientX - rect.left - this.world.x) / this.world.scale.x;
+    const wy = (clientY - rect.top - this.world.y) / this.world.scale.y;
+    const x = Math.floor(wx / TILE_W + wy / TILE_H);
+    const y = Math.floor(wy / TILE_H - wx / TILE_W);
+    if (x < 0 || y < 0 || x >= this.map.size || y >= this.map.size) return null;
+    return [x, y];
+  }
+
+  centreOn(tx: number, ty: number): void {
+    const [cx, cy] = iso(tx, ty);
+    this.world.x = this.app.renderer.width / 2 - cx * this.world.scale.x;
+    this.world.y = this.app.renderer.height / 2 - cy * this.world.scale.y;
   }
 
   setAnimals(list: AnimalView[]): void {
@@ -131,6 +196,35 @@ export class Stage {
     }
     const [mx, my] = iso(this.map.meadow[0], this.map.meadow[1]);
     this.landmarks.circle(mx, my, 5).fill({ color: 0xc4553a, alpha: 0.9 });
+  }
+
+  private drawHumans(): void {
+    this.humans.clear();
+    this.selection.clear();
+    for (const h of this.humansData) {
+      if (!h.alive) continue;
+      const [x, y] = iso(h.x, h.y);
+      const s = figureScale(h);
+      const skin = skinColor(h);
+      const hair = hairColor(h);
+      const cloth = clothingColor(h);
+      // body
+      this.humans.ellipse(x, y - 6 * s, 4 * s, 6.5 * s).fill({ color: cloth });
+      // head + hair
+      this.humans.circle(x, y - 14 * s, 3.2 * s).fill({ color: skin });
+      this.humans.ellipse(x, y - 16.4 * s, 3.2 * s, 1.8 * s).fill({ color: hair });
+      // legs
+      this.humans.rect(x - 2.4 * s, y - 1, 1.6 * s, 4 * s).fill({ color: 0x3b332c });
+      this.humans.rect(x + 0.8 * s, y - 1, 1.6 * s, 4 * s).fill({ color: 0x3b332c });
+      if (h.id === this.selectedId) {
+        this.selection.ellipse(x, y + 2, 11, 6).stroke({ color: 0xffe9a8, width: 2 });
+        this.selection.circle(x, y - 26, 2).fill({ color: 0xffe9a8 });
+      }
+      if (h.id === this.followedId) {
+        this.selection.ellipse(x, y + 2, 15, 8).stroke({ color: 0x8fd7ff, width: 1.5 });
+      }
+      void actionGlyph;
+    }
   }
 
   private drawAnimals(): void {

@@ -27,7 +27,8 @@ export function humanView(_state: WorldState, h: Human, tick: number): HumanView
 
 export function humanDetail(state: WorldState, h: Human): HumanDetail {
   const base = humanView(state, h, state.tick);
-  const thoughts: Array<{ tick: number; text: string }> = [];
+  // The inspector's "recent thoughts" carry the action history until minds land (P3).
+  const thoughts: Array<{ tick: number; text: string }> = h.recentActions.slice(-12).map((a) => ({ tick: a.tick, text: a.kind }));
   const need = urgentNeed(h.needs);
   if (need) thoughts.push({ tick: state.tick, text: `I am ${need === 'hydration' ? 'thirsty' : need === 'satiety' ? 'hungry' : need === 'warmth' ? 'cold' : need === 'energy' ? 'tired' : need}.` });
   if (h.action) thoughts.push({ tick: h.action.startedTick, text: `${h.action.kind} in progress.` });

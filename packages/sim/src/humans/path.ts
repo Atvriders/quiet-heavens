@@ -119,3 +119,23 @@ const BIOME_MOVE_COST: Record<string, number | null> = {
 export function biomeNameOf(index: number): import('@qh/contracts').Biome {
   return (BIOME_NAMES[index] ?? 'ocean') as import('@qh/contracts').Biome;
 }
+
+const finders = new Map<string, PathFinder>();
+
+/** One finder per world layout, so path results stay warm between callers. */
+export function pathFinderFor(state: { map?: { size: number; seed: number; biome: number[] } | null; structures: Array<{ kind: string; x: number; y: number; builtTick: number | null }>; weatherCursor: { riverLevel: number } | null }): PathFinder {
+  const map = state.map!;
+  const key = `${map.size}:${map.seed}`;
+  let f = finders.get(key);
+  if (!f) {
+    f = new PathFinder(
+      map.size,
+      Uint8Array.from(map.biome),
+      () => state.weatherCursor?.riverLevel ?? 0.3,
+      new Set(state.structures.filter((s) => s.kind === 'raft' && s.builtTick !== null).map((s) => `${s.x},${s.y}`)),
+      new Set(state.structures.filter((s) => ['hut', 'shrine', 'tomb'].includes(s.kind) && s.builtTick !== null).map((s) => `${s.x},${s.y}`)),
+    );
+    finders.set(key, f);
+  }
+  return f;
+}

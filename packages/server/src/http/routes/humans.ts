@@ -48,6 +48,23 @@ export async function registerHumanRoutes(app: FastifyInstance): Promise<void> {
     }
   });
 
+  // Test-only: kill a person so the e2e suite can check auto-pause. Never in production.
+  if (process.env.NODE_ENV === 'test') {
+    app.post<{ Params: { id: string; hid: string } }>(
+      '/api/test/worlds/:id/kill/:hid',
+      { preHandler: requireSession(deps) },
+      async (req, reply) => {
+        const runner = registry.get(req.params.id);
+        if (!runner) return notFound(reply);
+        const human = runner.sim.state.humans.find((h) => h.id === Number(req.params.hid));
+        if (!human) return notFound(reply);
+        human.needs.health = 0;
+        human.needs.hydration = 0;
+        return reply.status(204).send();
+      },
+    );
+  }
+
   app.get<{ Params: { id: string; hid: string } }>(
     '/api/worlds/:id/humans/:hid',
     { preHandler: requireSession(deps) },

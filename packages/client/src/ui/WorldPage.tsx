@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import type { AnimalView, SpeedIndex, StaticMap, StatsView, WeatherNow, WorldSummary } from '@qh/contracts';
+import type { AnimalView, HumanView, SimEvent, SpeedIndex, StaticMap, StatsView, WeatherNow, WorldSummary } from '@qh/contracts';
 import { api } from '../api/http.js';
 import { Stage } from '../render/Stage.js';
 import { WorldSocket, type WorldSocketMessage } from '../ws/client.js';
 import { FirmamentBar } from './FirmamentBar.js';
 import { TimeBar } from './TimeBar.js';
 import { ForecastPanel } from './ForecastPanel.js';
+import { Inspector } from './Inspector.js';
+import { CreateHumanDialog } from './CreateHumanDialog.js';
+import { Notifications } from './Notifications.js';
 
 export function WorldPage({ worldId }: { worldId: string }) {
   const host = useRef<HTMLDivElement | null>(null);
@@ -16,6 +19,17 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [weather, setWeather] = useState<WeatherNow | null>(null);
   const [speed, setSpeed] = useState<SpeedIndex>(0);
   const [showForecast, setShowForecast] = useState(false);
+  const [humans, setHumans] = useState<HumanView[]>([]);
+  const [selected, setSelected] = useState<number | null>(() => {
+    const raw = new URLSearchParams(window.location.search).get('human');
+    const id = raw ? Number(raw) : NaN;
+    return Number.isFinite(id) ? id : null;
+  });
+  const [following, setFollowing] = useState<number | null>(null);
+  const [createAt, setCreateAt] = useState<[number, number] | null>(null);
+  const [events, setEvents] = useState<SimEvent[]>([]);
+  const [paused, setPaused] = useState<string | null>(null);
+  const autoPause = { birth: true, death: true, discovery: false };
 
   useEffect(() => {
     let cancelled = false;
@@ -27,7 +41,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
       socket.current = ws;
       ws.subscribe((msg: WorldSocketMessage) => {
         if (msg.t === 'hello') {
-          const hello = msg as unknown as { world: WorldSummary; map: StaticMap; stats: StatsView; dyn: { animals: AnimalView[]; weather: WeatherNow } };
+          const hello = msg as unknown as { world: WorldSummary; map: StaticMap; stats: StatsView; dyn: { animals: AnimalView[]; weather: WeatherNow; humans?: HumanView[] } };
           setWorld(hello.world);
           setStats(hello.stats);
           setWeather(hello.dyn.weather);
@@ -35,9 +49,15 @@ export function WorldPage({ worldId }: { worldId: string }) {
           s.setMap(hello.map);
           s.setWeather(hello.dyn.weather);
           s.setAnimals(hello.dyn.animals);
+          s.setHumans(hello.dyn.humans ?? []);
+          setHumans(hello.dyn.humans ?? []);
         } else if (msg.t === 'delta') {
-          const delta = msg as unknown as { animals?: AnimalView[]; weather?: WeatherNow };
+          const delta = msg as unknown as { animals?: AnimalView[]; weather?: WeatherNow; humans?: HumanView[] };
           if (delta.animals) s.setAnimals(delta.animals);
+          if (delta.humans) {
+            s.setHumans(delta.humans);
+            setHumans(delta.humans);
+          }
           if (delta.weather) {
             s.setWeather(delta.weather);
             setWeather(delta.weather);
@@ -46,10 +66,14 @@ export function WorldPage({ worldId }: { worldId: string }) {
           setStats((msg as unknown as { stats: StatsView }).stats);
         } else if (msg.t === 'speed') {
           setSpeed((msg as unknown as { speed: SpeedIndex }).speed);
+        } else if (msg.t === 'event') {
+          setEvents((prev) => [...prev.slice(-200), (msg as unknown as { event: SimEvent }).event]);
         }
       });
       ws.connect();
     });
+    s.onHumanClick((id) => setSelected(id));
+    s.onTileClick((x, y) => setCreateAt([x, y]));
     void api
       .get<WorldSummary>(`/worlds/${worldId}`)
       .then((w: WorldSummary) => !cancelled && setWorld(w))
@@ -61,6 +85,14 @@ export function WorldPage({ worldId }: { worldId: string }) {
       stage.current = null;
     };
   }, [worldId]);
+
+  useEffect(() => {
+    stage.current?.select(selected);
+  }, [selected]);
+
+  useEffect(() => {
+    stage.current?.follow(following);
+  }, [following]);
 
   async function setWorldSpeed(next: SpeedIndex) {
     setSpeed(next);
@@ -85,6 +117,42 @@ export function WorldPage({ worldId }: { worldId: string }) {
     <section className="qh-world" aria-label="World">
       <FirmamentBar world={world} stats={stats} weather={weather} />
       <div className="qh-map" ref={host} data-testid="world-canvas" />
+      <Notifications
+        events={events}
+        autoPause={autoPause}
+        onPaused={(reason) => {
+          setPaused(reason);
+          void setWorldSpeed(0);
+        }}
+      />
+      {paused ? (
+        <div className="qh-autopause" role="status" data-testid="autopause">
+          Paused: {paused}. <button onClick={() => setPaused(null)}>Dismiss</button>
+        </div>
+      ) : null}
+      {selected !== null ? (
+        <Inspector
+          worldId={worldId}
+          humanId={selected}
+          onClose={() => setSelected(null)}
+          onFollow={(id) => setFollowing(id)}
+          following={following === selected}
+        />
+      ) : null}
+      {createAt ? (
+        <CreateHumanDialog
+          worldId={worldId}
+          tile={createAt}
+          onClose={() => setCreateAt(null)}
+          onCreated={(id) => {
+            setCreateAt(null);
+            setSelected(id);
+          }}
+        />
+      ) : null}
+      <p className="qh-hint" data-testid="human-count">
+        {humans.filter((h) => h.alive).length} people · click one to watch, click empty ground to shape a new person
+      </p>
       <TimeBar
         speed={speed}
         onSpeed={(s) => void setWorldSpeed(s)}

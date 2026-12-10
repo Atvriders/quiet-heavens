@@ -9,6 +9,7 @@ import { createApp } from './http/app.js';
 import { registerSetupRoutes } from './http/routes/setup.js';
 import { registerAuthRoutes } from './http/routes/auth.js';
 import { registerWorldRoutes } from './http/routes/worlds.js';
+import { registerHumanRoutes } from './http/routes/humans.js';
 import { WorldRegistry } from './world/registry.js';
 import { registerWsHub } from './ws/hub.js';
 import { registerStatusRoutes } from './http/routes/status.js';
@@ -46,6 +47,7 @@ export async function makeTestApp(opts: { now?: () => number; worlds?: WorldRegi
   await registerSettingsRoutes(app);
 await registerStatusRoutes(app);
 await registerWorldRoutes(app);
+await registerHumanRoutes(app);
 await registerWsHub(app);
   await app.ready();
   return {

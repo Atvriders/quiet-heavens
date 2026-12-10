@@ -223,14 +223,39 @@ export function careTick(state: WorldState, h: Human): void {
   if (!h.alive) return;
   const age = ageOf(h, state.tick);
   if (age >= 6) return;
-  const carer = state.humans.find((o) => o.id === h.carerId && o.alive) ?? state.humans.find((o) => o.alive && o.sex === 'F' && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 6);
-  if (carer) {
-    h.carerId = carer.id;
-    if (Math.max(Math.abs(h.x - carer.x), Math.abs(h.y - carer.y)) > 1) {
+  // Any living adult of the household (or the nearest adult) cares for a small child.
+  const household = state.households.find((hh) => hh.id === h.householdId);
+  const inHouse = (o: Human) => o.alive && o.id !== h.id && (household?.memberIds.includes(o.id) ?? false);
+  const isCarer = (o: Human) => inHouse(o) && stageFor(ageOf(o, state.tick)) !== 'infant' && stageFor(ageOf(o, state.tick)) !== 'child';
+  const carer =
+    state.humans.find((o) => o.id === h.carerId && isCarer(o)) ??
+    state.humans.find((o) => isCarer(o)) ??
+    state.humans.find((o) => o.alive && o.id !== h.id && stageFor(ageOf(o, state.tick)) === 'adult' && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 12);
+  if (!carer) return;
+  h.carerId = carer.id;
+  const dist = Math.max(Math.abs(h.x - carer.x), Math.abs(h.y - carer.y));
+  if (age < 3) {
+    // Infants cannot walk: they are carried.
+    if (dist > 1) {
       h.x = carer.x;
       h.y = carer.y;
     }
+    return;
   }
+  // Children walk themselves: only nudge them home when they are idle and far.
+  if (dist > 8 && h.action === null && state.tick % 36 === 0 && !isWaterTileFor(state, h.x, h.y)) {
+    h.x = carer.x;
+    h.y = carer.y;
+    h.path = null;
+    h.pathIndex = 0;
+  }
+}
+
+function isWaterTileFor(state: WorldState, x: number, y: number): boolean {
+  const size = state.map!.size;
+  if (x < 0 || y < 0 || x >= size || y >= size) return true;
+  const b = state.map!.biome[y * size + x]!;
+  return b === 0 || b === 1 || b === 11 || b === 13;
 }
 
 export { getRegard, respectOf, r3, TICKS_PER_YEAR };

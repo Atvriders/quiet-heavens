@@ -3,8 +3,7 @@ import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import type { Human } from './model.js';
 import { clamp01, clamp100, fullNeeds, freshBelief, freshSkills, freshTraits, NAME_RE, round3, stageFor, ageOf, type TargetRef } from './model.js';
-import { canStart, startAction, targetTile, waterAccessTiles, nearestPassable } from './actions.js';
-import { finderFor } from './tick.js';
+import { canReachTarget, canStart, startAction, targetTile, waterAccessTiles } from './actions.js';
 import { Rng } from '@qh/contracts';
 import { addItem } from './items.js';
 import { bestFood } from './items.js';
@@ -155,13 +154,7 @@ function conversationReady(state: WorldState, h: Human): boolean {
 
 /** Targets must be walkable, or the person would retry the same failure every tick. */
 export function reachable(state: WorldState, h: Human, target: TargetRef | null): boolean {
-  if (!target) return true;
-  const tile = targetTile(state, target, h);
-  if (!tile) return false;
-  const dest = nearestPassable(state, tile, 0);
-  if (!dest) return false;
-  if (Math.max(Math.abs(dest[0] - h.x), Math.abs(dest[1] - h.y)) <= 1) return true;
-  return finderFor(state).find([h.x, h.y], dest) !== null;
+  return canReachTarget(state, h, 'MOVE', target);
 }
 
 function companionNear(state: WorldState, h: Human, radius = 3): boolean {
@@ -220,7 +213,10 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   }
   if (n.satiety < 35 || foodStock < 3) {
     if (bestFood(h) && n.satiety < 35 && startAction(state, h, 'EAT', null)) return true;
-    const nf = nearestNode(state, ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs'], h.homeX, h.homeY, 20) ?? nearestNode(state, ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs'], h.x, h.y, 30);
+    const nf =
+      nearestNode(state, ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs'], h.homeX, h.homeY, 20) ??
+      nearestNode(state, ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs'], h.x, h.y, 30) ??
+      nearestNode(state, ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs'], h.x, h.y, 80);
     if (nf && startAction(state, h, 'FORAGE', { kind: 'node', id: nf.id })) return true;
   }
   if (n.warmth < 40) {
@@ -229,16 +225,8 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     const sh = nearestShelter(state, h);
     if (sh && reachable(state, h, sh) && startAction(state, h, 'WARM', sh)) return true;
   }
-  // Care: a child under 3 within 2 tiles who is hungry or thirsty comes first.
-  if (stage !== 'infant') {
-    const ward = state.humans.find(
-      (o) => o.alive && o.id !== h.id && ageOf(o, state.tick) < 3 && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 2 && (o.needs.hydration < 70 || o.needs.satiety < 70),
-    );
-    if (ward && startAction(state, h, 'CARE', { kind: 'human', id: ward.id })) return true;
-  }
   // Bootstrap a shelter when the cold is a daily problem (SHELTER known).
   if (n.warmth < 75 && h.knowledge.includes('SHELTER') && !state.structures.some((st) => ['lean_to', 'hut'].includes(st.kind))) {
-    if (process.env.QH_DEBUG_DECIDE) console.log('boot', state.tick, JSON.stringify(h.inventory.map((i) => [i.item, i.qty])));
     if (countItem(h, 'wood') < 4 && startAction(state, h, 'GATHER_WOOD', null)) return true;
     if (countItem(h, 'reeds') < 2 && startAction(state, h, 'GATHER_REEDS', null)) return true;
     if (startAction(state, h, 'BUILD', null)) return true;
@@ -250,8 +238,8 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     const sh = nearestShelter(state, h);
     if (sh && startAction(state, h, 'WARM', sh)) return true;
   }
-  // Come home before dark rather than sleeping in the open.
-  if (minuteOfDay(state.tick) >= 16 * 60 && Math.max(Math.abs(h.homeX - h.x), Math.abs(h.homeY - h.y)) > 5) {
+  // Come home before dark, or as soon as it turns cold, rather than sleeping out.
+  if ((minuteOfDay(state.tick) >= 16 * 60 || n.warmth < 55) && Math.max(Math.abs(h.homeX - h.x), Math.abs(h.homeY - h.y)) > 5) {
     if (startAction(state, h, 'MOVE', { kind: 'tile', x: h.homeX, y: h.homeY })) return true;
   }
   if (night && n.energy < 60) {
@@ -311,11 +299,13 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   push('WANDER', null, 4);
   // work actions
   const workBonus = h.traits.diligence * 25;
-  const timber = nearestNode(state, ['timber'], h.homeX, h.homeY, 25);
+  // In the cold, keep work close to home; in good weather the whole valley is open.
+  const workRadius = n.warmth < 60 ? 10 : 30;
+  const timber = nearestNode(state, ['timber'], h.homeX, h.homeY, workRadius);
   if (timber) push('GATHER_WOOD', { kind: 'node', id: timber.id }, workBonus + 5 + (countItem(h, 'wood') < 2 ? 15 : 0));
-  const stone = nearestNode(state, ['stone', 'flint'], h.homeX, h.homeY, 25);
+  const stone = nearestNode(state, ['stone', 'flint'], h.homeX, h.homeY, workRadius);
   if (stone) push('GATHER_STONE', { kind: 'node', id: stone.id }, workBonus + 8);
-  const reeds = nearestNode(state, ['reeds'], h.homeX, h.homeY, 25);
+  const reeds = nearestNode(state, ['reeds'], h.homeX, h.homeY, workRadius);
   if (reeds) push('GATHER_REEDS', { kind: 'node', id: reeds.id }, workBonus + 2);
   const clays = nearestNode(state, ['clay'], h.x, h.y, 30);
   if (clays) push('GATHER_CLAY', { kind: 'node', id: clays.id }, workBonus + 1);
@@ -330,7 +320,6 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     if (c.score <= -90) continue;
     if (startAction(state, h, c.kind, c.target)) return true;
   }
-  if (process.env.QH_DEBUG_DECIDE) console.log('no candidate', h.id, state.tick, candidates.map((c) => `${c.kind}:${Math.round(c.score)}`).join(','));
   return startAction(state, h, 'WANDER', null);
 }
 
@@ -394,6 +383,22 @@ function tryEmergency(state: WorldState, h: Human, kind: 'drink' | 'eat' | 'warm
   }
   if (kind === 'sleep') return startAction(state, h, 'SLEEP', null);
   return startAction(state, h, 'FLEE', null);
+}
+
+/**
+ * The neediest small child of this person, if any needs tending.
+ * Checked before habits: a habit must never starve a baby.
+ */
+export function careTargetFor(state: WorldState, h: Human): Human | null {
+  const stage = stageFor(ageOf(h, state.tick));
+  if (stage === 'infant' || stage === 'child') return null;
+  const household = state.households.find((hh) => hh.id === h.householdId);
+  void household;
+  return (
+    state.humans
+      .filter((o) => o.alive && o.id !== h.id && ageOf(o, state.tick) < 3 && (o.needs.hydration < 70 || o.needs.satiety < 70))
+      .sort((a, b) => a.needs.hydration + a.needs.satiety - (b.needs.hydration + b.needs.satiety))[0] ?? null
+  );
 }
 
 export interface CreateHumanOptions {
