@@ -1,0 +1,1747 @@
+# Quiet Heavens: Locked Contract (v1)
+
+> This file is **authoritative** over the design and the plans.
+> - **Formulas and code beat prose.** When a sentence and a formula or code block disagree, the formula or code wins. Record the mismatch in `PROGRESS.md`.
+> - **Code blocks marked `verbatim`** are copied exactly into the named file.
+> - **Other type blocks** may be **extended additively**: new optional fields, new union members marked `// ext:`. Record each extension in PROGRESS.md. Never rename or re-mean existing names.
+> - **Changes.** If a locked item is wrong or impossible, follow START_HERE §1 rule 4: record it in `CONTRACT_CHANGE_REQUESTS.md`, apply the smallest deviation that keeps every other locked rule and test intact, list it under "Contract deviations" in PROGRESS.md, and continue. Claude reviews deviations afterwards; nobody's approval is awaited.
+
+---
+
+## C-STACK: repository, packages, toolchain
+
+```
+quiet-heavens/
+  package.json            # private, "type":"module", npm workspaces ["packages/*"], engines.node ">=24 <25"
+  package-lock.json
+  tsconfig.base.json      # strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes:false, target ES2023, module NodeNext
+  eslint.config.js        # flat config, typescript-eslint
+  .prettierrc             # { "singleQuote": true, "printWidth": 110 }
+  vitest.config.ts        # test.projects = ['packages/*'], resolve.alias @qh/* -> packages/*/src/index.ts, @qh/sim/testing -> packages/sim/src/testing.ts
+  playwright.config.ts
+  Dockerfile  docker-compose.yml  .dockerignore  .github/workflows/ci.yml  ci/
+  scripts/                # smoke.mjs, live-acceptance.mjs, sweep-secrets.mjs
+  e2e/                    # *.spec.ts
+  docs/design/            # copies of 01–04 + plans (no local paths, no secrets)
+  packages/
+    contracts/ (@qh/contracts)  zod only
+    sim/       (@qh/sim)        depends on @qh/contracts only; NO node:* imports, NO I/O
+    mind/      (@qh/mind)       @qh/contracts, @anthropic-ai/sdk, zod
+    server/    (@qh/server)     @qh/contracts, @qh/sim, @qh/mind, fastify, @fastify/static, @fastify/websocket, @fastify/cookie
+    client/    (@qh/client)     @qh/contracts, react, react-dom, pixi.js, zustand, @fontsource/cormorant-garamond, @fontsource/inter
+```
+
+| Tool | Version rule |
+|---|---|
+| Node | 24.x everywhere (local default, CI `setup-node` 24, Docker `node:24-bookworm-slim`) |
+| TypeScript | ^5.8 |
+| zod | ^4 (use `z.toJSONSchema`) |
+| vitest | ^3 |
+| @playwright/test | ^1 (Chromium only) |
+| fastify | ^5, plugins matching major |
+| react / react-dom | ^19 · vite ^7 · @vitejs/plugin-react latest compatible |
+| pixi.js | ^8 |
+| zustand | ^5 |
+| @anthropic-ai/sdk | latest at install time; pin exact version in package.json |
+| eslint ^9 + typescript-eslint ^8, prettier ^3 | |
+
+- **No native modules.** Persistence uses `node:sqlite` (`DatabaseSync`), run with `--disable-warning=ExperimentalWarning`. CI checks that production `node_modules` contain no `.node` binaries (O-CI).
+- **Root scripts** (exact names): `lint`, `typecheck` (= `npm run typecheck --workspaces --if-present`), `test` (= `vitest run`), `build` (contracts → sim → mind → server → client, in that order), `e2e` (= `playwright test`), `dev` (server on 3060 + vite on 5180), `sweep` (= `node scripts/sweep-secrets.mjs`).
+- **Package exports.** Each package's `package.json` has `"exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } }`, and its `src/index.ts` re-exports its public API.
+- **Test hooks.** `@qh/sim` additionally exports `"./testing"` (→ `dist/testing.js`): `forceWeatherRegime(sim, regime, days)`, `stateHash(sim)`, `setChanceMultiplier(sim, key, x)` and `forceTension(sim, peopleId, value, days)`. Production code never imports it, which a lint rule enforces outside `*.test.ts` and the `NODE_ENV=test`-only server routes.
+
+## C-RULES: global conventions (determinism and units)
+
+1. **No hidden randomness or wall clock in the sim.** `packages/sim/src/**` never uses `Math.random`, `Date`, `performance`, `crypto`, timers or `node:*`. All randomness goes through `Rng` streams (C-RNG), and all time through ticks. ESLint `no-restricted-globals` / `no-restricted-properties` / `no-restricted-imports` enforce this for that path.
+2. **Deterministic iteration.** Iterate entity collections in ascending id. Never iterate a `Map` or `Set` whose insertion order depends on non-deterministic input.
+3. **Coordinates.** Tiles are integer `x` (east +) and `y` (south +), so north is −y. Positions are floats in tile units, with the tile centre at `x+0.5`. Neighbours are 8-directional, and a diagonal step costs ×√2.
+4. **Isometric projection** (client only): `sx = (x − y) * 32`, `sy = (x + y) * 16`. Tiles are 64×32 px.
+5. **Units.** Temperature in °C, precipitation in mm/day, money in USD, time in ticks. Needs and traits are numbers stored at full precision. Percentages exist only in views, as integers 0–100 (`Math.round`).
+6. **IDs.**
+   - `WorldId` matches `^w_[a-z2-7]{12}$` and is created by the server (crypto) outside the sim.
+   - Every other id is a positive integer from a per-world counter of its own kind: humans, animals, nodes, structures, artifacts, peoples, settlements, deities, stories, rules, prayers, threads, messages, facts.
+   - The mind request id is `${worldId}:${seq}`.
+7. **Text limits.** Utterance ≤ 160 chars; memory text ≤ 280; prayer ≤ 200; Creator message ≤ 1,000; whisper ≤ 30 words.
+8. **Secrets** are never logged, never serialized into snapshots, exports, events or `mind_log`, and never sent to the client.
+
+## C-TIME (verbatim → `packages/contracts/src/time.ts`)
+
+```ts
+export const TICK_MINUTES = 10;
+export const TICKS_PER_HOUR = 6;
+export const TICKS_PER_DAY = 144;
+export const DAYS_PER_SEASON = 30;
+export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
+export type Season = (typeof SEASONS)[number];
+export const DAYS_PER_YEAR = 120;
+export const TICKS_PER_YEAR = 17_280;
+/** tick 0 = Year 1, Spring, Day 1, 06:00 */
+export const START_MINUTE_OF_DAY = 360;
+/** ticks per real second for speed index 0..5 = pause, 1x, 5x, 20x, 100x, max(cap) */
+export const SPEED_TICKS_PER_SECOND = [0, 2.4, 12, 48, 240, 2400] as const;
+export type SpeedIndex = 0 | 1 | 2 | 3 | 4 | 5;
+export const SUNRISE_MINUTE: Record<Season, number> = { spring: 360, summer: 300, autumn: 390, winter: 450 };
+export const SUNSET_MINUTE: Record<Season, number> = { spring: 1140, summer: 1260, autumn: 1110, winter: 1020 };
+
+export interface Calendar {
+  tick: number;
+  dayIndex: number;
+  year: number;
+  season: Season;
+  dayOfYear: number; // 0..119
+  dayOfSeason: number; // 1..30
+  minuteOfDay: number; // 0..1439
+  hour: number;
+  minute: number;
+  isNight: boolean;
+}
+
+export function calendarAt(tick: number): Calendar {
+  const total = START_MINUTE_OF_DAY + tick * TICK_MINUTES;
+  const dayIndex = Math.floor(total / 1440);
+  const minuteOfDay = total - dayIndex * 1440;
+  const dayOfYear = dayIndex % DAYS_PER_YEAR;
+  const season = SEASONS[Math.floor(dayOfYear / DAYS_PER_SEASON)]!;
+  return {
+    tick,
+    dayIndex,
+    year: Math.floor(dayIndex / DAYS_PER_YEAR) + 1,
+    season,
+    dayOfYear,
+    dayOfSeason: (dayOfYear % DAYS_PER_SEASON) + 1,
+    minuteOfDay,
+    hour: Math.floor(minuteOfDay / 60),
+    minute: minuteOfDay % 60,
+    isNight: minuteOfDay < SUNRISE_MINUTE[season] || minuteOfDay >= SUNSET_MINUTE[season],
+  };
+}
+
+/** first tick at or after the given day/minute */
+export function tickAt(dayIndex: number, minuteOfDay: number): number {
+  return Math.ceil((dayIndex * 1440 + minuteOfDay - START_MINUTE_OF_DAY) / TICK_MINUTES);
+}
+
+export function ageYears(birthTick: number, tick: number): number {
+  return (tick - birthTick) / TICKS_PER_YEAR;
+}
+
+/** true when [prevTick, tick] crosses a midnight */
+export function crossesMidnight(prevTick: number, tick: number): boolean {
+  return calendarAt(prevTick).dayIndex !== calendarAt(tick).dayIndex;
+}
+```
+
+**Daily processing.** Faith, stats, regrowth, needs bookkeeping and conception all run **at the first tick of each new `dayIndex` (00:00)**, in this order: weather day roll → ecology regrowth → life (aging, conception, mortality) → metrics (faith, awareness) → stats row → snapshot (if due).
+
+## C-RNG (verbatim → `packages/contracts/src/rng.ts`)
+
+```ts
+export type RngState = [number, number, number, number];
+
+export function cyrb128(str: string): RngState {
+  let h1 = 1779033703, h2 = 3144134277, h3 = 1013904242, h4 = 2773480762;
+  for (let i = 0; i < str.length; i++) {
+    const k = str.charCodeAt(i);
+    h1 = h2 ^ Math.imul(h1 ^ k, 597399067);
+    h2 = h3 ^ Math.imul(h2 ^ k, 2869860233);
+    h3 = h4 ^ Math.imul(h3 ^ k, 951274213);
+    h4 = h1 ^ Math.imul(h4 ^ k, 2716044179);
+  }
+  h1 = Math.imul(h3 ^ (h1 >>> 18), 597399067);
+  h2 = Math.imul(h4 ^ (h2 >>> 22), 2869860233);
+  h3 = Math.imul(h1 ^ (h3 >>> 17), 951274213);
+  h4 = Math.imul(h2 ^ (h4 >>> 19), 2716044179);
+  h1 ^= h2 ^ h3 ^ h4;
+  h2 ^= h1;
+  h3 ^= h1;
+  h4 ^= h1;
+  return [h1 >>> 0, h2 >>> 0, h3 >>> 0, h4 >>> 0];
+}
+
+/** sfc32. State is plain data so it serializes into snapshots. */
+export class Rng {
+  constructor(public s: RngState) {}
+  static fromSeed(seed: number, stream: string): Rng {
+    return new Rng(cyrb128(`${seed >>> 0}|${stream}`));
+  }
+  next(): number {
+    let [a, b, c, d] = this.s;
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0;
+    a = b ^ (b >>> 9);
+    b = (c + (c << 3)) | 0;
+    c = (c << 21) | (c >>> 11);
+    c = (c + t) | 0;
+    this.s = [a >>> 0, b >>> 0, c >>> 0, d >>> 0];
+    return (t >>> 0) / 4294967296;
+  }
+  int(min: number, maxInclusive: number): number {
+    return min + Math.floor(this.next() * (maxInclusive - min + 1));
+  }
+  chance(p: number): boolean {
+    return this.next() < p;
+  }
+  pick<T>(arr: readonly T[]): T {
+    if (arr.length === 0) throw new Error('Rng.pick on empty array');
+    return arr[Math.floor(this.next() * arr.length)]!;
+  }
+  normal(mean = 0, sd = 1): number {
+    const u = 1 - this.next();
+    const v = this.next();
+    return mean + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  weighted<T>(items: readonly T[], weights: readonly number[]): T {
+    const total = weights.reduce((s, w) => s + w, 0);
+    let r = this.next() * total;
+    for (let i = 0; i < items.length; i++) {
+      r -= weights[i]!;
+      if (r < 0) return items[i]!;
+    }
+    return items[items.length - 1]!;
+  }
+  shuffle<T>(arr: T[]): T[] {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(this.next() * (i + 1));
+      [arr[i], arr[j]] = [arr[j]!, arr[i]!];
+    }
+    return arr;
+  }
+}
+
+export const RNG_STREAMS = [
+  'worldgen', 'weather', 'ecology', 'humans', 'utility', 'life', 'discovery', 'social',
+  'lexicon', 'religion', 'murmur', 'era', 'facts', 'eco-mind', 'misc',
+] as const;
+export type RngStream = (typeof RNG_STREAMS)[number];
+```
+
+- **Fixture (verified 2026-12-09 by compiling the blocks above with `tsc --strict --noUncheckedIndexedAccess` and running them):** `Rng.fromSeed(1, 'worldgen')` yields first `0.9294049604795873`, then `0.867577503900975`, then `0.3116426835767925`. The P0.2 test asserts these exact literals. The same run confirmed:
+  - `calendarAt(0)` = Year 1 spring day 1 06:00, not night;
+  - `calendarAt(108)` = dayIndex 1, 00:00, night;
+  - `tickAt(1, 0) === 108`;
+  - glyph vertex counts are eye 7, tree 7, hand 9, wave 8, crown 7, key 8, star 6, moon 6, arrow 7, knot 8, door 8, flame 8.
+- **Stream ownership.** Each subsystem uses only its own stream. Rolls for the mind layer's Eco templates use `'eco-mind'`.
+
+## C-WORLDGEN
+
+| Constant | Value |
+|---|---|
+| Sizes | S = 64, M = 96, L = 128 tiles square |
+| Land fraction | 0.45–0.65 of tiles |
+| Mountains + peaks | ≥ 4% of land; their centroid x > 0.6·size |
+| Desert + scrub | ≥ 6% of land; centroid y > 0.6·size |
+| Forest + dense forest | ≥ 15% of land; centroid y < 0.45·size |
+| River | source elevation ≥ 0.7; mouth is 4-adjacent to ocean; length ≥ 0.5·size tiles; passes within 0.2·size of the map centre |
+| Fords | 1–3; each has walkable land on both banks |
+| Wide stretch | ≥ 5 consecutive river tiles where the river is 2 tiles wide; holds the riverbed sigil |
+| Landmarks | 3–5, always including `violet_tree` within 8 tiles of the Meadow, pairwise ≥ 12 tiles apart |
+| Meadow | grass tile ≤ 6 tiles from the river, ≤ 0.25·size from the centre, ≥ 1 ford within 20 tiles; founders default here |
+| Peak | the highest-elevation tile (`peakTile`) |
+| Stars | 600 (positions in [0,1)², magnitude 1–6) plus sigil stars (magnitude 1) |
+
+```ts
+// packages/contracts/src/world.ts (types; extend additively)
+export const BIOMES = ['ocean', 'shallows', 'beach', 'grass', 'forest', 'dense_forest', 'scrub', 'desert',
+  'hills', 'mountain', 'peak', 'river', 'ford', 'lake', 'marsh'] as const;
+export type Biome = (typeof BIOMES)[number];
+/** movement cost multiplier; null = impassable on foot */
+export const BIOME_MOVE_COST: Record<Biome, number | null> = {
+  ocean: null, shallows: null, beach: 1.2, grass: 1, forest: 1.4, dense_forest: 1.8, scrub: 1.2,
+  desert: 1.5, hills: 1.6, mountain: 2.5, peak: 4, river: null, ford: 2, lake: null, marsh: 2.2,
+};
+export const FORD_FLOOD_LEVEL = 0.85; // fords impassable above this river level
+export type WorldSize = 'S' | 'M' | 'L';
+export const WORLD_SIZE_TILES: Record<WorldSize, number> = { S: 64, M: 96, L: 128 };
+
+export const LANDMARK_KINDS = ['violet_tree', 'white_stone', 'twin_springs', 'echo_cave', 'hot_spring',
+  'elder_oak', 'salt_flat', 'falls'] as const;
+export type LandmarkKind = (typeof LANDMARK_KINDS)[number];
+export interface LandmarkView { id: string; kind: LandmarkKind; displayName: string; x: number; y: number }
+// displayName defaults: 'the Violet Tree','the White Stone','Twin Springs','the Echo Cave','the Hot Spring',
+// 'the Elder Oak','the Salt Flat','the Falls'. violet_tree is a fruit tree (edible, violet leaves);
+// twin_springs and hot_spring are water sources that never dry; echo_cave counts as shelter; hot_spring warms (+10/h).
+
+export type AddressMode = 'anyone' | 'messenger';
+export interface Vows { noWonders: boolean; addressMode: AddressMode }
+export type KinshipRule = 'founders_exception' | 'strict';
+export type CreationWindow = 'until_first_birth' | 'year_1' | 'always';
+
+export interface WorldConfig {
+  name: string;
+  seed: number; // uint32
+  size: WorldSize;
+  vows: Vows;
+  murmur: { enabled: boolean; name: string; whispersPerDay: 1 | 2 | 3 | 4 | 5 };
+  memoryDecay: boolean;
+  kinship: KinshipRule;
+  creationWindow: CreationWindow;
+  sigil: SigilSpec;
+}
+export const DEFAULT_WORLD_CONFIG: Omit<WorldConfig, 'seed'> = {
+  name: 'Untitled world', size: 'M', vows: { noWonders: true, addressMode: 'anyone' },
+  murmur: { enabled: true, name: 'the Murmur', whispersPerDay: 3 }, memoryDecay: true,
+  kinship: 'founders_exception', creationWindow: 'until_first_birth', sigil: { kind: 'glyph', id: 'eye' },
+};
+
+export interface StarView { x: number; y: number; mag: number; sigil: boolean }
+export interface StaticMap {
+  size: number;
+  seed: number;
+  /** base64 of Uint8Array(size*size), row-major (y*size+x), value = index into BIOMES */
+  biomes: string;
+  /** base64 of Uint8Array(size*size), elevation 0..255 */
+  elevation: string;
+  landmarks: LandmarkView[];
+  fords: Array<[number, number]>;
+  meadow: [number, number];
+  peak: [number, number];
+  stars: StarView[];
+  /** float tile coords of the riverbed sigil stones */
+  riverbedSigil: Array<[number, number]>;
+}
+```
+
+## C-SIGIL (verbatim → `packages/contracts/src/sigil.ts`)
+
+The grid is 5×5, with points `[col,row]` from 0 to 4. A glyph is a list of strokes (polylines).
+- **Constellation stars** are the glyph's distinct vertices, mapped into a 0.12×0.12 sky window placed at the world seed's chosen sky position.
+- **Riverbed stones** are points every 0.5 grid units along the strokes, scaled into the wide stretch's bounding box.
+- **A custom sigil** has 6–12 cells: the stars are the cells, and the stones are the cells only.
+
+```ts
+export const SIGIL_IDS = ['eye', 'tree', 'hand', 'wave', 'crown', 'key', 'star', 'moon', 'arrow', 'knot', 'door', 'flame'] as const;
+export type SigilId = (typeof SIGIL_IDS)[number];
+export type SigilSpec = { kind: 'glyph'; id: SigilId } | { kind: 'custom'; cells: Array<[number, number]> };
+type P = [number, number];
+export const SIGILS: Record<SigilId, P[][]> = {
+  eye: [[[0, 2], [1, 1], [3, 1], [4, 2], [3, 3], [1, 3], [0, 2]], [[2, 2], [2, 2]]],
+  tree: [[[2, 4], [2, 0]], [[0, 2], [2, 0], [4, 2]], [[1, 3], [2, 2], [3, 3]]],
+  hand: [[[1, 4], [1, 1]], [[2, 4], [2, 0]], [[3, 4], [3, 1]], [[4, 4], [4, 2]], [[0, 3], [1, 4]]],
+  wave: [[[0, 2], [1, 1], [2, 2], [3, 3], [4, 2]], [[0, 4], [1, 3], [2, 4], [3, 3]]],
+  crown: [[[0, 4], [0, 1], [1, 3], [2, 0], [3, 3], [4, 1], [4, 4], [0, 4]]],
+  key: [[[0, 1], [1, 0], [2, 1], [1, 2], [0, 1]], [[2, 1], [4, 1]], [[3, 1], [3, 2]], [[4, 1], [4, 3]]],
+  star: [[[2, 0], [3, 4], [0, 1], [4, 1], [1, 4], [2, 0]], [[2, 2], [2, 2]]],
+  moon: [[[3, 0], [1, 1], [0, 2], [1, 3], [3, 4]], [[3, 0], [2, 2], [3, 4]]],
+  arrow: [[[0, 2], [4, 2]], [[2, 0], [4, 2], [2, 4]], [[0, 1], [1, 2], [0, 3]]],
+  knot: [[[0, 0], [4, 4]], [[4, 0], [0, 4]], [[0, 2], [2, 0], [4, 2], [2, 4], [0, 2]]],
+  door: [[[0, 4], [0, 0], [4, 0], [4, 4]], [[1, 4], [1, 1], [3, 1], [3, 4]]],
+  flame: [[[2, 4], [0, 2], [2, 0], [4, 2], [2, 4]], [[2, 3], [1, 2], [2, 1], [3, 2], [2, 3]]],
+};
+export function sigilVertices(spec: SigilSpec): P[] {
+  if (spec.kind === 'custom') return spec.cells.map(([c, r]) => [c, r] as P);
+  const seen = new Set<string>();
+  const out: P[] = [];
+  for (const stroke of SIGILS[spec.id]) for (const p of stroke) {
+    const k = `${p[0]},${p[1]}`;
+    if (!seen.has(k)) { seen.add(k); out.push([p[0], p[1]]); }
+  }
+  return out;
+}
+```
+
+## C-WEATHER
+
+```ts
+export type Sky = 'clear' | 'cloudy' | 'overcast' | 'fog' | 'rain' | 'storm' | 'snow';
+export type Wind = 'N' | 'E' | 'S' | 'W';
+export type Regime = 'normal' | 'wet' | 'dry' | 'drought';
+export interface WeatherDay {
+  dayIndex: number; regime: Regime; sky: Sky; precipMm: number; tMinC: number; tMaxC: number;
+  wind: Wind; windStrength: 0 | 1 | 2 | 3;
+  /** days until the next rain front starts (0 = today), null if none within 7 days */
+  frontInDays: number | null;
+  riverLevel: number; // 0..1, end of day
+  override?: 'miracle_rain' | 'miracle_calm';
+}
+export interface WeatherNow { day: WeatherDay; tempC: number; isNight: boolean; lightning: boolean }
+```
+
+**Table generation** uses the `weather` stream in yearly blocks, and is deterministic for (seed, year).
+1. **Baselines.** Sea-level tMean = {spring 13, summer 23, autumn 14, winter 4}; amplitude (tMax − tMin) = {9, 11, 8, 6}; daily noise N(0, 2.5). Tile temperature = sea-level − 12 × elevation01.
+2. **Regime chain** (daily). Base matrix, rows are from-states and columns are [normal, wet, dry, drought]:
+   - normal `[0.9908, 0.006, 0.003, 0.0002]`
+   - wet `[0.03, 0.97, 0, 0]`
+   - dry `[0.03, 0, 0.967, 0.003]`
+   - drought `[0, 0, 0.03, 0.97]`
+
+   Cycle: φ = sin(2π·dayIndex / (cycleYears·120)), where cycleYears = 7 + int(−2..2) is drawn once per world. When φ > 0.6, normal→dry and dry→drought ×3. When φ < −0.6, normal→wet ×3. Renormalize each row. A drought can't exit before 20 days and must exit (to `dry`) at 60.
+   - **Warm-up.** Generation starts at dayIndex −60 in regime `normal`, so day 0 inherits a realistic `rain30` and river level. Days < 0 are never shown.
+   - *Calibration* (Claude, 2026-12-09, these rules simulated literally over 150 seeds × 150 years; script in `review/weather_calibration.py`): mean 14.2 droughts per 150 years (5th–95th percentile 9–21), each lasting 20–60 days.
+3. **Fronts.**
+   - Daily rain probability = {spring .35, summer .20, autumn .40, winter .30} × regime factor {normal 1, wet 1.6, dry 0.4, drought 0.05}.
+   - Within a year block, scan days. A **front starts** on day d with probability pRain/2 when no front ended in the previous 2 days. A front lasts int(1..3) rain days.
+   - **Wind: one roll per front.** With probability 0.8, **all three** days before a front start are `W`; otherwise each of those three days is independently N or S. On all other days the wind is `E` with probability 0.7 in dry or drought, otherwise weighted E .3, W .3, N .2, S .2. *Calibration:* 80% of fronts have W on all three days before; W falls on 26% of other days.
+4. **Rain days.** precip = 4 + 16·u. In summer a rain day becomes a `storm` with probability 0.15 (precip 20 + 25·u). When tMax < 2 the sky is `snow`.
+5. **Dry days.** Sky = clear .55, cloudy .30, overcast .10, fog .05; fog only in spring or autumn.
+6. **River level.** L_d = 0.9·L_{d−1} + 0.1·(1 − e^(−rain30/75)), with L = 0.6 at dayIndex −60. `rain30` = precipitation summed over the last 30 days (warm-up days count).
+   - *Calibration:* L < 0.25 on 3.3% of normal-regime days, 22% of dry days and 50% of drought days. In a drought it is reached after a median of 19 days (90th percentile 33).
+   - Floods (L > 0.85) happen on 2.4% of days. In 95% of worlds L stays ≥ 0.25 through the first week.
+   - So the riverbed sigil is mostly a drought sight.
+7. **Lightning fire.** On storm days in summer with regime dry, normal or drought, probability 0.05 that one forest tile within 20 tiles of a random point burns (ecology).
+8. `frontInDays` is computed after generation. The Murmur sees `table[d .. d+7]`; the Creator sees all of it.
+
+**Tests (P1):**
+- seasonal mean temperatures within ±2 °C of the baselines over 50 years;
+- droughts in 150 years: 5–25 for seed 1, and a mean of 9–20 over seeds 1–20; every drought lasts 20–60 days;
+- ≥ 75% of fronts have `W` on all three previous days, **and** ≤ 40% of other days are `W`;
+- L < 0.25 on ≤ 6% of normal-regime days; floods on ≤ 5% of days; L ≥ 0.25 through days 0–6 in ≥ 17 of seeds 1–20;
+- a drought forced from day 0 brings L below 0.25 by day 35;
+- identical tables for the same seed.
+
+## C-ECOLOGY
+
+| Resource | Biomes (density per land tile) | max | regrow/day by season (sp, su, au, wi) | item |
+|---|---|---|---|---|
+| berry_bush | grass .04, scrub .03, forest edge .05 | 20 | .5, 1, 1, 0 | berries |
+| fruit_tree | forest .03, grass .01 | 30 | 0, .5, 2, 0 | fruit |
+| wild_grain | grass .05 | 25 | 0, 1.5, .5, 0 | grain (also seed) |
+| roots | grass .02, forest .02, scrub .02 | 10 | .3, .3, .3, .1 | roots |
+| reeds | river-adjacent .3, marsh .5 | 30 | 1, 1, .3, 0 | reeds |
+| clay | river bank .1 | ∞ | — | clay |
+| flint | hills .05, scrub .03, mountain .05 | 15 | .05 all | flint |
+| stone | hills .08, mountain .1, beach .02 | ∞ | — | stone (hidden flaws, C-REVELATION) |
+| timber | forest 1, dense_forest 1 (per tile) | 10 | .02 all | wood |
+| fish | each river segment of 8 tiles, lake, shallows | 40 | .5 × riverLevel all | fish |
+| eggs | forest .02 | 6 | 1, 0, 0, 0 | eggs |
+
+Regrowth multiplier by regime: wet 1.2, normal 1, dry 0.6, drought 0.2. Fire sets nodes on the tile to 0, and they resume regrowing after 30 days.
+
+- **Wildfire.** A burning tile burns for 6 game hours, then spreads to each adjacent forest, dense_forest or grass tile with p 0.3 per game hour in dry or drought (0.1 in normal, 0 in wet). It spreads only while today's sky isn't rain, storm or snow, and rain puts every fire out.
+- **Water-seeking.** Every herd drinks once a day. If no water (river, ford, lake, or a spring landmark) is within 15 tiles, the herd walks toward the nearest water. River tiles keep water at any level, so in droughts animals gather at the river.
+
+| Animal | Habitat | Group | Carrying capacity (M; scale by area for S/L) | Notes |
+|---|---|---|---|---|
+| deer | grass, forest | herds 5–12 | 60 | hunt yields 6 meat; flee if a human is within 4 tiles (8 if hunted in the last 7 days) |
+| goat | hills, mountain | herds 4–10 | 40 | hunt yields 4 meat; herdable after DOMESTICATION; milk 2/day/goat when penned |
+| wolf | forest, hills | packs 3–6 | 12 | each pack kills 1 prey per 3 days; attacks a human only if pack hungry (no kill for 4 days), the human is alone (no human within 4 tiles), it is night, there is no fire within 3 tiles; p 0.02 per tick within 2 tiles; injury 20–60 health |
+| fish | water nodes | — | node max | — |
+| birds | ambient render only | — | — | — |
+
+- **Animal AI** updates once per game hour (every 6 ticks).
+- **Births** happen each spring: +30% of herd size, capped at the carrying capacity. Wolf packs gain +1 per spring if prey ≥ 30.
+- **Starvation:** a herd with no grass tile within 10 tiles loses 10% per 10 days.
+
+## C-HUMAN (types → `packages/contracts/src/human.ts`; extend additively)
+
+```ts
+export const TRAITS = ['curiosity', 'diligence', 'sociability', 'empathy', 'anxiety', 'pride', 'courage'] as const;
+export type TraitName = (typeof TRAITS)[number];
+export type Traits = Record<TraitName, number>; // 0..1
+export const NEEDS = ['satiety', 'hydration', 'energy', 'warmth', 'health', 'social', 'safety'] as const;
+export type NeedName = (typeof NEEDS)[number];
+export type Needs = Record<NeedName, number>; // 0..100
+export type Sex = 'F' | 'M';
+export const LIFE_STAGES = ['infant', 'child', 'adolescent', 'adult', 'elder'] as const;
+export type LifeStage = (typeof LIFE_STAGES)[number];
+export const LIFE_STAGE_START_YEARS: Record<LifeStage, number> = { infant: 0, child: 3, adolescent: 12, adult: 16, elder: 55 };
+export interface Appearance { skin: number; hair: number; hairStyle: number; clothingHue: number } // 0..5,0..5,0..5,0..359
+export const DEATH_CAUSES = ['starvation', 'dehydration', 'exposure', 'injury', 'illness', 'old_age', 'violence', 'drowning'] as const;
+export type DeathCause = (typeof DEATH_CAUSES)[number];
+export const SKILLS = ['foraging', 'hunting', 'fishing', 'building', 'crafting', 'farming', 'carving', 'healing', 'speaking'] as const;
+export type Skill = (typeof SKILLS)[number];
+export const ROLES = ['messenger', 'chief', 'priest', 'prophet', 'elder', 'healer', 'carver', 'ferryman', 'farmer', 'hunter'] as const;
+export type Role = (typeof ROLES)[number]; // display at most 2, in this priority order
+export type Lod = 'FOCAL' | 'ACTIVE' | 'BACKGROUND';
+
+export interface HumanCreateInput {
+  name: string; // 1..24 chars, letters/space/'-
+  sex: Sex;
+  traits?: Partial<Traits>;
+  surprise?: boolean; // random traits from 'humans' stream
+  ageYears?: number;  // 16..40, default 18: birthTick = now − ageYears·TICKS_PER_YEAR (may be negative)
+  x: number;
+  y: number;
+}
+export interface HumanView {
+  id: number; name: string; sex: Sex; ageYears: number; stage: LifeStage; peopleId: number;
+  x: number; y: number; action: ActionKind | null; lod: Lod; alive: boolean; roles: Role[];
+  faith: number; awareness: 0 | 1 | 2 | 3; appearance: Appearance;
+}
+export interface RelationshipView {
+  otherId: number; otherName: string; kin: Kin; bond: Bond;
+  affinity: number; trust: number; respect: number; familiarity: number;
+}
+export type Kin = 'none' | 'parent' | 'child' | 'sibling' | 'partner' | 'grandparent' | 'grandchild' | 'cousin' | 'other_kin';
+export type Bond = 'none' | 'friend' | 'partner' | 'rival';
+export interface HumanDetail extends HumanView {
+  birthTick: number; generation: number; parents: [number | null, number | null]; partnerId: number | null;
+  children: number[]; householdId: number | null; traits: Traits; needs: Needs; mood: number;
+  knowledge: Discovery[]; skills: Record<Skill, number>; inventory: Array<{ item: ItemKind; qty: number }>;
+  plan: { summary: string; steps: string[]; madeTick: number; source: 'llm' | 'template' } | null;
+  belief: BeliefView; relationships: RelationshipView[]; recentThoughts: Array<{ tick: number; text: string }>;
+  pendingMind: number; deathTick: number | null; deathCause: DeathCause | null;
+}
+```
+
+## C-NEEDS (per game hour = 6 ticks; apply per tick as rate/6)
+
+| Need | Awake | Asleep | Restores |
+|---|---|---|---|
+| satiety | −1.5 | −0.8 | EAT: + item nutrition (C-ITEMS) |
+| hydration | −2.2 | −1.2 | DRINK at water: +60 |
+| energy | −4 | +12 | — |
+| warmth | −0.6 × max(0, 12 − T_eff) | same | +15 within 2 tiles of a lit fire; +8 in shelter; +5 when T_eff ≥ 16 |
+| health | −0.42 if satiety = 0; −1.25 if hydration = 0; −0.63 if warmth < 15; −0.21 if ill | same | +0.21 when satiety, hydration > 50, warmth > 40 and not ill (elders ×0.5) |
+| social | −0.5 | 0 | +15 per conversation; +0.5 within 3 tiles of a household member |
+| safety | +10 when no threat | +10 | events: wolf within 4 tiles −40, outdoors in a storm −20, mob within 8 tiles −50, violence witnessed −40 |
+
+- **Clamping.** All needs clamp to [0,100].
+- **Effective temperature.** T_eff = tile temperature + 5 (cloak) + 8 (in shelter) + 10 (Hot Spring within 2 tiles).
+- **Mood** = 0.15·sat + 0.15·hyd + 0.10·energy + 0.10·warmth + 0.20·health + 0.15·social + 0.15·safety + emotionBias. emotionBias is in [−20, +20]: mind tags set it (joy/gratitude +10, grief/fear/anger −10, summed and clamped), and it decays 50% per day.
+- **Infants** can't EAT, FORAGE or DRINK. CARE by an adolescent or adult gives +40 satiety and +40 hydration and takes 2 ticks. Children under 6 follow their nearest carer within 6 tiles.
+- **Illness.** Daily chance 0.002 + 0.01·[warmth < 30] + 0.005·[≥ 6 people within 3 tiles], halved with MEDICINE in the people. It lasts 3–12 days and spreads to people within 2 tiles with p 0.05/day. Eating raw meat or fish gives p 0.05 of illness.
+
+## C-LIFE
+
+| Constant | Value |
+|---|---|
+| Fertile ages | F 16–45, M 16–65 |
+| Conception | p 0.006 per day for a bonded couple in the same household, both health > 50 and satiety > 40, the woman not pregnant or postpartum |
+| Gestation | 90 days; twins p 0.01 |
+| Postpartum infertility | 120 days |
+| Annual mortality hazard | h(a) = 0.0005·e^(0.08·a) + 0.04·[a < 1] + 0.01·[a < 5]; daily p = h/120; death cause `old_age` if a ≥ 50, else `illness` |
+| Trait inheritance | child = clamp(mean(parents) + N(0, 0.12), 0, 1), per trait |
+| Appearance inheritance | each feature taken from a random parent; mutation p 0.1 per feature |
+| Generation | founders 1; child = max(parents) + 1 |
+| Eco bond rule | both adults and unbonded, kinship allowed, affinity ≥ 60, familiarity ≥ 50 → p 0.05/day |
+| Kinship (founders_exception) | never parent/child; siblings only if no eligible non-sibling adult of the opposite sex exists in the same people. `strict`: never siblings |
+| Naming | NAME mind job by the mother (fallback: procedural from the people's phonology) |
+
+## C-ACTIONS (→ `packages/contracts/src/actions.ts`)
+
+```ts
+export const ACTION_KINDS = [
+  'MOVE', 'WANDER', 'EXPLORE', 'CLIMB', 'CROSS', 'FLEE', 'MIGRATE',
+  'DRINK', 'EAT', 'SLEEP', 'REST', 'SIT', 'WARM',
+  'FORAGE', 'HUNT', 'FISH', 'PLANT', 'TEND', 'HARVEST', 'HERD', 'COOK',
+  'GATHER_WOOD', 'GATHER_STONE', 'GATHER_REEDS', 'GATHER_CLAY', 'CRAFT',
+  'BUILD', 'REPAIR', 'MAKE_FIRE', 'TEND_FIRE', 'CARVE', 'WRITE', 'READ',
+  'TALK', 'TEACH', 'TELL_STORY', 'PLAY', 'CARE', 'COURT', 'BOND', 'MOURN', 'BURY',
+  'PRAY', 'WORSHIP', 'OFFER', 'PREACH', 'PROPHESY',
+  'OBSERVE_SKY', 'INSPECT', 'BREAK', 'LOOK_REFLECTION', 'SIT_BY_WATER', 'DIG',
+  'ARGUE', 'FIGHT', 'THROW_STONE', 'DEFEND', 'INCITE', 'JOIN_MOB',
+] as const;
+export type ActionKind = (typeof ACTION_KINDS)[number];
+```
+
+| Action | Min stage | Requires | Duration (ticks) | Effect (summary) |
+|---|---|---|---|---|
+| MOVE | child | path | 1 per tile × biome cost | walk speed 1 tile/tick on grass |
+| EXPLORE | child | — | until arrival | to the nearest unvisited tile within 20 |
+| CLIMB | adolescent | — | as MOVE ×1.5 | to hills, mountain or peak |
+| CROSS | child | ford (level ≤ 0.85) or raft structure | 2 | moves across the river |
+| DRINK | child | water tile or spring within 1 | 1 | hydration +60 |
+| EAT | child | edible item | 1 | satiety + nutrition |
+| SLEEP | infant | — | until energy ≥ 95 or sunrise | interrupted only by emergencies |
+| FORAGE | child | resource node within 1 | 3 | items = min(qty, 1 + floor(2·skill)) |
+| HUNT | adolescent | herd within 6 | 6–18 | success p = 0.15 + 0.4·skill + 0.25·[spear] |
+| FISH | child | FISHING, water node | 6 | p = 0.3 + 0.4·skill |
+| PLANT, TEND, HARVEST | adolescent | FARMING, farm_plot | 6, 3, 6 | C-STRUCTURES farming |
+| COOK | child | lit fire within 2, raw food | 2 | raw → cooked |
+| GATHER_* | child | node within 1 | 3 | +1..3 (×2 wood/stone with stone tools) |
+| CRAFT | adolescent | recipe (C-ITEMS) | per recipe | item |
+| BUILD, REPAIR | adolescent | knowledge + materials | work units (C-STRUCTURES) | structure progress |
+| MAKE_FIRE | adolescent | FIRE, 1 wood, not raining or under shelter | 2 | fire_pit lit for 8 h per wood |
+| CARVE | adult | CARVING, stone or wood | 24 | idol or figure artifact |
+| WRITE | adult | WRITING, stone or clay | 6 per 10 words | inscription artifact |
+| READ | child | WRITING | 1 | learn the inscription's exact text; the version's fidelity is the inscription's (C-STORY) |
+| TALK | child | partner within 2 | 1–3 | conversation (C-SOCIAL) |
+| TEACH | adolescent | knows it; learner within 2 | 6 | success p = 0.5 + 0.3·curiosity_learner + 0.2·[parent→child] |
+| TELL_STORY | child | holds a story version | 3 | RETELL to listeners within 3 |
+| PLAY | child | — | 3 | social +10 |
+| CARE | adolescent | infant or sick within 1 | 2 | infant feeding; sick recovery ×1.5 |
+| COURT, BOND | adult | C-LIFE | 3, 3 | bond event |
+| MOURN, BURY | child, adolescent | death of known person | 6, 6 | grief memory; burial site |
+| PRAY | child | knows a target: the Creator, a deity, or an entombed person (ancestor) | 1–3 | prayer event (C-EVENTS); creates a Prayer if the target is the Creator |
+| WORSHIP, OFFER | child, adolescent | idol, shrine or temple within 2 | 3, 1 | devotion +0.05; food moves to the priest's store |
+| PREACH | adolescent | has a message | 6 | listeners within 6 get `preaching.heard` |
+| PROPHESY | adult | a claim | 1 | prophecy record (C-RELIGION) |
+| OBSERVE_SKY | child | night, sky clear or cloudy | 6 | sky notice roll (C-AWARE) |
+| INSPECT, BREAK, DIG | child, adolescent, adolescent | object within 1 | 2, 3, 6 | reveals hidden facts (C-REVELATION); BREAK destroys |
+| LOOK_REFLECTION, SIT_BY_WATER | child | calm water within 1 | 3–6 | flavor; FISHING discovery roll |
+| ARGUE, FIGHT | adolescent | target within 2 | 2, 2 | affinity −10; FIGHT: injury 5–20 |
+| THROW_STONE | adolescent | stone, target within 6 | 1 | hit p 0.35, damage 5–20 |
+| DEFEND | adolescent | target within 3 of a mob | 1 | mob re-decision (C-MOB) |
+| INCITE, JOIN_MOB | adult, adolescent | C-MOB | 2, state | — |
+| WANDER, REST, SIT, WARM, FLEE, MIGRATE, HERD, TEND_FIRE | — | obvious | — | — |
+
+## C-ITEMS
+
+| Item | Nutrition | Notes |
+|---|---|---|
+| berries 8 · fruit 10 · grain 6 · porridge 30 · roots 12 · meat 20 · cooked_meat 35 · fish 15 · cooked_fish 30 · eggs 10 · milk 12 | as listed | raw meat or fish: illness p 0.05; grain is also `seed` for PLANT |
+
+- **Materials and tools:** wood, stone, flint, reeds, clay, pot (POTTERY: clay 3, at fire, 4 ticks), basket (BASKETRY: reeds 4, 3 ticks, +10 carry), stone_knife (STONE_TOOLS: flint 1, 2), axe (STONE_TOOLS: flint 1 + wood 1, 3), spear (SPEAR: wood 1 + flint 1, 3), cloak (WEAVING: reeds 6, 6, +5 warmth).
+- **Artifacts:** idol, figure, tablet, stele.
+- **Carrying capacity:** 12 units (+10 with a basket).
+- **Spoilage:** meat and fish spoil after 3 days (6 in a granary). Berries spoil after 5 days and fruit after 8.
+
+## C-STRUCTURES
+
+| Kind | Requires | Materials | Work (ticks of BUILD) | Effects | Decay %/day |
+|---|---|---|---|---|---|
+| fire_pit | FIRE | wood 3 | 2 | fire lit 8 h per wood; light and warmth radius 2 | — |
+| lean_to | SHELTER | wood 6, reeds 4 | 6 | shelter (warmth +8, rain cover), capacity 2 | 1 |
+| hut | HUT | wood 15, reeds 10, clay 6 | 30 | shelter, capacity 4, household home | 0.3 |
+| granary | POTTERY + FARMING | wood 10, clay 10 | 20 | food store, spoilage ×0.5 | 0.2 |
+| farm_plot | FARMING | — | 6 | crop: plant in spring or summer → harvest after 40 days → 20 grain (×1.5 wet, ×0.3 drought); winter kills | 0 |
+| pen | DOMESTICATION | wood 12 | 12 | holds goats; milk | 0.3 |
+| raft | RAFT | wood 8, reeds 6 | 12 | placed on a river tile; CROSS there | 0.5 |
+| shrine | CARVING | stone 6 | 10 | worship site | 0.1 |
+| temple | MASONRY | stone 40, wood 10 | 120 (multi-builder) | worship site; priests | 0.05 |
+| tomb | TOMBS or CARVING | stone 12 | 24 | burial and veneration site | 0.02 |
+| idol (artifact) | CARVING | stone 4 or wood 4 | 24 (CARVE) | deity link; inherits the source stone's hidden facts | 0.05 |
+| stele (artifact) | WRITING + CARVING | stone 4 | 12 + WRITE | permanent inscription | 0.01 |
+
+At 0% condition a structure collapses. REPAIR restores 10% per tick.
+
+## C-UTILITY (Layer 1)
+
+For each feasible action `a`:
+
+`U(a) = Σ_n W[a][n] · urg(n) + traitTerm(a) + planBonus(a) + timeTerm(a) + socialTerm(a) − 2 · pathTiles(a) + ε`
+
+- urg(n) = ((100 − need_n)/100)² · 100
+- ε = rng('utility').next() · 2
+- planBonus = +25 if `a` matches the current plan step, +10 if it matches any later step today
+- timeTerm: SLEEP +40 at night; work actions −20 at night
+- socialTerm: TALK and PLAY +10·sociability when a companion is within 3 tiles
+
+| Action | Need weights | traitTerm |
+|---|---|---|
+| DRINK | hydration 1.2 | — |
+| EAT | satiety 1.2 | — |
+| FORAGE / HUNT / FISH / HARVEST | satiety 0.9 × expected-yield factor (0..1) | courage·10 for HUNT |
+| SLEEP | energy 1.0 | — |
+| REST | energy 0.4 | — |
+| WARM / MAKE_FIRE / BUILD (shelter) | warmth 1.0 | diligence·10 for BUILD |
+| TALK / PLAY | social 0.8 | sociability·15 |
+| CARE | (infant satiety + hydration urg)/2 × 1.0 | empathy·20 |
+| EXPLORE | — | curiosity·30 when all needs > 60 |
+| OBSERVE_SKY | — | curiosity·20 (+10 with ASTRONOMY); clear night only |
+| work (GATHER_*, CRAFT, BUILD, CARVE, TEND, PLANT) | — | diligence·25 |
+| PRAY | — | 20·A_creator + 15·[any need < 25 and knows the Creator] |
+| WORSHIP | — | 25·max devotion |
+| FLEE | safety 1.5 | anxiety·10 |
+
+**Emergencies** are checked first, in this order, and override everything:
+1. FLEE if a threat is within 3 tiles and safety < 30
+2. DRINK if hydration < 15
+3. EAT or FORAGE if satiety < 10
+4. WARM or shelter if warmth < 15
+5. SLEEP if energy < 5
+
+Only emergencies interrupt an action that is running. Actions with no row here are started by **C-HABITS** (every tier, Eco included) or by plan steps (FOCAL/ACTIVE minds).
+
+## C-SOCIAL
+
+```ts
+/** directed: how `from` regards `to` (A's distrust of B never changes B's trust of A) */
+export interface Regard { from: number; to: number; affinity: number; trust: number; respect: number }
+/** symmetric facts about a pair (a < b) */
+export interface Tie { a: number; b: number; familiarity: number; bond: Bond }
+// defaults: affinity 0, trust 20, respect 20, familiarity 0, bond 'none'
+```
+
+- **Views.** `RelationshipView` shows this person's regard toward the other. It adds `towardMe?: { affinity; trust; respect }` (additive).
+- **Drift.** Familiarity +1 per game hour within 3 tiles (cap 100). Without contact for a day, each affinity moves 1% toward 0.
+- **Mind deltas** are clamped per event (affinity ±15, trust ±15, respect ±10) and change only **the output owner's** regard toward the named person.
+- **Bonds.**
+  - friend: affinity ≥ 50 both ways and familiarity ≥ 40;
+  - rival: affinity ≤ −40 either way;
+  - partner: from a BOND event only, and cleared by death.
+- **Reputation.** `respectOf(X)` is the mean of others' respect toward X, over living people whose tie with X has familiarity ≥ 10 (20 if nobody qualifies). Wherever this contract says "mean respect", it means `respectOf` (influence, elder, chief, TOMBS, DEFEND, ancestor deities).
+- **Conversation trigger.** 2–4 people within 2 tiles (group: 3), all awake, none in an emergency, and the pair cooldown has passed. Cooldowns: FOCAL pair 6 game hours, ACTIVE 1 day, BACKGROUND 3 days (multiplied by C-LOD `m`).
+- **Mode.** `CONVERSE_TURN` only if every participant is FOCAL and one of them is selected or followed; otherwise `CONVERSE_SCENE`.
+- **Eco template conversation.** 2 lines, social +15, familiarity +2, and it coins ≤ 1 concept (C-LEXICON).
+
+## C-HABITS (Layer-1 triggers for social and cultural acts; every tier; Eco included)
+
+These are a person's own habits, so every mechanic runs with no AI and for BACKGROUND people.
+- **When they're checked.** At each decision point (when the current action ends or the person is idle), and at the start of any time window named below. Each check uses the `utility` stream.
+- **Precedence.** A habit that fires becomes that person's next action, ahead of non-emergency utility choices. Emergencies (C-UTILITY) still win.
+- **FOCAL and ACTIVE people** skip the roll for a habit their current plan already schedules.
+
+| Habit | Condition | Chance | Act |
+|---|---|---|---|
+| evening tales | 18:00–21:00, at a lit fire, with ≥ 1 listener within 3 tiles who lacks a story the teller holds (importance ≥ 6) or holds it at lower fidelity | 0.25 per check | TELL_STORY |
+| teaching | an adolescent or adult knows a discovery that their child (≥ 6 y) or a younger kin within 3 tiles lacks | 0.10 per check | TEACH |
+| night watch | one roll at 20:30 on a clear night; curiosity ≥ 0.4; energy ≥ 40 | 0.3·curiosity (+0.3 with ASTRONOMY) | OBSERVE_SKY, then sleep |
+| cooking | holds raw food, knows COOKING, a lit fire within 6 tiles, satiety < 80 | utility row: COOK = 1.1 × satiety urgency | COOK |
+| upkeep | an own or household structure with condition < 50 | 0.3·diligence per check | REPAIR |
+| keeping the fire | 18:00–06:00, the household fire has < 2 h fuel, holds wood | 0.8 | TEND_FIRE |
+| grief | kin or partner died within the last day | 1.0, once | MOURN; then BURY if the body is unburied |
+| quarrel | someone within 2 tiles toward whom affinity < −20, and mood < 40 | 0.05 per check | ARGUE; it escalates to FIGHT with p 0.1·(1 − empathy) |
+| checking a told fact | holds a pending told fact (C-REVELATION) about an object within 30 tiles or a buried tile | one roll at 08:00, 0.3 | go there, then BREAK, DIG or INSPECT as the fact needs |
+| curiosity | within 3 tiles of a landmark or stone outcrop, curiosity ≥ 0.6 | 0.02 per check | INSPECT |
+| offering | devotion ≥ 0.4 to a deity, holds food, that deity's idol, shrine or temple within 10 tiles | 0.1 per day | OFFER |
+| worship | devotion ≥ 0.3, a site within 10 tiles, 07:00–09:00 or 17:00–19:00 | 0.5·devotion per window | WORSHIP |
+| ancestor prayer | kin of an entombed person with respectOf ≥ 70, the tomb within 10 tiles | 0.1 per day | PRAY to that ancestor |
+| preaching | the messenger, with ≥ 3 people within 6 tiles | one roll at 09:00, 0.5 | PREACH |
+| drought prophecy | a priest, in a drought ≥ 10 days old | 0.1 per day | PROPHESY "rain within 3 days" (checked against the table) |
+| hunch prophecy | holds a Murmur weather hunch (C-MURMUR proxy) | 0.6 the next day | PROPHESY the hunch |
+| scribing | knows WRITING, holds a story of importance ≥ 8, carries stone or clay, 08:00–16:00 | 0.05 per day | WRITE |
+| reading | knows WRITING, within 2 tiles of an inscription they haven't read | 0.5 | READ |
+| incitement | a priest whose prophecy failed in the last 3 days, with a non-devotee preacher within 10 tiles | 0.2 per day | INCITE (C-MOB) |
+| defence | a kin or friend is the target of a mob within 6 tiles | 0.5·courage + 0.3·[kin] | DEFEND |
+| herding | knows DOMESTICATION and owns a pen; 06:00–08:00 | 0.9 | HERD |
+| climbing to look | curiosity ≥ 0.6, all needs > 60, daytime, clear sky | 0.01 per day | CLIMB to the peak |
+
+**Conversation side-effects** (online and Eco):
+- **storyTold.** The listener receives the speaker's version through the C-STORY budget rule, using deterministic truncation (no extra RETELL call).
+- **taught.** Runs a TEACH success roll for that discovery.
+- **In Eco scenes,** `storyTold` is true with p 0.3 when the speaker holds a Creator story the listener lacks or holds worse, and `taught` names a discovery the speaker knows and the listener lacks with p 0.2.
+
+## C-LEXICON
+
+**Core concepts** (exactly these 118; `BOND:<a>-<b>` keys are extra):
+
+```
+WATER FOOD HERE THERE FIRE SUN MOON STAR SKY RAIN WIND COLD HOT NIGHT DAY RIVER TREE STONE EARTH MOUNTAIN
+SEA ANIMAL DEER GOAT WOLF FISH BIRD FRUIT BERRY GRAIN MEAT MOTHER FATHER CHILD BROTHER SISTER MAN WOMAN FRIEND
+ENEMY I YOU WE THEY YES NO GOOD BAD BIG SMALL MANY ONE TWO THREE COME GO EAT DRINK SLEEP
+LOOK HEAR SPEAK MAKE GIVE TAKE KNOW THINK WANT FEAR LOVE ANGRY SAD HAPPY HURT DIE LIVE BORN OLD
+YOUNG HOUSE PATH HAND EYE HEART NAME VOICE MAKER SPIRIT PRAY GIFT PROMISE FORBIDDEN TRUE LIE WHY WHERE WHO WHAT
+WHEN ALWAYS NEVER BEFORE AFTER WAIT HELP PLEASE THANKS SORRY HUNGRY THIRSTY TIRED SICK DREAM SIGN MARK CARVE WRITE GOD
+```
+
+- **English → concept map.** Each concept lists 1–4 lowercase English keywords (WATER: water, drink-water; FOOD: food, eat-food; MAKER: maker, made, creator, voice-maker; …). The full map lives in `packages/contracts/src/lexicon.ts`. The builder writes the keyword lists; a test asserts every concept has ≥ 1 keyword and no keyword maps to two concepts.
+- **Phonology per people** (stream `lexicon`, seeded by `people:<id>`):
+  - consonants: 10–14 chosen from `p t k b d g m n s h l r w y v z f sh ch th`;
+  - vowels: 4–6 chosen from `a e i o u ai ou ae`;
+  - syllables: CV .5, CVC .3, V .1, VC .1;
+  - word length: 1 syllable .3, 2 .5, 3 .2;
+  - no repeated identical syllable;
+  - 3 sound-change rules chosen from: intervocalic voicing (p→b, t→d, k→g), final vowel loss, a→e, k→ch before i/e, cluster simplification, initial h loss.
+- **Coining.**
+  - A mind output's `coin: Concept[]`, or an Eco conversation, adds the concept to the speaker's household lexicon.
+  - The word is generated deterministically from (peopleId, concept, coinIndex).
+  - A listener adopts the word after hearing it twice.
+  - The **private word** `BOND:<a>-<b>` is coined on BOND or by mind request, and only those two use it.
+- **People lexicon** = the most common form among adults, recomputed yearly. Children copy their household lexicon at age 12.
+- **Drift.** When copying at age 12, each word mutates with p 0.08 by applying one of the people's sound-change rules. Independently, with p 0.03, it gets an **irregular change**: one syllable is replaced by a new syllable from the people's phonology.
+- **Forks diverge.** A split-off people **re-draws its 3 sound-change rules** (at least 2 must differ from the parent's), and each of its consonants is swapped for another from the pool with p 0.2. Daughter languages drift apart instead of re-converging.
+- **Eco coining.** Eco scenes coin the first concept missing from the P-TEMPLATES priority list. Once that list is used up, they coin a random missing concept (stream `lexicon`).
+- **Rendering.** `renderNative(english, lexicon) → string`:
+  1. Tokenize on non-letters.
+  2. Replace each token with a keyword match by that concept's native word.
+  3. Keep personal names as they are.
+  4. Drop everything else.
+  5. If nothing survives, return `"(gestures)"`.
+- **Intelligibility.** `I(A,B)` = (count of core concepts where both lexicons have a word and `1 − lev(wA,wB)/max(len)` ≥ 0.6) / max(20, count of core concepts where both have a word). Identical lexicons score 1, whatever their size.
+- **Cross-people talk.** If the speakers' I < 0.5, prompts get the shared-words list. Eco information transfer succeeds with p = I.
+
+## C-TECH (discoveries)
+
+```ts
+export const DISCOVERIES = ['FIRE', 'SHELTER', 'COOKING', 'STONE_TOOLS', 'SPEAR', 'FISHING', 'BASKETRY', 'FARMING', 'HUT',
+  'POTTERY', 'DOMESTICATION', 'CARVING', 'RAFT', 'COUNTING', 'MEDICINE', 'ASTRONOMY', 'WRITING', 'WEAVING', 'MASONRY', 'TOMBS'] as const;
+export type Discovery = (typeof DISCOVERIES)[number];
+```
+
+| Discovery | Prereqs | Trigger and base chance (× (0.5 + curiosity) unless noted) |
+|---|---|---|
+| FIRE | — | GATHER_STONE of flint or CRAFT with flint: 0.004/attempt; seeing a lightning fire within 10 tiles: 0.3 once |
+| SHELTER | — | a night outdoors with warmth < 40 or rain: 0.04 × (0.5 + diligence) |
+| COOKING | FIRE | eating raw meat/fish/grain within 2 tiles of a lit fire: 0.15 |
+| STONE_TOOLS | — | GATHER_STONE or flint: 0.01 |
+| SPEAR | STONE_TOOLS | failed HUNT: 0.05 |
+| FISHING | — | DRINK, SIT_BY_WATER or LOOK_REFLECTION at water with fish: 0.01 |
+| BASKETRY | — | GATHER_REEDS: 0.03 |
+| FARMING | — | daily in spring, if the household has lived within 6 tiles of the same spot ≥ 1 year and someone ate grain there last year: 0.02 |
+| HUT | SHELTER, STONE_TOOLS | lean-to completed while settled ≥ 1 season: 0.05 |
+| POTTERY | FIRE | GATHER_CLAY within 3 tiles of a fire, or CRAFT with clay: 0.05 |
+| DOMESTICATION | FARMING | goats within 5 tiles of the settlement on ≥ 10 days this season: 0.02/day |
+| CARVING | STONE_TOOLS | idle with stone or wood: 0.01/day × (0.5 + pride) |
+| RAFT | STONE_TOOLS or BASKETRY | path blocked by the river while carrying wood: 0.05/attempt |
+| COUNTING | — | managing ≥ 20 stored items, or a herd: 0.01/day |
+| MEDICINE | — | CARE of the sick: 0.03/care |
+| ASTRONOMY | FARMING or COUNTING | OBSERVE_SKY after ≥ 10 distinct nights: 0.05/night |
+| WRITING | COUNTING | holding a story or rule of importance ≥ 8 while messenger, priest or elder, idle with stone or clay: 0.02/day; mind `idea` to write or mark the words: 0.25 |
+| WEAVING | BASKETRY | winter with warmth < 30 and reeds held: 0.02/day |
+| MASONRY | CARVING | ≥ 10 devotees of one deity, or a mind `idea` to build a temple: 0.02/day |
+| TOMBS | CARVING | burying a person whose mean respect ≥ 70: 0.3 |
+
+- **Mind ideas.** An `idea` that names a discovery whose prereqs are met multiplies its chance ×5 for 3 days.
+- **Teaching** is in C-ACTIONS. **Observation:** watching a knowledgeable person act within 3 tiles transfers the knowledge with p 0.02 per hour.
+- **Loss.** Knowledge disappears when no living person holds it.
+- **Skills** gain +0.01·(1 − skill) per successful use.
+
+## C-MEMORY
+
+```ts
+export const MEMORY_KINDS = ['observation', 'conversation', 'thought', 'reflection', 'revelation', 'intrusive', 'story', 'dream', 'plan', 'summary'] as const;
+export type MemoryKind = (typeof MEMORY_KINDS)[number];
+export interface MemoryItem {
+  id: number; humanId: number; tick: number; kind: MemoryKind; text: string; // ≤ 280 chars
+  importance: number; // 1..10
+  people: number[]; tags: string[]; core: boolean;
+}
+```
+
+- **Retrieval score** = recency + importance/10 + 1.5·relevance.
+  - recency = 0.5^(ageDays/7).
+  - relevance = BM25(query tokens, text), normalized to max 1 over the candidates.
+  - query = names of people present + place name + event keywords.
+- **How many memories go into a prompt.** FOCAL 12, ACTIVE 6, BACKGROUND 3, **plus core memories:** every Creator revelation (up to the newest 20) and the newest 8 other core memories.
+- **Core memories:** revelations, bonds, kin births and deaths, own discoveries, signature sightings, messenger choice, verified revelations.
+- **Default importance:** revelation 10, kin death 9, birth in household 8, verified revelation 10, intrusive 6, observation 2–5. Mind outputs supply the rest.
+- **Cap.** 300 non-core memories per person. On overflow, the 50 oldest non-core memories with importance ≤ 4 are compressed into one `summary` memory. Online, REFLECT's `summary` field writes it; Eco, a template lists the topics.
+
+## C-SALIENCE
+
+| Event for this person | Salience |
+|---|---|
+| Creator message received / being the target of a mob | 10 |
+| death of kin; miracle witnessed; verified revelation | 9 |
+| birth in household; mob incitement heard; signature sighting; leaving one's people | 8 |
+| danger/injury; preaching heard; prophecy resolved | 7 |
+| whisper perceived; own discovery; commandment violation witnessed; drought start/end; first sight of an idol; prophecy announced; death of another known person | 6 |
+| prayer unanswered for 3 days; meeting someone of another people | 5 |
+| birth in one's people | 4 |
+| another's discovery | 3 |
+
+REACT is requested when salience ≥ 6 (FOCAL), ≥ 8 (ACTIVE), or ≥ 9 (BACKGROUND, promoted to ACTIVE for that request). Otherwise a template memory is written.
+
+## C-MIND (cross-package types → `packages/contracts/src/mind.ts`; output schemas live in 03-prompts.md §P-SCHEMAS)
+
+```ts
+export const MIND_KINDS = ['PLAN', 'REACT', 'CONVERSE_SCENE', 'CONVERSE_TURN', 'REFLECT', 'DECIDE', 'REPLY', 'NAME',
+  'RETELL', 'COMPILE', 'MURMUR_PLAN', 'MURMUR_CHAT', 'CHRONICLE', 'BIOGRAPHY'] as const;
+export type MindKind = (typeof MIND_KINDS)[number];
+/** smart = talks with the Creator, the Murmur, commandments, chronicle; fast = FOCAL/ACTIVE minds;
+ *  bulk = BACKGROUND minds, names, retellings, biographies */
+export type Tier = 'smart' | 'fast' | 'bulk';
+export const KIND_TIER: Record<MindKind, Tier> = {
+  PLAN: 'fast', REACT: 'fast', CONVERSE_SCENE: 'fast', CONVERSE_TURN: 'fast', REFLECT: 'fast', DECIDE: 'fast',
+  REPLY: 'smart', NAME: 'bulk', RETELL: 'bulk', COMPILE: 'smart', MURMUR_PLAN: 'smart', MURMUR_CHAT: 'smart',
+  CHRONICLE: 'smart', BIOGRAPHY: 'bulk',
+};
+/** fast-tier work whose subjects are all BACKGROUND runs on the bulk tier; MindRequest.tier = tierFor(...) */
+export function tierFor(kind: MindKind, lods: readonly Lod[]): Tier {
+  const t = KIND_TIER[kind];
+  return t === 'fast' && lods.length > 0 && lods.every((l) => l === 'BACKGROUND') ? 'bulk' : t;
+}
+export type Priority = 0 | 1 | 2 | 3 | 4 | 5;
+
+export interface PersonContext {
+  id: number; name: string; sex: Sex; ageYears: number; stage: LifeStage; peopleName: string;
+  traitsText: string;            // e.g. "very curious, proud, rarely afraid" (built by sim, deterministic)
+  needsText: string;             // e.g. "thirsty, a little cold"
+  mood: number;
+  knowledge: Discovery[]; roles: Role[]; inventoryText: string;
+  planText: string | null;
+  creatorText: string;           // what they believe about the voice, incl. known commandments (their versions)
+  deitiesText: string;           // other gods they honor
+  relationshipsText: string;     // top 6, e.g. "Ner (partner, trusts deeply)"
+  sharedWords: Array<{ concept: string; word: string }>; // their lexicon, max 40, most used first
+  lifeSummary: string;           // ≤ 400 chars
+}
+export interface Situation {
+  tick: number; calendarText: string; weatherText: string; placeText: string;
+  nearbyText: string;            // people/animals/structures within 6 tiles
+  recentEventsText: string[];    // ≤ 8 lines, newest last
+}
+export interface MindRequest {
+  id: string; worldId: string; kind: MindKind; tier: Tier; priority: Priority;
+  createdTick: number; expiresTick: number | null;
+  subjects: number[];            // human ids (empty for MURMUR/CHRONICLE)
+  persons: PersonContext[];      // one per subject, same order
+  situation: Situation | null;
+  payload: Record<string, unknown>; // kind-specific inputs, typed per kind in P-SCHEMAS
+  memoryQuery: string;           // used by the mind package for retrieval
+}
+export interface MindTags {
+  mentionsCreator: boolean;
+  stanceToCreator: number;       // -1..1; 0 when !mentionsCreator
+  thinksOfCreator: boolean;
+  signature: 'none' | 'pattern' | 'meaningful' | 'maker';
+  emotions: Array<'joy' | 'gratitude' | 'awe' | 'love' | 'grief' | 'fear' | 'anger' | 'shame' | 'doubt' | 'loneliness' | 'hope'>;
+}
+export interface MindResult {
+  requestId: string; worldId: string; kind: MindKind;
+  ok: boolean; source: 'llm' | 'template';
+  output: unknown;               // validated against P-SCHEMAS[kind] when ok
+  error?: 'invalid' | 'refusal' | 'error' | 'timeout' | 'budget' | 'expired';
+  memoriesWritten: number[];     // MemoryItem ids written by the mind package
+}
+```
+
+## C-LOD and C-PRIORITY
+
+- **Who is FOCAL.** Recomputed every game hour. Score =
+  - 100·[selected or followed]
+  - \+ 80·[in an open Creator thread active within the last game day]
+  - \+ 70·[messenger]
+  - \+ 40·[chief, priest or prophet]
+  - \+ 30·[salience ≥ 8 event within the last 6 game hours]
+  - \+ 10·influence
+  - \+ 5·[within 10 tiles of the followed person]
+
+  FOCAL = the top `maxFocal` (ties broken by ascending id); ACTIVE = the next `maxActive`; everyone else is BACKGROUND. **Hysteresis:** a FOCAL person keeps FOCAL unless outranked by ≥ 15 points.
+- **Interval multiplier (pacing).** m = max(1, createdPerMin / maxRequestsPerMinute, projectedUsdPerHour / pacingUsdPerHour). It multiplies the PLAN, REFLECT and conversation cooldowns, so minds think less often instead of the day's budget running out in minutes.
+  - createdPerMin = mind requests the sim **created** in the last 5 real minutes ÷ 5. Not requests dispatched, which the rate limiter caps.
+  - projectedUsdPerHour = actual spend over the last 5 real minutes × 12.
+  - pacingUsdPerHour = (non-reserve pool − non-reserve spend today) / max(4, hours until 00:00 UTC), per C-BUDGET.
+  - At speed index ≥ 4: FOCAL behaves as ACTIVE, except for REPLY.
+  - During an era: no mind requests except CHRONICLE and BIOGRAPHY.
+- **Priorities.**
+  - 0: REPLY, MURMUR_CHAT
+  - 1: REACT with salience ≥ 9; DECIDE (mob, follow, leave); COMPILE
+  - 2: CONVERSE_TURN; REACT
+  - 3: PLAN, CONVERSE_SCENE, NAME, RETELL
+  - 4: REFLECT, MURMUR_PLAN
+  - 5: CHRONICLE, BIOGRAPHY
+- **Expiry** (the result is dropped and the template applies):
+  - PLAN: at the end of its game day
+  - REACT: after 2 game days
+  - CONVERSE: if the participants are > 4 tiles apart, or after 6 game hours
+  - REFLECT: after 3 days
+  - DECIDE: at the deadline in its payload
+  - RETELL: after 1 day (deterministic truncation applies)
+  - MURMUR_PLAN: after 3 days
+  - REPLY, NAME, COMPILE, CHRONICLE, BIOGRAPHY: never (a failed NAME → procedural name)
+
+## C-BELIEF
+
+```ts
+export interface BeliefView {
+  heardVoice: boolean; firstHeardTick: number | null; conception: string; stance: number; doubts: string[];
+  faith: number; components: { T: number; A: number; X: number };
+  awareness: 0 | 1 | 2 | 3; sightings: { sky: number | null; riverbed: number | null; summit: number | null };
+  knownRules: Array<{ ruleId: number; fidelity: number }>;
+  messenger: { messengerId: number | null; status: 'unaware' | 'heard' | 'follower' | 'rejecter' | 'undecided' };
+  trustInVoice: number; // 0..1
+  devotions: Array<{ deityId: number; devotion: number }>;
+}
+```
+
+- **"Knows the Creator"** means `heardVoice` is true, or the person holds a story whose `originKind` is `creator_message` or `commandment`.
+- **trustInVoice** changes by: +0.3 for a verified revelation (C-REVELATION); +0.2 for a fulfilled Creator prophecy; −0.02 per day with an unanswered prayer older than 3 days (floor 0); +0.05 each time a Creator message is received (cap 1).
+- **Answered prayers.** A prayer to the Creator counts **answered** when the Creator posts a message to a thread that includes the person who prayed, within 3 game days. Otherwise, from day 3 it is unanswered: a salience-5 event, and the trustInVoice decay starts.
+
+## C-FAITH (authoritative formula)
+
+The faith update runs at each midnight for every living human who **knows the Creator**. Others stay at T = A = X = 0. `d` is the day that just ended.
+
+```
+talk_d      = mean over utterances by h on day d with tags.mentionsCreator of (stanceToCreator + 1) / 2
+              → null if there were none (T is then not updated)
+attention_d = min(1, C_d / 3), where C_d = (# h's mind outputs on day d with tags.thinksOfCreator)
+              + (# PRAY actions by h to the Creator on day d)
+action_d    = if h faced ≥ 1 covenant test on day d: mean over those tests of kept (1) / broken (0)
+                a test = a covenant check fired for a known FORBID rule (C-COVENANT),
+                         or a known REQUIRE window closed on day d (kept if done, broken if not)
+              else: min(1, P_d), where P_d = # practice acts on day d
+                (PRAY to the Creator, TELL_STORY of a Creator story, TEACH a rule,
+                 an utterance with mentionsCreator and stance ≥ 0.5 addressed to another person)
+              → merely knowing a rule earns nothing; only choosing to keep it does
+
+for X in {T, A, Xc} with daily value x (skip if null):
+    n_X += 1;  α = max(1 / n_X, α_min[X]);  X ← X + α · (x − X)
+    α_min: T 0.10, A 0.07, Xc 0.10
+faith = 100 · (0.35·T + 0.30·A + 0.35·Xc)
+```
+
+- **World faith** = the mean of `faith` over living humans aged ≥ 5 years; 0 if there are none. **People faith** = the same mean restricted to the people.
+- **Every change is traceable.** The midnight job writes `faith.components` with the day's raw values into the `stats` row (`extra_json`), so any movement can be explained (anti-goal §2).
+
+## C-AWARE (signature awareness)
+
+- **Sighting rolls** use the `discovery` stream.
+  - **Sky:** per OBSERVE_SKY session on a night with sky `clear`, p = 0.02·(0.5 + curiosity)·(ASTRONOMY ? 3 : 1).
+  - **Riverbed:** at most one roll per day, while within 3 tiles of the wide stretch with riverLevel < 0.25: p = 0.05·(0.5 + curiosity).
+  - **Summit:** per arrival at `peak` between 10:00 and 14:00 on a `clear` day: p = 0.2·(0.5 + curiosity).
+- **Levels.**
+  - Level 1 on a sighting (sets `sightings.*` and writes a core memory with salience 8).
+  - Level 2 when any REFLECT or REACT output from that person has `tags.signature` = `meaningful`, **and the person is already at level ≥ 1**. Their own sighting is required; hearsay never raises awareness in v1.
+  - Level 3 when it is `maker`, under the same condition.
+  - A person who has seen it in **two** places gets that fact highlighted in their next REFLECT prompt.
+  - Levels never decrease while the person lives.
+- **World awareness %** = round(100 · mean(level/3)) over living humans aged ≥ 5.
+
+## C-STORY (oral tradition)
+
+```ts
+export interface StoryView { id: number; originKind: 'creator_message' | 'commandment' | 'event' | 'prophecy';
+  originalText: string; originTick: number; versions: Array<{ holderId: number; text: string; fidelity: number;
+  generation: number; learnedTick: number; fromId: number | null; written: boolean }> }
+```
+
+- **Origin.** Every Creator message received creates a Story whose original text is the message, held by its recipients with fidelity 1.
+- **Retelling budget.** budget = max(5, ceil(words(tellerVersion) × r)).
+  - r = 1.0 if memory decay is off.
+  - Else r = 0.70^g when the listener is g ≥ 1 generations younger: g = listener.generation − teller.generation, or g = 1 for a same-generation listener ≥ 15 years younger. So a grandchild told directly by a founder keeps 0.7² = 0.49, the same as through the parent.
+  - Else r = 0.90 (peers).
+- **Which version is kept.** A person keeps the highest-fidelity version they have received. A worse version they hear is stored as a memory but doesn't replace it.
+- **Online retelling.** RETELL rewords the story within the budget (P-RETELL); the output is cut at the budget if it runs longer.
+- **Eco retelling.** Deterministic truncation: repeatedly remove the word at index `floor(len·0.618)` until `len = budget`.
+- **Fidelity.** `F(v,o) = |content(v) ∩ content(o)| / max(1, |content(o)|)`.
+  - content() = lowercase words, with punctuation and the STOPWORDS list removed, each trimmed of one trailing `s`, `ed` or `ing` if the word is longer than 4.
+  - STOPWORDS (exact): `a an the and or but if then of to in on at by for with from as is are was were be been am i you he she it we they me him her us them my your his its our their this that these those there here not no yes do does did so very just will would can could shall should`.
+- **Written versions.** A version that is `written` (READ from a tablet or stele) has fidelity equal to that of the text inscribed.
+
+## C-RELIGION
+
+- **Deities.** A deity is created when an idol is completed and its carver doesn't dedicate it to an existing deity, or when a PROPHESY names a new god.
+  - The NAME job returns `{name, gloss, domain}`, where domain ∈ `river | sun | stone | sky | ancestor | voice`.
+  - Eco: domain = `river` if the carving site is within 5 tiles of the river, else picked from `sun | stone | sky` with the `religion` stream.
+- **Devotion** (per human per deity, 0..1):
+  - +0.05 per WORSHIP;
+  - +0.1 when a fulfilled prophecy of that deity is witnessed or heard;
+  - −0.005 per day;
+  - a child inherits 0.5 × the mean of their parents' devotion at age 12.
+- **Offerings** move one food item to the store of the deity's priest (or of the idol's maker if there is no priest).
+- **Priest role:** devotion ≥ 0.5 and ≥ 10 worship or offering-received acts at that deity's sites within one year.
+- **Prophecy.** `{claimantId, text, kind: 'rain_within' | 'drought_returns' | 'other', dueTick, deityId | 'creator' | null}`.
+  - At `dueTick`, `rain_within` and `drought_returns` are checked against the weather table; `other` resolves as unknown.
+  - **Fulfilled:** witnesses' devotion +0.1 (or Creator attention +1 that day), and the claimant's respect +10 from every witness.
+  - **Failed:** respect −15 and devotion −0.05.
+- **Ancestor deities.** A person with mean respect ≥ 70 who is entombed becomes an ancestor deity once ≥ 3 distinct people have PRAYed to them.
+- **The garbled voice.** A deity gets domain `voice` when its people's best Creator-story fidelity is < 0.3 and the NAME output picks `voice`, or in an era at p 0.3 per decade under the same fidelity condition.
+
+## C-ROLES and influence
+
+Roles are recomputed yearly and when relevant events happen:
+- **carver:** ≥ 3 CARVE per year
+- **priest:** per C-RELIGION
+- **healer:** ≥ 5 CARE of the sick per year, plus MEDICINE
+- **hunter:** ≥ 10 HUNT per year
+- **farmer:** ≥ 3 HARVEST per year
+- **ferryman:** ≥ 5 crossings carrying others per year
+- **elder:** age ≥ 55 and mean respect ≥ 50
+- **chief:** the people's highest influence, with ≥ 8 adults and influence ≥ 1.5 × the next highest
+- **prophet:** ≥ 1 fulfilled prophecy, attributed to a god or the voice
+- **messenger:** assigned by the Creator
+
+`influence = 0.4·meanRespect/100 + 0.2·min(1, kinCount/10) + 0.2·roleWeight + 0.2·min(1, ageYears/60)`
+
+roleWeight: chief 1, priest .8, prophet .8, elder .6, messenger .5, healer .5, carver .4, others .2.
+
+## C-GROUPS (peoples, settlements, splits)
+
+```ts
+export interface PeopleView { id: number; name: string; gloss: string; hue: number; foundedTick: number; parentId: number | null;
+  population: number; faith: number; awareness: number; settlements: Array<{ id: number; name: string; x: number; y: number }>;
+  intelligibility: Array<{ peopleId: number; value: number }> }
+```
+
+- **Membership** comes from the mother at birth, and changes only by split or migration.
+- **Tension.** Daily T = 0.4·beliefDiv + 0.3·conflict + 0.2·crowding + 0.1·scarcity, each in [0,1]:
+  - beliefDiv = max(min(1, 2·sd(faith/100 over adults)), 4p(1−p)), where p = the share of adults with devotion > 0.5 to any deity;
+  - conflict = min(1, (ARGUE + FIGHT in the last 30 days) / adults);
+  - crowding = max(0, (adults − 12) / 24);
+  - scarcity = max(0, 1 − foodSecurity), where foodSecurity = stored + reachable food / (adults × 10 days of need).
+- **Split.**
+  1. **Triggered** when either:
+   - **division:** T ≥ 0.45 for 30 consecutive days and ≥ 6 adults; or
+   - **budding:** ≥ 30 adults and crowding ≥ 0.8 for 60 consecutive days.
+
+   In both cases the island must have fewer than `MAX_PEOPLES` peoples (S 6, M 10, L 14), and the site search (step 5) must succeed.
+  2. The candidate leader is the adult with the lowest affinity to the chief, or the most divergent faith/devotion, and with influence ≥ 0.4. They get a DECIDE `leave_people` (Eco: p 0.1 per check).
+  3. On "leave", each other adult decides (Eco rule: follow if affinity to the leader > affinity to the chief, kin +20). Minors follow their mother.
+  4. At least 2 adults are required.
+  5. **Site search:** score land tiles by water within 3 (+30), food nodes within 8 (+2 each), across the river (+20), north forest (+10). Distance ≥ 15 from **every** settlement of every people is required. Ties go to the lowest y·size + x. If no tile qualifies, there is no split.
+  6. MIGRATE, then on arrival create a new people with a forked lexicon (C-LEXICON "Forks diverge", plus one immediate drift pass) and a NAME job.
+
+- **Settlements.** A settlement is a cluster of one people's dwellings (lean-to, hut).
+  - The first dwelling founds one.
+  - A new dwelling more than 12 tiles from all of its people's settlements founds another, which gets a NAME job.
+  - A settlement's centre is the mean of its dwellings, recomputed weekly.
+  - A settlement with no dwellings for 30 days is abandoned.
+- **Merging.** A people with fewer than 4 living members joins the nearest people. The members change people; their old words survive only as personal lexicon.
+
+## C-MOB
+
+1. **Incitement.** INCITE by person P against target V (from a mind DECIDE or REACT; Eco: the `incitement` habit in C-HABITS) emits `mob.incited`.
+2. **Joining.** Each adolescent or adult within 8 tiles gets a DECIDE `join_mob` if FOCAL or ACTIVE. Otherwise an Eco rule applies: join if affinity(P) − affinity(V) > 20 and (anger in their recent emotions or devotion to P's deity > 0.5), p 0.6.
+3. **Forming.** A mob forms with ≥ 4 members. It moves to V, and members THROW_STONE each tick with p 0.5 while within range.
+4. **Defence.** DEFEND by someone with influence ≥ 0.6, or by V's kin: every member re-decides with join chance × (1 − defenderMeanRespect/100) and the defender's name added to the prompt.
+5. **Dispersal.** A mob disperses when it has < 3 members, after 6 game hours, or when V dies.
+
+## C-COVENANT
+
+```ts
+export type CovenantAction = ActionKind | 'EAT_FROM' | 'HARM' | 'KILL' | 'WORSHIP_OTHER' | 'LIE' | 'WORK';
+export type CovenantTarget =
+  | { kind: 'landmark'; id: string }
+  | { kind: 'resource'; resource: string }
+  | { kind: 'item'; item: string }
+  | { kind: 'human'; role?: Role }
+  | { kind: 'deity' }
+  | { kind: 'any' }
+  | { kind: 'place'; x: number; y: number; radius: number };
+export interface CovenantRule {
+  id: number; messageId: number; mode: 'FORBID' | 'REQUIRE'; action: CovenantAction; target: CovenantTarget;
+  when?: { season?: Season; everyNthDay?: number; timeOfDay?: 'day' | 'night' };
+  frequency?: { perDays: number; min: number }; // REQUIRE only
+  text: string;           // plain-English restatement shown in UI
+  checkable: boolean;     // false → kept as a story only
+  compiledBy: 'llm' | 'template'; confidence: number; // 0..1
+}
+```
+
+- **Checking.** Each completed action is checked against active FORBID rules.
+  - `EAT_FROM` matches EAT of an item sourced from the target.
+  - `HARM` matches FIGHT, THROW_STONE or BREAK on a human.
+  - `KILL` matches a death caused by that person.
+  - `WORSHIP_OTHER` matches WORSHIP or OFFER to any deity.
+  - `WORK` matches any GATHER, BUILD, CRAFT, PLANT, TEND or HARVEST.
+- **Violations.** The violation event is always logged. It affects faith only if the actor knows the rule (any fidelity ≥ 0.3) — a "knowing" violation.
+- **Targets.** Landmark targets use the landmark kind as their id (e.g. `violet_tree`; landmarks are unique per world). Items remember the node or landmark they came from.
+- **The covenant check (the person's own choice).** When Layer 1 or a plan picks an action that matches a FORBID rule the person knows (fidelity ≥ 0.3), the person decides before acting:
+  - **FOCAL or ACTIVE:** a DECIDE `keep_rule`, at most once per rule per game day. While it is pending, the action waits and Layer 1 picks the next best.
+  - **BACKGROUND or Eco:** keep with p = clamp(0.3 + 0.4·faith/100 + 0.2·diligence + 0.2·trustInVoice − 0.3·[the action is an emergency], 0.05, 0.98).
+  - **Keep:** that (action, target) pair is excluded from the person's choices for 24 game hours, and the test counts as kept (C-FAITH).
+  - **Break:** the action proceeds, `covenant.violated {knowing:true}` is emitted, and the test counts as broken.
+- **REQUIRE rules.**
+  - Without `frequency`, a REQUIRE rule means "at least once on each matching day" (every day, each `everyNthDay`, or each day of the named season).
+  - While a known REQUIRE window is open and unmet, the matching action gets +30 utility.
+  - When the window closes, the test is kept or broken.
+- **`LIE`** has no action matcher, so the compiler must mark lying rules `checkable: false`.
+- **Eco compiler (template).** Matches patterns: "do not|don't|never <verb> <object>" → FORBID; "always|every <period> <verb>" → REQUIRE. Objects are resolved against landmark names and kinds, resources, items and roles; anything else → `checkable: false`.
+
+## C-REVELATION (hidden facts)
+
+```ts
+export interface HiddenFact { id: number; object: { kind: 'node' | 'structure' | 'artifact' | 'tile'; id?: number; x?: number; y?: number };
+  kind: 'flaw' | 'buried' | 'interior' | 'future_weather'; text: string; revealBy: 'BREAK' | 'DIG' | 'INSPECT' | 'TIME';
+  revealed: boolean; revealedTick: number | null }
+```
+
+- **Generation** (stream `facts`):
+  - each `stone` node gets one flaw with p 0.6, from templates ("a crack runs from its upper left to its centre", "a pocket of red crystal sits at its heart", …);
+  - an idol carved from it maps the flaw onto its body ("a crack runs inside from the left shoulder to the heart");
+  - 1% of land tiles carry a `buried` fact (old bones, a shell bed, a clay seam, a smooth black stone);
+  - `future_weather` facts are created on demand from the table ("in 3 days the wind will turn west; rain will follow").
+- **Linking a fact to a message.** The Creator attaches a fact to a message with "Tell someone about this" in the inspector. The recipient's belief records `{factId, toldTick}`.
+- **Verification.** When the fact is revealed by any means while the recipient performs the revealing action or is within 6 tiles (for TIME facts: when the day arrives and they are alive):
+  - event `revelation.verified`;
+  - trustInVoice +0.3;
+  - a core memory with importance 10;
+  - +3 to that day's attention count;
+  - a REACT with salience 9.
+
+## C-MIRACLES (only when `vows.noWonders` is false)
+
+| Kind | Effect |
+|---|---|
+| `rain` | tomorrow becomes a front day (rain, 15 mm), recorded as `override: 'miracle_rain'` |
+| `calm` | today's storm becomes `cloudy` (`override: 'miracle_calm'`) |
+| `heal` | target health 100, illness cleared |
+| `bless_harvest` | the target people's crop and forage yields ×1.5 for the current season |
+
+Each miracle writes a Ledger entry and a `miracle` event. Witnesses within 10 tiles get a REACT with salience 9. **If `noWonders` is true, the API returns 403 `vow_no_wonders`.**
+
+## C-MESSENGER (ages)
+
+```ts
+export interface AgeState { index: number; messengerId: number | null; startTick: number; endTick: number | null }
+```
+
+- **Who can be addressed.** In `addressMode = 'messenger'`, threads may include **only** the current messenger. Anything else → 409 `not_reachable` ("They cannot hear you."). Prayers can't be answered.
+- **Selection** is allowed when the current age has no messenger, and it is irreversible. It writes events `messenger.chosen` and `ledger`.
+- **An age ends** at the messenger's death, at 50 years (6,000 days) after its start, or when the mode switches back to `anyone` (logged as a vow change). After that, a new age with index + 1 starts when the next messenger is selected.
+- **Preaching.** PREACH gives listeners within 6 tiles `preaching.heard` (salience 7) and a story version of the message.
+  - FOCAL and ACTIVE listeners get a DECIDE `follow_messenger`.
+  - Eco: p_follow = clamp(0.15 + 0.3·trustInVoice + 0.2·faith/100 + 0.2·affinity(messenger)/100 − 0.2·maxDevotion, 0, 1); otherwise the listener becomes `rejecter` with p 0.3, else stays `undecided`.
+- **Followers** = living humans whose status is `follower` for the current messenger.
+
+## C-MURMUR
+
+| Constant | Value |
+|---|---|
+| Wakes | after the Creator's first message to anyone, or at Year 2 Day 1, whichever comes first (if enabled) |
+| Whispers/day | `config.murmur.whispersPerDay` (1–5), resets at midnight |
+| Whisper length | ≤ 30 words |
+| Forecast window | 7 days |
+| Planning | MURMUR_PLAN every 3 game days (smart tier), proposing up to 3 × whispersPerDay whispers (schema max 15); Eco: target = lowest faith among those who know the Creator; whisper from templates (credit shifting, silence, tangible alternative, weather hunch) |
+| Perception | p = clamp(0.25 + 0.5·(1 − faith/100) + 0.2·anxiety − 0.15·diligence + 0.15·[satiety < 30 or kin death within 10 days], 0.05, 0.95) using the `murmur` stream |
+| Knowledge | public events and utterances, needs, moods, relationships, expressed beliefs; **not** private thoughts, Creator threads or REFLECT outputs |
+| Pressure | 10 · Σ over perceived whispers in the last 30 days of max(0, faithBefore − faithNow_or_after10d)/100, capped at 100 |
+
+- **A perceived whisper** becomes an `intrusive` memory (importance 6) and is injected into the target's next mind request as "A thought rises in you: …". It has no source.
+- **A whisper that isn't perceived** writes the event `whisper` with `perceived: false` ("dissolved").
+- **Proxy prophecy.** A whisper that carries a forecast to an adult with pride > 0.6 and a priest/chief/prophet role, or ambition (influence ≥ 0.5), gives that person's next PLAN or REACT an `idea` hint ("announce what you sensed"). The mind decides whether to PROPHESY.
+
+## C-ERA (aggregate model)
+
+Per people *p*, stepped **per season**, with streams `era` and `weather`:
+
+- **Food security.** foodSec = clamp(0.5 + 0.1·techFood + 0.3·wf − 0.4·crowd, 0, 1).
+  - techFood = count of {FARMING, DOMESTICATION, FISHING, POTTERY, COOKING} known.
+  - wf = the season's mean of {normal .3, wet .3, dry 0, drought −.5}.
+  - crowd = max(0, pop / (60·settlements) − 1).
+- **Demography.**
+  - births = Poisson(fertileF × 0.45/4 × foodSec);
+  - deaths per 5-year age band = Binomial(n, hAnnual(mid)/4 × (1 + 2·(1 − foodSec)));
+  - epidemics: p 0.01 per year, during which deaths ×3.
+- **Who knows the Creator.** κ is the share of members who know the Creator (C-BELIEF). Each year, κ ← clamp(κ·r^(1/25) + 0.02·ϕ, 0, 1), where ϕ is the active age's follower fraction (0 when there is none). μ and σ describe faith **among knowers only**; non-knowers are 0 by definition.
+- **Faith among knowers (yearly).**
+  - μ ← clamp(μ·r^(1/25) − 0.3·[Murmur awake] − 0.5·devShare + 10·ϕ, 0, 90).
+  - r = 1 if memory decay is off; 0.95 if a Creator-story inscription exists; else 0.70.
+  - σ ← σ + 0.1·(σ* − σ), with σ* = 8 + 20·devShare + 8·[Murmur awake] + 16·ϕ(1 − ϕ), clamped to [5, 40]. σ tracks the forces that divide people; it does not drift on its own.
+- **Religion.**
+  - A people with CARVING and no idol gains its first idol at p 0.2 per decade (devShare 0.05, priests 1).
+  - devShare += 0.05·devShare·(1 − devShare/0.6) per year.
+  - priests = max(1, round(0.05·devShare·pop)) once an idol exists.
+  - A new cult appears at p 0.1 per decade when priests > 0.
+- **An active age during an era.**
+  - The messenger is a named notable: they age, and die by the C-LIFE hazard.
+  - While the messenger lives, ϕ ← ϕ + 0.03·(1 − ϕ)·κ per year.
+  - After the messenger's death, ϕ ← 0.98ϕ per year, and the age ends per C-MESSENGER.
+- **Technology.** Per decade, each discovery with its prereqs met is gained at p 0.15·min(1, pop/20).
+- **Language.** Every 25 years, one drift pass over the people's lexicon.
+- **Awareness.** Per decade, p_notice = min(0.5, 0.02 × pop × (ASTRONOMY ? 0.05 : 0.01)). On success, one person reaches level 1. Each person at level ≥ 1 then gains a level at p 0.3 (to 2) or 0.1 (to 3) per decade, if ASTRONOMY and WRITING are known. Awareness counts are kept per age band and die with their band.
+- **Island capacity.**
+  - K_island = round(landTiles / 11.5), roughly 180 (S), 400 (M) or 700 (L).
+  - The crowd term in foodSec becomes max(per-people crowd, max(0, totalPop/K_island − 0.8)/0.2).
+  - Births are multiplied by max(0, 1 − totalPop/K_island).
+- **Settlements.** A people gains a settlement (by site search, not a split) when pop > 60 × settlements, at p 0.3 per decade.
+- **Splits.** Per decade, p 0.2 when all of these hold: pop > 60; σ/40 + crowd > 0.75; fewer than `MAX_PEOPLES` peoples (C-GROUPS); and the site search succeeds. Then 30% of each age band leaves, with a lexicon fork (C-LEXICON).
+- **Merging.** A people below 4 members joins the nearest people.
+- **Bounds (tests).** From 6 founders, 500 years end with 2..`MAX_PEOPLES` peoples and total population ≤ 1.1 × K_island.
+- **Event list** (feeds the chronicle):
+  - droughts from the table;
+  - famines (foodSec < 0.3 for 2 seasons);
+  - epidemics, splits;
+  - temples (devShare > 0.3 with MASONRY and pop > 30);
+  - prophets (drought with priests > 0, p 0.3);
+  - awareness changes and technology gains;
+  - notable deaths (chiefs).
+- **Notable lineages.** Up to 5 family lines per people are tracked, by founder name.
+- **Rematerialization** (§12 of the design):
+  - total cap `ERA_REMATERIALIZE_MAX = 300`;
+  - each person knows the Creator with probability κ; knowers' faith ~ N(μ, σ) clamped to 0..100, with T = A = X = faith/100 (n = 10); non-knowers 0;
+  - ≤ 6 BIOGRAPHY notables per people;
+  - huts = ceil(households/1), a temple if eligible, one idol per deity, tombs for ancestor deities.
+- **Performance:** 500 years with ≤ 10 peoples in < 120 s CPU (S12).
+
+## C-THEME (verbatim → `packages/client/src/theme.css`, CSS custom properties)
+
+```css
+:root {
+  --qh-night: #10142a; --qh-indigo: #1b2142; --qh-indigo-2: #252c55;
+  --qh-parchment: #efe4cc; --qh-parchment-2: #e3d4b4; --qh-sepia: #3b2f22; --qh-ink: #1a1712;
+  --qh-gold: #c8a24a; --qh-gold-2: #e0c372; --qh-faith: #4fb3a5; --qh-murmur: #6b4fa3; --qh-ember: #c4553a;
+  --qh-font-display: 'Cormorant Garamond', Georgia, serif; --qh-font-ui: 'Inter', system-ui, sans-serif;
+  --qh-radius: 10px; --qh-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+```
+
+Text contrast is ≥ 4.5:1 in every combination the UI uses (checked by axe in e2e).
+
+## C-STRINGS (fixed UI copy)
+
+| Key | Text |
+|---|---|
+| app.title | Quiet Heavens |
+| setup.title | Wake the world |
+| setup.code | Setup code (see the container log) |
+| rail.voice / prayers / covenant / messenger / signature / ledger / chronicle / charts / forecast / peoples / settings | The Voice / Prayers / Covenant / Messenger / Signature / Ledger / Chronicle / Charts / Forecast / Peoples / Settings |
+| time.fastforward | Let years pass… |
+| error.not_reachable | They cannot hear you. |
+| error.vow_no_wonders | You vowed: no wonders. |
+| ai.eco | Eco (no AI, no cost) |
+| ai.preset.* | Rich (Claude Opus 5.5) · Balanced (Opus 5.5 + Haiku 5.5) · DeepSeek · Trio (Opus + Haiku + DeepSeek) · Eco (no AI, no cost) · Custom |
+| ledger.vows | The Vows |
+
+## C-EVENTS (→ `packages/contracts/src/events.ts`; extend with `// ext:`)
+
+Every event is `{ seq: number; tick: number; type: T; ...payload }`. `seq` is a per-world strictly increasing integer assigned by the sim.
+
+```ts
+export type SimEvent =
+  | E<'day.started', { dayIndex: number }>
+  | E<'weather.day', { day: WeatherDay }>
+  | E<'human.created', { humanId: number }>
+  | E<'human.born', { humanId: number; motherId: number; fatherId: number | null }>
+  | E<'human.died', { humanId: number; cause: DeathCause }>
+  | E<'human.bonded', { a: number; b: number }>
+  | E<'human.discovered', { humanId: number; discovery: Discovery }>
+  | E<'human.taught', { from: number; to: number; discovery: Discovery }>
+  | E<'speech', { speakerId: number; toIds: number[]; english: string; native: string }>
+  | E<'thought', { humanId: number; text: string }>
+  | E<'words.coined', { peopleId: number; humanId: number; concept: string; word: string }>
+  | E<'prayer', { prayerId: number | null; humanId: number; text: string; to: 'creator' | number }>
+  | E<'creator.message', { threadId: number; messageId: number; toIds: number[]; text: string; kind: 'speech' | 'commandment'; factId: number | null }>
+  | E<'creator.reply', { threadId: number; messageId: number; humanId: number; text: string; native: string }>
+  | E<'covenant.compiled', { messageId: number; ruleIds: number[] }>
+  | E<'covenant.violated', { ruleId: number; humanId: number; knowing: boolean }>
+  | E<'murmur.awake', {}>
+  | E<'whisper', { targetId: number; text: string; perceived: boolean }>
+  | E<'structure.built', { structureId: number; kind: string; x: number; y: number }>
+  | E<'artifact.made', { artifactId: number; kind: 'idol' | 'figure' | 'tablet' | 'stele'; makerId: number }>
+  | E<'deity.born', { deityId: number; name: string; gloss: string; domain: string }>
+  | E<'prophecy.claimed', { prophecyId: number; claimantId: number; text: string; dueTick: number }>
+  | E<'prophecy.resolved', { prophecyId: number; fulfilled: boolean | null }>
+  | E<'story.retold', { storyId: number; fromId: number; toId: number; fidelity: number }>
+  | E<'signature.sighted', { humanId: number; where: 'sky' | 'riverbed' | 'summit' }>
+  | E<'awareness.changed', { humanId: number; level: 0 | 1 | 2 | 3 }>
+  | E<'people.founded', { peopleId: number; parentId: number | null; leaderId: number | null; memberIds: number[] }>
+  | E<'mob.incited', { inciterId: number; targetId: number }>
+  | E<'mob.formed', { mobId: number; memberIds: number[]; targetId: number }>
+  | E<'mob.dispersed', { mobId: number; reason: 'defended' | 'timeout' | 'target_dead' | 'too_few' }>
+  | E<'preaching.heard', { messengerId: number; listenerIds: number[] }>
+  | E<'messenger.chosen', { humanId: number; ageIndex: number }>
+  | E<'follower.changed', { humanId: number; status: 'heard' | 'follower' | 'rejecter' | 'undecided' }>
+  | E<'inscription.made', { artifactId: number; text: string; makerId: number }>
+  | E<'revelation.verified', { humanId: number; factId: number }>
+  | E<'fact.revealed', { factId: number; byHumanId: number | null }>
+  | E<'miracle', { kind: 'rain' | 'calm' | 'heal' | 'bless_harvest'; targetId: number | null }>
+  | E<'vow.changed', { vow: 'noWonders' | 'addressMode'; from: string; to: string }>
+  | E<'era.started', { fromYear: number; toYear: number }>
+  | E<'era.finished', { fromYear: number; toYear: number; population: number }>
+  | E<'autopause', { reason: string }>;
+type E<T extends string, P> = { seq: number; tick: number; type: T } & P;
+```
+
+**The Ledger** is the subset with types `creator.*`, `covenant.compiled`, `miracle`, `vow.changed`, `messenger.chosen`, `era.*`, plus the server-side ledger rows (C-DB) for human creation and world settings.
+
+## C-SIM (public API of `@qh/sim`; signatures locked)
+
+```ts
+export interface SimInit { worldId: string; config: WorldConfig }
+export class Sim {
+  static create(init: SimInit): Sim;                          // generates the world (deterministic from config.seed)
+  static restore(snapshot: Uint8Array): Sim;                  // inverse of snapshot()
+  snapshot(): Uint8Array;                                     // JSON → gzip-free bytes (server compresses); includes RNG states, counters, pending mind-request ids
+  get tick(): number;
+  step(ticks: number): SimEvent[];                            // advance; never awaits; returns events in seq order
+  createHuman(input: HumanCreateInput): { humanId: number; events: SimEvent[] }; // throws SimError('creation_window_closed' | 'invalid_tile' | 'invalid_input')
+  deliverCreatorMessage(m: { threadId: number; messageId: number; toIds: number[]; text: string; kind: 'speech' | 'commandment'; factId: number | null }): SimEvent[];
+  applyCovenant(rules: CovenantRule[]): SimEvent[];
+  performMiracle(kind: 'rain' | 'calm' | 'heal' | 'bless_harvest', targetId: number | null): SimEvent[];
+  setAddressMode(mode: AddressMode): SimEvent[];
+  chooseMessenger(humanId: number): SimEvent[];               // throws SimError('not_allowed')
+  setFocus(followedId: number | null, selectedId: number | null, openThreadHumanIds: number[]): void; // feeds C-LOD
+  drainMindRequests(): MindRequest[];                         // requests created since last drain
+  applyMindResult(r: MindResult): SimEvent[];                 // validated output or template fallback
+  runEra(years: number, onProgress?: (fraction: number) => void): { events: SimEvent[]; mindRequests: MindRequest[] }; // C-ERA; synchronous; BIOGRAPHY/CHRONICLE requests returned
+  views: {
+    staticMap(): StaticMap; humans(): HumanView[]; human(id: number): HumanDetail; peoples(): PeopleView[];
+    stats(): StatsView; weatherNow(): WeatherNow; forecast(days: number): WeatherDay[]; stories(): StoryView[];
+    covenant(): CovenantRule[]; age(): AgeState; murmur(): MurmurView; hiddenFacts(objectRef: HiddenFact['object']): HiddenFact[];
+    dynamicSnapshot(): DynamicSnapshot;                       // C-WS hello payload
+  };
+}
+export interface StatsView { tick: number; calendar: Calendar; faith: number; awareness: number; population: number;
+  followers: number | null; murmurPressure: number | null; peoples: number }
+export interface MurmurView { awake: boolean; name: string; whispersToday: number; pressure: number;
+  recent: Array<{ tick: number; targetId: number; text: string; perceived: boolean }> }
+```
+
+The server is the only caller of `Sim`. Memories are **not** stored in the sim: the sim emits `MindRequest`s and events, and the mind package owns memory text (C-MEMORY), writing through the server. Test hooks live in `@qh/sim/testing` (C-STACK).
+
+**When mind results apply (determinism, G6).** The server applies mind results only at game-hour boundaries (every 6 ticks). Before stepping across a boundary, it calls `applyMindResult` for every result that has arrived.
+- **Eco and scripted results** are ready immediately, so a request created during hour H is always applied at the start of hour H+1. **Eco runs are therefore deterministic.**
+- **The Eco engine** seeds itself per request, `Rng.fromSeed(worldSeed, 'eco-mind|' + request.id)`, and holds no shared stream state.
+- **Live results** apply at the first boundary after they arrive, which can't be predicted, so that tick is recorded in `mind_log.applied_tick`. Every Creator action is recorded in `inputs` with its tick. A live run can be **replayed** exactly: restore a snapshot, then re-apply the inputs and logged results at their recorded ticks.
+
+**Crash recovery (S16).**
+1. A Creator message is committed to `messages` with status `pending` before its HTTP 200 is sent.
+2. After a restore, every message whose `delivered_tick` is null or later than the snapshot tick is delivered again.
+3. Its reply is taken from `mind_log` if it is already there; otherwise it is requested again.
+
+## C-API (REST; JSON; cookie `qh_session`; all under `/api`)
+
+| Method & path | Auth | Request → Response |
+|---|---|---|
+| GET `/health` | none | → `{ ok: true, name: 'quiet-heavens', version: string, gitSha: string, uptimeS: number, features: string[] }`. `features` names the capability groups that are wired in: `setup` (P0), `worlds` (P1), `humans` (P2), `minds` (P3), `creator` (P4), `culture` (P5), `murmur` (P6), `ages` (P7) |
+| GET `/setup/state` | none | → `{ needsSetup: boolean }` |
+| POST `/setup` | none (setup code) | `{ setupCode, passphrase (≥ 10 chars), ai: AiSettingsInput }` → 204 + cookie; 403 `bad_setup_code`; 409 `already_setup` |
+| POST `/auth/login` | none | `{ passphrase }` → 204 + cookie; 401; 429 after 5 failures per 10 min per IP |
+| POST `/auth/logout` | session | → 204 |
+| GET / PUT `/settings` | session | → `SettingsView` / partial `SettingsInput` → `SettingsView` (keys never returned; `{ hasKey, keyLast4 }`) |
+| POST `/settings/test-provider` | session | `{ tier: 'fast' \| 'smart' }` → `{ ok, model, latencyMs, error? }` (one tiny real call; counts toward the budget) |
+| GET `/status` | session | → `{ worlds: Array<{ id, name, running, speed, tick, ticksPerSec }>, ai: AiStatus }` |
+| GET / POST `/worlds` | session | → `WorldSummary[]` / `{ config: WorldConfig }` → `WorldSummary` |
+| GET / DELETE `/worlds/:id` | session | → `WorldSummary` / 204 |
+| GET `/worlds/:id/map` | session | → `StaticMap` (the same object the WS `hello` carries; used by smoke.mjs) |
+| POST `/worlds/:id/control` | session | `{ speed: SpeedIndex }` or `{ fastForwardYears: number }` → `WorldSummary` |
+| POST `/worlds/:id/humans` | session | `HumanCreateInput` → `HumanView`; 409 `creation_window_closed` |
+| GET `/worlds/:id/humans/:hid` | session | → `HumanDetail` |
+| GET `/worlds/:id/humans/:hid/memories?before=<id>&limit=50` | session | → `{ items: MemoryItem[], next: number \| null }` |
+| GET / POST `/worlds/:id/threads` | session | → `ThreadView[]` / `{ humanIds: number[] } \| { murmur: true }` → `ThreadView`; 409 `not_reachable` |
+| GET / POST `/worlds/:id/threads/:tid/messages` | session | → `MessageView[]` / `{ text, kind: 'speech' \| 'commandment', factId?: number }` → `MessageView` (status `pending` until the reply) |
+| GET `/worlds/:id/prayers?status=open` | session | → `PrayerView[]` |
+| POST `/worlds/:id/prayers/:pid/dismiss` | session | → 204 |
+| GET `/worlds/:id/covenant` | session | → `CovenantRule[]` |
+| POST `/worlds/:id/address-mode` | session | `{ mode }` → `AgeState` |
+| POST `/worlds/:id/messenger` | session | `{ humanId }` → `AgeState`; 409 `not_allowed` |
+| POST `/worlds/:id/miracles` | session | `{ kind, targetId? }` → `LedgerEntry`; 403 `vow_no_wonders` |
+| GET `/worlds/:id/ledger?before&limit` · `/chronicle?before&limit` | session | → paged lists |
+| GET `/worlds/:id/stats/series?metric=faith\|awareness\|population&scope=world\|people:<id>\|human:<id>&from&to` | session | → `Array<{ dayIndex, value }>` |
+| GET `/worlds/:id/forecast?days=1..240` · `/stories` · `/peoples` · `/objects/:kind/:oid/facts` | session | → views |
+| GET `/worlds/:id/export` | session | → `application/gzip` file `<name>.qhworld.json.gz` |
+| POST `/worlds/import` | session | gz body → `WorldSummary` (always a new id) |
+
+- **Errors** are `{ error: string, message: string }` with the status codes above.
+- **CSRF.** Every state-changing route rejects requests whose `Origin` doesn't match the host or `settings.network.allowedOrigins` (403 `bad_origin`).
+
+## C-VIEWS (shared view types → `packages/contracts/src/api.ts`; extend additively)
+
+```ts
+export interface WorldSummary {
+  id: string; name: string; seed: number; size: WorldSize; createdAt: string;
+  tick: number; year: number; season: Season; dayOfSeason: number; speed: SpeedIndex; running: boolean;
+  population: number; eraRunning: boolean; murmurAwake: boolean;
+}
+export interface ThreadView {
+  id: number; kind: 'humans' | 'murmur'; participants: Array<{ id: number; name: string; alive: boolean }>;
+  lastMessageTick: number | null; pending: number; // messages awaiting replies
+}
+export interface MessageView {
+  id: number; threadId: number; tick: number;
+  author: { kind: 'creator' } | { kind: 'human'; humanId: number; name: string } | { kind: 'murmur' };
+  kind: 'speech' | 'commandment' | 'reply'; text: string; native: string | null;
+  status: 'pending' | 'delivered' | 'failed'; factId: number | null;
+}
+export interface PrayerView {
+  id: number; humanId: number; humanName: string; tick: number; text: string;
+  status: 'open' | 'answered' | 'dismissed'; context: { needsText: string; placeText: string; eventText: string | null };
+}
+export interface LedgerEntry { seq: number; tick: number; kind: string; summary: string; details: Record<string, unknown> }
+export interface AnimalView { id: number; kind: 'deer' | 'goat' | 'wolf'; x: number; y: number; herdId: number;
+  state: 'graze' | 'walk' | 'flee' | 'drink' | 'sleep' | 'hunt' }
+export interface StructureView { id: number; kind: string; x: number; y: number; condition: number; progress: number;
+  name: string | null; ownerId: number | null }
+export interface DynamicSnapshot { humans: HumanView[]; animals: AnimalView[]; structures: StructureView[];
+  weather: WeatherNow; age: AgeState; murmur: MurmurView }
+export interface ProviderKeyView { hasKey: boolean; keyLast4: string | null }
+export type SettingsView = Settings & { keys: Record<Exclude<ProviderId, 'eco'>, ProviderKeyView> };
+export type SettingsInput = {
+  ai?: Partial<Omit<Settings['ai'], 'budget' | 'prices'>> & { budget?: Partial<Settings['ai']['budget']>;
+    prices?: Settings['ai']['prices']; key?: { provider: Exclude<ProviderId, 'eco'>; apiKey: string } };
+  network?: Partial<Settings['network']>; ui?: Partial<Settings['ui']>;
+};
+```
+
+`SettingsView` never contains a key. `SettingsInput.ai.key` is write-only, and `PUT /settings` returns the updated `SettingsView` (P0.4 deep-scan test).
+
+## C-WS (WebSocket `/ws?world=<id>`, cookie auth, protocol 1)
+
+**Server → client:**
+
+```ts
+export type ServerMsg =
+  | { t: 'hello'; protocol: 1; world: WorldSummary; map: StaticMap; dyn: DynamicSnapshot; stats: StatsView }
+  | { t: 'delta'; tick: number; humans?: HumanView[]; animals?: AnimalView[]; structures?: StructureView[];
+      removed?: { humans?: number[]; animals?: number[]; structures?: number[] }; weather?: WeatherNow }
+  | { t: 'stats'; stats: StatsView }
+  | { t: 'event'; event: SimEvent }
+  | { t: 'chat'; threadId: number; message: MessageView }
+  | { t: 'typing'; threadId: number; humanId: number | 'murmur'; on: boolean }
+  | { t: 'prayer'; prayer: PrayerView }
+  | { t: 'ai'; status: AiStatus }
+  | { t: 'speed'; speed: SpeedIndex }
+  | { t: 'era'; fraction: number; year: number }
+  | { t: 'error'; code: string; message: string };
+export type ClientMsg =
+  | { t: 'focus'; followedId: number | null; selectedId: number | null }
+  | { t: 'ping' };
+```
+
+- **Rates.** At most 5 `delta` per second per world, sent only for entities that changed. `stats` at most 1 per second.
+- **Speech, thought, whisper and prayer events** go out as `event` messages, and thoughts and whispers are Creator-only by nature. `DynamicSnapshot` = `{ humans, animals, structures, weather, age, murmur }`.
+
+## C-SETTINGS (→ `packages/contracts/src/settings.ts`)
+
+```ts
+export type ProviderId = 'anthropic' | 'deepseek' | 'openai-compatible' | 'eco';
+export type PaidProviderId = Exclude<ProviderId, 'eco'>;
+export type PresetId = 'rich' | 'balanced' | 'deepseek' | 'trio' | 'eco' | 'custom';
+export interface TierRoute { provider: ProviderId; model: string } // model '' for eco
+export type Routes = Record<Tier, TierRoute>;                       // Tier from ./mind.js
+export interface ModelPrice { inPerM: number; cachedInPerM: number; cacheWritePerM: number; outPerM: number }
+
+const OPUS: TierRoute = { provider: 'anthropic', model: 'claude-opus-5-5' };
+const HAIKU: TierRoute = { provider: 'anthropic', model: 'claude-haiku-5-5' };
+const DS_PRO: TierRoute = { provider: 'deepseek', model: 'deepseek-v4-pro' };
+const DS_FLASH: TierRoute = { provider: 'deepseek', model: 'deepseek-flash' };
+const ECO: TierRoute = { provider: 'eco', model: '' };
+export const PRESETS: Record<Exclude<PresetId, 'custom'>, Routes> = {
+  rich: { smart: OPUS, fast: OPUS, bulk: OPUS },               // Claude Opus 5.5 everywhere
+  balanced: { smart: OPUS, fast: HAIKU, bulk: HAIKU },         // Opus 5.5 talks with you, Haiku 5.5 does everyday thinking
+  deepseek: { smart: DS_PRO, fast: DS_FLASH, bulk: DS_FLASH }, // DeepSeek only
+  trio: { smart: OPUS, fast: HAIKU, bulk: DS_FLASH },          // all three at once
+  eco: { smart: ECO, fast: ECO, bulk: ECO },                   // no AI API at all (C-ECO)
+};
+export interface AiSettingsInput {                // body.ai of POST /api/setup
+  preset: PresetId;
+  routes?: Routes;                                // required when preset = 'custom'
+  keys?: Partial<Record<PaidProviderId, string>>; // write-only
+  deepseekBaseUrl?: string;
+  openaiCompatible?: { baseUrl: string; jsonMode: 'json_object' | 'none'; sendMaxTokens: number | null };
+}
+export interface Settings {
+  ai: {
+    preset: PresetId;
+    routes: Routes;                               // PRESETS[preset] unless 'custom'
+    endpoints: { deepseek: { baseUrl: string };
+                 openaiCompatible: { baseUrl: string; jsonMode: 'json_object' | 'none'; sendMaxTokens: number | null } };
+    budget: { dailyCapUsd: number; reservePct: number; maxConcurrent: number; maxRequestsPerMinute: number; maxFocal: number; maxActive: number };
+    prices: Record<string, ModelPrice>;           // key = model id
+    eco: { everyoneFocal: boolean; typingDelay: boolean };
+  };
+  network: { trustProxy: boolean; trustedProxies: string[]; allowedOrigins: string[] };
+  ui: { autoPause: Record<'prayer' | 'birth' | 'death' | 'discovery' | 'whisper' | 'split' | 'follower' | 'awareness', boolean>;
+        showThoughts: boolean; translate: boolean; reducedMotion: boolean };
+}
+export const DEFAULT_SETTINGS: Settings = {
+  ai: {
+    preset: 'rich',
+    routes: PRESETS.rich,
+    endpoints: { deepseek: { baseUrl: 'https://api.deepseek.com' },
+                 openaiCompatible: { baseUrl: 'http://localhost:11434/v1', jsonMode: 'json_object', sendMaxTokens: null } },
+    budget: { dailyCapUsd: 3, reservePct: 20, maxConcurrent: 8, maxRequestsPerMinute: 60, maxFocal: 6, maxActive: 18 },
+    prices: {
+      'claude-opus-5-5': { inPerM: 4, cachedInPerM: 0.2, cacheWritePerM: 5, outPerM: 20 },
+      'claude-sonnet-5-5': { inPerM: 2, cachedInPerM: 0.1, cacheWritePerM: 2.5, outPerM: 10 },
+      'claude-haiku-5-5': { inPerM: 0.1, cachedInPerM: 0.01, cacheWritePerM: 0.125, outPerM: 0.5 },
+      'deepseek-flash': { inPerM: 0.14, cachedInPerM: 0.0028, cacheWritePerM: 0.14, outPerM: 0.28 },
+      'deepseek-v4-pro': { inPerM: 0.435, cachedInPerM: 0.003625, cacheWritePerM: 0.435, outPerM: 0.87 },
+    },
+    eco: { everyoneFocal: true, typingDelay: true },
+  },
+  network: { trustProxy: false, trustedProxies: [], allowedOrigins: [] },
+  ui: { autoPause: { prayer: true, birth: false, death: true, discovery: true, whisper: true, split: true, follower: true, awareness: true },
+        showThoughts: true, translate: true, reducedMotion: false },
+};
+```
+
+- **Prices are defaults, labelled in the UI "verify with your provider".** The DeepSeek and Haiku cache prices are estimates. DeepSeek charges 2× at peak hours, which the UI notes and doesn't model.
+- **Presets.** The setup wizard and Settings → AI offer Rich, Balanced, DeepSeek, Trio, Eco and Custom. Custom picks a provider and model for each tier, including OpenAI-compatible or local servers.
+  - Switching preset is allowed at any time, and minds keep their memories.
+  - Anthropic model choices for Custom: `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`, or free text. DeepSeek: `deepseek-flash`, `deepseek-v4-pro`, or free text.
+- **Keys.** There is one key per paid provider, and Trio needs both an Anthropic and a DeepSeek key. A tier whose provider has no working key runs on **Eco** and AiStatus says so. It never silently switches to a different paid provider.
+- **Cost estimate.** Each preset card shows an estimated $/hour at 1× with 6 focal minds:
+  - formula: Σ over tiers of share × 30 requests/min × (2,000 cached + 1,000 uncached input + 700 output tokens) × that tier's model prices;
+  - shares start at smart 0.02, fast 0.55, bulk 0.43, and are replaced by the world's measured shares once it runs;
+  - Eco tiers cost 0.
+- **Estimates with the default prices:** Rich ≈ $33; Balanced ≈ $1.50 (its Opus conversations and Murmur planning add ≈ $0.66 on top of ≈ $0.83 of Haiku); DeepSeek ≈ $0.64 before reasoning tokens; Trio ≈ $1.40; Eco $0.
+
+## C-ECO (the Eco engine: full minds with no AI API)
+
+**Goal.** With the `eco` preset, or any tier routed to Eco, every mind kind still produces output that reads like the AI's: specific to the moment, in character, varied, responsive to the Creator's words, and never repetitive. It uses no network, no model and costs nothing.
+- It lives in `@qh/mind/src/eco/`.
+- It is deterministic, so it doubles as the engine the tests use.
+- It returns the **same schema-valid JSON** as a provider (P-SCHEMAS), so the sim cannot tell the difference.
+
+**Pipeline per request**
+1. **Features.** `extractFeatures(request, memories)` builds a flat record:
+   - kind, event class (from the REACT payload or recent events), salience band;
+   - **profile**: the person's two strongest traits mapped to 1 of 12 profiles (curious, curious_proud, gentle, gentle_anxious, proud, proud_brave, anxious, sociable, diligent, brave, quiet, balanced);
+   - faith band (unknowing, doubting, low, mid, high), stance sign, awareness level;
+   - the most urgent need word or "content"; mood band; weather (clear, rain, storm, drought, snow, fog); season; time of day; life stage; role; tech era (foraging, settled, farming, writing);
+   - the relationship to each other participant (partner, parent, child, sibling, friend, rival, stranger, other-people);
+   - for REPLY and MURMUR_CHAT, the Creator message analysis (below);
+   - the **slot values** available: names, place, landmark, deity, the person's name for the voice, recent event nouns, a discovery, a story excerpt, their shared native words.
+2. **Selection.** The corpus holds **fragments** with `when` conditions, `tags` and a weight. For each output part, candidates whose conditions all hold are scored, and one is picked with the request's own RNG, `Rng.fromSeed(worldSeed, 'eco-mind|' + request.id)`. Score = weight × specificity × freshness:
+   - specificity: ×1.5 per matched condition beyond the first;
+   - freshness: ×0.1 if this person used the fragment in the last 30 game days, ×0.3 if anyone in their people used it in the last 7.
+3. **Composition.** Outputs are assembled from parts in order. For example, a REPLY = opener (profile × intent) + core (intent × contact state) + an optional follow-up (profile × faith band). A conversation = opener → 1–3 topic beats → responses → closer. Fragments carry `joins` tags, so incompatible parts never combine; a grateful opener never meets a hostile core.
+4. **Slots and grammar.**
+   - Fragments contain `{slots}` and `#rules#`. A small seeded grammar (Tracery-style) expands the rules into phrasing variants (`#water#` → water / the river / the cold water).
+   - A fragment whose slot has no live value is ineligible, so output never shows `undefined` or a raw placeholder.
+5. **Voice.** Each person has a **voice profile**, seeded from their id and traits, which post-processes text:
+   - sentence length: terse people drop clauses;
+   - a few personal words and tics; exclamations for the sociable; "…" hesitations for the anxious;
+   - `voiceName`, how they address the Creator ("Voice", "Maker", "the One Above", "Sky-that-speaks", …), chosen per people and kept;
+   - children draw from simpler fragments (stage filter).
+6. **Tags.** Every fragment declares mentionsCreator, a stance range, thinksOfCreator, emotions and a signature level, so faith, awareness, the covenant and the Murmur work exactly as with AI. The stance within the range is jittered by the profile.
+
+**Understanding the Creator (REPLY, MURMUR_CHAT), with no model**
+- **Question type** (who/what/where/why/how/when/yes-no/none), from cue words and `?`.
+- **Intent**, by ordered rules with pattern lists in `eco/nlu/intents.ts`:
+  identity_claim · origin_question · greeting · command · commandment · comfort · praise_blessing · rebuke_threat · revelation (a fact is attached, or the words "inside/under/hidden") · prophecy (rain, days, wind) · ask_prayer_or_tell_others · life_question (food, children, partner, pain) · other_gods · apology · test_of_faith ("would you…", "if I…") · small_talk · unclear.
+- **Entities:** living people's names, landmarks, places, deities, concept nouns (via the C-LEXICON keyword map), numbers and days.
+- **Sentiment**, lexicon-based, from −1 to 1.
+- **Conversation state** from the thread: `first`, `repeat`, `after_silence` (≥ 30 game days), or `after_unanswered` (after unanswered prayers). It also tracks what they asked last time, so a follow-up answers or presses the point again.
+- **In-character comprehension.** For `unclear` intent, or a message full of words their people lack, the reply shows partial understanding and echoes the entities it did catch ("You speak of the river… and of me? I do not understand all of it."). This fits the fiction (meaning arrives, not words) and avoids non-sequiturs.
+
+**Kinds covered (all 14)**
+
+| Kind | How Eco produces it |
+|---|---|
+| PLAN | intentions from Layer-1 utility, habits, role, today's weather and events; a morning-thought fragment; a prayer from needs and the person's conception |
+| REACT | event-class fragments (40+ classes) × profile |
+| CONVERSE_SCENE / TURN | beats: an opener (relationship × mood), then 1–3 topic beats chosen by salience (the 14 topics: shared need, food, weather, the season, a place or landmark, a recent event, the voice, a child, work, a story, an idol, the messenger, grief, gossip about a third person), listener responses (profile × relationship × stance), and a closer. Lines carry per-line mentionsCreator and stance; storyTold and taught follow C-HABITS |
+| REFLECT | insights composed from the person's own event log for the day (what they did, who they met, what happened); belief updates by rule (conception drifts toward their recent stance; doubts from unanswered prayers; signature interpretation per C-AWARE) |
+| DECIDE | the Eco rules in each contract section, plus a reason fragment |
+| REPLY | as above |
+| NAME | phonology |
+| RETELL | truncation plus light paraphrase: grammar synonym swaps only, never adding a content word |
+| COMPILE | the pattern compiler (C-COVENANT) |
+| MURMUR_PLAN | C-MURMUR targeting; whispers built from the target's **actual** recent events (credit shifting names their real achievement; "silence" names their real unanswered prayer) |
+| MURMUR_CHAT | mood × the Creator's intent |
+| CHRONICLE, BIOGRAPHY | prose from the event list, with ≥ 6 sentence frames per event type and varied connectives |
+
+**Corpus format** (`packages/mind/eco/corpus/*.yaml`; validated at build; committed; original English text only)
+
+```yaml
+- id: reply.identity.curious.core.1        # unique
+  kind: REPLY
+  part: core                               # opener | core | followup | line | thought | prayer | memory | insight | whisper | sentence | reason
+  when: { intent: identity_claim, contact: first, profile: [curious, curious_proud] }   # lists = any-of
+  text: "If you made the {creator_noun}, then where do you stand? #ask_proof#"
+  tags: { mentionsCreator: true, stance: [-0.2, 0.3], thinksOfCreator: true, emotions: [doubt] }
+  joins: [questioning]
+  weight: 1
+```
+
+- **Grammar rules** live in `eco/corpus/grammar.yaml`.
+- **The slot catalog** (`eco/slots.ts`): `{name}` `{other}` `{partner}` `{child}` `{place}` `{landmark}` `{deity}` `{voice_name}` `{creator_noun}` (a noun from the Creator's message) `{need}` `{weather}` `{season}` `{event}` `{discovery}` `{story_excerpt}` `{native:CONCEPT}`.
+- **Style rules** (enforced by the validator):
+  - plain words, ≤ 20 words per line;
+  - no modern concepts (a blocklist: money, city, book, machine, science, phone, …);
+  - no real-world religion or scripture phrasing;
+  - no romance or sexual content; violence only as plain fact;
+  - original lines only.
+
+**Coverage minimums.** The corpus validator fails the build if any cell is short.
+
+| Area | Minimum |
+|---|---|
+| REPLY | openers: 17 intents × 12 profiles, ≥ 2 each · cores: 17 intents × 4 contact states, ≥ 4 each · follow-ups: 12 profiles × 5 faith bands, ≥ 2 each |
+| Scenes | openers: 8 relationships × 4 mood bands, ≥ 3 each · topic beats: 14 topics × 3 stance bands, ≥ 6 each · responses: 12 profiles × 3 stance bands, ≥ 3 each · closers ≥ 20 |
+| REACT | 40 event classes × 4 profile groups, ≥ 3 each |
+| PLAN | morning thoughts: 12 profiles × 6 need states, ≥ 2 each · prayers: 5 faith bands × 6 need/event states, ≥ 3 each |
+| REFLECT | ≥ 30 insight frames per tech era |
+| Murmur | whispers: 8 tactics × 4 situations, ≥ 4 each · chat: 5 moods × 8 Creator intents, ≥ 2 each |
+| Chronicle | ≥ 6 frames per event type, ≥ 30 connectives |
+| Total | ≥ 3,000 fragments |
+
+**"Feels equal": the measured quality gate (P8.6).** Run 30 game days of Eco on seed 1 with 6 founders. All of these must hold:
+- **Repetition:** no person repeats an identical spoken line within 30 game days, and < 5% of all lines repeat anywhere.
+- **Variety:** distinct-2 (unique bigrams ÷ bigrams) over all spoken lines ≥ 0.6.
+- **Grounding:** ≥ 70% of conversation lines, and ≥ 90% of REPLYs, contain a slot filled from live state (a name, place, event, need, or a noun from the Creator's message).
+- **Understanding:** on the 60 labelled messages in `eco/fixtures/creator-messages.yaml`, the detected intent matches ≥ 85%. Every reply to a message with a main entity mentions that entity.
+- **Consistency:** each person's stance in REPLY and talk correlates with their faith (Spearman ≥ 0.5).
+- **Pacing:** with `eco.typingDelay` on, a REPLY appears after 1.2–4 s (scaled by its length) with the typing indicator, as a provider's reply would. It is off in tests.
+- **Optional blind check** (paid, ≤ $2; it runs only if the owner's written approval is already recorded in PROGRESS.md, otherwise it is recorded as not run): an LLM judge sees 40 pairs (Eco vs. AI output for the same requests) and tries to pick the AI one. Target: ≤ 65% correct.
+
+**Corpus authoring.** The builder writes the corpus as part of tasks P3.8, P4.9, P5.9, P6.5 and P7.8, following the style rules. A helper, `scripts/eco/draft.mjs`, may draft fragments with a paid model **only if the owner's written approval is already recorded in PROGRESS.md, with a $5 cap**. Without it, the builder writes every fragment by hand and carries on. Every drafted fragment must still pass the validator and the builder's own review. **The runtime never calls a model in Eco.**
+
+## C-PROVIDERS (the `@qh/mind` adapter contract)
+
+```ts
+export interface CompletionRequest {
+  kind: MindKind; tier: Tier; model: string;
+  system: { stable: string; persona: string | null }; // stable: identical bytes across calls (cache prefix)
+  user: string; schemaName: string; jsonSchema: Record<string, unknown>; effort: 'low' | 'medium';
+}
+export interface CompletionResult {
+  text: string; refusal: boolean; model: string; latencyMs: number;
+  usage: { inputTokens: number; cachedInputTokens: number; cacheWriteTokens: number; outputTokens: number; reasoningTokens: number };
+}
+export interface ProviderAdapter {
+  readonly id: ProviderId;
+  complete(req: CompletionRequest, signal: AbortSignal): Promise<CompletionResult>;
+}
+```
+
+- **anthropic.** Official `@anthropic-ai/sdk`: `new Anthropic({ apiKey, maxRetries: 2, timeout: 120_000 })`. The key comes **from settings, never from the environment**.
+  - For models whose id contains `opus` or `sonnet`: `client.beta.messages.create({ model, max_tokens: 8000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', system: [...], messages: [{ role: 'user', content: user }], output_config: { effort, format: { type: 'json_schema', schema: jsonSchema } } })`.
+  - For other models (Haiku): `client.messages.create` with the same body minus `betas` and `fallbacks`.
+  - `system` = `[{ type: 'text', text: stable, cache_control: { type: 'ephemeral' } }, …(persona ? [{ type: 'text', text: persona, cache_control: { type: 'ephemeral' } }] : [])]`.
+  - **Never send** `temperature`, `top_p`, `top_k`, `thinking` (the default is adaptive) or an assistant prefill.
+  - effort: `low` for the fast tier, `medium` for the smart tier.
+  - Text = concatenation of the `text` blocks. `stop_reason === 'refusal'` → `refusal: true`.
+  - Usage: `input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `output_tokens`.
+  - Errors use the SDK's typed classes: `AuthenticationError` → provider status `bad_key`; `RateLimitError` → retry after the delay; `BadRequestError` → `invalid` (logged with the message, never the key).
+- **deepseek / openai-compatible.** `fetch(baseUrl + '/chat/completions')` with `Authorization: Bearer <key>` and body `{ model, messages: [{ role: 'system', content: stable + '\n\n' + (persona ?? '') }, { role: 'user', content: user }], response_format: { type: 'json_object' }, stream: false }`.
+  - DeepSeek's prompt must contain the word "json"; the P-* templates do.
+  - **Never send `max_tokens` to DeepSeek.** openai-compatible sends it only if `sendMaxTokens` is set, and omits `response_format` when `jsonMode` is `none`.
+  - Timeout 120 s.
+  - Usage: `prompt_tokens`, `prompt_cache_hit_tokens` (DeepSeek) or `prompt_tokens_details.cached_tokens` → cached; `completion_tokens`; `completion_tokens_details.reasoning_tokens`.
+- **eco.** No network and no model. The Eco engine (C-ECO) produces schema-valid output deterministically, seeded per request (`eco-mind`).
+- **Routing.** The MindService keeps one adapter per tier, chosen by `settings.ai.routes[tier]`. `MindRequest.tier` comes from `tierFor(kind, lods)`. A tier whose provider lacks a working key is served by Eco, and `AiStatus.routes[tier].status` says why.
+- **Validation** (all providers):
+  1. Extract the first JSON object.
+  2. Validate it with the zod schema.
+  3. On failure, run one repair call (P-REPAIR) to the same model.
+  4. If that fails too, use the template and set `error: 'invalid'`.
+- **JSON Schema** for providers = `toProviderJsonSchema(zod)`. It calls `z.toJSONSchema`, then strips `minimum`, `maximum`, `exclusive*`, `minLength`, `maxLength`, `minItems`, `maxItems`, `pattern`, `format`, `default` and `$schema`, and sets `additionalProperties: false` and `required` = all keys on every object. Ranges are enforced by zod after parsing.
+
+## C-BUDGET (governor)
+
+- **The cap is hard.** Nothing is ever dispatched that could take spentToday above `dailyCapUsd`.
+- **Two pools.** `reservePct` (default 20%) of the cap is kept for priority 0: REPLY and MURMUR_CHAT, the player's own conversations. Every other kind may use only the non-reserve pool, while priority 0 may use both.
+- **Estimates.** estimated cost = (expected input tokens × in price + E_out × out price) / 1e6. E_out is the 95th percentile of actual output tokens (thinking and reasoning included) over the last 50 calls of that (model, kind), starting at 2,500.
+- **Admission.** A request is allowed only if spentToday + Σ estimates of in-flight requests + its own estimate ≤ 0.97 × its pool's limit. Otherwise it becomes the template result with `error: 'budget'`. The actual cost is booked when the call returns.
+- **Eco is free.** Requests routed to Eco bypass the governor: no estimate, no pool, no paid rate limit, and they don't count toward pacing.
+  - Their only limit is CPU: at most 600 Eco requests per real second (C-LOD uses 36,000 per minute as the Eco rate).
+  - When every tier is Eco and `ai.eco.everyoneFocal` is on (the default), every person gets FOCAL cognition intervals, and the maxFocal and maxActive caps don't apply.
+- **Dispatch** is a sliding window: never more than `maxConcurrent` in flight. Requests are never all submitted up front (a known overspend bug pattern).
+- **Rate limit.** A token bucket allows `maxRequestsPerMinute`.
+- **Modes:**
+  - `normal` below 80% of the non-reserve pool;
+  - `degraded` from 80% of it (maxFocal/2, maxActive/2, intervals ×2);
+  - `stopped` when the non-reserve pool is spent (only priority 0 continues, from the reserve);
+  - `exhausted` at the cap: everything uses templates, and the UI shows "Today's AI budget is spent";
+  - `unavailable` when a routed provider can't be reached or its key is bad (that tier falls back to Eco).
+- **Accounting.** The actual cost from usage is recorded in `llm_calls`. `spentToday` = the sum since 00:00 UTC.
+- `AiStatus = { preset, routes: Record<Tier, { provider, model, status: 'ok' | 'no_key' | 'bad_key' | 'error' }>, mode: 'normal' | 'degraded' | 'stopped' | 'exhausted' | 'eco' | 'unavailable', queueDepth, inFlight, spentTodayUsd, capUsd, rpm, cacheHitRate, lastError: string | null }`. `mode` is `eco` when every tier routes to Eco.
+
+## C-DB (SQLite schema v1 → `packages/server/src/db/migrations/001_init.sql`)
+
+```sql
+CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);           -- 'schema_version' = '1'
+CREATE TABLE settings (key TEXT PRIMARY KEY, value_json TEXT NOT NULL, updated_at TEXT NOT NULL);  -- keys: ai, network, ui, auth
+CREATE TABLE secrets (name TEXT PRIMARY KEY, iv BLOB NOT NULL, tag BLOB NOT NULL, ciphertext BLOB NOT NULL,
+  last4 TEXT NOT NULL, updated_at TEXT NOT NULL);                       -- names: 'anthropic', 'deepseek', 'openai-compatible'
+CREATE TABLE sessions (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, expires_at TEXT NOT NULL);
+CREATE TABLE worlds (id TEXT PRIMARY KEY, name TEXT NOT NULL, seed INTEGER NOT NULL, config_json TEXT NOT NULL,
+  created_at TEXT NOT NULL, tick INTEGER NOT NULL DEFAULT 0, speed INTEGER NOT NULL DEFAULT 0,
+  snapshot_tick INTEGER, deleted INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE snapshots (world_id TEXT NOT NULL, tick INTEGER NOT NULL, schema INTEGER NOT NULL, data BLOB NOT NULL,
+  created_at TEXT NOT NULL, PRIMARY KEY (world_id, tick));             -- keep newest 3 per world
+CREATE TABLE events (world_id TEXT NOT NULL, seq INTEGER NOT NULL, tick INTEGER NOT NULL, type TEXT NOT NULL,
+  payload_json TEXT NOT NULL, PRIMARY KEY (world_id, seq));
+CREATE INDEX events_type ON events (world_id, type, tick);
+CREATE TABLE memories (world_id TEXT NOT NULL, id INTEGER NOT NULL, human_id INTEGER NOT NULL, tick INTEGER NOT NULL,
+  kind TEXT NOT NULL, text TEXT NOT NULL, importance INTEGER NOT NULL, people_json TEXT NOT NULL, tags_json TEXT NOT NULL,
+  core INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (world_id, id));
+CREATE INDEX memories_human ON memories (world_id, human_id, tick);
+CREATE TABLE threads (world_id TEXT NOT NULL, id INTEGER NOT NULL, kind TEXT NOT NULL, participants_json TEXT NOT NULL,
+  created_tick INTEGER NOT NULL, PRIMARY KEY (world_id, id));
+CREATE TABLE messages (world_id TEXT NOT NULL, id INTEGER NOT NULL, thread_id INTEGER NOT NULL, tick INTEGER NOT NULL,
+  author TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, native TEXT, fact_id INTEGER, status TEXT NOT NULL,
+  delivered_tick INTEGER, PRIMARY KEY (world_id, id));                 -- author: 'creator' | 'human:<id>' | 'murmur'
+CREATE TABLE inputs (world_id TEXT NOT NULL, seq INTEGER NOT NULL, tick INTEGER NOT NULL, kind TEXT NOT NULL,
+  payload_json TEXT NOT NULL, PRIMARY KEY (world_id, seq));            -- every Creator action, for replay
+CREATE TABLE prayers (world_id TEXT NOT NULL, id INTEGER NOT NULL, human_id INTEGER NOT NULL, tick INTEGER NOT NULL,
+  text TEXT NOT NULL, status TEXT NOT NULL, context_json TEXT NOT NULL, PRIMARY KEY (world_id, id));
+CREATE TABLE covenant_rules (world_id TEXT NOT NULL, id INTEGER NOT NULL, message_id INTEGER NOT NULL,
+  rule_json TEXT NOT NULL, created_tick INTEGER NOT NULL, PRIMARY KEY (world_id, id));
+CREATE TABLE ledger (world_id TEXT NOT NULL, seq INTEGER NOT NULL, tick INTEGER NOT NULL, kind TEXT NOT NULL,
+  summary TEXT NOT NULL, details_json TEXT NOT NULL, PRIMARY KEY (world_id, seq));
+CREATE TABLE chronicle (world_id TEXT NOT NULL, id INTEGER NOT NULL, tick_from INTEGER NOT NULL, tick_to INTEGER NOT NULL,
+  scope TEXT NOT NULL, people_id INTEGER, text TEXT NOT NULL, source TEXT NOT NULL, PRIMARY KEY (world_id, id));
+CREATE TABLE stats (world_id TEXT NOT NULL, day_index INTEGER NOT NULL, scope TEXT NOT NULL, faith REAL NOT NULL,
+  awareness REAL NOT NULL, population INTEGER NOT NULL, extra_json TEXT NOT NULL, PRIMARY KEY (world_id, day_index, scope));
+CREATE TABLE llm_calls (id INTEGER PRIMARY KEY AUTOINCREMENT, world_id TEXT, request_id TEXT, kind TEXT NOT NULL,
+  tier TEXT NOT NULL, provider TEXT NOT NULL, model TEXT NOT NULL, status TEXT NOT NULL, input_tokens INTEGER NOT NULL,
+  cached_input_tokens INTEGER NOT NULL, cache_write_tokens INTEGER NOT NULL, output_tokens INTEGER NOT NULL,
+  reasoning_tokens INTEGER NOT NULL, cost_usd REAL NOT NULL, latency_ms INTEGER NOT NULL, created_at TEXT NOT NULL, error TEXT);
+CREATE INDEX llm_calls_created ON llm_calls (created_at);
+CREATE TABLE mind_log (world_id TEXT NOT NULL, request_id TEXT NOT NULL, kind TEXT NOT NULL, output_json TEXT NOT NULL,
+  source TEXT NOT NULL, created_tick INTEGER NOT NULL, applied_tick INTEGER,
+  PRIMARY KEY (world_id, request_id));                                 -- replay; prune > 60 game days
+```
+
+- **Retention.** `stats` rows with scope `human:*` are kept for 2 game years; world and people stats are kept forever. Events of type `speech`, `thought` and `weather.day` are pruned after 5 game years (their summaries live in the chronicle).
+- **Write batching.** Writes happen in transactions batched per runner chunk.
+
+## C-PERF (targets, measured in P7/P8)
+
+| Target | Value |
+|---|---|
+| Sim, 30 humans + 200 animals, M map, AI excluded | ≥ 2,400 ticks/s single thread on the dev box |
+| Sim, 300 humans | ≥ 600 ticks/s |
+| Era 500 years, ≤ 10 peoples | < 120 s CPU |
+| WS | ≤ 5 deltas/s, typical message ≤ 64 KB |
+| Server RSS, 3 worlds loaded | < 1 GB |
+| DB growth | < 50 MB per 100 game years after pruning |
+| Client | no long task > 200 ms during 10 s at 20× with 60 humans (Playwright long-task observer) |

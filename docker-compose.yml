@@ -1,0 +1,22 @@
+# Quiet Heavens
+#   docker compose up -d
+#   docker compose logs quiet-heavens | grep "setup code"     # one-time setup code
+#   then open http://<this-host>:3060
+# No .env file is used or needed: settings and AI keys are entered in the browser and kept in the volume.
+# Port taken? Change only the left number, e.g. "8080:3060".
+services:
+  quiet-heavens:
+    image: ghcr.io/atvriders/quiet-heavens:latest
+    pull_policy: always
+    container_name: quiet-heavens
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    ports:
+      - "3060:3060"
+    volumes:
+      - quiet-heavens-data:/data
+
+volumes:
+  quiet-heavens-data:
+    name: quiet-heavens-data

@@ -1,0 +1,32 @@
+import { defineConfig } from '@playwright/test';
+import { rmSync } from 'node:fs';
+
+// Fresh data directory for every e2e run: the setup code must be new each time.
+// The config module is loaded in the runner AND in every worker; only the runner may wipe it,
+// otherwise a worker would delete the setup code after the server has started.
+if (process.env.TEST_WORKER_INDEX === undefined) rmSync('e2e/.tmp', { recursive: true, force: true });
+
+export default defineConfig({
+  testDir: 'e2e',
+  timeout: 90_000,
+  expect: { timeout: 15_000 },
+  fullyParallel: false,
+  workers: 1,
+  reporter: [['list']],
+  use: {
+    baseURL: 'http://127.0.0.1:3160',
+    trace: 'retain-on-failure',
+  },
+  webServer: {
+    command: 'npm run build && node --disable-warning=ExperimentalWarning packages/server/dist/main.js',
+    url: 'http://127.0.0.1:3160/api/health',
+    reuseExistingServer: false,
+    timeout: 300_000,
+    env: {
+      ...process.env,
+      NODE_ENV: 'test',
+      PORT: '3160',
+      QH_TEST_DATA_DIR: 'e2e/.tmp/run',
+    },
+  },
+});

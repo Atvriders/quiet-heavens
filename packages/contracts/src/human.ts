@@ -1,0 +1,53 @@
+import type { ActionKind } from './actions.js';
+import type { BeliefView } from './belief.js';
+import type { Discovery } from './culture.js';
+import type { ItemKind } from './culture.js';
+
+export const TRAITS = ['curiosity', 'diligence', 'sociability', 'empathy', 'anxiety', 'pride', 'courage'] as const;
+export type TraitName = (typeof TRAITS)[number];
+export type Traits = Record<TraitName, number>; // 0..1
+export const NEEDS = ['satiety', 'hydration', 'energy', 'warmth', 'health', 'social', 'safety'] as const;
+export type NeedName = (typeof NEEDS)[number];
+export type Needs = Record<NeedName, number>; // 0..100
+export type Sex = 'F' | 'M';
+export const LIFE_STAGES = ['infant', 'child', 'adolescent', 'adult', 'elder'] as const;
+export type LifeStage = (typeof LIFE_STAGES)[number];
+export const LIFE_STAGE_START_YEARS: Record<LifeStage, number> = { infant: 0, child: 3, adolescent: 12, adult: 16, elder: 55 };
+export interface Appearance { skin: number; hair: number; hairStyle: number; clothingHue: number } // 0..5,0..5,0..5,0..359
+export const DEATH_CAUSES = ['starvation', 'dehydration', 'exposure', 'injury', 'illness', 'old_age', 'violence', 'drowning'] as const;
+export type DeathCause = (typeof DEATH_CAUSES)[number];
+export const SKILLS = ['foraging', 'hunting', 'fishing', 'building', 'crafting', 'farming', 'carving', 'healing', 'speaking'] as const;
+export type Skill = (typeof SKILLS)[number];
+export const ROLES = ['messenger', 'chief', 'priest', 'prophet', 'elder', 'healer', 'carver', 'ferryman', 'farmer', 'hunter'] as const;
+export type Role = (typeof ROLES)[number]; // display at most 2, in this priority order
+export type Lod = 'FOCAL' | 'ACTIVE' | 'BACKGROUND';
+
+export interface HumanCreateInput {
+  name: string; // 1..24 chars, letters/space/'-
+  sex: Sex;
+  traits?: Partial<Traits>;
+  surprise?: boolean; // random traits from 'humans' stream
+  ageYears?: number;  // 16..40, default 18: birthTick = now − ageYears·TICKS_PER_YEAR (may be negative)
+  x: number;
+  y: number;
+}
+export interface HumanView {
+  id: number; name: string; sex: Sex; ageYears: number; stage: LifeStage; peopleId: number;
+  x: number; y: number; action: ActionKind | null; lod: Lod; alive: boolean; roles: Role[];
+  faith: number; awareness: 0 | 1 | 2 | 3; appearance: Appearance;
+}
+export interface RelationshipView {
+  otherId: number; otherName: string; kin: Kin; bond: Bond;
+  affinity: number; trust: number; respect: number; familiarity: number;
+  towardMe?: { affinity: number; trust: number; respect: number };
+}
+export type Kin = 'none' | 'parent' | 'child' | 'sibling' | 'partner' | 'grandparent' | 'grandchild' | 'cousin' | 'other_kin';
+export type Bond = 'none' | 'friend' | 'partner' | 'rival';
+export interface HumanDetail extends HumanView {
+  birthTick: number; generation: number; parents: [number | null, number | null]; partnerId: number | null;
+  children: number[]; householdId: number | null; traits: Traits; needs: Needs; mood: number;
+  knowledge: Discovery[]; skills: Record<Skill, number>; inventory: Array<{ item: ItemKind; qty: number }>;
+  plan: { summary: string; steps: string[]; madeTick: number; source: 'llm' | 'template' } | null;
+  belief: BeliefView; relationships: RelationshipView[]; recentThoughts: Array<{ tick: number; text: string }>;
+  pendingMind: number; deathTick: number | null; deathCause: DeathCause | null;
+}

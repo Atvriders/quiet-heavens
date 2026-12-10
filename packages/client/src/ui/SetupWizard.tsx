@@ -1,0 +1,109 @@
+import { useState } from 'react';
+import { api, ApiError } from '../api/http.js';
+import { useSession } from '../store/session.js';
+import { PresetCards, type PresetChoice } from './PresetCards.js';
+
+const PASS_MIN = 10;
+
+export function SetupWizard() {
+  const [code, setCode] = useState('');
+  const [passphrase, setPassphrase] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [preset, setPreset] = useState<PresetChoice>('eco');
+  const [keys, setKeys] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (passphrase.length < PASS_MIN) {
+      setError(`Use at least ${PASS_MIN} characters.`);
+      return;
+    }
+    if (passphrase !== confirm) {
+      setError('The two passphrases do not match.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const keyList = Object.entries(keys).filter(([, v]) => v.trim() !== '');
+      await api.post('/setup', {
+        setupCode: code.trim(),
+        passphrase,
+        ai: {
+          preset,
+          ...(keyList.length ? { keys: Object.fromEntries(keyList) } : {}),
+        },
+      });
+      await useSession.getState().refreshSetup();
+      await useSession.getState().checkAuth();
+    } catch (err) {
+      const e2 = err as ApiError;
+      setError(
+        e2.code === 'bad_setup_code'
+          ? 'That setup code is not right. It is in the container log.'
+          : e2.message || 'Setup failed.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="qh-panel" aria-labelledby="setup-title">
+      <h1 id="setup-title">Wake the world</h1>
+      <p className="qh-hint">
+        The setup code is printed once in the container log: <code>docker compose logs quiet-heavens | grep &quot;setup code&quot;</code>.
+      </p>
+      <form onSubmit={submit} noValidate>
+        {error ? (
+          <div className="qh-error" role="alert">
+            {error}
+          </div>
+        ) : null}
+        <div className="qh-field">
+          <label htmlFor="setup-code">Setup code (see the container log)</label>
+          <input
+            id="setup-code"
+            type="text"
+            autoComplete="one-time-code"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="XXXX-XXXX"
+            required
+          />
+        </div>
+        <div className="qh-field">
+          <label htmlFor="passphrase">Choose a passphrase (at least 10 characters)</label>
+          <input
+            id="passphrase"
+            type="password"
+            autoComplete="new-password"
+            value={passphrase}
+            onChange={(e) => setPassphrase(e.target.value)}
+            required
+          />
+        </div>
+        <div className="qh-field">
+          <label htmlFor="passphrase-confirm">Repeat the passphrase</label>
+          <input
+            id="passphrase-confirm"
+            type="password"
+            autoComplete="new-password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            required
+          />
+        </div>
+
+        <h2>How should minds think?</h2>
+        <PresetCards value={preset} onChange={setPreset} keys={keys} onKey={setKeys} />
+
+        <button type="submit" disabled={busy}>
+          {busy ? 'Waking…' : 'Wake the world'}
+        </button>
+      </form>
+    </section>
+  );
+}

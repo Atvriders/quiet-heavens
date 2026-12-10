@@ -1,0 +1,35 @@
+{
+  "name": "quiet-heavens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Quiet Heavens: a self-hosted browser god-game. The player is an unseen maker who can reach their people only by text.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "build": "npm run build -w @qh/contracts && npm run build -w @qh/sim && npm run build -w @qh/mind && npm run build -w @qh/server && npm run build -w @qh/client",
+    "e2e": "playwright test",
+    "dev": "node scripts/dev.mjs",
+    "sweep": "node scripts/sweep-secrets.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^9.20.0",
+    "@playwright/test": "^1.50.1",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.20.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.24.0",
+    "vitest": "^3.0.5",
+    "yaml": "^2.7.0"
+  }
+}

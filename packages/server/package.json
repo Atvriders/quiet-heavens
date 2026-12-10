@@ -1,0 +1,24 @@
+{
+  "name": "@qh/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node ../../scripts/copy-migrations.mjs && node ../../scripts/write-build-info.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/static": "^11.0.0",
+    "@qh/contracts": "0.0.0",
+    "@qh/mind": "0.0.0",
+    "@qh/sim": "0.0.0",
+    "fastify": "^5.12.8"
+  }
+}

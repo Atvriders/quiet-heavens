@@ -1,0 +1,56 @@
+import type { DeathCause } from './human.js';
+import type { Discovery } from './culture.js';
+import type { WeatherDay } from './world.js';
+
+export type SimEvent =
+  | E<'day.started', { dayIndex: number }>
+  | E<'weather.day', { day: WeatherDay }>
+  | E<'human.created', { humanId: number }>
+  | E<'human.born', { humanId: number; motherId: number; fatherId: number | null }>
+  | E<'human.died', { humanId: number; cause: DeathCause }>
+  | E<'human.bonded', { a: number; b: number }>
+  | E<'human.discovered', { humanId: number; discovery: Discovery }>
+  | E<'human.taught', { from: number; to: number; discovery: Discovery }>
+  | E<'speech', { speakerId: number; toIds: number[]; english: string; native: string }>
+  | E<'thought', { humanId: number; text: string }>
+  | E<'words.coined', { peopleId: number; humanId: number; concept: string; word: string }>
+  | E<'prayer', { prayerId: number | null; humanId: number; text: string; to: 'creator' | number }>
+  | E<'creator.message', { threadId: number; messageId: number; toIds: number[]; text: string; kind: 'speech' | 'commandment'; factId: number | null }>
+  | E<'creator.reply', { threadId: number; messageId: number; humanId: number; text: string; native: string }>
+  | E<'covenant.compiled', { messageId: number; ruleIds: number[] }>
+  | E<'covenant.violated', { ruleId: number; humanId: number; knowing: boolean }>
+  | E<'murmur.awake', Record<string, never>>
+  | E<'whisper', { targetId: number; text: string; perceived: boolean }>
+  | E<'structure.built', { structureId: number; kind: string; x: number; y: number }>
+  | E<'artifact.made', { artifactId: number; kind: 'idol' | 'figure' | 'tablet' | 'stele'; makerId: number }>
+  | E<'deity.born', { deityId: number; name: string; gloss: string; domain: string }>
+  | E<'prophecy.claimed', { prophecyId: number; claimantId: number; text: string; dueTick: number }>
+  | E<'prophecy.resolved', { prophecyId: number; fulfilled: boolean | null }>
+  | E<'story.retold', { storyId: number; fromId: number; toId: number; fidelity: number }>
+  | E<'signature.sighted', { humanId: number; where: 'sky' | 'riverbed' | 'summit' }>
+  | E<'awareness.changed', { humanId: number; level: 0 | 1 | 2 | 3 }>
+  | E<'people.founded', { peopleId: number; parentId: number | null; leaderId: number | null; memberIds: number[] }>
+  | E<'mob.incited', { inciterId: number; targetId: number }>
+  | E<'mob.formed', { mobId: number; memberIds: number[]; targetId: number }>
+  | E<'mob.dispersed', { mobId: number; reason: 'defended' | 'timeout' | 'target_dead' | 'too_few' }>
+  | E<'preaching.heard', { messengerId: number; listenerIds: number[] }>
+  | E<'messenger.chosen', { humanId: number; ageIndex: number }>
+  | E<'follower.changed', { humanId: number; status: 'heard' | 'follower' | 'rejecter' | 'undecided' }>
+  | E<'inscription.made', { artifactId: number; text: string; makerId: number }>
+  | E<'revelation.verified', { humanId: number; factId: number }>
+  | E<'fact.revealed', { factId: number; byHumanId: number | null }>
+  | E<'miracle', { kind: 'rain' | 'calm' | 'heal' | 'bless_harvest'; targetId: number | null }>
+  | E<'vow.changed', { vow: 'noWonders' | 'addressMode'; from: string; to: string }>
+  | E<'era.started', { fromYear: number; toYear: number }>
+  | E<'era.finished', { fromYear: number; toYear: number; population: number }>
+  | E<'autopause', { reason: string }>;
+type E<T extends string, P> = { seq: number; tick: number; type: T } & P;
+
+/** The Ledger is the subset with these types (plus server-side rows). */
+export const LEDGER_EVENT_TYPES = [
+  'creator.message', 'creator.reply', 'covenant.compiled', 'miracle', 'vow.changed', 'messenger.chosen', 'era.started',
+  'era.finished',
+] as const;
+
+export type SimEventType = SimEvent['type'];
+export type EventOf<T extends SimEventType> = Extract<SimEvent, { type: T }>;

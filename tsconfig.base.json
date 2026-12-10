@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": false,
+    "noImplicitOverride": true,
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "declaration": true,
+    "sourceMap": false,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@qh/contracts": ["./packages/contracts/src/index.ts"],
+      "@qh/sim": ["./packages/sim/src/index.ts"],
+      "@qh/sim/testing": ["./packages/sim/src/testing.ts"],
+      "@qh/mind": ["./packages/mind/src/index.ts"],
+      "@qh/server": ["./packages/server/src/index.ts"],
+      "@qh/client": ["./packages/client/src/index.ts"]
+    }
+  }
+}

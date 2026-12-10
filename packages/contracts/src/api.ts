@@ -1,0 +1,63 @@
+import type { ActionKind } from './actions.js';
+import type { HumanDetail, HumanView } from './human.js';
+import type { Calendar, Season, SpeedIndex } from './time.js';
+import type { WorldSize, WeatherNow, StaticMap, AgeState } from './world.js';
+import type { ProviderId, PresetId, Settings } from './settings.js';
+import type { Tier } from './mind.js';
+
+export interface WorldSummary {
+  id: string; name: string; seed: number; size: WorldSize; createdAt: string;
+  tick: number; year: number; season: Season; dayOfSeason: number; speed: SpeedIndex; running: boolean;
+  population: number; eraRunning: boolean; murmurAwake: boolean;
+}
+export interface ThreadView {
+  id: number; kind: 'humans' | 'murmur'; participants: Array<{ id: number; name: string; alive: boolean }>;
+  lastMessageTick: number | null; pending: number; // messages awaiting replies
+}
+export interface MessageView {
+  id: number; threadId: number; tick: number;
+  author: { kind: 'creator' } | { kind: 'human'; humanId: number; name: string } | { kind: 'murmur' };
+  kind: 'speech' | 'commandment' | 'reply'; text: string; native: string | null;
+  status: 'pending' | 'delivered' | 'failed'; factId: number | null;
+}
+export interface PrayerView {
+  id: number; humanId: number; humanName: string; tick: number; text: string;
+  status: 'open' | 'answered' | 'dismissed'; context: { needsText: string; placeText: string; eventText: string | null };
+}
+export interface LedgerEntry { seq: number; tick: number; kind: string; summary: string; details: Record<string, unknown> }
+export interface AnimalView { id: number; kind: 'deer' | 'goat' | 'wolf'; x: number; y: number; herdId: number;
+  state: 'graze' | 'walk' | 'flee' | 'drink' | 'sleep' | 'hunt' }
+export interface StructureView { id: number; kind: string; x: number; y: number; condition: number; progress: number;
+  name: string | null; ownerId: number | null }
+export interface DynamicSnapshot { humans: HumanView[]; animals: AnimalView[]; structures: StructureView[];
+  weather: WeatherNow; age: AgeState; murmur: MurmurView }
+export interface ProviderKeyView { hasKey: boolean; keyLast4: string | null }
+export type SettingsView = Settings & { keys: Record<Exclude<ProviderId, 'eco'>, ProviderKeyView> };
+export type SettingsInput = {
+  ai?: Partial<Omit<Settings['ai'], 'budget' | 'prices'>> & { budget?: Partial<Settings['ai']['budget']>;
+    prices?: Settings['ai']['prices']; key?: { provider: Exclude<ProviderId, 'eco'>; apiKey: string } };
+  network?: Partial<Settings['network']>; ui?: Partial<Settings['ui']>;
+};
+
+export interface StatsView { tick: number; calendar: Calendar; faith: number; awareness: number; population: number;
+  followers: number | null; murmurPressure: number | null; peoples: number }
+export interface MurmurView { awake: boolean; name: string; whispersToday: number; pressure: number;
+  recent: Array<{ tick: number; targetId: number; text: string; perceived: boolean }> }
+
+export interface AiStatus {
+  preset: PresetId;
+  routes: Record<Tier, { provider: ProviderId; model: string; status: 'ok' | 'no_key' | 'bad_key' | 'error' }>;
+  mode: 'normal' | 'degraded' | 'stopped' | 'exhausted' | 'eco' | 'unavailable';
+  queueDepth: number;
+  inFlight: number;
+  spentTodayUsd: number;
+  capUsd: number;
+  rpm: number;
+  cacheHitRate: number;
+  lastError: string | null;
+}
+
+export interface WorldStatusEntry { id: string; name: string; running: boolean; speed: SpeedIndex; tick: number; ticksPerSec: number }
+
+// Re-exported so the whole view surface is importable from '@qh/contracts'.
+export type { ActionKind, HumanDetail, HumanView, StaticMap, AgeState, WeatherNow };
