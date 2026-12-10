@@ -160,9 +160,9 @@ async function main() {
       const x = m.meadow?.[0] ?? Math.floor(m.size / 2);
       const y = m.meadow?.[1] ?? Math.floor(m.size / 2);
       for (const [i, name] of ['Ash', 'Briar'].entries()) {
-        const h = await api('POST', `/worlds/${worldId}/humans`, { name, sex: i === 0 ? 'F' : 'M', x, y });
-        if (h.status !== 200) fail('humans', `status ${h.status} ${h.text}`);
-        if (i === 0) firstHuman = h.json.id;
+        const h = await api('POST', `/worlds/${worldId}/humans`, { name, sex: i === 0 ? 'F' : 'M', x, y, surprise: true });
+        if (h.status !== 201) fail('humans', `status ${h.status} ${h.text}`);
+        if (i === 0) firstHuman = h.json.humanId;
       }
       pass('two humans created');
     }

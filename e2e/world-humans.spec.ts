@@ -11,6 +11,7 @@ async function newWorld(request: Parameters<typeof apiSession>[0], context: Para
   return body.id;
 }
 
+// Runs after setup.spec.ts: setup needs a pristine data directory.
 test.describe.serial('people', () => {
   test('creates two people, inspects needs, drinks, follows and auto-pauses on death', async ({ page, request, context }) => {
     const worldId = await newWorld(request, context, 'E2E people');
