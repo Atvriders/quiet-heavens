@@ -90,7 +90,8 @@ jobs:
         with:
           node-version: 24
       - name: Pin the image this run built
-        run: printf 'services:\n  quiet-heavens:\n    image: %s:%s\n' "$IMAGE" "$GITHUB_SHA" > ci/compose.smoke.yml
+        run: |
+          printf 'services:\n  quiet-heavens:\n    image: %s:%s\n' "$IMAGE" "$GITHUB_SHA" > ci/compose.smoke.yml
       - run: docker compose -f docker-compose.yml -f ci/compose.smoke.yml up -d
       - run: node scripts/smoke.mjs --base http://127.0.0.1:3060 --compose "docker compose -f docker-compose.yml -f ci/compose.smoke.yml" --service quiet-heavens
       - if: always()
