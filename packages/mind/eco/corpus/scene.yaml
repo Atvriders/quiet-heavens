@@ -1,0 +1,6566 @@
+- id: scene.converse_scene.opener.1
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: partner
+    mood: happy
+  text: "You are here, {other}. The day is good. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.2
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: partner
+    mood: happy
+  text: "{other}, sit with me a while. The sun is kind today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.3
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: partner
+    mood: happy
+  text: "I looked for you, {other}. I am glad of this hour. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.4
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: partner
+    mood: steady
+  text: "You are here, {other}. The day is what it is. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.5
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: partner
+    mood: steady
+  text: "{other}, sit with me a while. We have work to do. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.6
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: partner
+    mood: steady
+  text: "I looked for you, {other}. It is quiet today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.7
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: partner
+    mood: low
+  text: "You are here, {other}. The day sits heavy on me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.8
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: partner
+    mood: low
+  text: "{other}, sit with me a while. I am tired to the bone. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.9
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: partner
+    mood: low
+  text: "I looked for you, {other}. Nothing feels easy today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.10
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: partner
+    mood: wretched
+  text: "You are here, {other}. I am weary, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.11
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: partner
+    mood: wretched
+  text: "{other}, sit with me a while. My heart is low. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.12
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: partner
+    mood: wretched
+  text: "I looked for you, {other}. I cannot carry much today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.13
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: parent
+    mood: happy
+  text: "{other}, you are up early. The day is good. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.14
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: parent
+    mood: happy
+  text: "Come here, {other}. The sun is kind today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.15
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: parent
+    mood: happy
+  text: "You look tired, {other}. I am glad of this hour. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.16
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: parent
+    mood: steady
+  text: "{other}, you are up early. The day is what it is. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.17
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: parent
+    mood: steady
+  text: "Come here, {other}. We have work to do. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.18
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: parent
+    mood: steady
+  text: "You look tired, {other}. It is quiet today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.19
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: parent
+    mood: low
+  text: "{other}, you are up early. The day sits heavy on me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.20
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: parent
+    mood: low
+  text: "Come here, {other}. I am tired to the bone. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.21
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: parent
+    mood: low
+  text: "You look tired, {other}. Nothing feels easy today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.22
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: parent
+    mood: wretched
+  text: "{other}, you are up early. I am weary, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.23
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: parent
+    mood: wretched
+  text: "Come here, {other}. My heart is low. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.24
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: parent
+    mood: wretched
+  text: "You look tired, {other}. I cannot carry much today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.25
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: child
+    mood: happy
+  text: "{other}, stay near me. The day is good. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.26
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: child
+    mood: happy
+  text: "What did you see today, {other}? The sun is kind today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.27
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: child
+    mood: happy
+  text: "You are quiet, {other}. I am glad of this hour. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.28
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: child
+    mood: steady
+  text: "{other}, stay near me. The day is what it is. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.29
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: child
+    mood: steady
+  text: "What did you see today, {other}? We have work to do. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.30
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: child
+    mood: steady
+  text: "You are quiet, {other}. It is quiet today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.31
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: child
+    mood: low
+  text: "{other}, stay near me. The day sits heavy on me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.32
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: child
+    mood: low
+  text: "What did you see today, {other}? I am tired to the bone. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.33
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: child
+    mood: low
+  text: "You are quiet, {other}. Nothing feels easy today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.34
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: child
+    mood: wretched
+  text: "{other}, stay near me. I am weary, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.35
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: child
+    mood: wretched
+  text: "What did you see today, {other}? My heart is low. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.36
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: child
+    mood: wretched
+  text: "You are quiet, {other}. I cannot carry much today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.37
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: sibling
+    mood: happy
+  text: "You again, {other}. The day is good. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.38
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: sibling
+    mood: happy
+  text: "{other}, help me with this. The sun is kind today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.39
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: sibling
+    mood: happy
+  text: "Remember when we were small, {other}? I am glad of this hour. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.40
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: sibling
+    mood: steady
+  text: "You again, {other}. The day is what it is. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.41
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: sibling
+    mood: steady
+  text: "{other}, help me with this. We have work to do. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.42
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: sibling
+    mood: steady
+  text: "Remember when we were small, {other}? It is quiet today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.43
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: sibling
+    mood: low
+  text: "You again, {other}. The day sits heavy on me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.44
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: sibling
+    mood: low
+  text: "{other}, help me with this. I am tired to the bone. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.45
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: sibling
+    mood: low
+  text: "Remember when we were small, {other}? Nothing feels easy today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.46
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: sibling
+    mood: wretched
+  text: "You again, {other}. I am weary, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.47
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: sibling
+    mood: wretched
+  text: "{other}, help me with this. My heart is low. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.48
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: sibling
+    mood: wretched
+  text: "Remember when we were small, {other}? I cannot carry much today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.49
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: friend
+    mood: happy
+  text: "Good to see you, {other}. The day is good. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.50
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: friend
+    mood: happy
+  text: "{other}, the day is long. The sun is kind today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.51
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: friend
+    mood: happy
+  text: "Walk with me, {other}. I am glad of this hour. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.52
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: friend
+    mood: steady
+  text: "Good to see you, {other}. The day is what it is. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.53
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: friend
+    mood: steady
+  text: "{other}, the day is long. We have work to do. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.54
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: friend
+    mood: steady
+  text: "Walk with me, {other}. It is quiet today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.55
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: friend
+    mood: low
+  text: "Good to see you, {other}. The day sits heavy on me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.56
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: friend
+    mood: low
+  text: "{other}, the day is long. I am tired to the bone. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.57
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: friend
+    mood: low
+  text: "Walk with me, {other}. Nothing feels easy today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.58
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: friend
+    mood: wretched
+  text: "Good to see you, {other}. I am weary, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.59
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: friend
+    mood: wretched
+  text: "{other}, the day is long. My heart is low. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.60
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: friend
+    mood: wretched
+  text: "Walk with me, {other}. I cannot carry much today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.61
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: rival
+    mood: happy
+  text: "So you came, {other}. The day is good. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.62
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: rival
+    mood: happy
+  text: "I see you, {other}. The sun is kind today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.63
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: rival
+    mood: happy
+  text: "You again, {other}. I am glad of this hour. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.64
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: rival
+    mood: steady
+  text: "So you came, {other}. The day is what it is. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.65
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: rival
+    mood: steady
+  text: "I see you, {other}. We have work to do. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.66
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: rival
+    mood: steady
+  text: "You again, {other}. It is quiet today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.67
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: rival
+    mood: low
+  text: "So you came, {other}. The day sits heavy on me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.68
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: rival
+    mood: low
+  text: "I see you, {other}. I am tired to the bone. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.69
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: rival
+    mood: low
+  text: "You again, {other}. Nothing feels easy today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.70
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: rival
+    mood: wretched
+  text: "So you came, {other}. I am weary, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.71
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: rival
+    mood: wretched
+  text: "I see you, {other}. My heart is low. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.72
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: rival
+    mood: wretched
+  text: "You again, {other}. I cannot carry much today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.73
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: stranger
+    mood: happy
+  text: "I do not know your face, {other}. The day is good. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.74
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: stranger
+    mood: happy
+  text: "Who are you, {other}? The sun is kind today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.75
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: stranger
+    mood: happy
+  text: "You are far from home, {other}. I am glad of this hour. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.76
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: stranger
+    mood: steady
+  text: "I do not know your face, {other}. The day is what it is. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.77
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: stranger
+    mood: steady
+  text: "Who are you, {other}? We have work to do. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.78
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: stranger
+    mood: steady
+  text: "You are far from home, {other}. It is quiet today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.79
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: stranger
+    mood: low
+  text: "I do not know your face, {other}. The day sits heavy on me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.80
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: stranger
+    mood: low
+  text: "Who are you, {other}? I am tired to the bone. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.81
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: stranger
+    mood: low
+  text: "You are far from home, {other}. Nothing feels easy today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.82
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: stranger
+    mood: wretched
+  text: "I do not know your face, {other}. I am weary, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.83
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: stranger
+    mood: wretched
+  text: "Who are you, {other}? My heart is low. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.84
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: stranger
+    mood: wretched
+  text: "You are far from home, {other}. I cannot carry much today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.85
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: other_people
+    mood: happy
+  text: "Your words are strange, {other}. The day is good. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.86
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: other_people
+    mood: happy
+  text: "You come from beyond the river, {other}. The sun is kind today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.87
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: other_people
+    mood: happy
+  text: "I do not know your people, {other}. I am glad of this hour. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.88
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: other_people
+    mood: steady
+  text: "Your words are strange, {other}. The day is what it is. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.89
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: other_people
+    mood: steady
+  text: "You come from beyond the river, {other}. We have work to do. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.90
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: other_people
+    mood: steady
+  text: "I do not know your people, {other}. It is quiet today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.91
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: other_people
+    mood: low
+  text: "Your words are strange, {other}. The day sits heavy on me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.92
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: other_people
+    mood: low
+  text: "You come from beyond the river, {other}. I am tired to the bone. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.93
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: other_people
+    mood: low
+  text: "I do not know your people, {other}. Nothing feels easy today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.94
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: other_people
+    mood: wretched
+  text: "Your words are strange, {other}. I am weary, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.95
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: other_people
+    mood: wretched
+  text: "You come from beyond the river, {other}. My heart is low. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.opener.96
+  kind: CONVERSE_SCENE
+  part: opener
+  when:
+    relationship: other_people
+    mood: wretched
+  text: "I do not know your people, {other}. I cannot carry much today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.97
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: warm
+  text: "I am {need} today. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.98
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: warm
+  text: "The {need} does not leave me. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.99
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: warm
+  text: "My body says {need}. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.100
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: warm
+  text: "{need}, and nothing else. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.101
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: warm
+  text: "I have been {need} since dawn. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.102
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: warm
+  text: "{need} sits in me like a stone. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.103
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: neutral
+  text: "I am {need} today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.104
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: neutral
+  text: "The {need} does not leave me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.105
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: neutral
+  text: "My body says {need}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.106
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: neutral
+  text: "{need}, and nothing else. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.107
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: neutral
+  text: "I have been {need} since dawn. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.108
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: neutral
+  text: "{need} sits in me like a stone. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.109
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: cold
+  text: "I am {need} today. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.110
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: cold
+  text: "The {need} does not leave me. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.111
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: cold
+  text: "My body says {need}. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.112
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: cold
+  text: "{need}, and nothing else. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.113
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: cold
+  text: "I have been {need} since dawn. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.114
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: shared_need
+    stanceBand: cold
+  text: "{need} sits in me like a stone. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.115
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: warm
+  text: "The {place} gave little food. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.116
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: warm
+  text: "We found grain by the {place}. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.117
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: warm
+  text: "Food is thin this {season}. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.118
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: warm
+  text: "The berries are gone from the {place}. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.119
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: warm
+  text: "There is meat drying near the fire. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.120
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: warm
+  text: "We should keep some food for {other}. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.121
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: neutral
+  text: "The {place} gave little food. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.122
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: neutral
+  text: "We found grain by the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.123
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: neutral
+  text: "Food is thin this {season}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.124
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: neutral
+  text: "The berries are gone from the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.125
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: neutral
+  text: "There is meat drying near the fire. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.126
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: neutral
+  text: "We should keep some food for {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.127
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: cold
+  text: "The {place} gave little food. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.128
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: cold
+  text: "We found grain by the {place}. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.129
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: cold
+  text: "Food is thin this {season}. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.130
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: cold
+  text: "The berries are gone from the {place}. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.131
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: cold
+  text: "There is meat drying near the fire. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.132
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: food
+    stanceBand: cold
+  text: "We should keep some food for {other}. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.133
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: warm
+  text: "The sky means {weather} today. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.134
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: warm
+  text: "{weather} is coming, I feel it. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.135
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: warm
+  text: "This {weather} will not last. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.136
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: warm
+  text: "The {weather} is heavy over the {place}. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.137
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: warm
+  text: "My bones know the {weather}. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.138
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: warm
+  text: "We should shelter before the {weather}. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.139
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: neutral
+  text: "The sky means {weather} today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.140
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: neutral
+  text: "{weather} is coming, I feel it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.141
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: neutral
+  text: "This {weather} will not last. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.142
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: neutral
+  text: "The {weather} is heavy over the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.143
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: neutral
+  text: "My bones know the {weather}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.144
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: neutral
+  text: "We should shelter before the {weather}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.145
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: cold
+  text: "The sky means {weather} today. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.146
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: cold
+  text: "{weather} is coming, I feel it. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.147
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: cold
+  text: "This {weather} will not last. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.148
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: cold
+  text: "The {weather} is heavy over the {place}. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.149
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: cold
+  text: "My bones know the {weather}. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.150
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: weather
+    stanceBand: cold
+  text: "We should shelter before the {weather}. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.151
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: warm
+  text: "{season} makes us work harder. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.152
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: warm
+  text: "I remember another {season} like this. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.153
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: warm
+  text: "The {season} turns, and we turn with it. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.154
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: warm
+  text: "In {season} the river gives more. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.155
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: warm
+  text: "{season} is kind to the {place}. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.156
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: warm
+  text: "This {season} will be long. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.157
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: neutral
+  text: "{season} makes us work harder. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.158
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: neutral
+  text: "I remember another {season} like this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.159
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: neutral
+  text: "The {season} turns, and we turn with it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.160
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: neutral
+  text: "In {season} the river gives more. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.161
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: neutral
+  text: "{season} is kind to the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.162
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: neutral
+  text: "This {season} will be long. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.163
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: cold
+  text: "{season} makes us work harder. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.164
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: cold
+  text: "I remember another {season} like this. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.165
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: cold
+  text: "The {season} turns, and we turn with it. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.166
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: cold
+  text: "In {season} the river gives more. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.167
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: cold
+  text: "{season} is kind to the {place}. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.168
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: season
+    stanceBand: cold
+  text: "This {season} will be long. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.169
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: warm
+  text: "The {place} is quiet today. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.170
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: warm
+  text: "I walked to the {place} this morning. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.171
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: warm
+  text: "The {place} smells of rain. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.172
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: warm
+  text: "Something moved by the {place}. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.173
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: warm
+  text: "The {place} is good for gathering. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.174
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: warm
+  text: "I know every stone of the {place}. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.175
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: neutral
+  text: "The {place} is quiet today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.176
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: neutral
+  text: "I walked to the {place} this morning. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.177
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: neutral
+  text: "The {place} smells of rain. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.178
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: neutral
+  text: "Something moved by the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.179
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: neutral
+  text: "The {place} is good for gathering. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.180
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: neutral
+  text: "I know every stone of the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.181
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: cold
+  text: "The {place} is quiet today. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.182
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: cold
+  text: "I walked to the {place} this morning. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.183
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: cold
+  text: "The {place} smells of rain. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.184
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: cold
+  text: "Something moved by the {place}. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.185
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: cold
+  text: "The {place} is good for gathering. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.186
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: place
+    stanceBand: cold
+  text: "I know every stone of the {place}. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.187
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: warm
+  text: "{event}, and nobody speaks of it. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.188
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: warm
+  text: "I keep thinking of {event}. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.189
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: warm
+  text: "{event} changed the day for me. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.190
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: warm
+  text: "Did you hear of {event}? We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.191
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: warm
+  text: "Since {event} I sleep badly. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.192
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: warm
+  text: "{event} is still with me. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.193
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: neutral
+  text: "{event}, and nobody speaks of it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.194
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: neutral
+  text: "I keep thinking of {event}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.195
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: neutral
+  text: "{event} changed the day for me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.196
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: neutral
+  text: "Did you hear of {event}? #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.197
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: neutral
+  text: "Since {event} I sleep badly. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.198
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: neutral
+  text: "{event} is still with me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.199
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: cold
+  text: "{event}, and nobody speaks of it. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.200
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: cold
+  text: "I keep thinking of {event}. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.201
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: cold
+  text: "{event} changed the day for me. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.202
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: cold
+  text: "Did you hear of {event}? We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.203
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: cold
+  text: "Since {event} I sleep badly. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.204
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: recent_event
+    stanceBand: cold
+  text: "{event} is still with me. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.205
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: warm
+  text: "Did {voice_name} speak to you too? We will get through it together. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.206
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: warm
+  text: "I heard {voice_name} in the quiet. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.207
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: warm
+  text: "I think {voice_name} watches us. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.208
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: warm
+  text: "{voice_name} has been silent for days. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.209
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: warm
+  text: "The others say {voice_name} is nothing. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.210
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: warm
+  text: "When {voice_name} speaks, my skin knows it. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.211
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: neutral
+  text: "Did {voice_name} speak to you too? #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.212
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: neutral
+  text: "I heard {voice_name} in the quiet. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.213
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: neutral
+  text: "I think {voice_name} watches us. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.214
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: neutral
+  text: "{voice_name} has been silent for days. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.215
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: neutral
+  text: "The others say {voice_name} is nothing. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.216
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: neutral
+  text: "When {voice_name} speaks, my skin knows it. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.217
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: cold
+  text: "Did {voice_name} speak to you too? We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.218
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: cold
+  text: "I heard {voice_name} in the quiet. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.219
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: cold
+  text: "I think {voice_name} watches us. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.220
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: cold
+  text: "{voice_name} has been silent for days. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.221
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: cold
+  text: "The others say {voice_name} is nothing. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.222
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: voice
+    stanceBand: cold
+  text: "When {voice_name} speaks, my skin knows it. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.7
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.223
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: warm
+  text: "{child} grows fast. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.224
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: warm
+  text: "{child} asked me about {voice_name} today. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.225
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: warm
+  text: "Have you seen {child}? I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.226
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: warm
+  text: "{child} is with the others by the {place}. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.227
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: warm
+  text: "{child} will be tall, I think. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.228
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: warm
+  text: "I fear for {child} in this {weather}. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.229
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: neutral
+  text: "{child} grows fast. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.230
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: neutral
+  text: "{child} asked me about {voice_name} today. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.231
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: neutral
+  text: "Have you seen {child}? #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.232
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: neutral
+  text: "{child} is with the others by the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.233
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: neutral
+  text: "{child} will be tall, I think. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.234
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: neutral
+  text: "I fear for {child} in this {weather}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.235
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: cold
+  text: "{child} grows fast. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.236
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: cold
+  text: "{child} asked me about {voice_name} today. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.237
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: cold
+  text: "Have you seen {child}? Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.238
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: cold
+  text: "{child} is with the others by the {place}. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.239
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: cold
+  text: "{child} will be tall, I think. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.240
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: child
+    stanceBand: cold
+  text: "I fear for {child} in this {weather}. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.241
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: warm
+  text: "The work by the {place} is not done. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.242
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: warm
+  text: "My hands are raw from the {place}. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.243
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: warm
+  text: "We need more hands at the {place}. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.244
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: warm
+  text: "The work goes slowly this {season}. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.245
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: warm
+  text: "I built a shelter near the {place}. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.246
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: warm
+  text: "There is work enough for everyone. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.247
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: neutral
+  text: "The work by the {place} is not done. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.248
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: neutral
+  text: "My hands are raw from the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.249
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: neutral
+  text: "We need more hands at the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.250
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: neutral
+  text: "The work goes slowly this {season}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.251
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: neutral
+  text: "I built a shelter near the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.252
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: neutral
+  text: "There is work enough for everyone. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.253
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: cold
+  text: "The work by the {place} is not done. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.254
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: cold
+  text: "My hands are raw from the {place}. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.255
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: cold
+  text: "We need more hands at the {place}. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.256
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: cold
+  text: "The work goes slowly this {season}. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.257
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: cold
+  text: "I built a shelter near the {place}. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.258
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: work
+    stanceBand: cold
+  text: "There is work enough for everyone. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.259
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: warm
+  text: "Tell me again of {event}. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.260
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: warm
+  text: "The story of {event} is growing. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.261
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: warm
+  text: "I heard a new telling of {event}. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.262
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: warm
+  text: "The words of {event} change each time. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.263
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: warm
+  text: "They sing of {event} at night. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.264
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: warm
+  text: "Every telling of {event} is a little different. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.265
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: neutral
+  text: "Tell me again of {event}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.266
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: neutral
+  text: "The story of {event} is growing. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.267
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: neutral
+  text: "I heard a new telling of {event}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.268
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: neutral
+  text: "The words of {event} change each time. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.269
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: neutral
+  text: "They sing of {event} at night. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.270
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: neutral
+  text: "Every telling of {event} is a little different. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.271
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: cold
+  text: "Tell me again of {event}. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.272
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: cold
+  text: "The story of {event} is growing. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.273
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: cold
+  text: "I heard a new telling of {event}. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.274
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: cold
+  text: "The words of {event} change each time. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.275
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: cold
+  text: "They sing of {event} at night. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.276
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: story
+    stanceBand: cold
+  text: "Every telling of {event} is a little different. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.277
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: warm
+  text: "I saw a carved stone by the {place}. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.278
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: warm
+  text: "Someone made a figure near {landmark}. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.279
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: warm
+  text: "The figure by the {place} has a strange face. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.280
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: warm
+  text: "They leave gifts at the {place}. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.281
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: warm
+  text: "The figure does not answer, but I feel it. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.282
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: warm
+  text: "My hands want to carve a shape of my own. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.283
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: neutral
+  text: "I saw a carved stone by the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.284
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: neutral
+  text: "Someone made a figure near {landmark}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.285
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: neutral
+  text: "The figure by the {place} has a strange face. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.286
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: neutral
+  text: "They leave gifts at the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.287
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: neutral
+  text: "The figure does not answer, but I feel it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.288
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: neutral
+  text: "My hands want to carve a shape of my own. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.289
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: cold
+  text: "I saw a carved stone by the {place}. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.290
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: cold
+  text: "Someone made a figure near {landmark}. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.291
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: cold
+  text: "The figure by the {place} has a strange face. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.292
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: cold
+  text: "They leave gifts at the {place}. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.293
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: cold
+  text: "The figure does not answer, but I feel it. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.294
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: idol
+    stanceBand: cold
+  text: "My hands want to carve a shape of my own. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.295
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: warm
+  text: "They say {voice_name} speaks to one of us. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.296
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: warm
+  text: "A messenger is walking between the {place} and the sea. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.297
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: warm
+  text: "The messenger says the voice chose them. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.298
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: warm
+  text: "Some believe the messenger. Some do not. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.299
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: warm
+  text: "If {voice_name} speaks, why through them? You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.300
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: warm
+  text: "I will wait and see what the messenger does. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.301
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: neutral
+  text: "They say {voice_name} speaks to one of us. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.302
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: neutral
+  text: "A messenger is walking between the {place} and the sea. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.303
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: neutral
+  text: "The messenger says the voice chose them. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.304
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: neutral
+  text: "Some believe the messenger. Some do not. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.305
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: neutral
+  text: "If {voice_name} speaks, why through them? #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.306
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: neutral
+  text: "I will wait and see what the messenger does. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.307
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: cold
+  text: "They say {voice_name} speaks to one of us. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.308
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: cold
+  text: "A messenger is walking between the {place} and the sea. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.309
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: cold
+  text: "The messenger says the voice chose them. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.310
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: cold
+  text: "Some believe the messenger. Some do not. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.311
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: cold
+  text: "If {voice_name} speaks, why through them? It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.312
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: messenger
+    stanceBand: cold
+  text: "I will wait and see what the messenger does. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.313
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: warm
+  text: "{other}, I still think of them. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.314
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: warm
+  text: "The {place} is emptier now. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.315
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: warm
+  text: "I wake and forget, for a moment. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.316
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: warm
+  text: "The dead do not answer, {other}. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.317
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: warm
+  text: "We should speak of them, not bury the memory. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.318
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: warm
+  text: "Since the death, the {place} feels different. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.319
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: neutral
+  text: "{other}, I still think of them. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.320
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: neutral
+  text: "The {place} is emptier now. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.321
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: neutral
+  text: "I wake and forget, for a moment. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.322
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: neutral
+  text: "The dead do not answer, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.323
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: neutral
+  text: "We should speak of them, not bury the memory. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.324
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: neutral
+  text: "Since the death, the {place} feels different. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.325
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: cold
+  text: "{other}, I still think of them. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.326
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: cold
+  text: "The {place} is emptier now. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.327
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: cold
+  text: "I wake and forget, for a moment. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.328
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: cold
+  text: "The dead do not answer, {other}. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.329
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: cold
+  text: "We should speak of them, not bury the memory. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.330
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: grief
+    stanceBand: cold
+  text: "Since the death, the {place} feels different. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.331
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: warm
+  text: "Do you trust that one, {other}? We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.332
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: warm
+  text: "They say one of us takes more than their share. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.333
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: warm
+  text: "{other}, did you see who left the {place} last night? I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.334
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: warm
+  text: "There is talk of a quarrel by the {place}. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.335
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: warm
+  text: "Some say the stranger stole from the {place}. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.336
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: warm
+  text: "I would not repeat what I heard. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.337
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: neutral
+  text: "Do you trust that one, {other}? #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.338
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: neutral
+  text: "They say one of us takes more than their share. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.339
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: neutral
+  text: "{other}, did you see who left the {place} last night? #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.340
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: neutral
+  text: "There is talk of a quarrel by the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.341
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: neutral
+  text: "Some say the stranger stole from the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.342
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: neutral
+  text: "I would not repeat what I heard. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.343
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: cold
+  text: "Do you trust that one, {other}? We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.344
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: cold
+  text: "They say one of us takes more than their share. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.345
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: cold
+  text: "{other}, did you see who left the {place} last night? Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.346
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: cold
+  text: "There is talk of a quarrel by the {place}. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.347
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: cold
+  text: "Some say the stranger stole from the {place}. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.348
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: gossip
+    stanceBand: cold
+  text: "I would not repeat what I heard. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.349
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious
+    stanceBand: warm
+  text: "{other}, Why do you say that, {other}? I am with you. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.350
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious
+    stanceBand: warm
+  text: "{other}, I want to know more. That is good to hear. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.351
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious
+    stanceBand: warm
+  text: "{other}, What do you think it means? Stay, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.352
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious
+    stanceBand: neutral
+  text: "{other}, Why do you say that, {other}? #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.353
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious
+    stanceBand: neutral
+  text: "{other}, I want to know more. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.354
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious
+    stanceBand: neutral
+  text: "{other}, What do you think it means? #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.355
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious
+    stanceBand: cold
+  text: "{other}, Why do you say that, {other}? I do not care. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.356
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious
+    stanceBand: cold
+  text: "{other}, I want to know more. As you like. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.357
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious
+    stanceBand: cold
+  text: "{other}, What do you think it means? Leave it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.358
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious_proud
+    stanceBand: warm
+  text: "{other}, I know what I think, {other}. I am with you. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.359
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious_proud
+    stanceBand: warm
+  text: "{other}, I will see for myself. That is good to hear. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.360
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious_proud
+    stanceBand: warm
+  text: "{other}, You talk too much. I will look. Stay, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.361
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious_proud
+    stanceBand: neutral
+  text: "{other}, I know what I think, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.362
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious_proud
+    stanceBand: neutral
+  text: "{other}, I will see for myself. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.363
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious_proud
+    stanceBand: neutral
+  text: "{other}, You talk too much. I will look. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.364
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious_proud
+    stanceBand: cold
+  text: "{other}, I know what I think, {other}. I do not care. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.365
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious_proud
+    stanceBand: cold
+  text: "{other}, I will see for myself. As you like. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.366
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: curious_proud
+    stanceBand: cold
+  text: "{other}, You talk too much. I will look. Leave it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.367
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle
+    stanceBand: warm
+  text: "{other}, I am sorry, {other}. I am with you. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.368
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle
+    stanceBand: warm
+  text: "{other}, That sounds hard. That is good to hear. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.369
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle
+    stanceBand: warm
+  text: "{other}, Thank you for telling me. Stay, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.370
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle
+    stanceBand: neutral
+  text: "{other}, I am sorry, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.371
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle
+    stanceBand: neutral
+  text: "{other}, That sounds hard. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.372
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle
+    stanceBand: neutral
+  text: "{other}, Thank you for telling me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.373
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle
+    stanceBand: cold
+  text: "{other}, I am sorry, {other}. I do not care. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.374
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle
+    stanceBand: cold
+  text: "{other}, That sounds hard. As you like. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.375
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle
+    stanceBand: cold
+  text: "{other}, Thank you for telling me. Leave it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.376
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle_anxious
+    stanceBand: warm
+  text: "{other}, I hope it is nothing. I am with you. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.377
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle_anxious
+    stanceBand: warm
+  text: "{other}, Let us stay near the {place}. That is good to hear. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.378
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle_anxious
+    stanceBand: warm
+  text: "{other}, I fear what comes next. Stay, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.379
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle_anxious
+    stanceBand: neutral
+  text: "{other}, I hope it is nothing. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.380
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle_anxious
+    stanceBand: neutral
+  text: "{other}, Let us stay near the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.381
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle_anxious
+    stanceBand: neutral
+  text: "{other}, I fear what comes next. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.382
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle_anxious
+    stanceBand: cold
+  text: "{other}, I hope it is nothing. I do not care. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.383
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle_anxious
+    stanceBand: cold
+  text: "{other}, Let us stay near the {place}. As you like. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.384
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: gentle_anxious
+    stanceBand: cold
+  text: "{other}, I fear what comes next. Leave it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.385
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud
+    stanceBand: warm
+  text: "{other}, I did not ask your help, {other}. I am with you. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.386
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud
+    stanceBand: warm
+  text: "{other}, I can carry this alone. That is good to hear. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.387
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud
+    stanceBand: warm
+  text: "{other}, Do not tell me my business. Stay, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.388
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud
+    stanceBand: neutral
+  text: "{other}, I did not ask your help, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.389
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud
+    stanceBand: neutral
+  text: "{other}, I can carry this alone. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.390
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud
+    stanceBand: neutral
+  text: "{other}, Do not tell me my business. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.391
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud
+    stanceBand: cold
+  text: "{other}, I did not ask your help, {other}. I do not care. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.392
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud
+    stanceBand: cold
+  text: "{other}, I can carry this alone. As you like. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.393
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud
+    stanceBand: cold
+  text: "{other}, Do not tell me my business. Leave it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.394
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud_brave
+    stanceBand: warm
+  text: "{other}, I will go first, {other}. I am with you. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.395
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud_brave
+    stanceBand: warm
+  text: "{other}, Let them come. That is good to hear. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.396
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud_brave
+    stanceBand: warm
+  text: "{other}, I am not afraid of it. Stay, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.397
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud_brave
+    stanceBand: neutral
+  text: "{other}, I will go first, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.398
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud_brave
+    stanceBand: neutral
+  text: "{other}, Let them come. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.399
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud_brave
+    stanceBand: neutral
+  text: "{other}, I am not afraid of it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.400
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud_brave
+    stanceBand: cold
+  text: "{other}, I will go first, {other}. I do not care. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.401
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud_brave
+    stanceBand: cold
+  text: "{other}, Let them come. As you like. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.402
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: proud_brave
+    stanceBand: cold
+  text: "{other}, I am not afraid of it. Leave it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.403
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: anxious
+    stanceBand: warm
+  text: "{other}, Do you think it is safe? I am with you. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.404
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: anxious
+    stanceBand: warm
+  text: "{other}, I do not like the {weather}. That is good to hear. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.405
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: anxious
+    stanceBand: warm
+  text: "{other}, We should be careful, {other}. Stay, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.406
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: anxious
+    stanceBand: neutral
+  text: "{other}, Do you think it is safe? #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.407
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: anxious
+    stanceBand: neutral
+  text: "{other}, I do not like the {weather}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.408
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: anxious
+    stanceBand: neutral
+  text: "{other}, We should be careful, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.409
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: anxious
+    stanceBand: cold
+  text: "{other}, Do you think it is safe? I do not care. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.410
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: anxious
+    stanceBand: cold
+  text: "{other}, I do not like the {weather}. As you like. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.411
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: anxious
+    stanceBand: cold
+  text: "{other}, We should be careful, {other}. Leave it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.412
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: sociable
+    stanceBand: warm
+  text: "{other}, Good, let us talk more. I am with you. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.413
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: sociable
+    stanceBand: warm
+  text: "{other}, Tell everyone that. That is good to hear. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.414
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: sociable
+    stanceBand: warm
+  text: "{other}, We should all sit together. Stay, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.415
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: sociable
+    stanceBand: neutral
+  text: "{other}, Good, let us talk more. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.416
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: sociable
+    stanceBand: neutral
+  text: "{other}, Tell everyone that. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.417
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: sociable
+    stanceBand: neutral
+  text: "{other}, We should all sit together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.418
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: sociable
+    stanceBand: cold
+  text: "{other}, Good, let us talk more. I do not care. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.419
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: sociable
+    stanceBand: cold
+  text: "{other}, Tell everyone that. As you like. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.420
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: sociable
+    stanceBand: cold
+  text: "{other}, We should all sit together. Leave it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.421
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: diligent
+    stanceBand: warm
+  text: "{other}, There is work to do first. I am with you. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.422
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: diligent
+    stanceBand: warm
+  text: "{other}, Talk is cheap, {other}. That is good to hear. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.423
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: diligent
+    stanceBand: warm
+  text: "{other}, I will fix it after. Stay, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.424
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: diligent
+    stanceBand: neutral
+  text: "{other}, There is work to do first. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.425
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: diligent
+    stanceBand: neutral
+  text: "{other}, Talk is cheap, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.426
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: diligent
+    stanceBand: neutral
+  text: "{other}, I will fix it after. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.427
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: diligent
+    stanceBand: cold
+  text: "{other}, There is work to do first. I do not care. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.428
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: diligent
+    stanceBand: cold
+  text: "{other}, Talk is cheap, {other}. As you like. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.429
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: diligent
+    stanceBand: cold
+  text: "{other}, I will fix it after. Leave it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.430
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: brave
+    stanceBand: warm
+  text: "{other}, Then we go on, {other}. I am with you. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.431
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: brave
+    stanceBand: warm
+  text: "{other}, I have seen worse. That is good to hear. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.432
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: brave
+    stanceBand: warm
+  text: "{other}, We face it now. Stay, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.433
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: brave
+    stanceBand: neutral
+  text: "{other}, Then we go on, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.434
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: brave
+    stanceBand: neutral
+  text: "{other}, I have seen worse. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.435
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: brave
+    stanceBand: neutral
+  text: "{other}, We face it now. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.436
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: brave
+    stanceBand: cold
+  text: "{other}, Then we go on, {other}. I do not care. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.437
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: brave
+    stanceBand: cold
+  text: "{other}, I have seen worse. As you like. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.438
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: brave
+    stanceBand: cold
+  text: "{other}, We face it now. Leave it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.439
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: quiet
+    stanceBand: warm
+  text: "{other}, Mm. I am with you. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.440
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: quiet
+    stanceBand: warm
+  text: "{other}, Perhaps. That is good to hear. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.441
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: quiet
+    stanceBand: warm
+  text: "{other}, If you say so. Stay, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.442
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: quiet
+    stanceBand: neutral
+  text: "{other}, Mm. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.443
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: quiet
+    stanceBand: neutral
+  text: "{other}, Perhaps. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.444
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: quiet
+    stanceBand: neutral
+  text: "{other}, If you say so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.445
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: quiet
+    stanceBand: cold
+  text: "{other}, Mm. I do not care. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.446
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: quiet
+    stanceBand: cold
+  text: "{other}, Perhaps. As you like. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.447
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: quiet
+    stanceBand: cold
+  text: "{other}, If you say so. Leave it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.448
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: balanced
+    stanceBand: warm
+  text: "{other}, Could be. I am with you. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.449
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: balanced
+    stanceBand: warm
+  text: "{other}, We will see, {other}. That is good to hear. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.450
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: balanced
+    stanceBand: warm
+  text: "{other}, That is one way to see it. Stay, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.451
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: balanced
+    stanceBand: neutral
+  text: "{other}, Could be. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.452
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: balanced
+    stanceBand: neutral
+  text: "{other}, We will see, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.453
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: balanced
+    stanceBand: neutral
+  text: "{other}, That is one way to see it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.454
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: balanced
+    stanceBand: cold
+  text: "{other}, Could be. I do not care. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.455
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: balanced
+    stanceBand: cold
+  text: "{other}, We will see, {other}. As you like. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.response.456
+  kind: CONVERSE_SCENE
+  part: response
+  when:
+    profile: balanced
+    stanceBand: cold
+  text: "{other}, That is one way to see it. Leave it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.457
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, I have said enough, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.458
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, Go well, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.459
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, We talk again at dusk. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.460
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, Enough words for now. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.461
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, Let us get back to work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.462
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, The {season} will not wait, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.463
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, Take care by the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.464
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, Until the {season} changes. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.465
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, I will think on what you said. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.466
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, Say nothing of this to the others. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.467
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, We are the same, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.468
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, That is all I know. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.469
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, Go to your own fire, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.470
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, Keep warm in this {weather}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.471
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, The birds are loud tonight. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.472
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, We should eat while the day is good. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.473
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, I am glad we spoke, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.474
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, Words are cheap. Go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.475
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, I will tell the others. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.closer.476
+  kind: CONVERSE_SCENE
+  part: closer
+  when: {}
+  text: "{other}, Good night, {other}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.memory.477
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: shared_need
+  text: Talked with {other} about {season}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.478
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: shared_need
+  text: Heard more about {event}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.479
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: food
+  text: Talked with {other} about {season}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.480
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: food
+  text: Heard more about {event}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.481
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: weather
+  text: Talked with {other} about {season}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.482
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: weather
+  text: Heard more about {event}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.483
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: season
+  text: Talked with {other} about {season}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.484
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: season
+  text: Heard more about {event}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.485
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: place
+  text: Talked with {other} about {season}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.486
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: place
+  text: Heard more about {event}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.487
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: recent_event
+  text: Talked with {other} about {season}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.488
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: recent_event
+  text: Heard more about {event}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.489
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: voice
+  text: Talked with {other} about {season}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.490
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: voice
+  text: Heard more about {event}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.491
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: child
+  text: Talked with {other} about {season}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.492
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: child
+  text: Heard more about {event}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.493
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: work
+  text: Talked with {other} about {season}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.494
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: work
+  text: Heard more about {event}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.495
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: story
+  text: Talked with {other} about {season}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.496
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: story
+  text: Heard more about {event}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.497
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: idol
+  text: Talked with {other} about {season}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.498
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: idol
+  text: Heard more about {event}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.499
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: messenger
+  text: Talked with {other} about {season}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.500
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: messenger
+  text: Heard more about {event}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.501
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: grief
+  text: Talked with {other} about {season}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.502
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: grief
+  text: Heard more about {event}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.503
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: gossip
+  text: Talked with {other} about {season}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.504
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: gossip
+  text: Heard more about {event}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1

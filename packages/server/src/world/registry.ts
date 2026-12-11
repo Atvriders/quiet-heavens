@@ -3,6 +3,7 @@ import {
   DEFAULT_WORLD_CONFIG,
   SPEED_TICKS_PER_SECOND,
   calendarAt,
+  type MindResult,
   type SimEvent,
   type SpeedIndex,
   type WorldConfig,
@@ -10,6 +11,7 @@ import {
 } from '@qh/contracts';
 import { Sim } from '@qh/sim';
 import type { Db } from '../db/db.js';
+import type { MindService } from '../ai/mindService.js';
 
 const ID_ALPHABET = 'abcdefghijklmnopqrstuvwxyz234567';
 
@@ -23,6 +25,8 @@ export function newWorldId(): string {
 export interface RunnerHost {
   db: Db;
   now: () => number;
+  /** the AI mind service; absent in sim-only tests */
+  mind?: MindService;
 }
 
 /**
@@ -39,6 +43,11 @@ export class WorldRunner {
   private dispatching = false;
   ticksThisSecond = 0;
   private secondMark: number;
+  /** mind requests created in the last five real minutes, for createdPerMin */
+  private createdTimes: number[] = [];
+  /** results whose creation tick is not yet behind the boundary */
+  private deferredResults: MindResult[] = [];
+  private createdTickById = new Map<string, number>();
 
   constructor(
     private host: RunnerHost,
@@ -50,6 +59,10 @@ export class WorldRunner {
     this.sim = sim;
     this.lastPumpMs = host.now();
     this.secondMark = host.now();
+  }
+
+  get mind(): MindService | undefined {
+    return this.host.mind;
   }
 
   setSpeed(speed: SpeedIndex): void {
@@ -82,11 +95,19 @@ export class WorldRunner {
       const due = Math.min(Math.floor(elapsedS * perSecond), perSecond);
       let remaining = due;
       let total = 0;
+      this.feedPacing(nowMs);
       while (remaining > 0) {
-        const chunk = Math.min(36, remaining);
+        // Pause or a speed change must land promptly, not after the whole
+        // catch-up chunk: the chunk can be a second of max-speed ticks.
+        if (this.speed === 0) break;
+        // Mind results only land on game-hour boundaries (C-SIM).
+        if (this.sim.tick % 6 === 0) this.applyMinds();
+        const chunk = Math.min(remaining, 6 - (this.sim.tick % 6));
         const events = this.sim.step(chunk);
         this.persistEvents(events);
         for (const l of this.listeners) l(events);
+        this.submitMinds(nowMs);
+        this.feedPacing(nowMs);
         remaining -= chunk;
         total += chunk;
       }
@@ -112,6 +133,90 @@ export class WorldRunner {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     this.snapshot('shutdown');
+  }
+
+  /** Expire and apply mind results at a game-hour boundary. */
+  private applyMinds(): void {
+    const mind = this.host.mind;
+    const expired = this.sim.expireMindRequests();
+    for (const req of expired) {
+      this.host.db
+        .prepare(
+          `INSERT OR REPLACE INTO mind_log (world_id, request_id, kind, output_json, source, created_tick, applied_tick)
+           VALUES (?, ?, ?, 'null', 'expired', ?, NULL)`,
+        )
+        .run(this.id, req.id, req.kind, req.createdTick);
+      this.createdTickById.delete(req.id);
+    }
+    if (!mind) return;
+    const inHand = [...mind.drainResults(this.id), ...this.deferredResults];
+    this.deferredResults = [];
+    const ready: MindResult[] = [];
+    for (const result of inHand) {
+      const created = this.createdTickById.get(result.requestId) ?? -1;
+      // A request created during hour H applies at the start of hour H+1 (C-SIM).
+      if (created >= this.sim.tick && created >= 0) this.deferredResults.push(result);
+      else ready.push(result);
+    }
+    for (const result of ready) {
+      // Late results for requests that already expired are ignored.
+      if (!this.sim.state.mindRequests.some((r) => r.id === result.requestId)) continue;
+      const events = this.sim.applyMindResult(result);
+      this.host.db
+        .prepare('UPDATE mind_log SET applied_tick = ? WHERE world_id = ? AND request_id = ?')
+        .run(this.sim.tick, this.id, result.requestId);
+      this.createdTickById.delete(result.requestId);
+      if (events.length > 0) {
+        this.persistEvents(events);
+        for (const l of this.listeners) l(events);
+      }
+    }
+  }
+
+  private submitMinds(nowMs: number): void {
+    const created = this.sim.drainMindRequests();
+    if (created.length === 0) return;
+    for (const req of created) {
+      this.createdTimes.push(nowMs);
+      this.createdTickById.set(req.id, req.createdTick);
+    }
+    this.host.mind?.submit(this.id, created);
+  }
+
+  /** C-LOD inputs: FOCAL caps, request rate and projected spend. */
+  private pacingAt = 0;
+  private pacingVals = {
+    maxFocal: 0,
+    maxActive: 0,
+    maxRequestsPerMinute: 0,
+    projectedUsdPerHour: 0,
+    pacingUsdPerHour: 0,
+    ecoMode: false,
+  };
+
+  /**
+   * The spend figures cost a table scan each. The pump calls this every chunk
+   * (dozens of times a second at speed 5), so refresh them four times a second.
+   */
+  private feedPacing(nowMs: number): void {
+    const mind = this.host.mind;
+    if (!mind) return;
+    this.createdTimes = this.createdTimes.filter((t) => nowMs - t <= 5 * 60_000);
+    mind.setWorldSeed(this.id, this.sim.state.worldSeed);
+    if (nowMs - this.pacingAt >= 250) {
+      this.pacingAt = nowMs;
+      this.pacingVals = {
+        ...mind.budgetCaps(),
+        projectedUsdPerHour: mind.projectedUsdPerHour(),
+        pacingUsdPerHour: mind.pacingUsdPerHour(),
+        ecoMode: mind.ecoMode(),
+      };
+    }
+    this.sim.setMindRuntime({
+      ...this.pacingVals,
+      createdPerMin: this.createdTimes.length / 5,
+      speedIndex: this.speed,
+    });
   }
 
   private maybeSnapshot(): void {
@@ -147,6 +252,23 @@ export class WorldRunner {
   private persistEvents(events: SimEvent[]): void {
     if (events.length === 0) return;
     const db = this.host.db;
+    const memories = this.host.mind?.store(this.id) ?? null;
+    if (memories) {
+      for (const ev of events) {
+        if (ev.type === 'memory.write') {
+          memories.add({
+            humanId: ev.humanId,
+            tick: ev.tick,
+            kind: ev.kind,
+            text: ev.text,
+            importance: ev.importance,
+            people: ev.people,
+            tags: ev.tags,
+            core: ev.core,
+          });
+        }
+      }
+    }
     db.tx(() => {
       const st = db.prepare(
         'INSERT OR REPLACE INTO events (world_id, seq, tick, type, payload_json) VALUES (?, ?, ?, ?, ?)',
@@ -185,6 +307,11 @@ export class WorldRegistry {
   private runners = new Map<string, WorldRunner>();
 
   constructor(private host: RunnerHost) {}
+
+  /** Test/service wiring: attach the AI mind service to every runner. */
+  setMind(mind: MindService): void {
+    this.host.mind = mind;
+  }
 
   loadAll(): void {
     const rows = this.host.db

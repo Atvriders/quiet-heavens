@@ -41,10 +41,13 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
       dyn: runner.sim.views.dynamicSnapshot(),
       stats: runner.sim.views.stats(),
     });
+    if (runner.mind) send({ t: 'ai', status: runner.mind.status() });
 
     let lastDelta = 0;
     let lastStats = 0;
     let lastWeatherSent = '';
+    let lastAiSent = 0;
+    let lastAiJson = '';
     const unsubscribe = runner.onEvents((events) => {
       const now = Date.now();
       if (now - lastDelta >= 200) {
@@ -64,6 +67,16 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
       if (now - lastStats >= 1000) {
         lastStats = now;
         send({ t: 'stats', stats: runner.sim.views.stats() });
+      }
+      // AI status on change, at most once a second (C-WS).
+      if (runner.mind && now - lastAiSent >= 1000) {
+        const ai = runner.mind.status();
+        const json = JSON.stringify(ai);
+        if (json !== lastAiJson) {
+          lastAiSent = now;
+          lastAiJson = json;
+          send({ t: 'ai', status: ai });
+        }
       }
       for (const ev of events) {
         if (

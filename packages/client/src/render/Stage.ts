@@ -131,6 +131,16 @@ export class Stage {
   }
 
   /** Screen point → tile coordinates (inverse of the isometric projection). */
+  /** Canvas-relative pixels of a tile centre (for DOM bubbles over the map). */
+  screenFor(tx: number, ty: number): { x: number; y: number } | null {
+    if (!this.map) return null;
+    const [ix, iy] = iso(tx + 0.5, ty + 0.5);
+    return {
+      x: this.world.x + ix * this.world.scale.x,
+      y: this.world.y + iy * this.world.scale.y,
+    };
+  }
+
   tileAt(clientX: number, clientY: number): [number, number] | null {
     if (!this.map) return null;
     const rect = this.app.canvas.getBoundingClientRect();

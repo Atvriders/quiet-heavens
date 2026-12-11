@@ -1,0 +1,7419 @@
+- id: react.react.memory.505
+  kind: REACT
+  part: memory
+  when:
+    eventClass: death
+    profileGroup: warm
+  text: Someone is gone and will not come back. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - death
+  weight: 1
+- id: react.react.memory.506
+  kind: REACT
+  part: memory
+  when:
+    eventClass: death
+    profileGroup: warm
+  text: The house is quiet since the death. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - death
+  weight: 1
+- id: react.react.memory.507
+  kind: REACT
+  part: memory
+  when:
+    eventClass: death
+    profileGroup: warm
+  text: We bury them at first light. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - death
+  weight: 1
+- id: react.react.memory.508
+  kind: REACT
+  part: memory
+  when:
+    eventClass: death
+    profileGroup: proud
+  text: Someone is gone and will not come back. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - death
+  weight: 1
+- id: react.react.memory.509
+  kind: REACT
+  part: memory
+  when:
+    eventClass: death
+    profileGroup: proud
+  text: The house is quiet since the death. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - death
+  weight: 1
+- id: react.react.memory.510
+  kind: REACT
+  part: memory
+  when:
+    eventClass: death
+    profileGroup: proud
+  text: We bury them at first light. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - death
+  weight: 1
+- id: react.react.memory.511
+  kind: REACT
+  part: memory
+  when:
+    eventClass: death
+    profileGroup: anxious
+  text: Someone is gone and will not come back. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - death
+  weight: 1
+- id: react.react.memory.512
+  kind: REACT
+  part: memory
+  when:
+    eventClass: death
+    profileGroup: anxious
+  text: The house is quiet since the death. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - death
+  weight: 1
+- id: react.react.memory.513
+  kind: REACT
+  part: memory
+  when:
+    eventClass: death
+    profileGroup: anxious
+  text: We bury them at first light. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - death
+  weight: 1
+- id: react.react.memory.514
+  kind: REACT
+  part: memory
+  when:
+    eventClass: death
+    profileGroup: steady
+  text: Someone is gone and will not come back. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - death
+  weight: 1
+- id: react.react.memory.515
+  kind: REACT
+  part: memory
+  when:
+    eventClass: death
+    profileGroup: steady
+  text: The house is quiet since the death. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - death
+  weight: 1
+- id: react.react.memory.516
+  kind: REACT
+  part: memory
+  when:
+    eventClass: death
+    profileGroup: steady
+  text: We bury them at first light. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - death
+  weight: 1
+- id: react.react.memory.517
+  kind: REACT
+  part: memory
+  when:
+    eventClass: birth
+    profileGroup: warm
+  text: A new child, small and loud. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - birth
+  weight: 1
+- id: react.react.memory.518
+  kind: REACT
+  part: memory
+  when:
+    eventClass: birth
+    profileGroup: warm
+  text: The birth made the whole house lighter. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - birth
+  weight: 1
+- id: react.react.memory.519
+  kind: REACT
+  part: memory
+  when:
+    eventClass: birth
+    profileGroup: warm
+  text: We have another mouth before {season}. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - birth
+  weight: 1
+- id: react.react.memory.520
+  kind: REACT
+  part: memory
+  when:
+    eventClass: birth
+    profileGroup: proud
+  text: A new child, small and loud. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - birth
+  weight: 1
+- id: react.react.memory.521
+  kind: REACT
+  part: memory
+  when:
+    eventClass: birth
+    profileGroup: proud
+  text: The birth made the whole house lighter. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - birth
+  weight: 1
+- id: react.react.memory.522
+  kind: REACT
+  part: memory
+  when:
+    eventClass: birth
+    profileGroup: proud
+  text: We have another mouth before {season}. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - birth
+  weight: 1
+- id: react.react.memory.523
+  kind: REACT
+  part: memory
+  when:
+    eventClass: birth
+    profileGroup: anxious
+  text: A new child, small and loud. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - birth
+  weight: 1
+- id: react.react.memory.524
+  kind: REACT
+  part: memory
+  when:
+    eventClass: birth
+    profileGroup: anxious
+  text: The birth made the whole house lighter. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - birth
+  weight: 1
+- id: react.react.memory.525
+  kind: REACT
+  part: memory
+  when:
+    eventClass: birth
+    profileGroup: anxious
+  text: We have another mouth before {season}. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - birth
+  weight: 1
+- id: react.react.memory.526
+  kind: REACT
+  part: memory
+  when:
+    eventClass: birth
+    profileGroup: steady
+  text: A new child, small and loud. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - birth
+  weight: 1
+- id: react.react.memory.527
+  kind: REACT
+  part: memory
+  when:
+    eventClass: birth
+    profileGroup: steady
+  text: The birth made the whole house lighter. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - birth
+  weight: 1
+- id: react.react.memory.528
+  kind: REACT
+  part: memory
+  when:
+    eventClass: birth
+    profileGroup: steady
+  text: We have another mouth before {season}. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - birth
+  weight: 1
+- id: react.react.memory.529
+  kind: REACT
+  part: memory
+  when:
+    eventClass: drought
+    profileGroup: warm
+  text: The river is thin and the earth cracks. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - drought
+  weight: 1
+- id: react.react.memory.530
+  kind: REACT
+  part: memory
+  when:
+    eventClass: drought
+    profileGroup: warm
+  text: The drought takes the {place} first. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - drought
+  weight: 1
+- id: react.react.memory.531
+  kind: REACT
+  part: memory
+  when:
+    eventClass: drought
+    profileGroup: warm
+  text: We carry water a long way. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - drought
+  weight: 1
+- id: react.react.memory.532
+  kind: REACT
+  part: memory
+  when:
+    eventClass: drought
+    profileGroup: proud
+  text: The river is thin and the earth cracks. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - drought
+  weight: 1
+- id: react.react.memory.533
+  kind: REACT
+  part: memory
+  when:
+    eventClass: drought
+    profileGroup: proud
+  text: The drought takes the {place} first. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - drought
+  weight: 1
+- id: react.react.memory.534
+  kind: REACT
+  part: memory
+  when:
+    eventClass: drought
+    profileGroup: proud
+  text: We carry water a long way. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - drought
+  weight: 1
+- id: react.react.memory.535
+  kind: REACT
+  part: memory
+  when:
+    eventClass: drought
+    profileGroup: anxious
+  text: The river is thin and the earth cracks. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - drought
+  weight: 1
+- id: react.react.memory.536
+  kind: REACT
+  part: memory
+  when:
+    eventClass: drought
+    profileGroup: anxious
+  text: The drought takes the {place} first. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - drought
+  weight: 1
+- id: react.react.memory.537
+  kind: REACT
+  part: memory
+  when:
+    eventClass: drought
+    profileGroup: anxious
+  text: We carry water a long way. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - drought
+  weight: 1
+- id: react.react.memory.538
+  kind: REACT
+  part: memory
+  when:
+    eventClass: drought
+    profileGroup: steady
+  text: The river is thin and the earth cracks. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - drought
+  weight: 1
+- id: react.react.memory.539
+  kind: REACT
+  part: memory
+  when:
+    eventClass: drought
+    profileGroup: steady
+  text: The drought takes the {place} first. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - drought
+  weight: 1
+- id: react.react.memory.540
+  kind: REACT
+  part: memory
+  when:
+    eventClass: drought
+    profileGroup: steady
+  text: We carry water a long way. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - drought
+  weight: 1
+- id: react.react.memory.541
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rain
+    profileGroup: warm
+  text: Rain came hard through the night. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rain
+  weight: 1
+- id: react.react.memory.542
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rain
+    profileGroup: warm
+  text: The rain filled the river again. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rain
+  weight: 1
+- id: react.react.memory.543
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rain
+    profileGroup: warm
+  text: We stood under the rain and laughed. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rain
+  weight: 1
+- id: react.react.memory.544
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rain
+    profileGroup: proud
+  text: Rain came hard through the night. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rain
+  weight: 1
+- id: react.react.memory.545
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rain
+    profileGroup: proud
+  text: The rain filled the river again. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rain
+  weight: 1
+- id: react.react.memory.546
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rain
+    profileGroup: proud
+  text: We stood under the rain and laughed. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rain
+  weight: 1
+- id: react.react.memory.547
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rain
+    profileGroup: anxious
+  text: Rain came hard through the night. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rain
+  weight: 1
+- id: react.react.memory.548
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rain
+    profileGroup: anxious
+  text: The rain filled the river again. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rain
+  weight: 1
+- id: react.react.memory.549
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rain
+    profileGroup: anxious
+  text: We stood under the rain and laughed. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rain
+  weight: 1
+- id: react.react.memory.550
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rain
+    profileGroup: steady
+  text: Rain came hard through the night. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rain
+  weight: 1
+- id: react.react.memory.551
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rain
+    profileGroup: steady
+  text: The rain filled the river again. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rain
+  weight: 1
+- id: react.react.memory.552
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rain
+    profileGroup: steady
+  text: We stood under the rain and laughed. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rain
+  weight: 1
+- id: react.react.memory.553
+  kind: REACT
+  part: memory
+  when:
+    eventClass: discovery
+    profileGroup: warm
+  text: "I learned something today: {discovery}. I am glad of the others."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - discovery
+  weight: 1
+- id: react.react.memory.554
+  kind: REACT
+  part: memory
+  when:
+    eventClass: discovery
+    profileGroup: warm
+  text: The discovery changes what we can do. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - discovery
+  weight: 1
+- id: react.react.memory.555
+  kind: REACT
+  part: memory
+  when:
+    eventClass: discovery
+    profileGroup: warm
+  text: We made something new today. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - discovery
+  weight: 1
+- id: react.react.memory.556
+  kind: REACT
+  part: memory
+  when:
+    eventClass: discovery
+    profileGroup: proud
+  text: "I learned something today: {discovery}. I know what it means."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - discovery
+  weight: 1
+- id: react.react.memory.557
+  kind: REACT
+  part: memory
+  when:
+    eventClass: discovery
+    profileGroup: proud
+  text: The discovery changes what we can do. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - discovery
+  weight: 1
+- id: react.react.memory.558
+  kind: REACT
+  part: memory
+  when:
+    eventClass: discovery
+    profileGroup: proud
+  text: We made something new today. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - discovery
+  weight: 1
+- id: react.react.memory.559
+  kind: REACT
+  part: memory
+  when:
+    eventClass: discovery
+    profileGroup: anxious
+  text: "I learned something today: {discovery}. I do not trust it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - discovery
+  weight: 1
+- id: react.react.memory.560
+  kind: REACT
+  part: memory
+  when:
+    eventClass: discovery
+    profileGroup: anxious
+  text: The discovery changes what we can do. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - discovery
+  weight: 1
+- id: react.react.memory.561
+  kind: REACT
+  part: memory
+  when:
+    eventClass: discovery
+    profileGroup: anxious
+  text: We made something new today. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - discovery
+  weight: 1
+- id: react.react.memory.562
+  kind: REACT
+  part: memory
+  when:
+    eventClass: discovery
+    profileGroup: steady
+  text: "I learned something today: {discovery}. It is what it is."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - discovery
+  weight: 1
+- id: react.react.memory.563
+  kind: REACT
+  part: memory
+  when:
+    eventClass: discovery
+    profileGroup: steady
+  text: The discovery changes what we can do. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - discovery
+  weight: 1
+- id: react.react.memory.564
+  kind: REACT
+  part: memory
+  when:
+    eventClass: discovery
+    profileGroup: steady
+  text: We made something new today. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - discovery
+  weight: 1
+- id: react.react.memory.565
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fight
+    profileGroup: warm
+  text: There was a fight by the {place}. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fight
+  weight: 1
+- id: react.react.memory.566
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fight
+    profileGroup: warm
+  text: They struck each other until people pulled them apart. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fight
+  weight: 1
+- id: react.react.memory.567
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fight
+    profileGroup: warm
+  text: Blood on the stones near the {place}. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fight
+  weight: 1
+- id: react.react.memory.568
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fight
+    profileGroup: proud
+  text: There was a fight by the {place}. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fight
+  weight: 1
+- id: react.react.memory.569
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fight
+    profileGroup: proud
+  text: They struck each other until people pulled them apart. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fight
+  weight: 1
+- id: react.react.memory.570
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fight
+    profileGroup: proud
+  text: Blood on the stones near the {place}. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fight
+  weight: 1
+- id: react.react.memory.571
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fight
+    profileGroup: anxious
+  text: There was a fight by the {place}. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fight
+  weight: 1
+- id: react.react.memory.572
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fight
+    profileGroup: anxious
+  text: They struck each other until people pulled them apart. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fight
+  weight: 1
+- id: react.react.memory.573
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fight
+    profileGroup: anxious
+  text: Blood on the stones near the {place}. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fight
+  weight: 1
+- id: react.react.memory.574
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fight
+    profileGroup: steady
+  text: There was a fight by the {place}. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fight
+  weight: 1
+- id: react.react.memory.575
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fight
+    profileGroup: steady
+  text: They struck each other until people pulled them apart. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fight
+  weight: 1
+- id: react.react.memory.576
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fight
+    profileGroup: steady
+  text: Blood on the stones near the {place}. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fight
+  weight: 1
+- id: react.react.memory.577
+  kind: REACT
+  part: memory
+  when:
+    eventClass: food
+    profileGroup: warm
+  text: We ate well today. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - food
+  weight: 1
+- id: react.react.memory.578
+  kind: REACT
+  part: memory
+  when:
+    eventClass: food
+    profileGroup: warm
+  text: The food is gone from the {place}. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - food
+  weight: 1
+- id: react.react.memory.579
+  kind: REACT
+  part: memory
+  when:
+    eventClass: food
+    profileGroup: warm
+  text: I shared my food with the others. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - food
+  weight: 1
+- id: react.react.memory.580
+  kind: REACT
+  part: memory
+  when:
+    eventClass: food
+    profileGroup: proud
+  text: We ate well today. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - food
+  weight: 1
+- id: react.react.memory.581
+  kind: REACT
+  part: memory
+  when:
+    eventClass: food
+    profileGroup: proud
+  text: The food is gone from the {place}. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - food
+  weight: 1
+- id: react.react.memory.582
+  kind: REACT
+  part: memory
+  when:
+    eventClass: food
+    profileGroup: proud
+  text: I shared my food with the others. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - food
+  weight: 1
+- id: react.react.memory.583
+  kind: REACT
+  part: memory
+  when:
+    eventClass: food
+    profileGroup: anxious
+  text: We ate well today. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - food
+  weight: 1
+- id: react.react.memory.584
+  kind: REACT
+  part: memory
+  when:
+    eventClass: food
+    profileGroup: anxious
+  text: The food is gone from the {place}. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - food
+  weight: 1
+- id: react.react.memory.585
+  kind: REACT
+  part: memory
+  when:
+    eventClass: food
+    profileGroup: anxious
+  text: I shared my food with the others. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - food
+  weight: 1
+- id: react.react.memory.586
+  kind: REACT
+  part: memory
+  when:
+    eventClass: food
+    profileGroup: steady
+  text: We ate well today. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - food
+  weight: 1
+- id: react.react.memory.587
+  kind: REACT
+  part: memory
+  when:
+    eventClass: food
+    profileGroup: steady
+  text: The food is gone from the {place}. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - food
+  weight: 1
+- id: react.react.memory.588
+  kind: REACT
+  part: memory
+  when:
+    eventClass: food
+    profileGroup: steady
+  text: I shared my food with the others. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - food
+  weight: 1
+- id: react.react.memory.589
+  kind: REACT
+  part: memory
+  when:
+    eventClass: water
+    profileGroup: warm
+  text: The river rose and this time it was welcome. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - water
+  weight: 1
+- id: react.react.memory.590
+  kind: REACT
+  part: memory
+  when:
+    eventClass: water
+    profileGroup: warm
+  text: We drank until we were full. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - water
+  weight: 1
+- id: react.react.memory.591
+  kind: REACT
+  part: memory
+  when:
+    eventClass: water
+    profileGroup: warm
+  text: Water is close today. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - water
+  weight: 1
+- id: react.react.memory.592
+  kind: REACT
+  part: memory
+  when:
+    eventClass: water
+    profileGroup: proud
+  text: The river rose and this time it was welcome. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - water
+  weight: 1
+- id: react.react.memory.593
+  kind: REACT
+  part: memory
+  when:
+    eventClass: water
+    profileGroup: proud
+  text: We drank until we were full. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - water
+  weight: 1
+- id: react.react.memory.594
+  kind: REACT
+  part: memory
+  when:
+    eventClass: water
+    profileGroup: proud
+  text: Water is close today. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - water
+  weight: 1
+- id: react.react.memory.595
+  kind: REACT
+  part: memory
+  when:
+    eventClass: water
+    profileGroup: anxious
+  text: The river rose and this time it was welcome. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - water
+  weight: 1
+- id: react.react.memory.596
+  kind: REACT
+  part: memory
+  when:
+    eventClass: water
+    profileGroup: anxious
+  text: We drank until we were full. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - water
+  weight: 1
+- id: react.react.memory.597
+  kind: REACT
+  part: memory
+  when:
+    eventClass: water
+    profileGroup: anxious
+  text: Water is close today. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - water
+  weight: 1
+- id: react.react.memory.598
+  kind: REACT
+  part: memory
+  when:
+    eventClass: water
+    profileGroup: steady
+  text: The river rose and this time it was welcome. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - water
+  weight: 1
+- id: react.react.memory.599
+  kind: REACT
+  part: memory
+  when:
+    eventClass: water
+    profileGroup: steady
+  text: We drank until we were full. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - water
+  weight: 1
+- id: react.react.memory.600
+  kind: REACT
+  part: memory
+  when:
+    eventClass: water
+    profileGroup: steady
+  text: Water is close today. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - water
+  weight: 1
+- id: react.react.memory.601
+  kind: REACT
+  part: memory
+  when:
+    eventClass: voice
+    profileGroup: warm
+  text: The voice came again, quiet as a thought. I am glad of the others.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - voice
+  weight: 1
+- id: react.react.memory.602
+  kind: REACT
+  part: memory
+  when:
+    eventClass: voice
+    profileGroup: warm
+  text: I heard something that was not sound. We should be together tonight.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - voice
+  weight: 1
+- id: react.react.memory.603
+  kind: REACT
+  part: memory
+  when:
+    eventClass: voice
+    profileGroup: warm
+  text: The voice said to wait, and I wait. It is good not to be alone.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - voice
+  weight: 1
+- id: react.react.memory.604
+  kind: REACT
+  part: memory
+  when:
+    eventClass: voice
+    profileGroup: proud
+  text: The voice came again, quiet as a thought. I know what it means.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - voice
+  weight: 1
+- id: react.react.memory.605
+  kind: REACT
+  part: memory
+  when:
+    eventClass: voice
+    profileGroup: proud
+  text: I heard something that was not sound. I will not be surprised again.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - voice
+  weight: 1
+- id: react.react.memory.606
+  kind: REACT
+  part: memory
+  when:
+    eventClass: voice
+    profileGroup: proud
+  text: The voice said to wait, and I wait. They will see what I do next.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - voice
+  weight: 1
+- id: react.react.memory.607
+  kind: REACT
+  part: memory
+  when:
+    eventClass: voice
+    profileGroup: anxious
+  text: The voice came again, quiet as a thought. I do not trust it.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - voice
+  weight: 1
+- id: react.react.memory.608
+  kind: REACT
+  part: memory
+  when:
+    eventClass: voice
+    profileGroup: anxious
+  text: I heard something that was not sound. I fear what comes after.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - voice
+  weight: 1
+- id: react.react.memory.609
+  kind: REACT
+  part: memory
+  when:
+    eventClass: voice
+    profileGroup: anxious
+  text: The voice said to wait, and I wait. We should be careful now.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - voice
+  weight: 1
+- id: react.react.memory.610
+  kind: REACT
+  part: memory
+  when:
+    eventClass: voice
+    profileGroup: steady
+  text: The voice came again, quiet as a thought. It is what it is.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - voice
+  weight: 1
+- id: react.react.memory.611
+  kind: REACT
+  part: memory
+  when:
+    eventClass: voice
+    profileGroup: steady
+  text: I heard something that was not sound. We go on.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - voice
+  weight: 1
+- id: react.react.memory.612
+  kind: REACT
+  part: memory
+  when:
+    eventClass: voice
+    profileGroup: steady
+  text: The voice said to wait, and I wait. The work is the answer.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.3
+      - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - voice
+  weight: 1
+- id: react.react.memory.613
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prayer
+    profileGroup: warm
+  text: I prayed and the sky stayed empty. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prayer
+  weight: 1
+- id: react.react.memory.614
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prayer
+    profileGroup: warm
+  text: I asked the voice and asked again. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prayer
+  weight: 1
+- id: react.react.memory.615
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prayer
+    profileGroup: warm
+  text: My prayer came back to me unanswered. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prayer
+  weight: 1
+- id: react.react.memory.616
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prayer
+    profileGroup: proud
+  text: I prayed and the sky stayed empty. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prayer
+  weight: 1
+- id: react.react.memory.617
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prayer
+    profileGroup: proud
+  text: I asked the voice and asked again. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prayer
+  weight: 1
+- id: react.react.memory.618
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prayer
+    profileGroup: proud
+  text: My prayer came back to me unanswered. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prayer
+  weight: 1
+- id: react.react.memory.619
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prayer
+    profileGroup: anxious
+  text: I prayed and the sky stayed empty. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prayer
+  weight: 1
+- id: react.react.memory.620
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prayer
+    profileGroup: anxious
+  text: I asked the voice and asked again. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prayer
+  weight: 1
+- id: react.react.memory.621
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prayer
+    profileGroup: anxious
+  text: My prayer came back to me unanswered. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prayer
+  weight: 1
+- id: react.react.memory.622
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prayer
+    profileGroup: steady
+  text: I prayed and the sky stayed empty. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prayer
+  weight: 1
+- id: react.react.memory.623
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prayer
+    profileGroup: steady
+  text: I asked the voice and asked again. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prayer
+  weight: 1
+- id: react.react.memory.624
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prayer
+    profileGroup: steady
+  text: My prayer came back to me unanswered. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prayer
+  weight: 1
+- id: react.react.memory.625
+  kind: REACT
+  part: memory
+  when:
+    eventClass: winter
+    profileGroup: warm
+  text: The cold came early this {season}. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - winter
+  weight: 1
+- id: react.react.memory.626
+  kind: REACT
+  part: memory
+  when:
+    eventClass: winter
+    profileGroup: warm
+  text: Frost on the {place} this morning. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - winter
+  weight: 1
+- id: react.react.memory.627
+  kind: REACT
+  part: memory
+  when:
+    eventClass: winter
+    profileGroup: warm
+  text: We keep the fire high against the cold. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - winter
+  weight: 1
+- id: react.react.memory.628
+  kind: REACT
+  part: memory
+  when:
+    eventClass: winter
+    profileGroup: proud
+  text: The cold came early this {season}. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - winter
+  weight: 1
+- id: react.react.memory.629
+  kind: REACT
+  part: memory
+  when:
+    eventClass: winter
+    profileGroup: proud
+  text: Frost on the {place} this morning. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - winter
+  weight: 1
+- id: react.react.memory.630
+  kind: REACT
+  part: memory
+  when:
+    eventClass: winter
+    profileGroup: proud
+  text: We keep the fire high against the cold. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - winter
+  weight: 1
+- id: react.react.memory.631
+  kind: REACT
+  part: memory
+  when:
+    eventClass: winter
+    profileGroup: anxious
+  text: The cold came early this {season}. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - winter
+  weight: 1
+- id: react.react.memory.632
+  kind: REACT
+  part: memory
+  when:
+    eventClass: winter
+    profileGroup: anxious
+  text: Frost on the {place} this morning. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - winter
+  weight: 1
+- id: react.react.memory.633
+  kind: REACT
+  part: memory
+  when:
+    eventClass: winter
+    profileGroup: anxious
+  text: We keep the fire high against the cold. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - winter
+  weight: 1
+- id: react.react.memory.634
+  kind: REACT
+  part: memory
+  when:
+    eventClass: winter
+    profileGroup: steady
+  text: The cold came early this {season}. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - winter
+  weight: 1
+- id: react.react.memory.635
+  kind: REACT
+  part: memory
+  when:
+    eventClass: winter
+    profileGroup: steady
+  text: Frost on the {place} this morning. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - winter
+  weight: 1
+- id: react.react.memory.636
+  kind: REACT
+  part: memory
+  when:
+    eventClass: winter
+    profileGroup: steady
+  text: We keep the fire high against the cold. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - winter
+  weight: 1
+- id: react.react.memory.637
+  kind: REACT
+  part: memory
+  when:
+    eventClass: summer
+    profileGroup: warm
+  text: The heat sits on the {place}. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - summer
+  weight: 1
+- id: react.react.memory.638
+  kind: REACT
+  part: memory
+  when:
+    eventClass: summer
+    profileGroup: warm
+  text: The sun is too strong today. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - summer
+  weight: 1
+- id: react.react.memory.639
+  kind: REACT
+  part: memory
+  when:
+    eventClass: summer
+    profileGroup: warm
+  text: We work early and rest at noon. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - summer
+  weight: 1
+- id: react.react.memory.640
+  kind: REACT
+  part: memory
+  when:
+    eventClass: summer
+    profileGroup: proud
+  text: The heat sits on the {place}. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - summer
+  weight: 1
+- id: react.react.memory.641
+  kind: REACT
+  part: memory
+  when:
+    eventClass: summer
+    profileGroup: proud
+  text: The sun is too strong today. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - summer
+  weight: 1
+- id: react.react.memory.642
+  kind: REACT
+  part: memory
+  when:
+    eventClass: summer
+    profileGroup: proud
+  text: We work early and rest at noon. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - summer
+  weight: 1
+- id: react.react.memory.643
+  kind: REACT
+  part: memory
+  when:
+    eventClass: summer
+    profileGroup: anxious
+  text: The heat sits on the {place}. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - summer
+  weight: 1
+- id: react.react.memory.644
+  kind: REACT
+  part: memory
+  when:
+    eventClass: summer
+    profileGroup: anxious
+  text: The sun is too strong today. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - summer
+  weight: 1
+- id: react.react.memory.645
+  kind: REACT
+  part: memory
+  when:
+    eventClass: summer
+    profileGroup: anxious
+  text: We work early and rest at noon. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - summer
+  weight: 1
+- id: react.react.memory.646
+  kind: REACT
+  part: memory
+  when:
+    eventClass: summer
+    profileGroup: steady
+  text: The heat sits on the {place}. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - summer
+  weight: 1
+- id: react.react.memory.647
+  kind: REACT
+  part: memory
+  when:
+    eventClass: summer
+    profileGroup: steady
+  text: The sun is too strong today. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - summer
+  weight: 1
+- id: react.react.memory.648
+  kind: REACT
+  part: memory
+  when:
+    eventClass: summer
+    profileGroup: steady
+  text: We work early and rest at noon. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - summer
+  weight: 1
+- id: react.react.memory.649
+  kind: REACT
+  part: memory
+  when:
+    eventClass: travel
+    profileGroup: warm
+  text: Some of us left for the {place} and did not look back. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - travel
+  weight: 1
+- id: react.react.memory.650
+  kind: REACT
+  part: memory
+  when:
+    eventClass: travel
+    profileGroup: warm
+  text: The road took one of us away. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - travel
+  weight: 1
+- id: react.react.memory.651
+  kind: REACT
+  part: memory
+  when:
+    eventClass: travel
+    profileGroup: warm
+  text: I walked as far as the ridge. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - travel
+  weight: 1
+- id: react.react.memory.652
+  kind: REACT
+  part: memory
+  when:
+    eventClass: travel
+    profileGroup: proud
+  text: Some of us left for the {place} and did not look back. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - travel
+  weight: 1
+- id: react.react.memory.653
+  kind: REACT
+  part: memory
+  when:
+    eventClass: travel
+    profileGroup: proud
+  text: The road took one of us away. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - travel
+  weight: 1
+- id: react.react.memory.654
+  kind: REACT
+  part: memory
+  when:
+    eventClass: travel
+    profileGroup: proud
+  text: I walked as far as the ridge. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - travel
+  weight: 1
+- id: react.react.memory.655
+  kind: REACT
+  part: memory
+  when:
+    eventClass: travel
+    profileGroup: anxious
+  text: Some of us left for the {place} and did not look back. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - travel
+  weight: 1
+- id: react.react.memory.656
+  kind: REACT
+  part: memory
+  when:
+    eventClass: travel
+    profileGroup: anxious
+  text: The road took one of us away. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - travel
+  weight: 1
+- id: react.react.memory.657
+  kind: REACT
+  part: memory
+  when:
+    eventClass: travel
+    profileGroup: anxious
+  text: I walked as far as the ridge. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - travel
+  weight: 1
+- id: react.react.memory.658
+  kind: REACT
+  part: memory
+  when:
+    eventClass: travel
+    profileGroup: steady
+  text: Some of us left for the {place} and did not look back. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - travel
+  weight: 1
+- id: react.react.memory.659
+  kind: REACT
+  part: memory
+  when:
+    eventClass: travel
+    profileGroup: steady
+  text: The road took one of us away. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - travel
+  weight: 1
+- id: react.react.memory.660
+  kind: REACT
+  part: memory
+  when:
+    eventClass: travel
+    profileGroup: steady
+  text: I walked as far as the ridge. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - travel
+  weight: 1
+- id: react.react.memory.661
+  kind: REACT
+  part: memory
+  when:
+    eventClass: return
+    profileGroup: warm
+  text: They came back at dusk, tired. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - return
+  weight: 1
+- id: react.react.memory.662
+  kind: REACT
+  part: memory
+  when:
+    eventClass: return
+    profileGroup: warm
+  text: The travelers returned with a story. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - return
+  weight: 1
+- id: react.react.memory.663
+  kind: REACT
+  part: memory
+  when:
+    eventClass: return
+    profileGroup: warm
+  text: Someone thought lost came back. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - return
+  weight: 1
+- id: react.react.memory.664
+  kind: REACT
+  part: memory
+  when:
+    eventClass: return
+    profileGroup: proud
+  text: They came back at dusk, tired. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - return
+  weight: 1
+- id: react.react.memory.665
+  kind: REACT
+  part: memory
+  when:
+    eventClass: return
+    profileGroup: proud
+  text: The travelers returned with a story. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - return
+  weight: 1
+- id: react.react.memory.666
+  kind: REACT
+  part: memory
+  when:
+    eventClass: return
+    profileGroup: proud
+  text: Someone thought lost came back. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - return
+  weight: 1
+- id: react.react.memory.667
+  kind: REACT
+  part: memory
+  when:
+    eventClass: return
+    profileGroup: anxious
+  text: They came back at dusk, tired. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - return
+  weight: 1
+- id: react.react.memory.668
+  kind: REACT
+  part: memory
+  when:
+    eventClass: return
+    profileGroup: anxious
+  text: The travelers returned with a story. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - return
+  weight: 1
+- id: react.react.memory.669
+  kind: REACT
+  part: memory
+  when:
+    eventClass: return
+    profileGroup: anxious
+  text: Someone thought lost came back. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - return
+  weight: 1
+- id: react.react.memory.670
+  kind: REACT
+  part: memory
+  when:
+    eventClass: return
+    profileGroup: steady
+  text: They came back at dusk, tired. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - return
+  weight: 1
+- id: react.react.memory.671
+  kind: REACT
+  part: memory
+  when:
+    eventClass: return
+    profileGroup: steady
+  text: The travelers returned with a story. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - return
+  weight: 1
+- id: react.react.memory.672
+  kind: REACT
+  part: memory
+  when:
+    eventClass: return
+    profileGroup: steady
+  text: Someone thought lost came back. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - return
+  weight: 1
+- id: react.react.memory.673
+  kind: REACT
+  part: memory
+  when:
+    eventClass: shelter
+    profileGroup: warm
+  text: A shelter stands now where there was none. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - shelter
+  weight: 1
+- id: react.react.memory.674
+  kind: REACT
+  part: memory
+  when:
+    eventClass: shelter
+    profileGroup: warm
+  text: The roof held through the weather. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - shelter
+  weight: 1
+- id: react.react.memory.675
+  kind: REACT
+  part: memory
+  when:
+    eventClass: shelter
+    profileGroup: warm
+  text: We fixed the shelter before the {season}. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - shelter
+  weight: 1
+- id: react.react.memory.676
+  kind: REACT
+  part: memory
+  when:
+    eventClass: shelter
+    profileGroup: proud
+  text: A shelter stands now where there was none. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - shelter
+  weight: 1
+- id: react.react.memory.677
+  kind: REACT
+  part: memory
+  when:
+    eventClass: shelter
+    profileGroup: proud
+  text: The roof held through the weather. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - shelter
+  weight: 1
+- id: react.react.memory.678
+  kind: REACT
+  part: memory
+  when:
+    eventClass: shelter
+    profileGroup: proud
+  text: We fixed the shelter before the {season}. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - shelter
+  weight: 1
+- id: react.react.memory.679
+  kind: REACT
+  part: memory
+  when:
+    eventClass: shelter
+    profileGroup: anxious
+  text: A shelter stands now where there was none. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - shelter
+  weight: 1
+- id: react.react.memory.680
+  kind: REACT
+  part: memory
+  when:
+    eventClass: shelter
+    profileGroup: anxious
+  text: The roof held through the weather. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - shelter
+  weight: 1
+- id: react.react.memory.681
+  kind: REACT
+  part: memory
+  when:
+    eventClass: shelter
+    profileGroup: anxious
+  text: We fixed the shelter before the {season}. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - shelter
+  weight: 1
+- id: react.react.memory.682
+  kind: REACT
+  part: memory
+  when:
+    eventClass: shelter
+    profileGroup: steady
+  text: A shelter stands now where there was none. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - shelter
+  weight: 1
+- id: react.react.memory.683
+  kind: REACT
+  part: memory
+  when:
+    eventClass: shelter
+    profileGroup: steady
+  text: The roof held through the weather. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - shelter
+  weight: 1
+- id: react.react.memory.684
+  kind: REACT
+  part: memory
+  when:
+    eventClass: shelter
+    profileGroup: steady
+  text: We fixed the shelter before the {season}. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - shelter
+  weight: 1
+- id: react.react.memory.685
+  kind: REACT
+  part: memory
+  when:
+    eventClass: tool
+    profileGroup: warm
+  text: The new tool cuts better than bare hands. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - tool
+  weight: 1
+- id: react.react.memory.686
+  kind: REACT
+  part: memory
+  when:
+    eventClass: tool
+    profileGroup: warm
+  text: We made something to carry water. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - tool
+  weight: 1
+- id: react.react.memory.687
+  kind: REACT
+  part: memory
+  when:
+    eventClass: tool
+    profileGroup: warm
+  text: My hands like the new tool. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - tool
+  weight: 1
+- id: react.react.memory.688
+  kind: REACT
+  part: memory
+  when:
+    eventClass: tool
+    profileGroup: proud
+  text: The new tool cuts better than bare hands. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - tool
+  weight: 1
+- id: react.react.memory.689
+  kind: REACT
+  part: memory
+  when:
+    eventClass: tool
+    profileGroup: proud
+  text: We made something to carry water. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - tool
+  weight: 1
+- id: react.react.memory.690
+  kind: REACT
+  part: memory
+  when:
+    eventClass: tool
+    profileGroup: proud
+  text: My hands like the new tool. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - tool
+  weight: 1
+- id: react.react.memory.691
+  kind: REACT
+  part: memory
+  when:
+    eventClass: tool
+    profileGroup: anxious
+  text: The new tool cuts better than bare hands. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - tool
+  weight: 1
+- id: react.react.memory.692
+  kind: REACT
+  part: memory
+  when:
+    eventClass: tool
+    profileGroup: anxious
+  text: We made something to carry water. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - tool
+  weight: 1
+- id: react.react.memory.693
+  kind: REACT
+  part: memory
+  when:
+    eventClass: tool
+    profileGroup: anxious
+  text: My hands like the new tool. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - tool
+  weight: 1
+- id: react.react.memory.694
+  kind: REACT
+  part: memory
+  when:
+    eventClass: tool
+    profileGroup: steady
+  text: The new tool cuts better than bare hands. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - tool
+  weight: 1
+- id: react.react.memory.695
+  kind: REACT
+  part: memory
+  when:
+    eventClass: tool
+    profileGroup: steady
+  text: We made something to carry water. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - tool
+  weight: 1
+- id: react.react.memory.696
+  kind: REACT
+  part: memory
+  when:
+    eventClass: tool
+    profileGroup: steady
+  text: My hands like the new tool. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - tool
+  weight: 1
+- id: react.react.memory.697
+  kind: REACT
+  part: memory
+  when:
+    eventClass: story
+    profileGroup: warm
+  text: A story was told by the fire. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - story
+  weight: 1
+- id: react.react.memory.698
+  kind: REACT
+  part: memory
+  when:
+    eventClass: story
+    profileGroup: warm
+  text: The story of {event} grows with every telling. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - story
+  weight: 1
+- id: react.react.memory.699
+  kind: REACT
+  part: memory
+  when:
+    eventClass: story
+    profileGroup: warm
+  text: Singers came and the night went quickly. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - story
+  weight: 1
+- id: react.react.memory.700
+  kind: REACT
+  part: memory
+  when:
+    eventClass: story
+    profileGroup: proud
+  text: A story was told by the fire. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - story
+  weight: 1
+- id: react.react.memory.701
+  kind: REACT
+  part: memory
+  when:
+    eventClass: story
+    profileGroup: proud
+  text: The story of {event} grows with every telling. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - story
+  weight: 1
+- id: react.react.memory.702
+  kind: REACT
+  part: memory
+  when:
+    eventClass: story
+    profileGroup: proud
+  text: Singers came and the night went quickly. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - story
+  weight: 1
+- id: react.react.memory.703
+  kind: REACT
+  part: memory
+  when:
+    eventClass: story
+    profileGroup: anxious
+  text: A story was told by the fire. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - story
+  weight: 1
+- id: react.react.memory.704
+  kind: REACT
+  part: memory
+  when:
+    eventClass: story
+    profileGroup: anxious
+  text: The story of {event} grows with every telling. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - story
+  weight: 1
+- id: react.react.memory.705
+  kind: REACT
+  part: memory
+  when:
+    eventClass: story
+    profileGroup: anxious
+  text: Singers came and the night went quickly. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - story
+  weight: 1
+- id: react.react.memory.706
+  kind: REACT
+  part: memory
+  when:
+    eventClass: story
+    profileGroup: steady
+  text: A story was told by the fire. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - story
+  weight: 1
+- id: react.react.memory.707
+  kind: REACT
+  part: memory
+  when:
+    eventClass: story
+    profileGroup: steady
+  text: The story of {event} grows with every telling. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - story
+  weight: 1
+- id: react.react.memory.708
+  kind: REACT
+  part: memory
+  when:
+    eventClass: story
+    profileGroup: steady
+  text: Singers came and the night went quickly. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - story
+  weight: 1
+- id: react.react.memory.709
+  kind: REACT
+  part: memory
+  when:
+    eventClass: song
+    profileGroup: warm
+  text: Someone sang until the fire burned low. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - song
+  weight: 1
+- id: react.react.memory.710
+  kind: REACT
+  part: memory
+  when:
+    eventClass: song
+    profileGroup: warm
+  text: The song is still in my head. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - song
+  weight: 1
+- id: react.react.memory.711
+  kind: REACT
+  part: memory
+  when:
+    eventClass: song
+    profileGroup: warm
+  text: We sang while we worked. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - song
+  weight: 1
+- id: react.react.memory.712
+  kind: REACT
+  part: memory
+  when:
+    eventClass: song
+    profileGroup: proud
+  text: Someone sang until the fire burned low. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - song
+  weight: 1
+- id: react.react.memory.713
+  kind: REACT
+  part: memory
+  when:
+    eventClass: song
+    profileGroup: proud
+  text: The song is still in my head. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - song
+  weight: 1
+- id: react.react.memory.714
+  kind: REACT
+  part: memory
+  when:
+    eventClass: song
+    profileGroup: proud
+  text: We sang while we worked. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - song
+  weight: 1
+- id: react.react.memory.715
+  kind: REACT
+  part: memory
+  when:
+    eventClass: song
+    profileGroup: anxious
+  text: Someone sang until the fire burned low. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - song
+  weight: 1
+- id: react.react.memory.716
+  kind: REACT
+  part: memory
+  when:
+    eventClass: song
+    profileGroup: anxious
+  text: The song is still in my head. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - song
+  weight: 1
+- id: react.react.memory.717
+  kind: REACT
+  part: memory
+  when:
+    eventClass: song
+    profileGroup: anxious
+  text: We sang while we worked. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - song
+  weight: 1
+- id: react.react.memory.718
+  kind: REACT
+  part: memory
+  when:
+    eventClass: song
+    profileGroup: steady
+  text: Someone sang until the fire burned low. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - song
+  weight: 1
+- id: react.react.memory.719
+  kind: REACT
+  part: memory
+  when:
+    eventClass: song
+    profileGroup: steady
+  text: The song is still in my head. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - song
+  weight: 1
+- id: react.react.memory.720
+  kind: REACT
+  part: memory
+  when:
+    eventClass: song
+    profileGroup: steady
+  text: We sang while we worked. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - song
+  weight: 1
+- id: react.react.memory.721
+  kind: REACT
+  part: memory
+  when:
+    eventClass: gift
+    profileGroup: warm
+  text: A gift was given by the {place}. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - gift
+  weight: 1
+- id: react.react.memory.722
+  kind: REACT
+  part: memory
+  when:
+    eventClass: gift
+    profileGroup: warm
+  text: They gave without being asked. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - gift
+  weight: 1
+- id: react.react.memory.723
+  kind: REACT
+  part: memory
+  when:
+    eventClass: gift
+    profileGroup: warm
+  text: The gift matters more than its size. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - gift
+  weight: 1
+- id: react.react.memory.724
+  kind: REACT
+  part: memory
+  when:
+    eventClass: gift
+    profileGroup: proud
+  text: A gift was given by the {place}. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - gift
+  weight: 1
+- id: react.react.memory.725
+  kind: REACT
+  part: memory
+  when:
+    eventClass: gift
+    profileGroup: proud
+  text: They gave without being asked. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - gift
+  weight: 1
+- id: react.react.memory.726
+  kind: REACT
+  part: memory
+  when:
+    eventClass: gift
+    profileGroup: proud
+  text: The gift matters more than its size. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - gift
+  weight: 1
+- id: react.react.memory.727
+  kind: REACT
+  part: memory
+  when:
+    eventClass: gift
+    profileGroup: anxious
+  text: A gift was given by the {place}. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - gift
+  weight: 1
+- id: react.react.memory.728
+  kind: REACT
+  part: memory
+  when:
+    eventClass: gift
+    profileGroup: anxious
+  text: They gave without being asked. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - gift
+  weight: 1
+- id: react.react.memory.729
+  kind: REACT
+  part: memory
+  when:
+    eventClass: gift
+    profileGroup: anxious
+  text: The gift matters more than its size. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - gift
+  weight: 1
+- id: react.react.memory.730
+  kind: REACT
+  part: memory
+  when:
+    eventClass: gift
+    profileGroup: steady
+  text: A gift was given by the {place}. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - gift
+  weight: 1
+- id: react.react.memory.731
+  kind: REACT
+  part: memory
+  when:
+    eventClass: gift
+    profileGroup: steady
+  text: They gave without being asked. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - gift
+  weight: 1
+- id: react.react.memory.732
+  kind: REACT
+  part: memory
+  when:
+    eventClass: gift
+    profileGroup: steady
+  text: The gift matters more than its size. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - gift
+  weight: 1
+- id: react.react.memory.733
+  kind: REACT
+  part: memory
+  when:
+    eventClass: theft
+    profileGroup: warm
+  text: Someone took what was not theirs. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - theft
+  weight: 1
+- id: react.react.memory.734
+  kind: REACT
+  part: memory
+  when:
+    eventClass: theft
+    profileGroup: warm
+  text: The {place} lost what we stored. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - theft
+  weight: 1
+- id: react.react.memory.735
+  kind: REACT
+  part: memory
+  when:
+    eventClass: theft
+    profileGroup: warm
+  text: We found the thief by the river. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - theft
+  weight: 1
+- id: react.react.memory.736
+  kind: REACT
+  part: memory
+  when:
+    eventClass: theft
+    profileGroup: proud
+  text: Someone took what was not theirs. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - theft
+  weight: 1
+- id: react.react.memory.737
+  kind: REACT
+  part: memory
+  when:
+    eventClass: theft
+    profileGroup: proud
+  text: The {place} lost what we stored. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - theft
+  weight: 1
+- id: react.react.memory.738
+  kind: REACT
+  part: memory
+  when:
+    eventClass: theft
+    profileGroup: proud
+  text: We found the thief by the river. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - theft
+  weight: 1
+- id: react.react.memory.739
+  kind: REACT
+  part: memory
+  when:
+    eventClass: theft
+    profileGroup: anxious
+  text: Someone took what was not theirs. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - theft
+  weight: 1
+- id: react.react.memory.740
+  kind: REACT
+  part: memory
+  when:
+    eventClass: theft
+    profileGroup: anxious
+  text: The {place} lost what we stored. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - theft
+  weight: 1
+- id: react.react.memory.741
+  kind: REACT
+  part: memory
+  when:
+    eventClass: theft
+    profileGroup: anxious
+  text: We found the thief by the river. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - theft
+  weight: 1
+- id: react.react.memory.742
+  kind: REACT
+  part: memory
+  when:
+    eventClass: theft
+    profileGroup: steady
+  text: Someone took what was not theirs. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - theft
+  weight: 1
+- id: react.react.memory.743
+  kind: REACT
+  part: memory
+  when:
+    eventClass: theft
+    profileGroup: steady
+  text: The {place} lost what we stored. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - theft
+  weight: 1
+- id: react.react.memory.744
+  kind: REACT
+  part: memory
+  when:
+    eventClass: theft
+    profileGroup: steady
+  text: We found the thief by the river. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - theft
+  weight: 1
+- id: react.react.memory.745
+  kind: REACT
+  part: memory
+  when:
+    eventClass: lie
+    profileGroup: warm
+  text: Someone spoke false and we all felt it. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - lie
+  weight: 1
+- id: react.react.memory.746
+  kind: REACT
+  part: memory
+  when:
+    eventClass: lie
+    profileGroup: warm
+  text: The lie spread through the camp. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - lie
+  weight: 1
+- id: react.react.memory.747
+  kind: REACT
+  part: memory
+  when:
+    eventClass: lie
+    profileGroup: warm
+  text: I could not tell the truth from the talk. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - lie
+  weight: 1
+- id: react.react.memory.748
+  kind: REACT
+  part: memory
+  when:
+    eventClass: lie
+    profileGroup: proud
+  text: Someone spoke false and we all felt it. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - lie
+  weight: 1
+- id: react.react.memory.749
+  kind: REACT
+  part: memory
+  when:
+    eventClass: lie
+    profileGroup: proud
+  text: The lie spread through the camp. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - lie
+  weight: 1
+- id: react.react.memory.750
+  kind: REACT
+  part: memory
+  when:
+    eventClass: lie
+    profileGroup: proud
+  text: I could not tell the truth from the talk. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - lie
+  weight: 1
+- id: react.react.memory.751
+  kind: REACT
+  part: memory
+  when:
+    eventClass: lie
+    profileGroup: anxious
+  text: Someone spoke false and we all felt it. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - lie
+  weight: 1
+- id: react.react.memory.752
+  kind: REACT
+  part: memory
+  when:
+    eventClass: lie
+    profileGroup: anxious
+  text: The lie spread through the camp. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - lie
+  weight: 1
+- id: react.react.memory.753
+  kind: REACT
+  part: memory
+  when:
+    eventClass: lie
+    profileGroup: anxious
+  text: I could not tell the truth from the talk. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - lie
+  weight: 1
+- id: react.react.memory.754
+  kind: REACT
+  part: memory
+  when:
+    eventClass: lie
+    profileGroup: steady
+  text: Someone spoke false and we all felt it. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - lie
+  weight: 1
+- id: react.react.memory.755
+  kind: REACT
+  part: memory
+  when:
+    eventClass: lie
+    profileGroup: steady
+  text: The lie spread through the camp. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - lie
+  weight: 1
+- id: react.react.memory.756
+  kind: REACT
+  part: memory
+  when:
+    eventClass: lie
+    profileGroup: steady
+  text: I could not tell the truth from the talk. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - lie
+  weight: 1
+- id: react.react.memory.757
+  kind: REACT
+  part: memory
+  when:
+    eventClass: bond
+    profileGroup: warm
+  text: Two people bonded today. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - bond
+  weight: 1
+- id: react.react.memory.758
+  kind: REACT
+  part: memory
+  when:
+    eventClass: bond
+    profileGroup: warm
+  text: We needed no words for it. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - bond
+  weight: 1
+- id: react.react.memory.759
+  kind: REACT
+  part: memory
+  when:
+    eventClass: bond
+    profileGroup: warm
+  text: The bond changes the house. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - bond
+  weight: 1
+- id: react.react.memory.760
+  kind: REACT
+  part: memory
+  when:
+    eventClass: bond
+    profileGroup: proud
+  text: Two people bonded today. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - bond
+  weight: 1
+- id: react.react.memory.761
+  kind: REACT
+  part: memory
+  when:
+    eventClass: bond
+    profileGroup: proud
+  text: We needed no words for it. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - bond
+  weight: 1
+- id: react.react.memory.762
+  kind: REACT
+  part: memory
+  when:
+    eventClass: bond
+    profileGroup: proud
+  text: The bond changes the house. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - bond
+  weight: 1
+- id: react.react.memory.763
+  kind: REACT
+  part: memory
+  when:
+    eventClass: bond
+    profileGroup: anxious
+  text: Two people bonded today. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - bond
+  weight: 1
+- id: react.react.memory.764
+  kind: REACT
+  part: memory
+  when:
+    eventClass: bond
+    profileGroup: anxious
+  text: We needed no words for it. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - bond
+  weight: 1
+- id: react.react.memory.765
+  kind: REACT
+  part: memory
+  when:
+    eventClass: bond
+    profileGroup: anxious
+  text: The bond changes the house. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - bond
+  weight: 1
+- id: react.react.memory.766
+  kind: REACT
+  part: memory
+  when:
+    eventClass: bond
+    profileGroup: steady
+  text: Two people bonded today. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - bond
+  weight: 1
+- id: react.react.memory.767
+  kind: REACT
+  part: memory
+  when:
+    eventClass: bond
+    profileGroup: steady
+  text: We needed no words for it. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - bond
+  weight: 1
+- id: react.react.memory.768
+  kind: REACT
+  part: memory
+  when:
+    eventClass: bond
+    profileGroup: steady
+  text: The bond changes the house. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - bond
+  weight: 1
+- id: react.react.memory.769
+  kind: REACT
+  part: memory
+  when:
+    eventClass: quarrel
+    profileGroup: warm
+  text: The quarrel started small. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - quarrel
+  weight: 1
+- id: react.react.memory.770
+  kind: REACT
+  part: memory
+  when:
+    eventClass: quarrel
+    profileGroup: warm
+  text: Angry words by the fire tonight. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - quarrel
+  weight: 1
+- id: react.react.memory.771
+  kind: REACT
+  part: memory
+  when:
+    eventClass: quarrel
+    profileGroup: warm
+  text: No one speaks to {other} now. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - quarrel
+  weight: 1
+- id: react.react.memory.772
+  kind: REACT
+  part: memory
+  when:
+    eventClass: quarrel
+    profileGroup: proud
+  text: The quarrel started small. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - quarrel
+  weight: 1
+- id: react.react.memory.773
+  kind: REACT
+  part: memory
+  when:
+    eventClass: quarrel
+    profileGroup: proud
+  text: Angry words by the fire tonight. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - quarrel
+  weight: 1
+- id: react.react.memory.774
+  kind: REACT
+  part: memory
+  when:
+    eventClass: quarrel
+    profileGroup: proud
+  text: No one speaks to {other} now. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - quarrel
+  weight: 1
+- id: react.react.memory.775
+  kind: REACT
+  part: memory
+  when:
+    eventClass: quarrel
+    profileGroup: anxious
+  text: The quarrel started small. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - quarrel
+  weight: 1
+- id: react.react.memory.776
+  kind: REACT
+  part: memory
+  when:
+    eventClass: quarrel
+    profileGroup: anxious
+  text: Angry words by the fire tonight. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - quarrel
+  weight: 1
+- id: react.react.memory.777
+  kind: REACT
+  part: memory
+  when:
+    eventClass: quarrel
+    profileGroup: anxious
+  text: No one speaks to {other} now. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - quarrel
+  weight: 1
+- id: react.react.memory.778
+  kind: REACT
+  part: memory
+  when:
+    eventClass: quarrel
+    profileGroup: steady
+  text: The quarrel started small. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - quarrel
+  weight: 1
+- id: react.react.memory.779
+  kind: REACT
+  part: memory
+  when:
+    eventClass: quarrel
+    profileGroup: steady
+  text: Angry words by the fire tonight. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - quarrel
+  weight: 1
+- id: react.react.memory.780
+  kind: REACT
+  part: memory
+  when:
+    eventClass: quarrel
+    profileGroup: steady
+  text: No one speaks to {other} now. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - quarrel
+  weight: 1
+- id: react.react.memory.781
+  kind: REACT
+  part: memory
+  when:
+    eventClass: mob
+    profileGroup: warm
+  text: The crowd went to the {place} with stones. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - mob
+  weight: 1
+- id: react.react.memory.782
+  kind: REACT
+  part: memory
+  when:
+    eventClass: mob
+    profileGroup: warm
+  text: People cried for their own blood. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - mob
+  weight: 1
+- id: react.react.memory.783
+  kind: REACT
+  part: memory
+  when:
+    eventClass: mob
+    profileGroup: warm
+  text: A crowd formed and I stood at its edge. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - mob
+  weight: 1
+- id: react.react.memory.784
+  kind: REACT
+  part: memory
+  when:
+    eventClass: mob
+    profileGroup: proud
+  text: The crowd went to the {place} with stones. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - mob
+  weight: 1
+- id: react.react.memory.785
+  kind: REACT
+  part: memory
+  when:
+    eventClass: mob
+    profileGroup: proud
+  text: People cried for their own blood. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - mob
+  weight: 1
+- id: react.react.memory.786
+  kind: REACT
+  part: memory
+  when:
+    eventClass: mob
+    profileGroup: proud
+  text: A crowd formed and I stood at its edge. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - mob
+  weight: 1
+- id: react.react.memory.787
+  kind: REACT
+  part: memory
+  when:
+    eventClass: mob
+    profileGroup: anxious
+  text: The crowd went to the {place} with stones. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - mob
+  weight: 1
+- id: react.react.memory.788
+  kind: REACT
+  part: memory
+  when:
+    eventClass: mob
+    profileGroup: anxious
+  text: People cried for their own blood. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - mob
+  weight: 1
+- id: react.react.memory.789
+  kind: REACT
+  part: memory
+  when:
+    eventClass: mob
+    profileGroup: anxious
+  text: A crowd formed and I stood at its edge. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - mob
+  weight: 1
+- id: react.react.memory.790
+  kind: REACT
+  part: memory
+  when:
+    eventClass: mob
+    profileGroup: steady
+  text: The crowd went to the {place} with stones. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - mob
+  weight: 1
+- id: react.react.memory.791
+  kind: REACT
+  part: memory
+  when:
+    eventClass: mob
+    profileGroup: steady
+  text: People cried for their own blood. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - mob
+  weight: 1
+- id: react.react.memory.792
+  kind: REACT
+  part: memory
+  when:
+    eventClass: mob
+    profileGroup: steady
+  text: A crowd formed and I stood at its edge. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - mob
+  weight: 1
+- id: react.react.memory.793
+  kind: REACT
+  part: memory
+  when:
+    eventClass: messenger
+    profileGroup: warm
+  text: A messenger spoke of {voice_name} and some listened. I am glad of the others.
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - messenger
+  weight: 1
+- id: react.react.memory.794
+  kind: REACT
+  part: memory
+  when:
+    eventClass: messenger
+    profileGroup: warm
+  text: They say the voice chose one of us. We should be together tonight.
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - messenger
+  weight: 1
+- id: react.react.memory.795
+  kind: REACT
+  part: memory
+  when:
+    eventClass: messenger
+    profileGroup: warm
+  text: The messenger asked us to follow. It is good not to be alone.
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - messenger
+  weight: 1
+- id: react.react.memory.796
+  kind: REACT
+  part: memory
+  when:
+    eventClass: messenger
+    profileGroup: proud
+  text: A messenger spoke of {voice_name} and some listened. I know what it means.
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - messenger
+  weight: 1
+- id: react.react.memory.797
+  kind: REACT
+  part: memory
+  when:
+    eventClass: messenger
+    profileGroup: proud
+  text: They say the voice chose one of us. I will not be surprised again.
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - messenger
+  weight: 1
+- id: react.react.memory.798
+  kind: REACT
+  part: memory
+  when:
+    eventClass: messenger
+    profileGroup: proud
+  text: The messenger asked us to follow. They will see what I do next.
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - messenger
+  weight: 1
+- id: react.react.memory.799
+  kind: REACT
+  part: memory
+  when:
+    eventClass: messenger
+    profileGroup: anxious
+  text: A messenger spoke of {voice_name} and some listened. I do not trust it.
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - messenger
+  weight: 1
+- id: react.react.memory.800
+  kind: REACT
+  part: memory
+  when:
+    eventClass: messenger
+    profileGroup: anxious
+  text: They say the voice chose one of us. I fear what comes after.
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - messenger
+  weight: 1
+- id: react.react.memory.801
+  kind: REACT
+  part: memory
+  when:
+    eventClass: messenger
+    profileGroup: anxious
+  text: The messenger asked us to follow. We should be careful now.
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - messenger
+  weight: 1
+- id: react.react.memory.802
+  kind: REACT
+  part: memory
+  when:
+    eventClass: messenger
+    profileGroup: steady
+  text: A messenger spoke of {voice_name} and some listened. It is what it is.
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - messenger
+  weight: 1
+- id: react.react.memory.803
+  kind: REACT
+  part: memory
+  when:
+    eventClass: messenger
+    profileGroup: steady
+  text: They say the voice chose one of us. We go on.
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - messenger
+  weight: 1
+- id: react.react.memory.804
+  kind: REACT
+  part: memory
+  when:
+    eventClass: messenger
+    profileGroup: steady
+  text: The messenger asked us to follow. The work is the answer.
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - messenger
+  weight: 1
+- id: react.react.memory.805
+  kind: REACT
+  part: memory
+  when:
+    eventClass: idol
+    profileGroup: warm
+  text: Someone carved a figure by the {place}. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - idol
+  weight: 1
+- id: react.react.memory.806
+  kind: REACT
+  part: memory
+  when:
+    eventClass: idol
+    profileGroup: warm
+  text: The idol has a face I cannot read. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - idol
+  weight: 1
+- id: react.react.memory.807
+  kind: REACT
+  part: memory
+  when:
+    eventClass: idol
+    profileGroup: warm
+  text: They left a gift before the carved stone. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - idol
+  weight: 1
+- id: react.react.memory.808
+  kind: REACT
+  part: memory
+  when:
+    eventClass: idol
+    profileGroup: proud
+  text: Someone carved a figure by the {place}. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - idol
+  weight: 1
+- id: react.react.memory.809
+  kind: REACT
+  part: memory
+  when:
+    eventClass: idol
+    profileGroup: proud
+  text: The idol has a face I cannot read. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - idol
+  weight: 1
+- id: react.react.memory.810
+  kind: REACT
+  part: memory
+  when:
+    eventClass: idol
+    profileGroup: proud
+  text: They left a gift before the carved stone. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - idol
+  weight: 1
+- id: react.react.memory.811
+  kind: REACT
+  part: memory
+  when:
+    eventClass: idol
+    profileGroup: anxious
+  text: Someone carved a figure by the {place}. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - idol
+  weight: 1
+- id: react.react.memory.812
+  kind: REACT
+  part: memory
+  when:
+    eventClass: idol
+    profileGroup: anxious
+  text: The idol has a face I cannot read. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - idol
+  weight: 1
+- id: react.react.memory.813
+  kind: REACT
+  part: memory
+  when:
+    eventClass: idol
+    profileGroup: anxious
+  text: They left a gift before the carved stone. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - idol
+  weight: 1
+- id: react.react.memory.814
+  kind: REACT
+  part: memory
+  when:
+    eventClass: idol
+    profileGroup: steady
+  text: Someone carved a figure by the {place}. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - idol
+  weight: 1
+- id: react.react.memory.815
+  kind: REACT
+  part: memory
+  when:
+    eventClass: idol
+    profileGroup: steady
+  text: The idol has a face I cannot read. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - idol
+  weight: 1
+- id: react.react.memory.816
+  kind: REACT
+  part: memory
+  when:
+    eventClass: idol
+    profileGroup: steady
+  text: They left a gift before the carved stone. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - idol
+  weight: 1
+- id: react.react.memory.817
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prophecy
+    profileGroup: warm
+  text: A prophecy was spoken by the fire. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prophecy
+  weight: 1
+- id: react.react.memory.818
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prophecy
+    profileGroup: warm
+  text: The words said the rain would come. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prophecy
+  weight: 1
+- id: react.react.memory.819
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prophecy
+    profileGroup: warm
+  text: We wait to see if the claim is true. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prophecy
+  weight: 1
+- id: react.react.memory.820
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prophecy
+    profileGroup: proud
+  text: A prophecy was spoken by the fire. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prophecy
+  weight: 1
+- id: react.react.memory.821
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prophecy
+    profileGroup: proud
+  text: The words said the rain would come. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prophecy
+  weight: 1
+- id: react.react.memory.822
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prophecy
+    profileGroup: proud
+  text: We wait to see if the claim is true. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prophecy
+  weight: 1
+- id: react.react.memory.823
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prophecy
+    profileGroup: anxious
+  text: A prophecy was spoken by the fire. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prophecy
+  weight: 1
+- id: react.react.memory.824
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prophecy
+    profileGroup: anxious
+  text: The words said the rain would come. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prophecy
+  weight: 1
+- id: react.react.memory.825
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prophecy
+    profileGroup: anxious
+  text: We wait to see if the claim is true. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prophecy
+  weight: 1
+- id: react.react.memory.826
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prophecy
+    profileGroup: steady
+  text: A prophecy was spoken by the fire. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prophecy
+  weight: 1
+- id: react.react.memory.827
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prophecy
+    profileGroup: steady
+  text: The words said the rain would come. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prophecy
+  weight: 1
+- id: react.react.memory.828
+  kind: REACT
+  part: memory
+  when:
+    eventClass: prophecy
+    profileGroup: steady
+  text: We wait to see if the claim is true. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - prophecy
+  weight: 1
+- id: react.react.memory.829
+  kind: REACT
+  part: memory
+  when:
+    eventClass: star
+    profileGroup: warm
+  text: The stars were clear over the {place}. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - star
+  weight: 1
+- id: react.react.memory.830
+  kind: REACT
+  part: memory
+  when:
+    eventClass: star
+    profileGroup: warm
+  text: I looked up and the sky was full. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - star
+  weight: 1
+- id: react.react.memory.831
+  kind: REACT
+  part: memory
+  when:
+    eventClass: star
+    profileGroup: warm
+  text: A light moved among the stars. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - star
+  weight: 1
+- id: react.react.memory.832
+  kind: REACT
+  part: memory
+  when:
+    eventClass: star
+    profileGroup: proud
+  text: The stars were clear over the {place}. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - star
+  weight: 1
+- id: react.react.memory.833
+  kind: REACT
+  part: memory
+  when:
+    eventClass: star
+    profileGroup: proud
+  text: I looked up and the sky was full. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - star
+  weight: 1
+- id: react.react.memory.834
+  kind: REACT
+  part: memory
+  when:
+    eventClass: star
+    profileGroup: proud
+  text: A light moved among the stars. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - star
+  weight: 1
+- id: react.react.memory.835
+  kind: REACT
+  part: memory
+  when:
+    eventClass: star
+    profileGroup: anxious
+  text: The stars were clear over the {place}. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - star
+  weight: 1
+- id: react.react.memory.836
+  kind: REACT
+  part: memory
+  when:
+    eventClass: star
+    profileGroup: anxious
+  text: I looked up and the sky was full. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - star
+  weight: 1
+- id: react.react.memory.837
+  kind: REACT
+  part: memory
+  when:
+    eventClass: star
+    profileGroup: anxious
+  text: A light moved among the stars. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - star
+  weight: 1
+- id: react.react.memory.838
+  kind: REACT
+  part: memory
+  when:
+    eventClass: star
+    profileGroup: steady
+  text: The stars were clear over the {place}. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - star
+  weight: 1
+- id: react.react.memory.839
+  kind: REACT
+  part: memory
+  when:
+    eventClass: star
+    profileGroup: steady
+  text: I looked up and the sky was full. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - star
+  weight: 1
+- id: react.react.memory.840
+  kind: REACT
+  part: memory
+  when:
+    eventClass: star
+    profileGroup: steady
+  text: A light moved among the stars. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - star
+  weight: 1
+- id: react.react.memory.841
+  kind: REACT
+  part: memory
+  when:
+    eventClass: sighting
+    profileGroup: warm
+  text: I saw the same shape again, in the {place}. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - sighting
+  weight: 1
+- id: react.react.memory.842
+  kind: REACT
+  part: memory
+  when:
+    eventClass: sighting
+    profileGroup: warm
+  text: There is a mark that repeats, and no hand made it. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - sighting
+  weight: 1
+- id: react.react.memory.843
+  kind: REACT
+  part: memory
+  when:
+    eventClass: sighting
+    profileGroup: warm
+  text: The shape in the sky has no answer. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - sighting
+  weight: 1
+- id: react.react.memory.844
+  kind: REACT
+  part: memory
+  when:
+    eventClass: sighting
+    profileGroup: proud
+  text: I saw the same shape again, in the {place}. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - sighting
+  weight: 1
+- id: react.react.memory.845
+  kind: REACT
+  part: memory
+  when:
+    eventClass: sighting
+    profileGroup: proud
+  text: There is a mark that repeats, and no hand made it. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - sighting
+  weight: 1
+- id: react.react.memory.846
+  kind: REACT
+  part: memory
+  when:
+    eventClass: sighting
+    profileGroup: proud
+  text: The shape in the sky has no answer. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - sighting
+  weight: 1
+- id: react.react.memory.847
+  kind: REACT
+  part: memory
+  when:
+    eventClass: sighting
+    profileGroup: anxious
+  text: I saw the same shape again, in the {place}. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - sighting
+  weight: 1
+- id: react.react.memory.848
+  kind: REACT
+  part: memory
+  when:
+    eventClass: sighting
+    profileGroup: anxious
+  text: There is a mark that repeats, and no hand made it. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - sighting
+  weight: 1
+- id: react.react.memory.849
+  kind: REACT
+  part: memory
+  when:
+    eventClass: sighting
+    profileGroup: anxious
+  text: The shape in the sky has no answer. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - sighting
+  weight: 1
+- id: react.react.memory.850
+  kind: REACT
+  part: memory
+  when:
+    eventClass: sighting
+    profileGroup: steady
+  text: I saw the same shape again, in the {place}. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - sighting
+  weight: 1
+- id: react.react.memory.851
+  kind: REACT
+  part: memory
+  when:
+    eventClass: sighting
+    profileGroup: steady
+  text: There is a mark that repeats, and no hand made it. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - sighting
+  weight: 1
+- id: react.react.memory.852
+  kind: REACT
+  part: memory
+  when:
+    eventClass: sighting
+    profileGroup: steady
+  text: The shape in the sky has no answer. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - sighting
+  weight: 1
+- id: react.react.memory.853
+  kind: REACT
+  part: memory
+  when:
+    eventClass: animal
+    profileGroup: warm
+  text: A herd passed through the {place}. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - animal
+  weight: 1
+- id: react.react.memory.854
+  kind: REACT
+  part: memory
+  when:
+    eventClass: animal
+    profileGroup: warm
+  text: The animals are thin this {season}. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - animal
+  weight: 1
+- id: react.react.memory.855
+  kind: REACT
+  part: memory
+  when:
+    eventClass: animal
+    profileGroup: warm
+  text: We followed the animals for days. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - animal
+  weight: 1
+- id: react.react.memory.856
+  kind: REACT
+  part: memory
+  when:
+    eventClass: animal
+    profileGroup: proud
+  text: A herd passed through the {place}. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - animal
+  weight: 1
+- id: react.react.memory.857
+  kind: REACT
+  part: memory
+  when:
+    eventClass: animal
+    profileGroup: proud
+  text: The animals are thin this {season}. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - animal
+  weight: 1
+- id: react.react.memory.858
+  kind: REACT
+  part: memory
+  when:
+    eventClass: animal
+    profileGroup: proud
+  text: We followed the animals for days. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - animal
+  weight: 1
+- id: react.react.memory.859
+  kind: REACT
+  part: memory
+  when:
+    eventClass: animal
+    profileGroup: anxious
+  text: A herd passed through the {place}. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - animal
+  weight: 1
+- id: react.react.memory.860
+  kind: REACT
+  part: memory
+  when:
+    eventClass: animal
+    profileGroup: anxious
+  text: The animals are thin this {season}. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - animal
+  weight: 1
+- id: react.react.memory.861
+  kind: REACT
+  part: memory
+  when:
+    eventClass: animal
+    profileGroup: anxious
+  text: We followed the animals for days. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - animal
+  weight: 1
+- id: react.react.memory.862
+  kind: REACT
+  part: memory
+  when:
+    eventClass: animal
+    profileGroup: steady
+  text: A herd passed through the {place}. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - animal
+  weight: 1
+- id: react.react.memory.863
+  kind: REACT
+  part: memory
+  when:
+    eventClass: animal
+    profileGroup: steady
+  text: The animals are thin this {season}. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - animal
+  weight: 1
+- id: react.react.memory.864
+  kind: REACT
+  part: memory
+  when:
+    eventClass: animal
+    profileGroup: steady
+  text: We followed the animals for days. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - animal
+  weight: 1
+- id: react.react.memory.865
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fish
+    profileGroup: warm
+  text: The fish are many in the shallows. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fish
+  weight: 1
+- id: react.react.memory.866
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fish
+    profileGroup: warm
+  text: The catch was good today. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fish
+  weight: 1
+- id: react.react.memory.867
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fish
+    profileGroup: warm
+  text: We dried fish until our hands stank. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fish
+  weight: 1
+- id: react.react.memory.868
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fish
+    profileGroup: proud
+  text: The fish are many in the shallows. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fish
+  weight: 1
+- id: react.react.memory.869
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fish
+    profileGroup: proud
+  text: The catch was good today. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fish
+  weight: 1
+- id: react.react.memory.870
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fish
+    profileGroup: proud
+  text: We dried fish until our hands stank. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fish
+  weight: 1
+- id: react.react.memory.871
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fish
+    profileGroup: anxious
+  text: The fish are many in the shallows. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fish
+  weight: 1
+- id: react.react.memory.872
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fish
+    profileGroup: anxious
+  text: The catch was good today. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fish
+  weight: 1
+- id: react.react.memory.873
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fish
+    profileGroup: anxious
+  text: We dried fish until our hands stank. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fish
+  weight: 1
+- id: react.react.memory.874
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fish
+    profileGroup: steady
+  text: The fish are many in the shallows. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fish
+  weight: 1
+- id: react.react.memory.875
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fish
+    profileGroup: steady
+  text: The catch was good today. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fish
+  weight: 1
+- id: react.react.memory.876
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fish
+    profileGroup: steady
+  text: We dried fish until our hands stank. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fish
+  weight: 1
+- id: react.react.memory.877
+  kind: REACT
+  part: memory
+  when:
+    eventClass: grain
+    profileGroup: warm
+  text: The grain is ready by the {place}. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - grain
+  weight: 1
+- id: react.react.memory.878
+  kind: REACT
+  part: memory
+  when:
+    eventClass: grain
+    profileGroup: warm
+  text: The harvest was better than we feared. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - grain
+  weight: 1
+- id: react.react.memory.879
+  kind: REACT
+  part: memory
+  when:
+    eventClass: grain
+    profileGroup: warm
+  text: We keep seed for the next season. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - grain
+  weight: 1
+- id: react.react.memory.880
+  kind: REACT
+  part: memory
+  when:
+    eventClass: grain
+    profileGroup: proud
+  text: The grain is ready by the {place}. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - grain
+  weight: 1
+- id: react.react.memory.881
+  kind: REACT
+  part: memory
+  when:
+    eventClass: grain
+    profileGroup: proud
+  text: The harvest was better than we feared. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - grain
+  weight: 1
+- id: react.react.memory.882
+  kind: REACT
+  part: memory
+  when:
+    eventClass: grain
+    profileGroup: proud
+  text: We keep seed for the next season. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - grain
+  weight: 1
+- id: react.react.memory.883
+  kind: REACT
+  part: memory
+  when:
+    eventClass: grain
+    profileGroup: anxious
+  text: The grain is ready by the {place}. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - grain
+  weight: 1
+- id: react.react.memory.884
+  kind: REACT
+  part: memory
+  when:
+    eventClass: grain
+    profileGroup: anxious
+  text: The harvest was better than we feared. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - grain
+  weight: 1
+- id: react.react.memory.885
+  kind: REACT
+  part: memory
+  when:
+    eventClass: grain
+    profileGroup: anxious
+  text: We keep seed for the next season. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - grain
+  weight: 1
+- id: react.react.memory.886
+  kind: REACT
+  part: memory
+  when:
+    eventClass: grain
+    profileGroup: steady
+  text: The grain is ready by the {place}. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - grain
+  weight: 1
+- id: react.react.memory.887
+  kind: REACT
+  part: memory
+  when:
+    eventClass: grain
+    profileGroup: steady
+  text: The harvest was better than we feared. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - grain
+  weight: 1
+- id: react.react.memory.888
+  kind: REACT
+  part: memory
+  when:
+    eventClass: grain
+    profileGroup: steady
+  text: We keep seed for the next season. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - grain
+  weight: 1
+- id: react.react.memory.889
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fire
+    profileGroup: warm
+  text: The fire got into the {place}. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fire
+  weight: 1
+- id: react.react.memory.890
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fire
+    profileGroup: warm
+  text: We beat the flames with wet branches. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fire
+  weight: 1
+- id: react.react.memory.891
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fire
+    profileGroup: warm
+  text: The fire leaves good ground behind it. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fire
+  weight: 1
+- id: react.react.memory.892
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fire
+    profileGroup: proud
+  text: The fire got into the {place}. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fire
+  weight: 1
+- id: react.react.memory.893
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fire
+    profileGroup: proud
+  text: We beat the flames with wet branches. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fire
+  weight: 1
+- id: react.react.memory.894
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fire
+    profileGroup: proud
+  text: The fire leaves good ground behind it. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fire
+  weight: 1
+- id: react.react.memory.895
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fire
+    profileGroup: anxious
+  text: The fire got into the {place}. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fire
+  weight: 1
+- id: react.react.memory.896
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fire
+    profileGroup: anxious
+  text: We beat the flames with wet branches. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fire
+  weight: 1
+- id: react.react.memory.897
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fire
+    profileGroup: anxious
+  text: The fire leaves good ground behind it. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fire
+  weight: 1
+- id: react.react.memory.898
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fire
+    profileGroup: steady
+  text: The fire got into the {place}. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fire
+  weight: 1
+- id: react.react.memory.899
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fire
+    profileGroup: steady
+  text: We beat the flames with wet branches. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fire
+  weight: 1
+- id: react.react.memory.900
+  kind: REACT
+  part: memory
+  when:
+    eventClass: fire
+    profileGroup: steady
+  text: The fire leaves good ground behind it. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - fire
+  weight: 1
+- id: react.react.memory.901
+  kind: REACT
+  part: memory
+  when:
+    eventClass: illness
+    profileGroup: warm
+  text: A fever took three of us. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - illness
+  weight: 1
+- id: react.react.memory.902
+  kind: REACT
+  part: memory
+  when:
+    eventClass: illness
+    profileGroup: warm
+  text: The sickness went from house to house. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - illness
+  weight: 1
+- id: react.react.memory.903
+  kind: REACT
+  part: memory
+  when:
+    eventClass: illness
+    profileGroup: warm
+  text: I stayed by {other} through the illness. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - illness
+  weight: 1
+- id: react.react.memory.904
+  kind: REACT
+  part: memory
+  when:
+    eventClass: illness
+    profileGroup: proud
+  text: A fever took three of us. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - illness
+  weight: 1
+- id: react.react.memory.905
+  kind: REACT
+  part: memory
+  when:
+    eventClass: illness
+    profileGroup: proud
+  text: The sickness went from house to house. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - illness
+  weight: 1
+- id: react.react.memory.906
+  kind: REACT
+  part: memory
+  when:
+    eventClass: illness
+    profileGroup: proud
+  text: I stayed by {other} through the illness. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - illness
+  weight: 1
+- id: react.react.memory.907
+  kind: REACT
+  part: memory
+  when:
+    eventClass: illness
+    profileGroup: anxious
+  text: A fever took three of us. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - illness
+  weight: 1
+- id: react.react.memory.908
+  kind: REACT
+  part: memory
+  when:
+    eventClass: illness
+    profileGroup: anxious
+  text: The sickness went from house to house. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - illness
+  weight: 1
+- id: react.react.memory.909
+  kind: REACT
+  part: memory
+  when:
+    eventClass: illness
+    profileGroup: anxious
+  text: I stayed by {other} through the illness. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - illness
+  weight: 1
+- id: react.react.memory.910
+  kind: REACT
+  part: memory
+  when:
+    eventClass: illness
+    profileGroup: steady
+  text: A fever took three of us. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - illness
+  weight: 1
+- id: react.react.memory.911
+  kind: REACT
+  part: memory
+  when:
+    eventClass: illness
+    profileGroup: steady
+  text: The sickness went from house to house. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - illness
+  weight: 1
+- id: react.react.memory.912
+  kind: REACT
+  part: memory
+  when:
+    eventClass: illness
+    profileGroup: steady
+  text: I stayed by {other} through the illness. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - illness
+  weight: 1
+- id: react.react.memory.913
+  kind: REACT
+  part: memory
+  when:
+    eventClass: healing
+    profileGroup: warm
+  text: They are well again. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - healing
+  weight: 1
+- id: react.react.memory.914
+  kind: REACT
+  part: memory
+  when:
+    eventClass: healing
+    profileGroup: warm
+  text: The fever broke at dawn. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - healing
+  weight: 1
+- id: react.react.memory.915
+  kind: REACT
+  part: memory
+  when:
+    eventClass: healing
+    profileGroup: warm
+  text: Our medicine was enough this time. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - healing
+  weight: 1
+- id: react.react.memory.916
+  kind: REACT
+  part: memory
+  when:
+    eventClass: healing
+    profileGroup: proud
+  text: They are well again. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - healing
+  weight: 1
+- id: react.react.memory.917
+  kind: REACT
+  part: memory
+  when:
+    eventClass: healing
+    profileGroup: proud
+  text: The fever broke at dawn. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - healing
+  weight: 1
+- id: react.react.memory.918
+  kind: REACT
+  part: memory
+  when:
+    eventClass: healing
+    profileGroup: proud
+  text: Our medicine was enough this time. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - healing
+  weight: 1
+- id: react.react.memory.919
+  kind: REACT
+  part: memory
+  when:
+    eventClass: healing
+    profileGroup: anxious
+  text: They are well again. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - healing
+  weight: 1
+- id: react.react.memory.920
+  kind: REACT
+  part: memory
+  when:
+    eventClass: healing
+    profileGroup: anxious
+  text: The fever broke at dawn. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - healing
+  weight: 1
+- id: react.react.memory.921
+  kind: REACT
+  part: memory
+  when:
+    eventClass: healing
+    profileGroup: anxious
+  text: Our medicine was enough this time. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - healing
+  weight: 1
+- id: react.react.memory.922
+  kind: REACT
+  part: memory
+  when:
+    eventClass: healing
+    profileGroup: steady
+  text: They are well again. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - healing
+  weight: 1
+- id: react.react.memory.923
+  kind: REACT
+  part: memory
+  when:
+    eventClass: healing
+    profileGroup: steady
+  text: The fever broke at dawn. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - healing
+  weight: 1
+- id: react.react.memory.924
+  kind: REACT
+  part: memory
+  when:
+    eventClass: healing
+    profileGroup: steady
+  text: Our medicine was enough this time. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - healing
+  weight: 1
+- id: react.react.memory.925
+  kind: REACT
+  part: memory
+  when:
+    eventClass: dream
+    profileGroup: warm
+  text: I dreamed of the {place} and woke afraid. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - dream
+  weight: 1
+- id: react.react.memory.926
+  kind: REACT
+  part: memory
+  when:
+    eventClass: dream
+    profileGroup: warm
+  text: The dream stayed with me into the day. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - dream
+  weight: 1
+- id: react.react.memory.927
+  kind: REACT
+  part: memory
+  when:
+    eventClass: dream
+    profileGroup: warm
+  text: I dreamed and someone spoke in it. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - dream
+  weight: 1
+- id: react.react.memory.928
+  kind: REACT
+  part: memory
+  when:
+    eventClass: dream
+    profileGroup: proud
+  text: I dreamed of the {place} and woke afraid. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - dream
+  weight: 1
+- id: react.react.memory.929
+  kind: REACT
+  part: memory
+  when:
+    eventClass: dream
+    profileGroup: proud
+  text: The dream stayed with me into the day. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - dream
+  weight: 1
+- id: react.react.memory.930
+  kind: REACT
+  part: memory
+  when:
+    eventClass: dream
+    profileGroup: proud
+  text: I dreamed and someone spoke in it. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - dream
+  weight: 1
+- id: react.react.memory.931
+  kind: REACT
+  part: memory
+  when:
+    eventClass: dream
+    profileGroup: anxious
+  text: I dreamed of the {place} and woke afraid. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - dream
+  weight: 1
+- id: react.react.memory.932
+  kind: REACT
+  part: memory
+  when:
+    eventClass: dream
+    profileGroup: anxious
+  text: The dream stayed with me into the day. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - dream
+  weight: 1
+- id: react.react.memory.933
+  kind: REACT
+  part: memory
+  when:
+    eventClass: dream
+    profileGroup: anxious
+  text: I dreamed and someone spoke in it. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - dream
+  weight: 1
+- id: react.react.memory.934
+  kind: REACT
+  part: memory
+  when:
+    eventClass: dream
+    profileGroup: steady
+  text: I dreamed of the {place} and woke afraid. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - dream
+  weight: 1
+- id: react.react.memory.935
+  kind: REACT
+  part: memory
+  when:
+    eventClass: dream
+    profileGroup: steady
+  text: The dream stayed with me into the day. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - dream
+  weight: 1
+- id: react.react.memory.936
+  kind: REACT
+  part: memory
+  when:
+    eventClass: dream
+    profileGroup: steady
+  text: I dreamed and someone spoke in it. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - dream
+  weight: 1
+- id: react.react.memory.937
+  kind: REACT
+  part: memory
+  when:
+    eventClass: words
+    profileGroup: warm
+  text: We have a new word for it now. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - words
+  weight: 1
+- id: react.react.memory.938
+  kind: REACT
+  part: memory
+  when:
+    eventClass: words
+    profileGroup: warm
+  text: The words between us are growing. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - words
+  weight: 1
+- id: react.react.memory.939
+  kind: REACT
+  part: memory
+  when:
+    eventClass: words
+    profileGroup: warm
+  text: The name they chose tells what they see. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - words
+  weight: 1
+- id: react.react.memory.940
+  kind: REACT
+  part: memory
+  when:
+    eventClass: words
+    profileGroup: proud
+  text: We have a new word for it now. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - words
+  weight: 1
+- id: react.react.memory.941
+  kind: REACT
+  part: memory
+  when:
+    eventClass: words
+    profileGroup: proud
+  text: The words between us are growing. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - words
+  weight: 1
+- id: react.react.memory.942
+  kind: REACT
+  part: memory
+  when:
+    eventClass: words
+    profileGroup: proud
+  text: The name they chose tells what they see. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - words
+  weight: 1
+- id: react.react.memory.943
+  kind: REACT
+  part: memory
+  when:
+    eventClass: words
+    profileGroup: anxious
+  text: We have a new word for it now. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - words
+  weight: 1
+- id: react.react.memory.944
+  kind: REACT
+  part: memory
+  when:
+    eventClass: words
+    profileGroup: anxious
+  text: The words between us are growing. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - words
+  weight: 1
+- id: react.react.memory.945
+  kind: REACT
+  part: memory
+  when:
+    eventClass: words
+    profileGroup: anxious
+  text: The name they chose tells what they see. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - words
+  weight: 1
+- id: react.react.memory.946
+  kind: REACT
+  part: memory
+  when:
+    eventClass: words
+    profileGroup: steady
+  text: We have a new word for it now. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - words
+  weight: 1
+- id: react.react.memory.947
+  kind: REACT
+  part: memory
+  when:
+    eventClass: words
+    profileGroup: steady
+  text: The words between us are growing. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - words
+  weight: 1
+- id: react.react.memory.948
+  kind: REACT
+  part: memory
+  when:
+    eventClass: words
+    profileGroup: steady
+  text: The name they chose tells what they see. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - words
+  weight: 1
+- id: react.react.memory.949
+  kind: REACT
+  part: memory
+  when:
+    eventClass: stranger
+    profileGroup: warm
+  text: A stranger came from beyond the {place}. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - stranger
+  weight: 1
+- id: react.react.memory.950
+  kind: REACT
+  part: memory
+  when:
+    eventClass: stranger
+    profileGroup: warm
+  text: People from another people sat with us. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - stranger
+  weight: 1
+- id: react.react.memory.951
+  kind: REACT
+  part: memory
+  when:
+    eventClass: stranger
+    profileGroup: warm
+  text: The stranger spoke and we understood little. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - stranger
+  weight: 1
+- id: react.react.memory.952
+  kind: REACT
+  part: memory
+  when:
+    eventClass: stranger
+    profileGroup: proud
+  text: A stranger came from beyond the {place}. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - stranger
+  weight: 1
+- id: react.react.memory.953
+  kind: REACT
+  part: memory
+  when:
+    eventClass: stranger
+    profileGroup: proud
+  text: People from another people sat with us. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - stranger
+  weight: 1
+- id: react.react.memory.954
+  kind: REACT
+  part: memory
+  when:
+    eventClass: stranger
+    profileGroup: proud
+  text: The stranger spoke and we understood little. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - stranger
+  weight: 1
+- id: react.react.memory.955
+  kind: REACT
+  part: memory
+  when:
+    eventClass: stranger
+    profileGroup: anxious
+  text: A stranger came from beyond the {place}. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - stranger
+  weight: 1
+- id: react.react.memory.956
+  kind: REACT
+  part: memory
+  when:
+    eventClass: stranger
+    profileGroup: anxious
+  text: People from another people sat with us. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - stranger
+  weight: 1
+- id: react.react.memory.957
+  kind: REACT
+  part: memory
+  when:
+    eventClass: stranger
+    profileGroup: anxious
+  text: The stranger spoke and we understood little. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - stranger
+  weight: 1
+- id: react.react.memory.958
+  kind: REACT
+  part: memory
+  when:
+    eventClass: stranger
+    profileGroup: steady
+  text: A stranger came from beyond the {place}. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - stranger
+  weight: 1
+- id: react.react.memory.959
+  kind: REACT
+  part: memory
+  when:
+    eventClass: stranger
+    profileGroup: steady
+  text: People from another people sat with us. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - stranger
+  weight: 1
+- id: react.react.memory.960
+  kind: REACT
+  part: memory
+  when:
+    eventClass: stranger
+    profileGroup: steady
+  text: The stranger spoke and we understood little. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - stranger
+  weight: 1
+- id: react.react.memory.961
+  kind: REACT
+  part: memory
+  when:
+    eventClass: work
+    profileGroup: warm
+  text: We worked until the sun went down. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - work
+  weight: 1
+- id: react.react.memory.962
+  kind: REACT
+  part: memory
+  when:
+    eventClass: work
+    profileGroup: warm
+  text: The work near the {place} is done. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - work
+  weight: 1
+- id: react.react.memory.963
+  kind: REACT
+  part: memory
+  when:
+    eventClass: work
+    profileGroup: warm
+  text: Building takes longer than thinking. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - work
+  weight: 1
+- id: react.react.memory.964
+  kind: REACT
+  part: memory
+  when:
+    eventClass: work
+    profileGroup: proud
+  text: We worked until the sun went down. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - work
+  weight: 1
+- id: react.react.memory.965
+  kind: REACT
+  part: memory
+  when:
+    eventClass: work
+    profileGroup: proud
+  text: The work near the {place} is done. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - work
+  weight: 1
+- id: react.react.memory.966
+  kind: REACT
+  part: memory
+  when:
+    eventClass: work
+    profileGroup: proud
+  text: Building takes longer than thinking. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - work
+  weight: 1
+- id: react.react.memory.967
+  kind: REACT
+  part: memory
+  when:
+    eventClass: work
+    profileGroup: anxious
+  text: We worked until the sun went down. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - work
+  weight: 1
+- id: react.react.memory.968
+  kind: REACT
+  part: memory
+  when:
+    eventClass: work
+    profileGroup: anxious
+  text: The work near the {place} is done. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - work
+  weight: 1
+- id: react.react.memory.969
+  kind: REACT
+  part: memory
+  when:
+    eventClass: work
+    profileGroup: anxious
+  text: Building takes longer than thinking. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - work
+  weight: 1
+- id: react.react.memory.970
+  kind: REACT
+  part: memory
+  when:
+    eventClass: work
+    profileGroup: steady
+  text: We worked until the sun went down. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - work
+  weight: 1
+- id: react.react.memory.971
+  kind: REACT
+  part: memory
+  when:
+    eventClass: work
+    profileGroup: steady
+  text: The work near the {place} is done. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - work
+  weight: 1
+- id: react.react.memory.972
+  kind: REACT
+  part: memory
+  when:
+    eventClass: work
+    profileGroup: steady
+  text: Building takes longer than thinking. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - work
+  weight: 1
+- id: react.react.memory.973
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rest
+    profileGroup: warm
+  text: We rested in the shade today. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rest
+  weight: 1
+- id: react.react.memory.974
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rest
+    profileGroup: warm
+  text: A slow day by the {place}. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rest
+  weight: 1
+- id: react.react.memory.975
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rest
+    profileGroup: warm
+  text: I did little and needed it. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rest
+  weight: 1
+- id: react.react.memory.976
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rest
+    profileGroup: proud
+  text: We rested in the shade today. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rest
+  weight: 1
+- id: react.react.memory.977
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rest
+    profileGroup: proud
+  text: A slow day by the {place}. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rest
+  weight: 1
+- id: react.react.memory.978
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rest
+    profileGroup: proud
+  text: I did little and needed it. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rest
+  weight: 1
+- id: react.react.memory.979
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rest
+    profileGroup: anxious
+  text: We rested in the shade today. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rest
+  weight: 1
+- id: react.react.memory.980
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rest
+    profileGroup: anxious
+  text: A slow day by the {place}. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rest
+  weight: 1
+- id: react.react.memory.981
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rest
+    profileGroup: anxious
+  text: I did little and needed it. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rest
+  weight: 1
+- id: react.react.memory.982
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rest
+    profileGroup: steady
+  text: We rested in the shade today. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rest
+  weight: 1
+- id: react.react.memory.983
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rest
+    profileGroup: steady
+  text: A slow day by the {place}. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rest
+  weight: 1
+- id: react.react.memory.984
+  kind: REACT
+  part: memory
+  when:
+    eventClass: rest
+    profileGroup: steady
+  text: I did little and needed it. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - rest
+  weight: 1
+- id: react.react.memory.985
+  kind: REACT
+  part: memory
+  when:
+    eventClass: ordinary
+    profileGroup: warm
+  text: The day passed quietly by the {place}. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - ordinary
+  weight: 1
+- id: react.react.memory.986
+  kind: REACT
+  part: memory
+  when:
+    eventClass: ordinary
+    profileGroup: warm
+  text: Nothing happened that a story would hold. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - ordinary
+  weight: 1
+- id: react.react.memory.987
+  kind: REACT
+  part: memory
+  when:
+    eventClass: ordinary
+    profileGroup: warm
+  text: The {season} goes on. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - ordinary
+  weight: 1
+- id: react.react.memory.988
+  kind: REACT
+  part: memory
+  when:
+    eventClass: ordinary
+    profileGroup: proud
+  text: The day passed quietly by the {place}. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - ordinary
+  weight: 1
+- id: react.react.memory.989
+  kind: REACT
+  part: memory
+  when:
+    eventClass: ordinary
+    profileGroup: proud
+  text: Nothing happened that a story would hold. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - ordinary
+  weight: 1
+- id: react.react.memory.990
+  kind: REACT
+  part: memory
+  when:
+    eventClass: ordinary
+    profileGroup: proud
+  text: The {season} goes on. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - ordinary
+  weight: 1
+- id: react.react.memory.991
+  kind: REACT
+  part: memory
+  when:
+    eventClass: ordinary
+    profileGroup: anxious
+  text: The day passed quietly by the {place}. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - ordinary
+  weight: 1
+- id: react.react.memory.992
+  kind: REACT
+  part: memory
+  when:
+    eventClass: ordinary
+    profileGroup: anxious
+  text: Nothing happened that a story would hold. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - ordinary
+  weight: 1
+- id: react.react.memory.993
+  kind: REACT
+  part: memory
+  when:
+    eventClass: ordinary
+    profileGroup: anxious
+  text: The {season} goes on. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - ordinary
+  weight: 1
+- id: react.react.memory.994
+  kind: REACT
+  part: memory
+  when:
+    eventClass: ordinary
+    profileGroup: steady
+  text: The day passed quietly by the {place}. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - ordinary
+  weight: 1
+- id: react.react.memory.995
+  kind: REACT
+  part: memory
+  when:
+    eventClass: ordinary
+    profileGroup: steady
+  text: Nothing happened that a story would hold. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - ordinary
+  weight: 1
+- id: react.react.memory.996
+  kind: REACT
+  part: memory
+  when:
+    eventClass: ordinary
+    profileGroup: steady
+  text: The {season} goes on. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - ordinary
+  weight: 1
+- id: react.react.line.997
+  kind: REACT
+  part: line
+  when:
+    eventClass: death
+  text: So it is. Someone is gone and will not come back.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.998
+  kind: REACT
+  part: line
+  when:
+    eventClass: birth
+  text: So it is. A new child, small and loud.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.999
+  kind: REACT
+  part: line
+  when:
+    eventClass: drought
+  text: So it is. The river is thin and the earth cracks.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1000
+  kind: REACT
+  part: line
+  when:
+    eventClass: rain
+  text: So it is. Rain came hard through the night.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1001
+  kind: REACT
+  part: line
+  when:
+    eventClass: discovery
+  text: "So it is. I learned something today: {discovery}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1002
+  kind: REACT
+  part: line
+  when:
+    eventClass: fight
+  text: So it is. There was a fight by the {place}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1003
+  kind: REACT
+  part: line
+  when:
+    eventClass: food
+  text: So it is. We ate well today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1004
+  kind: REACT
+  part: line
+  when:
+    eventClass: water
+  text: So it is. The river rose and this time it was welcome.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1005
+  kind: REACT
+  part: line
+  when:
+    eventClass: voice
+  text: So it is. The voice came again, quiet as a thought.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.2
+      - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1006
+  kind: REACT
+  part: line
+  when:
+    eventClass: prayer
+  text: So it is. I prayed and the sky stayed empty.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1007
+  kind: REACT
+  part: line
+  when:
+    eventClass: winter
+  text: So it is. The cold came early this {season}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1008
+  kind: REACT
+  part: line
+  when:
+    eventClass: summer
+  text: So it is. The heat sits on the {place}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1009
+  kind: REACT
+  part: line
+  when:
+    eventClass: travel
+  text: So it is. Some of us left for the {place} and did not look back.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1010
+  kind: REACT
+  part: line
+  when:
+    eventClass: return
+  text: So it is. They came back at dusk, tired.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1011
+  kind: REACT
+  part: line
+  when:
+    eventClass: shelter
+  text: So it is. A shelter stands now where there was none.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1012
+  kind: REACT
+  part: line
+  when:
+    eventClass: tool
+  text: So it is. The new tool cuts better than bare hands.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1013
+  kind: REACT
+  part: line
+  when:
+    eventClass: story
+  text: So it is. A story was told by the fire.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1014
+  kind: REACT
+  part: line
+  when:
+    eventClass: song
+  text: So it is. Someone sang until the fire burned low.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1015
+  kind: REACT
+  part: line
+  when:
+    eventClass: gift
+  text: So it is. A gift was given by the {place}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1016
+  kind: REACT
+  part: line
+  when:
+    eventClass: theft
+  text: So it is. Someone took what was not theirs.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1017
+  kind: REACT
+  part: line
+  when:
+    eventClass: lie
+  text: So it is. Someone spoke false and we all felt it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1018
+  kind: REACT
+  part: line
+  when:
+    eventClass: bond
+  text: So it is. Two people bonded today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1019
+  kind: REACT
+  part: line
+  when:
+    eventClass: quarrel
+  text: So it is. The quarrel started small.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1020
+  kind: REACT
+  part: line
+  when:
+    eventClass: mob
+  text: So it is. The crowd went to the {place} with stones.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1021
+  kind: REACT
+  part: line
+  when:
+    eventClass: messenger
+  text: So it is. A messenger spoke of {voice_name} and some listened.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1022
+  kind: REACT
+  part: line
+  when:
+    eventClass: idol
+  text: So it is. Someone carved a figure by the {place}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1023
+  kind: REACT
+  part: line
+  when:
+    eventClass: prophecy
+  text: So it is. A prophecy was spoken by the fire.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1024
+  kind: REACT
+  part: line
+  when:
+    eventClass: star
+  text: So it is. The stars were clear over the {place}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1025
+  kind: REACT
+  part: line
+  when:
+    eventClass: sighting
+  text: So it is. I saw the same shape again, in the {place}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1026
+  kind: REACT
+  part: line
+  when:
+    eventClass: animal
+  text: So it is. A herd passed through the {place}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1027
+  kind: REACT
+  part: line
+  when:
+    eventClass: fish
+  text: So it is. The fish are many in the shallows.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1028
+  kind: REACT
+  part: line
+  when:
+    eventClass: grain
+  text: So it is. The grain is ready by the {place}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1029
+  kind: REACT
+  part: line
+  when:
+    eventClass: fire
+  text: So it is. The fire got into the {place}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1030
+  kind: REACT
+  part: line
+  when:
+    eventClass: illness
+  text: So it is. A fever took three of us.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1031
+  kind: REACT
+  part: line
+  when:
+    eventClass: healing
+  text: So it is. They are well again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1032
+  kind: REACT
+  part: line
+  when:
+    eventClass: dream
+  text: So it is. I dreamed of the {place} and woke afraid.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1033
+  kind: REACT
+  part: line
+  when:
+    eventClass: words
+  text: So it is. We have a new word for it now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1034
+  kind: REACT
+  part: line
+  when:
+    eventClass: stranger
+  text: So it is. A stranger came from beyond the {place}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1035
+  kind: REACT
+  part: line
+  when:
+    eventClass: work
+  text: So it is. We worked until the sun went down.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1036
+  kind: REACT
+  part: line
+  when:
+    eventClass: rest
+  text: So it is. We rested in the shade today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1037
+  kind: REACT
+  part: line
+  when:
+    eventClass: ordinary
+  text: So it is. The day passed quietly by the {place}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1

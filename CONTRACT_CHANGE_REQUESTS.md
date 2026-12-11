@@ -27,3 +27,20 @@ contains `: ` sequences is parsed as a compact mapping.
 ```
 
 Nothing else in the workflow changed; `workflowGuard` still passes and now also parses the file as YAML in the tests.
+
+## 2. P3.4: the stable-prefix digit test cannot hold against the locked verbatim text (2026-12-10, P3.4)
+
+**Locked item:** `docs/plans/P3-minds.md` §P3.4 tests: "it matches `/^[^0-9]*$/`
+(no digits)"; against `docs/03-prompts.md` P-STABLE-HUMAN, which is **verbatim**
+and holds the digits `20` ("at most 20 words per line"), `-1`, `0` and `1`
+(the stance scale).
+
+**What happened:** the two locked items contradict each other. The contract beats
+the plan, so `STABLE_HUMAN` is copied verbatim and the digit rule is kept in its
+intended form: the rendered stable prefix must not contain anything volatile.
+
+**Smallest deviation:** the test asserts (a) the stable block rendered for two
+different humans in two different worlds is byte-identical, (b) it equals the
+locked constant exactly (so nothing volatile is appended), and (c) the only
+digit runs in it are the frozen ones `{0, 1, 20}`. Every other P3.4 test is
+unchanged.

@@ -43,6 +43,15 @@ function sh(cmd) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Stop the pump and wait for it to report paused; a pause lands at the next chunk. */
+async function pauseWorld(id, ms = 60_000) {
+  await api('POST', `/worlds/${id}/control`, { speed: 0 });
+  await waitFor(async () => {
+    const r = await api('GET', `/worlds/${id}`);
+    return r.json && r.json.running === false ? true : null;
+  }, ms, 'pause').catch(() => {});
+}
+
 async function waitFor(fn, ms, label) {
   const until = Date.now() + ms;
   let lastErr = null;
@@ -171,17 +180,27 @@ async function main() {
     await api('POST', `/worlds/${worldId}/control`, { speed: 5 });
     await waitFor(async () => {
       const r = await api('GET', `/worlds/${worldId}`);
-      return r.json && r.json.tick >= 288 ? true : null;
-    }, 60_000, 'run to tick 288').catch((err) => fail('run', err.message));
-    await api('POST', `/worlds/${worldId}/control`, { speed: 0 });
+      // 288 is two game days; go a little past the second dawn so the dawn
+      // mind requests have a game-hour boundary to land on (C-SIM).
+      return r.json && r.json.tick >= 306 ? true : null;
+    }, 60_000, 'run past the second dawn').catch((err) => fail('run', err.message));
+    await pauseWorld(worldId);
     pass('simulation ran 2 game days');
 
     if (listed.includes('minds') && firstHuman !== null) {
       step = 9;
-      const human = await waitFor(async () => {
+      const readPlan = async () => {
         const r = await api('GET', `/worlds/${worldId}/humans/${firstHuman}`);
         return r.json?.plan ? r.json : null;
-      }, 60_000, 'plan').catch((err) => fail('minds', err.message));
+      };
+      // A plan is only visible between its dawn and the next dawn, so a world
+      // paused at a random tick may sit in a gap. Check first, then nudge it.
+      let human = await readPlan();
+      if (!human) {
+        await api('POST', `/worlds/${worldId}/control`, { speed: 2 });
+        human = await waitFor(readPlan, 60_000, 'plan').catch((err) => fail('minds', err.message));
+        await pauseWorld(worldId);
+      }
       if (human.plan.source !== 'template' && human.plan.source !== 'llm') fail('minds', 'unknown plan source');
       pass('a human has a plan');
     }

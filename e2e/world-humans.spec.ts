@@ -42,7 +42,7 @@ test.describe.serial('people', () => {
       await expect(page.getByTestId(`need-${need}`)).toBeVisible();
     }
     await expect(page.getByTestId('inspector-name')).toContainText('Ash');
-    await expect(page.getByTestId('inspector-plan')).toContainText('(no mind yet)');
+    await expect(page.getByTestId('inspector-plan')).toContainText(/Plan|No plan/);
 
     // Run at 5x for a while: at least one DRINK must appear in the action history.
     await page.keyboard.press('5');

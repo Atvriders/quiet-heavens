@@ -32,6 +32,7 @@ export function humanDetail(state: WorldState, h: Human): HumanDetail {
   const need = urgentNeed(h.needs);
   if (need) thoughts.push({ tick: state.tick, text: `I am ${need === 'hydration' ? 'thirsty' : need === 'satiety' ? 'hungry' : need === 'warmth' ? 'cold' : need === 'energy' ? 'tired' : need}.` });
   if (h.action) thoughts.push({ tick: h.action.startedTick, text: `${h.action.kind} in progress.` });
+  for (const moment of h.recentMoments.slice(-6)) thoughts.push({ tick: state.tick, text: moment });
   return {
     ...base,
     birthTick: h.birthTick,
@@ -46,7 +47,7 @@ export function humanDetail(state: WorldState, h: Human): HumanDetail {
     knowledge: [...h.knowledge],
     skills: h.skills,
     inventory: h.inventory.map((i) => ({ item: i.item as import('@qh/contracts').ItemKind, qty: i.qty })),
-    plan: null,
+    plan: planFor(state, h),
     belief: {
       heardVoice: h.belief.heardVoice,
       firstHeardTick: h.belief.firstHeardTick,
@@ -64,9 +65,21 @@ export function humanDetail(state: WorldState, h: Human): HumanDetail {
     },
     relationships: relationshipsFor(state, h),
     recentThoughts: thoughts,
-    pendingMind: 0,
+    pendingMind: state.mindRequests.filter((r) => r.subjects.includes(h.id)).length,
     deathTick: h.deathTick,
     deathCause: h.deathCause,
+  };
+}
+
+function planFor(state: WorldState, h: Human): HumanDetail['plan'] {
+  if (h.planSteps.length === 0) return null;
+  const steps = h.planSteps.map((s) => (s.target ? `${s.when}: ${s.action}` : `${s.when}: ${s.action}`));
+  const first = h.planSteps[0]!;
+  return {
+    summary: first.why && first.why.trim() ? first.why.slice(0, 100) : `${first.action} first`,
+    steps,
+    madeTick: h.mind.lastPlanTick ?? state.tick,
+    source: first.source,
   };
 }
 

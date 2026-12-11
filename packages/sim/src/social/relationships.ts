@@ -3,6 +3,8 @@ import type { WorldState, RegardState, TieState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { clamp100, round3 } from '../humans/model.js';
 import { emit } from '../core/events.js';
+import { lexOf } from '../lexicon/coin.js';
+import { renderNative } from '../lexicon/render.js';
 
 export function getRegard(state: WorldState, from: number, to: number): RegardState {
   let r = state.regards.find((x) => x.from === from && x.to === to);
@@ -83,11 +85,12 @@ export function tryConversation(state: WorldState, a: Human, b: Human): Conversa
   const rb2 = getRegard(state, b.id, a.id);
   ra2.affinity = round3(Math.min(100, ra2.affinity + 2));
   rb2.affinity = round3(Math.min(100, rb2.affinity + 2));
+  const english = `The river is high today, ${b.name}.`;
   emit(state, 'speech', {
     speakerId: a.id,
     toIds: [b.id],
-    english: `${a.name}: the river is high today, ${b.name}.`,
-    native: '(gestures)',
+    english,
+    native: renderNative(english, lexOf(state, a), [a.name, b.name]),
   });
   return { spoke: true, social: 15, familiarity: 2 };
 }

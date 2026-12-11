@@ -10,11 +10,13 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node ../../scripts/copy-corpus.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@qh/contracts": "0.0.0",
+    "yaml": "^2.9.1",
     "zod": "^4.0.0"
   }
 }

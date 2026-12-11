@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { DEFAULT_SETTINGS } from '@qh/contracts';
 import { api, ApiError } from '../api/http.js';
 import { useSession } from '../store/session.js';
-import { PresetCards, type PresetChoice } from './PresetCards.js';
+import { PresetCards, requiredProviders, type PresetChoice } from './PresetCards.js';
 
 const PASS_MIN = 10;
 
@@ -98,7 +99,20 @@ export function SetupWizard() {
         </div>
 
         <h2>How should minds think?</h2>
-        <PresetCards value={preset} onChange={setPreset} keys={keys} onKey={setKeys} />
+        <PresetCards value={preset} onChange={setPreset} prices={DEFAULT_SETTINGS.ai.prices} />
+        {requiredProviders(preset).map((p) => (
+          <div className="qh-field" key={p}>
+            <label htmlFor={`setup-key-${p}`}>{p} key (write-only)</label>
+            <input
+              id={`setup-key-${p}`}
+              data-testid={`setup-key-${p}`}
+              type="password"
+              autoComplete="off"
+              value={keys[p] ?? ''}
+              onChange={(e) => setKeys({ ...keys, [p]: e.target.value })}
+            />
+          </div>
+        ))}
 
         <button type="submit" disabled={busy}>
           {busy ? 'Waking…' : 'Wake the world'}

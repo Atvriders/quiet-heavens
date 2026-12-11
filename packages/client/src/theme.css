@@ -125,3 +125,30 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .qh-grid button { width: 40px; height: 40px; padding: 0; background: #f7efdd; border: 1px solid #b6a37c; }
 .qh-grid button.on { background: var(--qh-gold); border-color: var(--qh-gold); }
 .qh-check { display: flex; gap: 8px; align-items: center; color: var(--qh-ink); }
+
+/* P3.7: mind layer */
+.qh-bubbles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.qh-bubble {
+  position: absolute; transform: translate(-50%, -120%); max-width: 220px;
+  padding: 6px 10px; border-radius: 10px; background: var(--qh-parchment); color: var(--qh-ink);
+  font-size: 13px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.qh-bubble-thought {
+  background: rgba(16, 20, 42, 0.75); color: var(--qh-parchment-2);
+  border: 1px dashed rgba(227, 212, 180, 0.65); font-style: italic;
+}
+.qh-bubble-prayer {
+  background: rgba(16, 20, 42, 0.88); color: var(--qh-gold-2);
+  border: 1px solid rgba(200, 162, 74, 0.6);
+}
+.qh-candle { margin-right: 4px; }
+.qh-ai-status {
+  display: flex; flex-wrap: wrap; gap: 14px; padding: 6px 20px; font-size: 12px;
+  color: var(--qh-parchment-2); background: rgba(16, 20, 42, 0.92);
+  border-bottom: 1px solid rgba(200, 162, 74, 0.25);
+}
+.qh-ai-mode { color: var(--qh-faith); }
+.qh-view-toggles { display: flex; gap: 8px; padding: 6px 20px 0; }
+.qh-thoughts li, .qh-memories li { font-size: 13px; color: var(--qh-parchment-2); }
+.qh-card-tiers { display: block; font-size: 11px; opacity: 0.75; }
+.qh-check { display: block; margin: 4px 0; }

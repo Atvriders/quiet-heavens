@@ -10,11 +10,15 @@ import { registerSetupRoutes } from './http/routes/setup.js';
 import { registerAuthRoutes } from './http/routes/auth.js';
 import { registerWorldRoutes } from './http/routes/worlds.js';
 import { registerHumanRoutes } from './http/routes/humans.js';
-import { WorldRegistry } from './world/registry.js';
+import { WorldRegistry, type RunnerHost } from './world/registry.js';
 import { registerWsHub } from './ws/hub.js';
 import { registerStatusRoutes } from './http/routes/status.js';
 import { registerSettingsRoutes } from './http/routes/settings.js';
 import { ensureSetupCode } from './auth/setupCode.js';
+import { registerMemoryRoutes } from './http/routes/memories.js';
+import { MindService } from './ai/mindService.js';
+import type { Adapters } from '@qh/mind';
+import { FEATURES } from './features.js';
 import type { Logger } from './log.js';
 
 export const TEST_ORIGIN = 'http://localhost:80';
@@ -23,13 +27,21 @@ export interface TestApp {
   app: FastifyInstance;
   db: Db;
   worlds: WorldRegistry;
+  mind: MindService;
   dir: string;
   logLines: string[];
   code: string;
   close(): Promise<void>;
 }
 
-export async function makeTestApp(opts: { now?: () => number; worlds?: WorldRegistry } = {}): Promise<TestApp> {
+export async function makeTestApp(
+  opts: {
+    now?: () => number;
+    worlds?: WorldRegistry;
+    adapters?: () => Adapters;
+    runnerHost?: RunnerHost;
+  } = {},
+): Promise<TestApp> {
   const dir = mkdtempSync(join(tmpdir(), 'qh-app-'));
   const db = openDb(join(dir, 'test.db'));
   migrate(db);
@@ -41,19 +53,39 @@ export async function makeTestApp(opts: { now?: () => number; worlds?: WorldRegi
     error: (m) => logLines.push(m),
   };
   const code = ensureSetupCode(db, dir, log) ?? '';
-  const app = createApp({ db, dataDir: dir, features: ['setup', 'worlds'], secretKey, log, now: opts.now, worlds: opts.worlds });
+  const host: RunnerHost = opts.runnerHost ?? { db, now: opts.now ?? Date.now };
+  const app = createApp({
+    db,
+    dataDir: dir,
+    features: [...FEATURES],
+    secretKey,
+    log,
+    now: opts.now,
+    worlds: opts.worlds ?? new WorldRegistry(host),
+  });
   await registerSetupRoutes(app);
   await registerAuthRoutes(app);
   await registerSettingsRoutes(app);
 await registerStatusRoutes(app);
 await registerWorldRoutes(app);
 await registerHumanRoutes(app);
+await registerMemoryRoutes(app);
 await registerWsHub(app);
+  const mind = new MindService({
+    db,
+    settings: () => app.qhStore.get(),
+    decryptKey: (provider) => (provider === 'eco' ? null : app.qhStore.getKey(provider)),
+    ...(opts.now ? { clock: opts.now } : {}),
+    ...(opts.adapters ? { adapters: opts.adapters } : {}),
+  });
+  app.qhMind = mind;
+  host.mind = mind;
   await app.ready();
   return {
     app,
     db,
     worlds: app.qhWorlds,
+    mind,
     dir,
     logLines,
     code,

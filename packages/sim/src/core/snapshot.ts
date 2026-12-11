@@ -15,5 +15,38 @@ export function encodeSnapshot(state: WorldState): Uint8Array {
 export function decodeSnapshot(bytes: Uint8Array): WorldState {
   const env = JSON.parse(decodeUtf8(bytes)) as SnapshotEnvelope;
   if (env.schema !== SNAPSHOT_SCHEMA) throw new Error(`unsupported snapshot schema ${env.schema}`);
-  return env.state;
+  return normalizeState(env.state);
+}
+
+/** Snapshots written before P3 lack the mind fields; fill them in additively. */
+function normalizeState(s: WorldState): WorldState {
+  s.focus ??= { followedId: null, selectedId: null, openThreadIds: [] };
+  s.mindRuntime ??= {
+    maxFocal: 6,
+    maxActive: 18,
+    maxRequestsPerMinute: 60,
+    createdPerMin: 0,
+    projectedUsdPerHour: 0,
+    pacingUsdPerHour: 0,
+    speedIndex: 0,
+    ecoMode: false,
+  };
+  s.mindRequests ??= [];
+  s.newMindRequests ??= [];
+  s.mindSeq ??= 0;
+  s.lastBigSalienceTick ??= {};
+  s.mindTagsDaily ??= {};
+  s.householdLexicons ??= {};
+  for (const p of s.people) p.lexicon ??= {};
+  for (const h of s.humans) {
+    h.lifeSummary ??= '';
+    h.recentMoments ??= [];
+    h.mind ??= { planDebt: 0, reflectDebt: 0, lastPlanTick: null, lastReflectTick: null };
+    h.lexicon ??= {};
+    h.heardWords ??= {};
+    h.privateWords ??= {};
+    h.lexiconLearned ??= false;
+    h.recentLines ??= [];
+  }
+  return s;
 }

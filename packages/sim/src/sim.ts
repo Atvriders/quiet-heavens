@@ -40,6 +40,10 @@ import { createHumanInputCheck, humanDetail, humanView, peoplesView, statsView }
 import { humansDaily, humansHourly, humanTick } from './humans/tick.js';
 import { structureView } from './build/basic.js';
 import { SEASONS } from '@qh/contracts';
+import { mindTick } from './mind/triggers.js';
+import { applyMindOutput } from './mind/apply.js';
+import { expiredAt } from './mind/expire.js';
+import { createMindRequest } from './mind/triggers.js';
 
 export class SimError extends Error {
   constructor(public code: string) {
@@ -55,7 +59,7 @@ export interface SimInit {
 
 const BASE_COUNTERS = [
   'human', 'animal', 'node', 'structure', 'artifact', 'people', 'settlement', 'deity', 'story', 'rule', 'prayer',
-  'thread', 'message', 'fact',
+  'thread', 'message', 'fact', 'coin',
 ];
 
 function freshRngState(): Record<string, RngState> {
@@ -101,6 +105,7 @@ export class Sim {
           consonants: [],
           vowels: [],
           soundRules: [],
+          lexicon: {},
         },
       ],
       households: [],
@@ -111,6 +116,23 @@ export class Sim {
       facts: [],
       nextPrayerId: 0,
       eventBuffer: [],
+      householdLexicons: {},
+      focus: { followedId: null, selectedId: null, openThreadIds: [] },
+      mindRuntime: {
+        maxFocal: 6,
+        maxActive: 18,
+        maxRequestsPerMinute: 60,
+        createdPerMin: 0,
+        projectedUsdPerHour: 0,
+        pacingUsdPerHour: 0,
+        speedIndex: 0,
+        ecoMode: false,
+      },
+      mindRequests: [],
+      newMindRequests: [],
+      mindSeq: 0,
+      lastBigSalienceTick: {},
+      mindTagsDaily: {},
     };
     state.counters.people = 1;
     for (const stream of RNG_STREAMS) state.rng[stream] = generated.rngStates[stream]!;
@@ -158,6 +180,7 @@ export class Sim {
         humanTick(this.state, h);
       }
       if (this.state.tick % 6 === 0) humansHourly(this.state);
+      mindTick(this.state);
       if (this.state.eventBuffer.length > 0) out.push(...this.state.eventBuffer.splice(0));
     }
     return out;
@@ -191,6 +214,21 @@ export class Sim {
       x: input.x,
       y: input.y,
     });
+    if (human.householdId === null) {
+      let household = this.state.households.find((hh) => hh.peopleId === human.peopleId && hh.createdTick === 0);
+      if (!household) {
+        household = {
+          id: this.state.households.length + 1,
+          peopleId: human.peopleId,
+          memberIds: [],
+          homeStructureId: null,
+          createdTick: 0,
+        };
+        this.state.households.push(household);
+      }
+      household.memberIds.push(human.id);
+      human.householdId = household.id;
+    }
     this.state.humans.push(human);
     emit(this.state, 'human.created', { humanId: human.id });
     const events = this.state.eventBuffer.splice(0);
@@ -210,7 +248,12 @@ export class Sim {
     this.state.creationWindowClosed = true;
   }
 
-  deliverCreatorMessage(_m: {
+  /**
+   * Minimal P3 version: the message reaches every living recipient, marks the
+   * voice heard, and creates one REPLY job per recipient (the full Creator
+   * surface — threads, facts, commandments — arrives in P4).
+   */
+  deliverCreatorMessage(m: {
     threadId: number;
     messageId: number;
     toIds: number[];
@@ -218,7 +261,37 @@ export class Sim {
     kind: 'speech' | 'commandment';
     factId: number | null;
   }): SimEvent[] {
-    throw new SimError('not_implemented');
+    emit(this.state, 'creator.message', {
+      threadId: m.threadId,
+      messageId: m.messageId,
+      toIds: [...m.toIds],
+      text: m.text,
+      kind: m.kind,
+      factId: m.factId,
+    });
+    const recipients = m.toIds
+      .map((id) => this.state.humans.find((h) => h.id === id && h.alive))
+      .filter((h): h is NonNullable<typeof h> => h !== undefined);
+    for (const h of recipients) {
+      h.belief.heardVoice = true;
+      h.belief.firstHeardTick ??= this.state.tick;
+      const otherNames = recipients.filter((o) => o.id !== h.id).map((o) => o.name);
+      createMindRequest(
+        this.state,
+        'REPLY',
+        [h],
+        {
+          creatorMessage: m.text,
+          threadId: m.threadId,
+          messageId: m.messageId,
+          otherNames,
+          priorContacts: [],
+          verification: null,
+        },
+        { priority: 0 },
+      );
+    }
+    return this.state.eventBuffer.splice(0);
   }
 
   applyCovenant(_rules: CovenantRule[]): SimEvent[] {
@@ -237,16 +310,40 @@ export class Sim {
     throw new SimError('not_allowed');
   }
 
-  setFocus(_followedId: number | null, _selectedId: number | null, _openThreadHumanIds: number[]): void {
-    /* wired in P3 */
+  /** Feeds C-LOD: the followed person, the selection and open Creator threads. */
+  setFocus(followedId: number | null, selectedId: number | null, openThreadHumanIds: number[]): void {
+    this.state.focus = {
+      followedId: followedId ?? null,
+      selectedId: selectedId ?? null,
+      openThreadIds: [...openThreadHumanIds],
+    };
   }
 
+  /** What the server feeds the pacing multiplier and FOCAL caps (C-LOD). */
+  setMindRuntime(rt: Partial<WorldState['mindRuntime']>): void {
+    this.state.mindRuntime = { ...this.state.mindRuntime, ...rt };
+  }
+
+  /** Requests created since the last drain (C-SIM). */
   drainMindRequests(): MindRequest[] {
-    return [];
+    return this.state.newMindRequests.splice(0);
   }
 
-  applyMindResult(_r: MindResult): SimEvent[] {
-    return [];
+  /** Apply a validated result; expired or unknown ones are dropped (C-LOD). */
+  applyMindResult(r: MindResult): SimEvent[] {
+    return applyMindOutput(this.state, r);
+  }
+
+  /** Drop requests past their expiry; the server logs them, the template applies. */
+  expireMindRequests(): MindRequest[] {
+    const expired: MindRequest[] = [];
+    this.state.mindRequests = this.state.mindRequests.filter((req) => {
+      if (!expiredAt(req, this.state)) return true;
+      expired.push(req);
+      emit(this.state, 'mind.expired', { requestId: req.id, kind: req.kind });
+      return false;
+    });
+    return expired;
   }
 
   runEra(_years: number, _onProgress?: (fraction: number) => void): { events: SimEvent[]; mindRequests: MindRequest[] } {

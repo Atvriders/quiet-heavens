@@ -1,0 +1,523 @@
+import {
+  CONCEPTS,
+  Rng,
+  type ActionKind,
+  type Concept,
+  type MindResult,
+  type SimEvent,
+} from '@qh/contracts';
+import type { WorldState } from '../core/state.js';
+import { emit } from '../core/events.js';
+import type { Human, PlanStep, TargetRef } from '../humans/model.js';
+import { clamp01, clamp100, NAME_RE } from '../humans/model.js';
+import { bondPair } from '../humans/life.js';
+import { getRegard } from '../social/relationships.js';
+import { STRUCTURE_NAMES } from '../build/basic.js';
+import { expiredAt } from './expire.js';
+import { coinConcept, ECO_COIN_PRIORITY, hearWord, householdKey, lexOf } from '../lexicon/coin.js';
+import { renderNative } from '../lexicon/render.js';
+import { emitMemoryWrite, type MemoryWrite } from './memoryEvents.js';
+
+/** Structural views of the P-SCHEMAS outputs; validation happened in @qh/mind. */
+interface TagsOut {
+  mentionsCreator: boolean;
+  stanceToCreator: number;
+  thinksOfCreator: boolean;
+  signature: 'none' | 'pattern' | 'meaningful' | 'maker';
+  emotions: string[];
+}
+interface MemoryOut {
+  text: string;
+  importance: number;
+}
+interface RelOut {
+  name: string;
+  affinity: number;
+  trust: number;
+  respect: number;
+}
+interface ActOut {
+  action: ActionKind;
+  target: string | null;
+}
+interface PlanOutput {
+  thought: string;
+  intentions: Array<ActOut & { when: PlanStep['when']; why: string }>;
+  prayer: string | null;
+  prayerTo: string | null;
+  idea: { description: string; discovery: string | null } | null;
+  coin: string[];
+  tags: TagsOut;
+}
+interface ReactOutput {
+  thought: string;
+  says: Array<{ to: string | null; text: string }>;
+  memory: MemoryOut;
+  prayer: string | null;
+  prayerTo: string | null;
+  decision: ActOut | null;
+  beliefUpdate: { conception: string | null; doubt: string | null };
+  relationshipChanges: RelOut[];
+  idea: { description: string; discovery: string | null } | null;
+  coins?: string[];
+  tags: TagsOut;
+}
+interface SceneOutput {
+  lines: Array<{ speaker: string; text: string; gesture: string | null; mentionsCreator: boolean; stance: number }>;
+  coined: Array<{ concept: string; by: string }>;
+  outcomes: Array<{
+    name: string;
+    memory: MemoryOut;
+    relationshipChanges: RelOut[];
+    taught: string | null;
+    storyTold: boolean;
+    tags: TagsOut;
+  }>;
+}
+interface TurnOutput {
+  says: string;
+  gesture: string | null;
+  thought: string;
+  endConversation: boolean;
+  memory: MemoryOut | null;
+  relationshipChanges: RelOut[];
+  coin: string[];
+  tags: TagsOut;
+}
+interface ReflectOutput {
+  insights: MemoryOut[];
+  lifeSummary: string;
+  conception: string;
+  doubts: string[];
+  devotionShift: Array<{ deity: string; delta: number }>;
+  summary: string | null;
+  traitShift: { trait: keyof Human['traits']; delta: number } | null;
+  tags: TagsOut;
+}
+interface DecideOutput {
+  choice: string;
+  reason: string;
+  says: string | null;
+  tags: TagsOut;
+}
+interface ReplyOutput {
+  reply: string;
+  thought: string;
+  memory: MemoryOut;
+  conception: string;
+  willDo: ActOut | null;
+  tellOthers: boolean;
+  coin: string[];
+  tags: TagsOut;
+}
+interface NameOutput {
+  name: string;
+  gloss: string;
+  domain: string | null;
+}
+interface RetellOutput {
+  text: string;
+}
+interface CompileOutput {
+  rules: Array<Record<string, unknown> & { text?: string }>;
+  notes: string;
+}
+
+const RESOURCE_KINDS = new Set([
+  'berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'reeds', 'clay', 'flint', 'stone', 'timber', 'fish', 'eggs',
+]);
+
+function livingByName(state: WorldState, name: string): Human | null {
+  const needle = name.trim().toLowerCase();
+  return state.humans.find((h) => h.alive && h.name.toLowerCase() === needle) ?? null;
+}
+
+/** Resolve a free-text target (a person, landmark, resource or structure kind). */
+export function resolveTarget(state: WorldState, h: Human, text: string | null): TargetRef | null {
+  if (!text) return null;
+  const raw = text.trim();
+  const lower = raw.toLowerCase();
+  const person = livingByName(state, raw);
+  if (person) return { kind: 'human', id: person.id };
+  for (const l of state.map?.landmarks ?? []) {
+    if (l.displayName.toLowerCase() === lower || l.id.toLowerCase() === lower) return { kind: 'landmark', id: l.id };
+  }
+  const structureKind = (Object.keys(STRUCTURE_NAMES) as Array<keyof typeof STRUCTURE_NAMES>).find(
+    (k) => k === lower.replace(/ /g, '_') || STRUCTURE_NAMES[k]?.toLowerCase() === lower,
+  );
+  if (structureKind) {
+    const near = state.structures
+      .filter((s) => s.kind === structureKind)
+      .sort((a, b) => {
+        const da = Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y));
+        const db = Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y));
+        return da - db || a.id - b.id;
+      })[0];
+    if (near) return { kind: 'structure', id: near.id };
+    return { kind: 'resourceKind', id: structureKind };
+  }
+  if (RESOURCE_KINDS.has(lower.replace(/ /g, '_'))) return { kind: 'resourceKind', id: lower.replace(/ /g, '_') };
+  if (lower === 'river' || lower === 'sea' || lower === 'lake' || lower === 'spring') {
+    const l = state.map?.landmarks.find((x) => x.id === lower);
+    if (l) return { kind: 'landmark', id: l.id };
+  }
+  return null;
+}
+
+function remember(state: WorldState, humanId: number, mem: MemoryOut, extra: Partial<MemoryWrite> = {}): void {
+  emitMemoryWrite(state, humanId, {
+    kind: extra.kind ?? 'observation',
+    text: mem.text,
+    importance: mem.importance,
+    people: extra.people,
+    tags: extra.tags,
+    core: extra.core,
+  });
+}
+
+function say(state: WorldState, speaker: Human, toNames: readonly (string | null)[], text: string): void {
+  const toIds = toNames
+    .map((n) => (n ? livingByName(state, n)?.id : undefined))
+    .filter((id): id is number => id !== undefined);
+  const names = [speaker.name, ...toIds.map((id) => state.humans.find((h) => h.id === id)?.name ?? '')];
+  emit(state, 'speech', { speakerId: speaker.id, toIds, english: text, native: renderNative(text, lexOf(state, speaker), names) });
+  speaker.recentMoments = [...speaker.recentMoments, `You said: "${text}"`].slice(-8);
+  speaker.recentLines = [...speaker.recentLines, text].slice(-200);
+  for (const id of toIds) {
+    const other = state.humans.find((h) => h.id === id);
+    if (other) other.recentMoments = [...other.recentMoments, `${speaker.name} said: "${text}"`].slice(-8);
+  }
+}
+
+function pray(state: WorldState, h: Human, text: string | null): void {
+  if (!text || !text.trim()) return;
+  emit(state, 'prayer', {
+    prayerId: state.nextPrayerId++,
+    humanId: h.id,
+    text: text.trim(),
+    to: 'creator',
+  });
+  h.recentMoments = [...h.recentMoments, `You prayed: "${text.trim()}"`].slice(-8);
+}
+
+function applyRelationships(state: WorldState, from: Human, changes: readonly RelOut[]): void {
+  for (const c of changes) {
+    const other = livingByName(state, c.name);
+    if (!other) continue;
+    const r = getRegard(state, from.id, other.id);
+    r.affinity = clamp100(r.affinity + Math.max(-15, Math.min(15, c.affinity)));
+    r.trust = clamp100(r.trust + Math.max(-15, Math.min(15, c.trust)));
+    r.respect = clamp100(r.respect + Math.max(-10, Math.min(10, c.respect)));
+  }
+}
+
+/** mind tags set emotionBias (C-NEEDS) and the per-day counters P4 reads. */
+function applyTags(state: WorldState, h: Human, tags: TagsOut | undefined): void {
+  if (!tags) return;
+  let bias = 0;
+  for (const e of tags.emotions) {
+    if (e === 'joy' || e === 'gratitude') bias += 10;
+    else if (e === 'grief' || e === 'fear' || e === 'anger') bias -= 10;
+  }
+  h.emotionBias = Math.max(-20, Math.min(20, bias));
+  if (tags.mentionsCreator) {
+    h.belief.heardVoice = true;
+    h.belief.stance = tags.stanceToCreator;
+  } else if (tags.thinksOfCreator) {
+    h.belief.heardVoice = true;
+  }
+  if (tags.signature !== 'none') {
+    const lvl = tags.signature === 'pattern' ? 1 : tags.signature === 'meaningful' ? 2 : 3;
+    if (lvl > h.belief.awareness) h.belief.awareness = lvl as 0 | 1 | 2 | 3;
+  }
+  const day = Math.floor((36 + state.tick) / 144);
+  const key = `${day}:${h.id}`;
+  const row =
+    state.mindTagsDaily[key] ??
+    (state.mindTagsDaily[key] = { count: 0, stanceSum: 0, mentions: 0, thinks: 0, emotions: {}, signatures: {} });
+  row.count += 1;
+  row.stanceSum += tags.stanceToCreator;
+  if (tags.mentionsCreator) row.mentions += 1;
+  if (tags.thinksOfCreator) row.thinks += 1;
+  for (const e of tags.emotions) row.emotions[e] = (row.emotions[e] ?? 0) + 1;
+  row.signatures[tags.signature] = (row.signatures[tags.signature] ?? 0) + 1;
+}
+
+function applyCoins(state: WorldState, h: Human, coins: readonly unknown[] | undefined): void {
+  for (const concept of coins ?? []) {
+    if (typeof concept === 'string') coinConcept(state, h, concept);
+  }
+}
+
+function missingConcept(state: WorldState, people: readonly Human[]): Concept | null {
+  const lacks = (p: Human, c: string) =>
+    p.lexicon[c] === undefined && state.householdLexicons[householdKey(p)]?.[c] === undefined;
+  const first = ECO_COIN_PRIORITY.find((c) => people.some((p) => lacks(p, c)));
+  if (first) return first;
+  const rng = new Rng([...state.rng.lexicon!] as [number, number, number, number]);
+  const candidates = CONCEPTS.filter((c) => people.some((p) => lacks(p, c))) as Concept[];
+  const pickOne = candidates.length > 0 ? rng.pick(candidates) : null;
+  state.rng.lexicon = rng.s;
+  return pickOne;
+}
+
+/**
+ * C-LEXICON coining in a scene: the output's own coins, or (template/Eco) the
+ * first missing priority concept. Every other participant hears it once.
+ */
+function coinScene(
+  state: WorldState,
+  people: readonly Human[],
+  coined: ReadonlyArray<{ concept: string; by: string }> | undefined,
+  source: MindResult['source'],
+): void {
+  const made: Array<{ coiner: Human; concept: string; word: string }> = [];
+  for (const c of coined ?? []) {
+    const coiner = livingByName(state, c.by) ?? people[0];
+    if (!coiner) continue;
+    const word = coinConcept(state, coiner, c.concept);
+    if (word) made.push({ coiner, concept: c.concept, word });
+  }
+  if (made.length === 0 && source === 'template' && people.length > 0) {
+    const concept = missingConcept(state, people);
+    if (concept) {
+      const coiner = people[0]!;
+      const word = coinConcept(state, coiner, concept);
+      if (word) made.push({ coiner, concept, word });
+    }
+  }
+  for (const { coiner, concept, word } of made) {
+    for (const p of people) if (p.id !== coiner.id) hearWord(state, p, concept, word);
+  }
+}
+
+function applyIdea(state: WorldState, h: Human, idea: { description: string; discovery: string | null } | null): void {
+  if (!idea || !idea.description.trim()) return;
+  emitMemoryWrite(state, h.id, {
+    kind: 'thought',
+    text: idea.description,
+    importance: 5,
+    tags: idea.discovery ? ['idea', 'discovery'] : ['idea'],
+  });
+}
+
+function applyPlan(state: WorldState, h: Human, out: PlanOutput, source: MindResult['source']): void {
+  if (typeof out.thought === 'string' && out.thought.trim()) {
+    emit(state, 'thought', { humanId: h.id, text: out.thought.slice(0, 240) });
+    h.recentMoments = [...h.recentMoments, out.thought.slice(0, 240)].slice(-8);
+  }
+  h.planSteps = out.intentions.slice(0, 5).map((i) => ({
+    action: i.action,
+    target: resolveTarget(state, h, i.target),
+    when: i.when,
+    source: source === 'llm' ? 'llm' : 'template',
+    why: typeof i.why === 'string' ? i.why.slice(0, 100) : undefined,
+  }));
+  pray(state, h, out.prayer);
+  applyIdea(state, h, out.idea);
+  applyCoins(state, h, out.coin);
+  applyTags(state, h, out.tags);
+}
+
+function applyReact(state: WorldState, h: Human, out: ReactOutput): void {
+  if (typeof out.thought === 'string' && out.thought.trim()) {
+    emit(state, 'thought', { humanId: h.id, text: out.thought.slice(0, 240) });
+    h.recentMoments = [...h.recentMoments, out.thought.slice(0, 240)].slice(-8);
+  }
+  for (const s of out.says) say(state, h, [s.to], s.text);
+  if (out.memory?.text) remember(state, h.id, out.memory, { kind: 'observation' });
+  pray(state, h, out.prayer);
+  if (out.decision) h.forcedAction = out.decision.action;
+  if (out.beliefUpdate?.conception) h.belief.conception = out.beliefUpdate.conception;
+  if (out.beliefUpdate?.doubt) {
+    h.belief.doubts = [...h.belief.doubts, out.beliefUpdate.doubt].slice(-5);
+  }
+  applyRelationships(state, h, out.relationshipChanges ?? []);
+  applyIdea(state, h, out.idea);
+  applyCoins(state, h, out.coins ?? []);
+  applyTags(state, h, out.tags);
+}
+
+function applyScene(state: WorldState, req: { subjects: number[] }, out: SceneOutput, source: MindResult['source']): void {
+  const names = out.lines.map((l) => l.speaker);
+  const people = req.subjects
+    .map((id) => state.humans.find((h) => h.id === id))
+    .filter((h): h is Human => h !== undefined);
+  for (const line of out.lines) {
+    const speaker = livingByName(state, line.speaker);
+    if (!speaker) continue;
+    say(state, speaker, names.filter((n) => n !== line.speaker), line.text);
+  }
+  for (const o of out.outcomes) {
+    const person = livingByName(state, o.name);
+    if (!person) continue;
+    if (o.memory?.text) remember(state, person.id, o.memory, { kind: 'conversation' });
+    applyRelationships(state, person, o.relationshipChanges ?? []);
+    applyTags(state, person, o.tags);
+  }
+  coinScene(state, people, out.coined, source);
+}
+
+function applyTurn(state: WorldState, h: Human, payload: Record<string, unknown>, out: TurnOutput): void {
+  const others = Array.isArray(payload.otherNames) ? (payload.otherNames as string[]) : [];
+  say(state, h, others, out.says);
+  if (out.memory?.text) remember(state, h.id, out.memory, { kind: 'conversation' });
+  applyRelationships(state, h, out.relationshipChanges ?? []);
+  for (const concept of out.coin ?? []) {
+    const word = coinConcept(state, h, concept);
+    if (!word) continue;
+    for (const name of others) {
+      const listener = livingByName(state, name);
+      if (listener) hearWord(state, listener, concept, word);
+    }
+  }
+  applyTags(state, h, out.tags);
+}
+
+function applyReflect(state: WorldState, h: Human, out: ReflectOutput): void {
+  for (const insight of out.insights) remember(state, h.id, insight, { kind: 'reflection' });
+  if (out.lifeSummary.trim()) h.lifeSummary = out.lifeSummary.slice(0, 400);
+  if (out.conception.trim()) h.belief.conception = out.conception.slice(0, 200);
+  for (const d of out.doubts) {
+    if (d.trim() && !h.belief.doubts.includes(d)) h.belief.doubts = [...h.belief.doubts, d].slice(-5);
+  }
+  if (out.summary) {
+    emitMemoryWrite(state, h.id, { kind: 'summary', text: out.summary, importance: 6, tags: ['summary'], core: true });
+  }
+  if (out.traitShift) {
+    const key = out.traitShift.trait;
+    h.traits[key] = clamp01(h.traits[key] + Math.max(-0.05, Math.min(0.05, out.traitShift.delta)));
+  }
+  applyTags(state, h, out.tags);
+}
+
+function applyDecide(state: WorldState, h: Human, payload: Record<string, unknown>, out: DecideOutput): void {
+  const decision = String(payload.decision ?? '');
+  const otherId = typeof payload.otherId === 'number' ? payload.otherId : null;
+  const other = otherId !== null ? state.humans.find((o) => o.id === otherId && o.alive) : null;
+  if (decision === 'bond' && other) {
+    if (out.choice === 'yes') {
+      bondPair(state, h, other);
+      emitMemoryWrite(state, h.id, { kind: 'observation', text: `I bonded with ${other.name}.`, importance: 8, people: [other.id], core: true });
+      emitMemoryWrite(state, other.id, { kind: 'observation', text: `I bonded with ${h.name}.`, importance: 8, people: [h.id], core: true });
+    }
+  }
+  if (out.says) say(state, h, [other?.name ?? null], out.says);
+  applyTags(state, h, out.tags);
+}
+
+function applyReply(state: WorldState, h: Human, payload: Record<string, unknown>, out: ReplyOutput): void {
+  emit(state, 'creator.reply', {
+    threadId: typeof payload.threadId === 'number' ? payload.threadId : 0,
+    messageId: typeof payload.messageId === 'number' ? payload.messageId : 0,
+    humanId: h.id,
+    text: out.reply,
+    native: renderNative(out.reply, lexOf(state, h), [h.name]),
+  });
+  if (typeof out.thought === 'string' && out.thought.trim()) {
+    emit(state, 'thought', { humanId: h.id, text: out.thought.slice(0, 240) });
+  }
+  if (out.memory?.text) remember(state, h.id, out.memory, { kind: 'revelation', core: true });
+  if (out.conception.trim()) h.belief.conception = out.conception.slice(0, 200);
+  h.belief.heardVoice = true;
+  h.belief.firstHeardTick ??= state.tick;
+  if (out.willDo) h.forcedAction = out.willDo.action;
+  applyCoins(state, h, out.coin);
+  applyTags(state, h, out.tags);
+}
+
+function applyName(state: WorldState, payload: Record<string, unknown>, out: NameOutput): void {
+  const childId = typeof payload.childId === 'number' ? payload.childId : null;
+  if (childId === null) return;
+  const child = state.humans.find((h) => h.id === childId);
+  if (!child) return;
+  const name = out.name.trim();
+  if (!NAME_RE.test(name)) return;
+  child.name = name;
+}
+
+function applyRetell(state: WorldState, h: Human, payload: Record<string, unknown>, out: RetellOutput): void {
+  const storyId = typeof payload.storyId === 'number' ? payload.storyId : null;
+  const story = storyId !== null ? state.stories.find((s) => s.id === storyId) : undefined;
+  if (story) {
+    const version = story.versions.find((v) => v.holderId === h.id);
+    if (version) version.text = out.text.slice(0, 600);
+    else {
+      story.versions.push({
+        holderId: h.id,
+        text: out.text.slice(0, 600),
+        fidelity: 0.9,
+        generation: 1,
+        learnedTick: state.tick,
+        fromId: null,
+        written: false,
+      });
+    }
+  }
+  emitMemoryWrite(state, h.id, { kind: 'story', text: out.text, importance: 6, tags: ['story'] });
+}
+
+function applyCompile(state: WorldState, payload: Record<string, unknown>, out: CompileOutput): void {
+  const ruleIds: number[] = [];
+  for (const rule of out.rules) {
+    const id = ++state.counters.rule!;
+    ruleIds.push(id);
+    state.rules.push({ id, source: 'compile', ...rule });
+  }
+  emit(state, 'covenant.compiled', {
+    messageId: typeof payload.messageId === 'number' ? payload.messageId : 0,
+    ruleIds,
+  });
+}
+
+/**
+ * Apply one validated MindResult (C-SIM). Expired or unknown results are
+ * dropped; every effect lands in the event buffer, never in stored memory text.
+ */
+export function applyMindOutput(state: WorldState, result: MindResult): SimEvent[] {
+  const index = state.mindRequests.findIndex((r) => r.id === result.requestId);
+  if (index < 0) return [];
+  const req = state.mindRequests[index]!;
+  state.mindRequests.splice(index, 1);
+  if (result.error === 'expired' || expiredAt(req, state)) return [];
+  if (!result.ok || result.output === null || typeof result.output !== 'object') return [];
+
+  const subject = state.humans.find((h) => h.id === req.subjects[0]);
+  const out = result.output as Record<string, unknown>;
+  switch (req.kind) {
+    case 'PLAN':
+      if (subject) applyPlan(state, subject, out as unknown as PlanOutput, result.source);
+      break;
+    case 'REACT':
+      if (subject) applyReact(state, subject, out as unknown as ReactOutput);
+      break;
+    case 'CONVERSE_SCENE':
+      applyScene(state, req, out as unknown as SceneOutput, result.source);
+      break;
+    case 'CONVERSE_TURN':
+      if (subject) applyTurn(state, subject, req.payload, out as unknown as TurnOutput);
+      break;
+    case 'REFLECT':
+      if (subject) applyReflect(state, subject, out as unknown as ReflectOutput);
+      break;
+    case 'DECIDE':
+      if (subject) applyDecide(state, subject, req.payload, out as unknown as DecideOutput);
+      break;
+    case 'REPLY':
+      if (subject) applyReply(state, subject, req.payload, out as unknown as ReplyOutput);
+      break;
+    case 'NAME':
+      applyName(state, req.payload, out as unknown as NameOutput);
+      break;
+    case 'RETELL':
+      if (subject) applyRetell(state, subject, req.payload, out as unknown as RetellOutput);
+      break;
+    case 'COMPILE':
+      applyCompile(state, req.payload, out as unknown as CompileOutput);
+      break;
+    default:
+      break;
+  }
+  return state.eventBuffer.splice(0);
+}
+

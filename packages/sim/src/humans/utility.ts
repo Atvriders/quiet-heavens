@@ -473,6 +473,14 @@ export function buildHuman(state: WorldState, opts: CreateHumanOptions): Human {
     visited: [],
     lastUnderRoofTick: null,
     bondsTestedDay: null,
+    lifeSummary: '',
+    recentMoments: [],
+    mind: { planDebt: 0, reflectDebt: 0, lastPlanTick: null, lastReflectTick: null },
+    lexicon: {},
+    heardWords: {},
+    privateWords: {},
+    lexiconLearned: false,
+    recentLines: [],
   };
   return h;
 }

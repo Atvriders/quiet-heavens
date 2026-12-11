@@ -32,14 +32,19 @@ export async function registerSettingsRoutes(app: FastifyInstance): Promise<void
       ],
     },
     async (req, reply) => {
-      const body = (req.body ?? {}) as { tier?: 'fast' | 'smart' };
+      const body = (req.body ?? {}) as { tier?: 'fast' | 'smart' | 'bulk' };
       const settings = store.get();
-      const tier = body.tier === 'smart' ? 'smart' : 'fast';
+      const tier = body.tier === 'smart' ? 'smart' : body.tier === 'bulk' ? 'bulk' : 'fast';
       const route = settings.ai.routes[tier];
       if (route.provider === 'eco') {
         return { ok: true, model: 'eco', latencyMs: 0 };
       }
-      return reply.status(501).send({ error: 'not_implemented_until_P3', message: 'Live providers arrive in P3.' });
+      if (!app.qhMind) {
+        return reply.status(503).send({ error: 'unavailable', message: 'AI service not ready.' });
+      }
+      const result = await app.qhMind.testProvider(tier);
+      if (!result.ok) return reply.status(502).send({ error: 'provider_error', message: result.error ?? 'failed' });
+      return result;
     },
   );
 }

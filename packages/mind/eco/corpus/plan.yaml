@@ -1,0 +1,3636 @@
+- id: plan.plan.thought.1038
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious
+    need: hungry
+  text: I want to see what is past the {place}. First I eat.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1039
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious
+    need: hungry
+  text: The day is a question. Hunger sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1040
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious
+    need: thirsty
+  text: I want to see what is past the {place}. First the river.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1041
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious
+    need: thirsty
+  text: The day is a question. The throat speaks first.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1042
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious
+    need: tired
+  text: I want to see what is past the {place}. The body wants rest.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1043
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious
+    need: tired
+  text: The day is a question. I am slow today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1044
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious
+    need: cold
+  text: I want to see what is past the {place}. The cold sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1045
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious
+    need: cold
+  text: The day is a question. Fire before anything.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1046
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious
+    need: lonely
+  text: I want to see what is past the {place}. I want a voice near me.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1047
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious
+    need: lonely
+  text: The day is a question. I will find someone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1048
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious
+    need: afraid
+  text: I want to see what is past the {place}. I keep near shelter.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1049
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious
+    need: afraid
+  text: The day is a question. I look twice at every shadow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1050
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious_proud
+    need: hungry
+  text: I will know the answer before the others. First I eat.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1051
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious_proud
+    need: hungry
+  text: No one will teach me; I will find it. Hunger sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1052
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious_proud
+    need: thirsty
+  text: I will know the answer before the others. First the river.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1053
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious_proud
+    need: thirsty
+  text: No one will teach me; I will find it. The throat speaks first.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1054
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious_proud
+    need: tired
+  text: I will know the answer before the others. The body wants rest.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1055
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious_proud
+    need: tired
+  text: No one will teach me; I will find it. I am slow today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1056
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious_proud
+    need: cold
+  text: I will know the answer before the others. The cold sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1057
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious_proud
+    need: cold
+  text: No one will teach me; I will find it. Fire before anything.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1058
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious_proud
+    need: lonely
+  text: I will know the answer before the others. I want a voice near me.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1059
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious_proud
+    need: lonely
+  text: No one will teach me; I will find it. I will find someone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1060
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious_proud
+    need: afraid
+  text: I will know the answer before the others. I keep near shelter.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1061
+  kind: PLAN
+  part: thought
+  when:
+    profile: curious_proud
+    need: afraid
+  text: No one will teach me; I will find it. I look twice at every shadow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1062
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle
+    need: hungry
+  text: The others come first today. First I eat.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1063
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle
+    need: hungry
+  text: I hope {other} is well. Hunger sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1064
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle
+    need: thirsty
+  text: The others come first today. First the river.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1065
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle
+    need: thirsty
+  text: I hope {other} is well. The throat speaks first.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1066
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle
+    need: tired
+  text: The others come first today. The body wants rest.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1067
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle
+    need: tired
+  text: I hope {other} is well. I am slow today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1068
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle
+    need: cold
+  text: The others come first today. The cold sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1069
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle
+    need: cold
+  text: I hope {other} is well. Fire before anything.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1070
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle
+    need: lonely
+  text: The others come first today. I want a voice near me.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1071
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle
+    need: lonely
+  text: I hope {other} is well. I will find someone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1072
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle
+    need: afraid
+  text: The others come first today. I keep near shelter.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1073
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle
+    need: afraid
+  text: I hope {other} is well. I look twice at every shadow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1074
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle_anxious
+    need: hungry
+  text: I hope nothing changes today. First I eat.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1075
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle_anxious
+    need: hungry
+  text: It is safer near the {place}. Hunger sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1076
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle_anxious
+    need: thirsty
+  text: I hope nothing changes today. First the river.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1077
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle_anxious
+    need: thirsty
+  text: It is safer near the {place}. The throat speaks first.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1078
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle_anxious
+    need: tired
+  text: I hope nothing changes today. The body wants rest.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1079
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle_anxious
+    need: tired
+  text: It is safer near the {place}. I am slow today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1080
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle_anxious
+    need: cold
+  text: I hope nothing changes today. The cold sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1081
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle_anxious
+    need: cold
+  text: It is safer near the {place}. Fire before anything.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1082
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle_anxious
+    need: lonely
+  text: I hope nothing changes today. I want a voice near me.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1083
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle_anxious
+    need: lonely
+  text: It is safer near the {place}. I will find someone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1084
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle_anxious
+    need: afraid
+  text: I hope nothing changes today. I keep near shelter.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1085
+  kind: PLAN
+  part: thought
+  when:
+    profile: gentle_anxious
+    need: afraid
+  text: It is safer near the {place}. I look twice at every shadow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1086
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud
+    need: hungry
+  text: Today I do my own work. First I eat.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1087
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud
+    need: hungry
+  text: I owe nothing to the day. Hunger sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1088
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud
+    need: thirsty
+  text: Today I do my own work. First the river.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1089
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud
+    need: thirsty
+  text: I owe nothing to the day. The throat speaks first.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1090
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud
+    need: tired
+  text: Today I do my own work. The body wants rest.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1091
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud
+    need: tired
+  text: I owe nothing to the day. I am slow today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1092
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud
+    need: cold
+  text: Today I do my own work. The cold sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1093
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud
+    need: cold
+  text: I owe nothing to the day. Fire before anything.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1094
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud
+    need: lonely
+  text: Today I do my own work. I want a voice near me.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1095
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud
+    need: lonely
+  text: I owe nothing to the day. I will find someone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1096
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud
+    need: afraid
+  text: Today I do my own work. I keep near shelter.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1097
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud
+    need: afraid
+  text: I owe nothing to the day. I look twice at every shadow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1098
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud_brave
+    need: hungry
+  text: I will do the hard thing first. First I eat.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1099
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud_brave
+    need: hungry
+  text: Let the day bring what it brings. Hunger sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1100
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud_brave
+    need: thirsty
+  text: I will do the hard thing first. First the river.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1101
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud_brave
+    need: thirsty
+  text: Let the day bring what it brings. The throat speaks first.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1102
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud_brave
+    need: tired
+  text: I will do the hard thing first. The body wants rest.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1103
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud_brave
+    need: tired
+  text: Let the day bring what it brings. I am slow today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1104
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud_brave
+    need: cold
+  text: I will do the hard thing first. The cold sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1105
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud_brave
+    need: cold
+  text: Let the day bring what it brings. Fire before anything.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1106
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud_brave
+    need: lonely
+  text: I will do the hard thing first. I want a voice near me.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1107
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud_brave
+    need: lonely
+  text: Let the day bring what it brings. I will find someone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1108
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud_brave
+    need: afraid
+  text: I will do the hard thing first. I keep near shelter.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1109
+  kind: PLAN
+  part: thought
+  when:
+    profile: proud_brave
+    need: afraid
+  text: Let the day bring what it brings. I look twice at every shadow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1110
+  kind: PLAN
+  part: thought
+  when:
+    profile: anxious
+    need: hungry
+  text: I should stay close to the fire. First I eat.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1111
+  kind: PLAN
+  part: thought
+  when:
+    profile: anxious
+    need: hungry
+  text: The {weather} worries me. Hunger sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1112
+  kind: PLAN
+  part: thought
+  when:
+    profile: anxious
+    need: thirsty
+  text: I should stay close to the fire. First the river.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1113
+  kind: PLAN
+  part: thought
+  when:
+    profile: anxious
+    need: thirsty
+  text: The {weather} worries me. The throat speaks first.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1114
+  kind: PLAN
+  part: thought
+  when:
+    profile: anxious
+    need: tired
+  text: I should stay close to the fire. The body wants rest.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1115
+  kind: PLAN
+  part: thought
+  when:
+    profile: anxious
+    need: tired
+  text: The {weather} worries me. I am slow today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1116
+  kind: PLAN
+  part: thought
+  when:
+    profile: anxious
+    need: cold
+  text: I should stay close to the fire. The cold sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1117
+  kind: PLAN
+  part: thought
+  when:
+    profile: anxious
+    need: cold
+  text: The {weather} worries me. Fire before anything.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1118
+  kind: PLAN
+  part: thought
+  when:
+    profile: anxious
+    need: lonely
+  text: I should stay close to the fire. I want a voice near me.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1119
+  kind: PLAN
+  part: thought
+  when:
+    profile: anxious
+    need: lonely
+  text: The {weather} worries me. I will find someone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1120
+  kind: PLAN
+  part: thought
+  when:
+    profile: anxious
+    need: afraid
+  text: I should stay close to the fire. I keep near shelter.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1121
+  kind: PLAN
+  part: thought
+  when:
+    profile: anxious
+    need: afraid
+  text: The {weather} worries me. I look twice at every shadow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1122
+  kind: PLAN
+  part: thought
+  when:
+    profile: sociable
+    need: hungry
+  text: I will find someone to talk to. First I eat.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1123
+  kind: PLAN
+  part: thought
+  when:
+    profile: sociable
+    need: hungry
+  text: A day with the others is a good day. Hunger sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1124
+  kind: PLAN
+  part: thought
+  when:
+    profile: sociable
+    need: thirsty
+  text: I will find someone to talk to. First the river.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1125
+  kind: PLAN
+  part: thought
+  when:
+    profile: sociable
+    need: thirsty
+  text: A day with the others is a good day. The throat speaks first.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1126
+  kind: PLAN
+  part: thought
+  when:
+    profile: sociable
+    need: tired
+  text: I will find someone to talk to. The body wants rest.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1127
+  kind: PLAN
+  part: thought
+  when:
+    profile: sociable
+    need: tired
+  text: A day with the others is a good day. I am slow today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1128
+  kind: PLAN
+  part: thought
+  when:
+    profile: sociable
+    need: cold
+  text: I will find someone to talk to. The cold sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1129
+  kind: PLAN
+  part: thought
+  when:
+    profile: sociable
+    need: cold
+  text: A day with the others is a good day. Fire before anything.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1130
+  kind: PLAN
+  part: thought
+  when:
+    profile: sociable
+    need: lonely
+  text: I will find someone to talk to. I want a voice near me.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1131
+  kind: PLAN
+  part: thought
+  when:
+    profile: sociable
+    need: lonely
+  text: A day with the others is a good day. I will find someone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1132
+  kind: PLAN
+  part: thought
+  when:
+    profile: sociable
+    need: afraid
+  text: I will find someone to talk to. I keep near shelter.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1133
+  kind: PLAN
+  part: thought
+  when:
+    profile: sociable
+    need: afraid
+  text: A day with the others is a good day. I look twice at every shadow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1134
+  kind: PLAN
+  part: thought
+  when:
+    profile: diligent
+    need: hungry
+  text: There is work to do and I will do it. First I eat.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1135
+  kind: PLAN
+  part: thought
+  when:
+    profile: diligent
+    need: hungry
+  text: The {place} needs hands today. Hunger sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1136
+  kind: PLAN
+  part: thought
+  when:
+    profile: diligent
+    need: thirsty
+  text: There is work to do and I will do it. First the river.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1137
+  kind: PLAN
+  part: thought
+  when:
+    profile: diligent
+    need: thirsty
+  text: The {place} needs hands today. The throat speaks first.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1138
+  kind: PLAN
+  part: thought
+  when:
+    profile: diligent
+    need: tired
+  text: There is work to do and I will do it. The body wants rest.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1139
+  kind: PLAN
+  part: thought
+  when:
+    profile: diligent
+    need: tired
+  text: The {place} needs hands today. I am slow today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1140
+  kind: PLAN
+  part: thought
+  when:
+    profile: diligent
+    need: cold
+  text: There is work to do and I will do it. The cold sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1141
+  kind: PLAN
+  part: thought
+  when:
+    profile: diligent
+    need: cold
+  text: The {place} needs hands today. Fire before anything.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1142
+  kind: PLAN
+  part: thought
+  when:
+    profile: diligent
+    need: lonely
+  text: There is work to do and I will do it. I want a voice near me.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1143
+  kind: PLAN
+  part: thought
+  when:
+    profile: diligent
+    need: lonely
+  text: The {place} needs hands today. I will find someone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1144
+  kind: PLAN
+  part: thought
+  when:
+    profile: diligent
+    need: afraid
+  text: There is work to do and I will do it. I keep near shelter.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1145
+  kind: PLAN
+  part: thought
+  when:
+    profile: diligent
+    need: afraid
+  text: The {place} needs hands today. I look twice at every shadow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1146
+  kind: PLAN
+  part: thought
+  when:
+    profile: brave
+    need: hungry
+  text: We will manage, as always. First I eat.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1147
+  kind: PLAN
+  part: thought
+  when:
+    profile: brave
+    need: hungry
+  text: I am not afraid of the work. Hunger sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1148
+  kind: PLAN
+  part: thought
+  when:
+    profile: brave
+    need: thirsty
+  text: We will manage, as always. First the river.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1149
+  kind: PLAN
+  part: thought
+  when:
+    profile: brave
+    need: thirsty
+  text: I am not afraid of the work. The throat speaks first.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1150
+  kind: PLAN
+  part: thought
+  when:
+    profile: brave
+    need: tired
+  text: We will manage, as always. The body wants rest.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1151
+  kind: PLAN
+  part: thought
+  when:
+    profile: brave
+    need: tired
+  text: I am not afraid of the work. I am slow today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1152
+  kind: PLAN
+  part: thought
+  when:
+    profile: brave
+    need: cold
+  text: We will manage, as always. The cold sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1153
+  kind: PLAN
+  part: thought
+  when:
+    profile: brave
+    need: cold
+  text: I am not afraid of the work. Fire before anything.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1154
+  kind: PLAN
+  part: thought
+  when:
+    profile: brave
+    need: lonely
+  text: We will manage, as always. I want a voice near me.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1155
+  kind: PLAN
+  part: thought
+  when:
+    profile: brave
+    need: lonely
+  text: I am not afraid of the work. I will find someone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1156
+  kind: PLAN
+  part: thought
+  when:
+    profile: brave
+    need: afraid
+  text: We will manage, as always. I keep near shelter.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1157
+  kind: PLAN
+  part: thought
+  when:
+    profile: brave
+    need: afraid
+  text: I am not afraid of the work. I look twice at every shadow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1158
+  kind: PLAN
+  part: thought
+  when:
+    profile: quiet
+    need: hungry
+  text: A quiet day is enough. First I eat.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1159
+  kind: PLAN
+  part: thought
+  when:
+    profile: quiet
+    need: hungry
+  text: Let it be simple. Hunger sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1160
+  kind: PLAN
+  part: thought
+  when:
+    profile: quiet
+    need: thirsty
+  text: A quiet day is enough. First the river.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1161
+  kind: PLAN
+  part: thought
+  when:
+    profile: quiet
+    need: thirsty
+  text: Let it be simple. The throat speaks first.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1162
+  kind: PLAN
+  part: thought
+  when:
+    profile: quiet
+    need: tired
+  text: A quiet day is enough. The body wants rest.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1163
+  kind: PLAN
+  part: thought
+  when:
+    profile: quiet
+    need: tired
+  text: Let it be simple. I am slow today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1164
+  kind: PLAN
+  part: thought
+  when:
+    profile: quiet
+    need: cold
+  text: A quiet day is enough. The cold sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1165
+  kind: PLAN
+  part: thought
+  when:
+    profile: quiet
+    need: cold
+  text: Let it be simple. Fire before anything.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1166
+  kind: PLAN
+  part: thought
+  when:
+    profile: quiet
+    need: lonely
+  text: A quiet day is enough. I want a voice near me.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1167
+  kind: PLAN
+  part: thought
+  when:
+    profile: quiet
+    need: lonely
+  text: Let it be simple. I will find someone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1168
+  kind: PLAN
+  part: thought
+  when:
+    profile: quiet
+    need: afraid
+  text: A quiet day is enough. I keep near shelter.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1169
+  kind: PLAN
+  part: thought
+  when:
+    profile: quiet
+    need: afraid
+  text: Let it be simple. I look twice at every shadow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1170
+  kind: PLAN
+  part: thought
+  when:
+    profile: balanced
+    need: hungry
+  text: The day is what it is. First I eat.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1171
+  kind: PLAN
+  part: thought
+  when:
+    profile: balanced
+    need: hungry
+  text: One thing at a time. Hunger sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1172
+  kind: PLAN
+  part: thought
+  when:
+    profile: balanced
+    need: thirsty
+  text: The day is what it is. First the river.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1173
+  kind: PLAN
+  part: thought
+  when:
+    profile: balanced
+    need: thirsty
+  text: One thing at a time. The throat speaks first.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1174
+  kind: PLAN
+  part: thought
+  when:
+    profile: balanced
+    need: tired
+  text: The day is what it is. The body wants rest.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1175
+  kind: PLAN
+  part: thought
+  when:
+    profile: balanced
+    need: tired
+  text: One thing at a time. I am slow today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1176
+  kind: PLAN
+  part: thought
+  when:
+    profile: balanced
+    need: cold
+  text: The day is what it is. The cold sets the order.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1177
+  kind: PLAN
+  part: thought
+  when:
+    profile: balanced
+    need: cold
+  text: One thing at a time. Fire before anything.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1178
+  kind: PLAN
+  part: thought
+  when:
+    profile: balanced
+    need: lonely
+  text: The day is what it is. I want a voice near me.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1179
+  kind: PLAN
+  part: thought
+  when:
+    profile: balanced
+    need: lonely
+  text: One thing at a time. I will find someone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1180
+  kind: PLAN
+  part: thought
+  when:
+    profile: balanced
+    need: afraid
+  text: The day is what it is. I keep near shelter.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.thought.1181
+  kind: PLAN
+  part: thought
+  when:
+    profile: balanced
+    need: afraid
+  text: One thing at a time. I look twice at every shadow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - thought
+  weight: 1
+- id: plan.plan.prayer.1182
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: hungry
+  text: If anything is up there, hear me. Give us food.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1183
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: hungry
+  text: The sky is quiet, but I speak. The belly is empty.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1184
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: hungry
+  text: I do not know who listens. We need meat or grain.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1185
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: thirsty
+  text: If anything is up there, hear me. Send water.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1186
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: thirsty
+  text: The sky is quiet, but I speak. The river is far today.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1187
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: thirsty
+  text: I do not know who listens. Give us rain.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1188
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: tired
+  text: If anything is up there, hear me. Give us rest.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1189
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: tired
+  text: The sky is quiet, but I speak. The body fails.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1190
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: tired
+  text: I do not know who listens. Let the night be kind.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1191
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: cold
+  text: If anything is up there, hear me. Keep us warm.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1192
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: cold
+  text: The sky is quiet, but I speak. The cold gets into the bones.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1193
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: cold
+  text: I do not know who listens. Send a mild wind.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1194
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: lonely
+  text: If anything is up there, hear me. Stay near us.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1195
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: lonely
+  text: The sky is quiet, but I speak. We feel alone.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1196
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: lonely
+  text: I do not know who listens. Do not leave us.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1197
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: afraid
+  text: If anything is up there, hear me. Keep us safe.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1198
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: afraid
+  text: The sky is quiet, but I speak. The night is large.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1199
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: unknowing
+    need: afraid
+  text: I do not know who listens. Do not let harm come.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1200
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: hungry
+  text: I speak, though I am not sure you are there. Give us food.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1201
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: hungry
+  text: If you are real, prove it. The belly is empty.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1202
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: hungry
+  text: The others pray. I try. We need meat or grain.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1203
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: thirsty
+  text: I speak, though I am not sure you are there. Send water.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1204
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: thirsty
+  text: If you are real, prove it. The river is far today.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1205
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: thirsty
+  text: The others pray. I try. Give us rain.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1206
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: tired
+  text: I speak, though I am not sure you are there. Give us rest.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1207
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: tired
+  text: If you are real, prove it. The body fails.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1208
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: tired
+  text: The others pray. I try. Let the night be kind.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1209
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: cold
+  text: I speak, though I am not sure you are there. Keep us warm.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1210
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: cold
+  text: If you are real, prove it. The cold gets into the bones.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1211
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: cold
+  text: The others pray. I try. Send a mild wind.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1212
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: lonely
+  text: I speak, though I am not sure you are there. Stay near us.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1213
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: lonely
+  text: If you are real, prove it. We feel alone.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1214
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: lonely
+  text: The others pray. I try. Do not leave us.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1215
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: afraid
+  text: I speak, though I am not sure you are there. Keep us safe.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1216
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: afraid
+  text: If you are real, prove it. The night is large.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1217
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: doubting
+    need: afraid
+  text: The others pray. I try. Do not let harm come.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1218
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: hungry
+  text: "{voice_name}, I am still here. Give us food."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1219
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: hungry
+  text: Hear us, {voice_name}. The belly is empty.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1220
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: hungry
+  text: Give us one good day. We need meat or grain.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1221
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: thirsty
+  text: "{voice_name}, I am still here. Send water."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1222
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: thirsty
+  text: Hear us, {voice_name}. The river is far today.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1223
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: thirsty
+  text: Give us one good day. Give us rain.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1224
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: tired
+  text: "{voice_name}, I am still here. Give us rest."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1225
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: tired
+  text: Hear us, {voice_name}. The body fails.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1226
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: tired
+  text: Give us one good day. Let the night be kind.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1227
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: cold
+  text: "{voice_name}, I am still here. Keep us warm."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1228
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: cold
+  text: Hear us, {voice_name}. The cold gets into the bones.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1229
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: cold
+  text: Give us one good day. Send a mild wind.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1230
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: lonely
+  text: "{voice_name}, I am still here. Stay near us."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1231
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: lonely
+  text: Hear us, {voice_name}. We feel alone.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1232
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: lonely
+  text: Give us one good day. Do not leave us.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1233
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: afraid
+  text: "{voice_name}, I am still here. Keep us safe."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1234
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: afraid
+  text: Hear us, {voice_name}. The night is large.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1235
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: low
+    need: afraid
+  text: Give us one good day. Do not let harm come.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1236
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: hungry
+  text: "{voice_name}, we are {need}. Help us. Give us food."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1237
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: hungry
+  text: Thank you for the {season}, {voice_name}. The belly is empty.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1238
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: hungry
+  text: "{voice_name}, keep the children from harm. We need meat or grain."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1239
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: thirsty
+  text: "{voice_name}, we are {need}. Help us. Send water."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1240
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: thirsty
+  text: Thank you for the {season}, {voice_name}. The river is far today.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1241
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: thirsty
+  text: "{voice_name}, keep the children from harm. Give us rain."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1242
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: tired
+  text: "{voice_name}, we are {need}. Help us. Give us rest."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1243
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: tired
+  text: Thank you for the {season}, {voice_name}. The body fails.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1244
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: tired
+  text: "{voice_name}, keep the children from harm. Let the night be kind."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1245
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: cold
+  text: "{voice_name}, we are {need}. Help us. Keep us warm."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1246
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: cold
+  text: Thank you for the {season}, {voice_name}. The cold gets into the bones.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1247
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: cold
+  text: "{voice_name}, keep the children from harm. Send a mild wind."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1248
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: lonely
+  text: "{voice_name}, we are {need}. Help us. Stay near us."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1249
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: lonely
+  text: Thank you for the {season}, {voice_name}. We feel alone.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1250
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: lonely
+  text: "{voice_name}, keep the children from harm. Do not leave us."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1251
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: afraid
+  text: "{voice_name}, we are {need}. Help us. Keep us safe."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1252
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: afraid
+  text: Thank you for the {season}, {voice_name}. The night is large.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1253
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: mid
+    need: afraid
+  text: "{voice_name}, keep the children from harm. Do not let harm come."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1254
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: hungry
+  text: "{voice_name}, you made the river and the sky. We are yours. Give us food."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1255
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: hungry
+  text: We keep your rules, {voice_name}. The belly is empty.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1256
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: hungry
+  text: Speak to us again, and we will follow. We need meat or grain.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1257
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: thirsty
+  text: "{voice_name}, you made the river and the sky. We are yours. Send water."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1258
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: thirsty
+  text: We keep your rules, {voice_name}. The river is far today.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1259
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: thirsty
+  text: Speak to us again, and we will follow. Give us rain.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1260
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: tired
+  text: "{voice_name}, you made the river and the sky. We are yours. Give us rest."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1261
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: tired
+  text: We keep your rules, {voice_name}. The body fails.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1262
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: tired
+  text: Speak to us again, and we will follow. Let the night be kind.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1263
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: cold
+  text: "{voice_name}, you made the river and the sky. We are yours. Keep us warm."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1264
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: cold
+  text: We keep your rules, {voice_name}. The cold gets into the bones.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1265
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: cold
+  text: Speak to us again, and we will follow. Send a mild wind.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1266
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: lonely
+  text: "{voice_name}, you made the river and the sky. We are yours. Stay near us."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1267
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: lonely
+  text: We keep your rules, {voice_name}. We feel alone.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1268
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: lonely
+  text: Speak to us again, and we will follow. Do not leave us.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1269
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: afraid
+  text: "{voice_name}, you made the river and the sky. We are yours. Keep us safe."
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1270
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: afraid
+  text: We keep your rules, {voice_name}. The night is large.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1
+- id: plan.plan.prayer.1271
+  kind: PLAN
+  part: prayer
+  when:
+    faithBand: high
+    need: afraid
+  text: Speak to us again, and we will follow. Do not let harm come.
+  tags:
+    mentionsCreator: true
+    stance:
+      - 0.1
+      - 0.9
+    thinksOfCreator: true
+    emotions:
+      - hope
+  joins:
+    - prayer
+  weight: 1

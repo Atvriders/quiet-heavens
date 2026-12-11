@@ -1,0 +1,1560 @@
+- id: reflect.reflect.insight.1272
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: The day was mostly {season} work. We follow what grows.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1273
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: The day was mostly {season} work. The shelter holds.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1274
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: The day was mostly {season} work. The field sets the days.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1275
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: The day was mostly {season} work. The marks keep what words lose.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1276
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: I did what the body asked. The forest decides for us.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1277
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: I did what the body asked. We stay where the water is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1278
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: I did what the body asked. We wait on the grain.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1279
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: I did what the body asked. I write so it is not forgotten.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1280
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: The {place} takes and gives. We carry everything we own.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1281
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: The {place} takes and gives. A roof changes a person.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1282
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: The {place} takes and gives. The harvest is a promise.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1283
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: The {place} takes and gives. Names outlive the mouth that said them.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1284
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: I spoke more than I meant to. We follow what grows.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1285
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: I spoke more than I meant to. The shelter holds.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1286
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: I spoke more than I meant to. The field sets the days.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1287
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: I spoke more than I meant to. The marks keep what words lose.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1288
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: I kept my own counsel today. The forest decides for us.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1289
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: I kept my own counsel today. We stay where the water is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1290
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: I kept my own counsel today. We wait on the grain.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1291
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: I kept my own counsel today. I write so it is not forgotten.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1292
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: Hunger came before the rest. We carry everything we own.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1293
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: Hunger came before the rest. A roof changes a person.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1294
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: Hunger came before the rest. The harvest is a promise.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1295
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: Hunger came before the rest. Names outlive the mouth that said them.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1296
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: The weather decides more than I do. We follow what grows.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1297
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: The weather decides more than I do. The shelter holds.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1298
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: The weather decides more than I do. The field sets the days.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1299
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: The weather decides more than I do. The marks keep what words lose.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1300
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: I want to understand the voice. The forest decides for us.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1301
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: I want to understand the voice. We stay where the water is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1302
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: I want to understand the voice. We wait on the grain.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1303
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: I want to understand the voice. I write so it is not forgotten.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1304
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: The others are a weight and a help. We carry everything we own.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1305
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: The others are a weight and a help. A roof changes a person.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1306
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: The others are a weight and a help. The harvest is a promise.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1307
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: The others are a weight and a help. Names outlive the mouth that said them.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1308
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: I fear what I cannot see. We follow what grows.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1309
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: I fear what I cannot see. The shelter holds.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1310
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: I fear what I cannot see. The field sets the days.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1311
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: I fear what I cannot see. The marks keep what words lose.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1312
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: I am stronger than yesterday. The forest decides for us.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1313
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: I am stronger than yesterday. We stay where the water is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1314
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: I am stronger than yesterday. We wait on the grain.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1315
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: I am stronger than yesterday. I write so it is not forgotten.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1316
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: A small thing stayed with me. We carry everything we own.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1317
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: A small thing stayed with me. A roof changes a person.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1318
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: A small thing stayed with me. The harvest is a promise.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1319
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: A small thing stayed with me. Names outlive the mouth that said them.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1320
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: I did nothing that a song would hold. We follow what grows.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1321
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: I did nothing that a song would hold. The shelter holds.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1322
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: I did nothing that a song would hold. The field sets the days.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1323
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: I did nothing that a song would hold. The marks keep what words lose.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1324
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: The fire was the best part of today. The forest decides for us.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1325
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: The fire was the best part of today. We stay where the water is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1326
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: The fire was the best part of today. We wait on the grain.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1327
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: The fire was the best part of today. I write so it is not forgotten.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1328
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: I thought of the dead. We carry everything we own.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1329
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: I thought of the dead. A roof changes a person.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1330
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: I thought of the dead. The harvest is a promise.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1331
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: I thought of the dead. Names outlive the mouth that said them.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1332
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: The child is growing. We follow what grows.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1333
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: The child is growing. The shelter holds.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1334
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: The child is growing. The field sets the days.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1335
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: The child is growing. The marks keep what words lose.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1336
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: I need to be alone more. The forest decides for us.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1337
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: I need to be alone more. We stay where the water is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1338
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: I need to be alone more. We wait on the grain.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1339
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: I need to be alone more. I write so it is not forgotten.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1340
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: The work was good work. We carry everything we own.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1341
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: The work was good work. A roof changes a person.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1342
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: The work was good work. The harvest is a promise.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1343
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: The work was good work. Names outlive the mouth that said them.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1344
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: I learned nothing new. We follow what grows.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1345
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: I learned nothing new. The shelter holds.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1346
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: I learned nothing new. The field sets the days.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1347
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: I learned nothing new. The marks keep what words lose.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1348
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: The {place} felt different today. The forest decides for us.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1349
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: The {place} felt different today. We stay where the water is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1350
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: The {place} felt different today. We wait on the grain.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1351
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: The {place} felt different today. I write so it is not forgotten.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1352
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: Words are hard in this {weather}. We carry everything we own.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1353
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: Words are hard in this {weather}. A roof changes a person.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1354
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: Words are hard in this {weather}. The harvest is a promise.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1355
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: Words are hard in this {weather}. Names outlive the mouth that said them.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1356
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: I want the day again, but different. We follow what grows.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1357
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: I want the day again, but different. The shelter holds.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1358
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: I want the day again, but different. The field sets the days.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1359
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: I want the day again, but different. The marks keep what words lose.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1360
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: The season turns and I turn. The forest decides for us.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1361
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: The season turns and I turn. We stay where the water is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1362
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: The season turns and I turn. We wait on the grain.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1363
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: The season turns and I turn. I write so it is not forgotten.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1364
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: I am tired of being afraid. We carry everything we own.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1365
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: I am tired of being afraid. A roof changes a person.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1366
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: I am tired of being afraid. The harvest is a promise.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1367
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: I am tired of being afraid. Names outlive the mouth that said them.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1368
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: I made a thing with my hands. We follow what grows.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1369
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: I made a thing with my hands. The shelter holds.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1370
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: I made a thing with my hands. The field sets the days.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1371
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: I made a thing with my hands. The marks keep what words lose.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1372
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: The voice was quiet today. The forest decides for us.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1373
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: The voice was quiet today. We stay where the water is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1374
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: The voice was quiet today. We wait on the grain.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1375
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: The voice was quiet today. I write so it is not forgotten.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1376
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: The people around me are all I have. We carry everything we own.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1377
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: The people around me are all I have. A roof changes a person.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1378
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: The people around me are all I have. The harvest is a promise.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1379
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: The people around me are all I have. Names outlive the mouth that said them.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1380
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: I did not do enough. We follow what grows.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1381
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: I did not do enough. The shelter holds.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1382
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: I did not do enough. The field sets the days.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1383
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: I did not do enough. The marks keep what words lose.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1384
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: Nothing is certain but the weather. The forest decides for us.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1385
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: Nothing is certain but the weather. We stay where the water is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1386
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: Nothing is certain but the weather. We wait on the grain.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1387
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: Nothing is certain but the weather. I write so it is not forgotten.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1388
+  kind: REFLECT
+  part: insight
+  when:
+    era: foraging
+  text: Tomorrow will ask the same things. We carry everything we own.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1389
+  kind: REFLECT
+  part: insight
+  when:
+    era: settled
+  text: Tomorrow will ask the same things. A roof changes a person.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1390
+  kind: REFLECT
+  part: insight
+  when:
+    era: farming
+  text: Tomorrow will ask the same things. The harvest is a promise.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1
+- id: reflect.reflect.insight.1391
+  kind: REFLECT
+  part: insight
+  when:
+    era: writing
+  text: Tomorrow will ask the same things. Names outlive the mouth that said them.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - insight
+  weight: 1

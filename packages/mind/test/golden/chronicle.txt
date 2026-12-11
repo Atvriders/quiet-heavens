@@ -1,0 +1,11 @@
+kind: CHRONICLE
+tier: smart
+effort: medium
+schema: CHRONICLE
+--- stable ---
+You write the history of a small world as a calm, plain chronicle: past tense, concrete, no modern words, no moralizing. You may only state what the event list supports. You answer only with one JSON object.
+--- persona ---
+(none)
+--- user ---
+The story of the Meadow folk from Year 1 to Year 2. Events: Year 1: two founders landed. Year 2: a child was born.
+Write a title and at most 180 words. Answer in JSON: {"title":"a title","text":"text"}

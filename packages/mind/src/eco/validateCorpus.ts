@@ -1,0 +1,125 @@
+import type { EcoFragment } from './types.js';
+import { slotsIn } from './grammar.js';
+import { COVERAGE_RELATIONSHIPS, COVERAGE_TOPICS, FAITH_BANDS, MOOD_BANDS, NEED_STATES, PROFILE_GROUPS, TECH_ERAS } from './corpus.js';
+import { PROFILES } from './profiles.js';
+
+export const SLOT_CATALOG = new Set([
+  'name', 'other', 'partner', 'child', 'place', 'landmark', 'deity', 'voice_name', 'creator_noun',
+  'need', 'weather', 'season', 'event', 'discovery', 'story_excerpt',
+]);
+
+export const MODERN_BLOCKLIST = [
+  'money', 'city', 'cities', 'book', 'books', 'machine', 'machines', 'science', 'phone', 'computer',
+  'engine', 'school', 'letter', 'letters', 'nation', 'army', 'king', 'queen', 'sword', 'iron', 'steel',
+  'coin', 'coins', 'wheel', 'clock', 'church', 'temple', 'priesthood', 'hospital', 'doctor', 'police',
+  'president', 'government', 'democracy', 'god damn', 'christ', 'jesus', 'bible', 'quran', 'torah',
+];
+
+const STANCE_BANDS = ['warm', 'neutral', 'cold'] as const;
+
+export interface ValidateOptions {
+  /** which phase's coverage table to enforce (P3 owns PLAN, REACT, SCENE, REFLECT) */
+  phase?: 'P3' | 'full';
+}
+
+export interface ValidationResult {
+  ok: boolean;
+  problems: string[];
+  counts: Record<string, number>;
+}
+
+/**
+ * The corpus validator (C-ECO). It fails on an unknown slot, a blocklisted
+ * modern word, a >20-word line, a duplicate id, a grammar rule that does not
+ * exist, or a coverage cell below its minimum.
+ */
+export function validateCorpus(
+  fragments: readonly EcoFragment[],
+  grammar: Record<string, string[]>,
+  opts: ValidateOptions = {},
+): ValidationResult {
+  const problems: string[] = [];
+  const counts: Record<string, number> = { fragments: fragments.length };
+
+  const ids = new Set<string>();
+  for (const f of fragments) {
+    if (ids.has(f.id)) problems.push(`duplicate id: ${f.id}`);
+    ids.add(f.id);
+    if (f.text.trim().split(/\s+/).length > 20) problems.push(`more than 20 words: ${f.id}`);
+    for (const slot of slotsIn(f.text)) {
+      if (slot === 'native') continue;
+      if (!SLOT_CATALOG.has(slot)) problems.push(`unknown slot {${slot}} in ${f.id}`);
+    }
+    const lower = f.text.toLowerCase();
+    for (const word of MODERN_BLOCKLIST) {
+      if (new RegExp(`\\b${word}\\b`).test(lower)) problems.push(`blocklisted word "${word}" in ${f.id}`);
+    }
+    for (const rule of f.text.matchAll(/#([a-z0-9_]+)#/g)) {
+      if (!grammar[rule[1]!]) problems.push(`unknown grammar rule #${rule[1]}# in ${f.id}`);
+    }
+    if (!f.kind || !f.part) problems.push(`missing kind/part in ${f.id}`);
+  }
+
+  const scene = fragments.filter((f) => f.kind === 'CONVERSE_SCENE');
+
+  // Scene cells: check every expected cell exists at all (and its count).
+  for (const rel of COVERAGE_RELATIONSHIPS) {
+    for (const mood of MOOD_BANDS) {
+      const have = scene.filter((f) => f.part === 'opener' && f.when.relationship === rel && f.when.mood === mood).length;
+      if (have < 3) problems.push(`coverage scene opener ${rel}/${mood}: ${have} < 3`);
+    }
+  }
+  for (const topic of COVERAGE_TOPICS) {
+    for (const band of STANCE_BANDS) {
+      const have = scene.filter((f) => f.part === 'beat' && f.when.topic === topic && f.when.stanceBand === band).length;
+      if (have < 6) problems.push(`coverage scene beat ${topic}/${band}: ${have} < 6`);
+    }
+  }
+  for (const profile of PROFILES) {
+    for (const band of STANCE_BANDS) {
+      const have = scene.filter((f) => f.part === 'response' && f.when.profile === profile && f.when.stanceBand === band).length;
+      if (have < 3) problems.push(`coverage scene response ${profile}/${band}: ${have} < 3`);
+    }
+  }
+  if (scene.filter((f) => f.part === 'closer').length < 20) problems.push('coverage scene closers < 20');
+
+  const react = fragments.filter((f) => f.kind === 'REACT' && f.part === 'memory');
+  const eventClasses = new Set(react.map((f) => String(f.when.eventClass ?? '')));
+  counts.reactClasses = eventClasses.size;
+  if (eventClasses.size < 40) problems.push(`coverage REACT classes: ${eventClasses.size} < 40`);
+  for (const cls of eventClasses) {
+    for (const group of PROFILE_GROUPS) {
+      const have = react.filter((f) => f.when.eventClass === cls && f.when.profileGroup === group).length;
+      if (have < 3) problems.push(`coverage REACT ${cls}/${group}: ${have} < 3`);
+    }
+  }
+
+  const thoughts = fragments.filter((f) => f.kind === 'PLAN' && f.part === 'thought');
+  for (const profile of PROFILES) {
+    for (const need of NEED_STATES) {
+      const have = thoughts.filter((f) => f.when.profile === profile && f.when.need === need).length;
+      if (have < 2) problems.push(`coverage PLAN thought ${profile}/${need}: ${have} < 2`);
+    }
+  }
+  const prayers = fragments.filter((f) => f.kind === 'PLAN' && f.part === 'prayer');
+  for (const faith of FAITH_BANDS) {
+    for (const need of NEED_STATES) {
+      const have = prayers.filter((f) => f.when.faithBand === faith && f.when.need === need).length;
+      if (have < 3) problems.push(`coverage PLAN prayer ${faith}/${need}: ${have} < 3`);
+    }
+  }
+
+  const insights = fragments.filter((f) => f.kind === 'REFLECT' && f.part === 'insight');
+  for (const era of TECH_ERAS) {
+    const have = insights.filter((f) => f.when.era === era).length;
+    if (have < 30) problems.push(`coverage REFLECT insight ${era}: ${have} < 30`);
+  }
+
+  if (opts.phase === 'full') {
+    const reply = fragments.filter((f) => f.kind === 'REPLY');
+    if (reply.length === 0) problems.push('coverage REPLY: no fragments yet (arrives in P4.9)');
+    counts.reply = reply.length;
+  }
+
+  return { ok: problems.length === 0, problems, counts };
+}

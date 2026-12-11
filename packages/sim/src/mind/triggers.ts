@@ -1,0 +1,304 @@
+import {
+  TICKS_PER_DAY,
+  tierFor,
+  type Lod,
+  type MindKind,
+  type MindRequest,
+  type Priority,
+  type SimEvent,
+  type Tier,
+} from '@qh/contracts';
+import type { WorldState } from '../core/state.js';
+import type { Human } from '../humans/model.js';
+import { ageOf, stageFor } from '../humans/model.js';
+import { kinshipAllowed } from '../humans/life.js';
+import { ensureTie, getRegard } from '../social/relationships.js';
+import { dayEndTick } from './expire.js';
+import { effectiveLod, intervalMultiplier, recomputeLod } from './lod.js';
+import { salienceFor } from './salience.js';
+import { emitMemoryWrite } from './memoryEvents.js';
+import { memoryQuery, personContext, situation } from './context.js';
+import { coinWord } from '../lexicon/coin.js';
+
+const BASE_DAYS: Record<Lod, number> = { FOCAL: 1, ACTIVE: 2, BACKGROUND: 4 };
+
+const KIND_PRIORITY: Partial<Record<MindKind, Priority>> = {
+  REPLY: 0,
+  MURMUR_CHAT: 0,
+  COMPILE: 1,
+  CONVERSE_TURN: 2,
+  PLAN: 3,
+  CONVERSE_SCENE: 3,
+  NAME: 3,
+  RETELL: 3,
+  REFLECT: 4,
+  MURMUR_PLAN: 4,
+  CHRONICLE: 5,
+  BIOGRAPHY: 5,
+};
+
+function expiryFor(kind: MindKind, createdAt: number, payload: Record<string, unknown>): number | null {
+  switch (kind) {
+    case 'PLAN':
+      return dayEndTick(createdAt);
+    case 'REACT':
+      return createdAt + 2 * TICKS_PER_DAY;
+    case 'CONVERSE_SCENE':
+    case 'CONVERSE_TURN':
+      return createdAt + 36;
+    case 'REFLECT':
+      return createdAt + 3 * TICKS_PER_DAY;
+    case 'DECIDE':
+      return typeof payload.deadlineTick === 'number' ? payload.deadlineTick : null;
+    case 'RETELL':
+      return createdAt + TICKS_PER_DAY;
+    case 'MURMUR_PLAN':
+      return createdAt + 3 * TICKS_PER_DAY;
+    default:
+      return null;
+  }
+}
+
+/** The one place MindRequests are born (C-MIND); the id is `${worldId}:${seq}`. */
+export function createMindRequest(
+  state: WorldState,
+  kind: MindKind,
+  people: Human[],
+  payload: Record<string, unknown> = {},
+  opts: { priority?: Priority; lods?: Lod[] } = {},
+): MindRequest {
+  const id = `${state.worldId}:${++state.mindSeq}`;
+  const lods = opts.lods ?? people.map((p) => effectiveLod(state, p));
+  const tier: Tier = tierFor(kind, lods);
+  const first = people[0];
+  const enriched: Record<string, unknown> = {
+    ...payload,
+    recentLines: people.flatMap((p) => p.recentLines),
+  };
+  if (first) {
+    enriched.belief = {
+      peopleId: first.peopleId,
+      heardVoice: first.belief.heardVoice,
+      faith: first.belief.faith,
+      stance: first.belief.stance,
+      awareness: first.belief.awareness,
+      conception: first.belief.conception,
+    };
+  }
+  const req: MindRequest = {
+    id,
+    worldId: state.worldId,
+    kind,
+    tier,
+    priority: opts.priority ?? KIND_PRIORITY[kind] ?? 3,
+    createdTick: state.tick,
+    expiresTick: expiryFor(kind, state.tick, enriched),
+    subjects: people.map((p) => p.id),
+    persons: people.map((p) => personContext(state, p)),
+    situation: first ? situation(state, first) : null,
+    payload: enriched,
+    memoryQuery: first ? memoryQuery(state, first) : '',
+  };
+  state.mindRequests.push(req);
+  state.newMindRequests.push(req);
+  return req;
+}
+
+function hasOutstanding(state: WorldState, kind: MindKind, subjectId: number): boolean {
+  return state.mindRequests.some((r) => r.kind === kind && r.subjects.includes(subjectId));
+}
+
+function isAdultish(h: Human, tick: number): boolean {
+  const stage = stageFor(ageOf(h, tick));
+  return stage === 'adolescent' || stage === 'adult' || stage === 'elder';
+}
+
+/** PLAN at dawn; the base interval is stretched by the pacing multiplier m. */
+function planTriggers(state: WorldState): void {
+  const m = intervalMultiplier(state);
+  for (const h of state.humans) {
+    if (!h.alive || !isAdultish(h, state.tick)) continue;
+    if (hasOutstanding(state, 'PLAN', h.id)) continue;
+    const lod = effectiveLod(state, h);
+    h.mind.planDebt += 1;
+    const due = BASE_DAYS[lod] * m;
+    if (h.mind.planDebt + 1e-9 < due) continue;
+    h.mind.planDebt = 0;
+    h.mind.lastPlanTick = state.tick;
+    createMindRequest(state, 'PLAN', [h]);
+  }
+}
+
+/** REFLECT at night (20:00), on the same pacing as PLAN. */
+function reflectTriggers(state: WorldState): void {
+  const m = intervalMultiplier(state);
+  for (const h of state.humans) {
+    if (!h.alive || !isAdultish(h, state.tick)) continue;
+    if (hasOutstanding(state, 'REFLECT', h.id)) continue;
+    const lod = effectiveLod(state, h);
+    h.mind.reflectDebt += 1;
+    const due = BASE_DAYS[lod] * m;
+    if (h.mind.reflectDebt + 1e-9 < due) continue;
+    h.mind.reflectDebt = 0;
+    h.mind.lastReflectTick = state.tick;
+    const top = Object.entries(h.actionCounts)
+      .filter(([kind]) => !['WANDER', 'SIT', 'SIT_BY_WATER', 'MOVE'].includes(kind))
+      .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))[0]?.[0];
+    createMindRequest(state, 'REFLECT', [h], top ? { todayAction: top } : {});
+  }
+}
+
+function conversationCooldown(state: WorldState): number {
+  return Math.round(36 * intervalMultiplier(state));
+}
+
+/**
+ * The CONVERSE trigger (C-SOCIAL): two people within 2 tiles talk. One of them
+ * followed by the player → CONVERSE_TURN for that person; otherwise a scene.
+ */
+function conversationTriggers(state: WorldState): void {
+  const living = state.humans.filter((h) => h.alive && isAdultish(h, state.tick));
+  const cooldown = conversationCooldown(state);
+  for (let i = 0; i < living.length; i++) {
+    for (let j = i + 1; j < living.length; j++) {
+      const a = living[i]!;
+      const b = living[j]!;
+      if (Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) > 2) continue;
+      if (a.action?.kind === 'SLEEP' || b.action?.kind === 'SLEEP') continue;
+      const ra = getRegard(state, a.id, b.id);
+      const rb = getRegard(state, b.id, a.id);
+      const last = Math.max(ra.lastTalkTick ?? -Infinity, rb.lastTalkTick ?? -Infinity);
+      if (state.tick - last < cooldown) continue;
+      if (state.mindRequests.some((r) => (r.kind === 'CONVERSE_SCENE' || r.kind === 'CONVERSE_TURN') && r.subjects.includes(a.id) && r.subjects.includes(b.id))) {
+        continue;
+      }
+      ra.lastTalkTick = state.tick;
+      rb.lastTalkTick = state.tick;
+      ensureTie(state, a.id, b.id);
+      const followed = state.focus.followedId;
+      if (followed === a.id || followed === b.id) {
+        const speaker = followed === a.id ? a : b;
+        const other = speaker === a ? b : a;
+        createMindRequest(state, 'CONVERSE_TURN', [speaker], {
+          otherNames: [other.name],
+          transcript: [],
+        }, { priority: 2 });
+      } else {
+        createMindRequest(state, 'CONVERSE_SCENE', [a, b]);
+      }
+    }
+  }
+}
+
+/** One REACT per person per tick, at the highest salience the tick offered. */
+function reactionTriggers(state: WorldState, events: readonly SimEvent[]): void {
+  if (events.length === 0) return;
+  const best = new Map<number, { salience: number; text: string; people: number[] }>();
+  for (const ev of events) {
+    for (const h of state.humans) {
+      if (!h.alive) continue;
+      const hit = salienceFor(state, h, ev);
+      if (!hit) continue;
+      if (hit.salience >= 8) state.lastBigSalienceTick[h.id] = state.tick;
+      const prev = best.get(h.id);
+      if (!prev || hit.salience > prev.salience) {
+        best.set(h.id, { salience: hit.salience, text: hit.text, people: hit.people });
+      }
+    }
+  }
+  for (const [humanId, hit] of [...best.entries()].sort((x, y) => x[0] - y[0])) {
+    const h = state.humans.find((o) => o.id === humanId);
+    if (!h) continue;
+    const lod = effectiveLod(state, h);
+    const wantsReact =
+      hit.salience >= 9 ||
+      (hit.salience >= 8 && (lod === 'FOCAL' || lod === 'ACTIVE')) ||
+      (hit.salience >= 6 && lod === 'FOCAL');
+    if (wantsReact) {
+      const priority: Priority = hit.salience >= 9 ? 1 : 2;
+      const lods: Lod[] = [hit.salience >= 9 && lod === 'BACKGROUND' ? 'ACTIVE' : lod];
+      createMindRequest(state, 'REACT', [h], { eventText: hit.text }, { priority, lods });
+    } else {
+      emitMemoryWrite(state, h.id, {
+        kind: 'observation',
+        text: hit.text,
+        importance: Math.min(10, Math.max(2, hit.salience)),
+        people: hit.people,
+        tags: ['event'],
+      });
+    }
+  }
+
+  // NAME at birth: a FOCAL/ACTIVE mother names her child (fallback is the
+  // procedural name she already gave it).
+  for (const ev of events) {
+    if (ev.type !== 'human.born') continue;
+    const mother = state.humans.find((h) => h.id === ev.motherId && h.alive);
+    const child = state.humans.find((h) => h.id === ev.humanId);
+    if (!mother || !child) continue;
+    const lod = effectiveLod(state, mother);
+    if (lod === 'BACKGROUND') continue;
+    if (state.mindRequests.some((r) => r.kind === 'NAME' && r.payload.childId === child.id)) continue;
+    createMindRequest(state, 'NAME', [mother], {
+      childId: child.id,
+      nameQuestion: `A child was born to you. Name ${child.sex === 'F' ? 'her' : 'him'}.`,
+      exampleWords: [
+        coinWord(state.worldSeed, mother.peopleId, `sample:${mother.id}:1`, 1),
+        coinWord(state.worldSeed, mother.peopleId, `sample:${mother.id}:2`, 1),
+        coinWord(state.worldSeed, mother.peopleId, `sample:${mother.id}:3`, 1),
+      ],
+    });
+  }
+}
+
+/** Bond offers for mind-tier adults (BACKGROUND keeps the Eco rule in lifeDaily). */
+function bondTriggers(state: WorldState): void {
+  for (const h of state.humans) {
+    if (!h.alive || h.partnerId !== null) continue;
+    if (stageFor(ageOf(h, state.tick)) !== 'adult') continue;
+    if (effectiveLod(state, h) === 'BACKGROUND') continue;
+    for (const o of state.humans) {
+      if (o.id <= h.id || !o.alive || o.partnerId !== null) continue;
+      if (stageFor(ageOf(o, state.tick)) !== 'adult') continue;
+      if (o.sex === h.sex) continue;
+      if (!kinshipAllowed(state, h, o)) continue;
+      const regard = getRegard(state, h.id, o.id);
+      const regardBack = getRegard(state, o.id, h.id);
+      const tie = ensureTie(state, h.id, o.id);
+      if (regard.affinity < 60 || regardBack.affinity < 60 || tie.familiarity < 50) continue;
+      if (state.mindRequests.some((r) => r.kind === 'DECIDE' && r.payload.decision === 'bond' && r.subjects.includes(h.id))) continue;
+      createMindRequest(state, 'DECIDE', [h], {
+        decision: 'bond',
+        otherId: o.id,
+        questionText: `Will you bond with ${o.name}?`,
+        options: [
+          { id: 'yes', label: 'bond' },
+          { id: 'no', label: 'refuse' },
+          { id: 'not_yet', label: 'wait' },
+        ],
+        deadlineTick: state.tick + 2 * TICKS_PER_DAY,
+      }, { priority: 2 });
+      break;
+    }
+  }
+}
+
+/** Called once per sim tick, after the humans have acted. */
+export function mindTick(state: WorldState): void {
+  const events = state.eventBuffer.slice();
+  const inEra = state.eraFraction !== null;
+  if (state.tick % 6 === 0) {
+    recomputeLod(state);
+    if (!inEra) conversationTriggers(state);
+  }
+  if (!inEra) {
+    if (state.tick % 144 === 0) {
+      planTriggers(state);
+      bondTriggers(state);
+    }
+    if (state.tick % 144 === 84) reflectTriggers(state);
+  }
+  reactionTriggers(state, events);
+}
+
+export { BASE_DAYS };

@@ -1,0 +1,255 @@
+import type { MemoryItem, MindRequest, PersonContext } from '@qh/contracts';
+import type { EcoWorldView } from './types.js';
+import { profileOf } from './profiles.js';
+
+const NEED_WORDS = ['hungry', 'thirsty', 'tired', 'cold', 'lonely', 'afraid'] as const;
+
+/** 40 event classes (C-ECO); first match wins. */
+const EVENT_CLASSES: Array<{ cls: string; words: string[] }> = [
+  { cls: 'death', words: ['died', 'dead', 'gone', 'death', 'grave'] },
+  { cls: 'birth', words: ['born', 'birth', 'child came'] },
+  { cls: 'drought', words: ['drought', 'river thin', 'dry'] },
+  { cls: 'rain', words: ['rain', 'wet', 'storm'] },
+  { cls: 'discovery', words: ['learned', 'found out', 'discovered', 'made fire'] },
+  { cls: 'fight', words: ['fight', 'struck', 'hit', 'blood'] },
+  { cls: 'food', words: ['food', 'ate', 'hunger', 'meat', 'berries'] },
+  { cls: 'water', words: ['water', 'drink', 'river rose'] },
+  { cls: 'voice', words: ['voice', 'spoke', 'heard it'] },
+  { cls: 'prayer', words: ['pray', 'prayer', 'asked the voice'] },
+  { cls: 'winter', words: ['cold', 'frost', 'snow'] },
+  { cls: 'summer', words: ['hot', 'heat', 'sun'] },
+  { cls: 'travel', words: ['left', 'walked', 'journey', 'far'] },
+  { cls: 'return', words: ['came back', 'returned'] },
+  { cls: 'shelter', words: ['shelter', 'hut', 'roof', 'fire'] },
+  { cls: 'tool', words: ['tool', 'knife', 'spear', 'ax'] },
+  { cls: 'story', words: ['story', 'told', 'tale'] },
+  { cls: 'song', words: ['song', 'sang', 'sing'] },
+  { cls: 'gift', words: ['gift', 'gave', 'offered'] },
+  { cls: 'theft', words: ['stole', 'took it', 'theft'] },
+  { cls: 'lie', words: ['lied', 'lie', 'false'] },
+  { cls: 'bond', words: ['bond', 'partner', 'wed'] },
+  { cls: 'quarrel', words: ['quarrel', 'angry', 'shout'] },
+  { cls: 'mob', words: ['mob', 'stones', 'crowd'] },
+  { cls: 'messenger', words: ['messenger', 'speaks for the voice'] },
+  { cls: 'idol', words: ['idol', 'figure', 'carved'] },
+  { cls: 'prophecy', words: ['prophecy', 'foretold', 'sign'] },
+  { cls: 'star', words: ['star', 'sky', 'night light'] },
+  { cls: 'sighting', words: ['shape', 'pattern', 'mark'] },
+  { cls: 'animal', words: ['deer', 'goat', 'wolf', 'herd'] },
+  { cls: 'fish', words: ['fish', 'net', 'river catch'] },
+  { cls: 'grain', words: ['grain', 'field', 'harvest'] },
+  { cls: 'fire', words: ['fire burned', 'flame', 'embers'] },
+  { cls: 'illness', words: ['sick', 'fever', 'ill'] },
+  { cls: 'healing', words: ['healed', 'well again', 'medicine'] },
+  { cls: 'dream', words: ['dream', 'slept and saw'] },
+  { cls: 'words', words: ['word', 'name', 'spoke a new'] },
+  { cls: 'stranger', words: ['stranger', 'other people', 'new face'] },
+  { cls: 'work', words: ['worked', 'built', 'dug'] },
+  { cls: 'rest', words: ['rested', 'sat', 'quiet day'] },
+];
+
+export function eventClassOf(text: string): string {
+  const lower = text.toLowerCase();
+  for (const e of EVENT_CLASSES) if (e.words.some((w) => lower.includes(w))) return e.cls;
+  return 'ordinary';
+}
+
+export const EVENT_CLASS_NAMES = EVENT_CLASSES.map((e) => e.cls).concat('ordinary');
+
+const VOICE_NAMES = ['Voice', 'Maker', 'the One Above', 'Sky-that-speaks', 'the Quiet One', 'the Hand'];
+
+export function voiceNameFor(peopleName: string, peopleId: number): string {
+  let h = peopleId * 7919;
+  for (let i = 0; i < peopleName.length; i++) h = (h * 31 + peopleName.charCodeAt(i)) >>> 0;
+  return VOICE_NAMES[h % VOICE_NAMES.length]!;
+}
+
+function words(text: string): string {
+  return text.toLowerCase();
+}
+
+export function needOf(person: PersonContext): string {
+  const text = words(person.needsText);
+  for (const n of NEED_WORDS) if (text.includes(n)) return n;
+  return 'content';
+}
+
+export function moodBandOf(person: PersonContext): string {
+  if (person.mood >= 30) return 'happy';
+  if (person.mood >= -10) return 'steady';
+  if (person.mood >= -50) return 'low';
+  return 'wretched';
+}
+
+export function weatherOf(situationText: string): string {
+  const t = situationText.toLowerCase();
+  if (t.includes('storm')) return 'storm';
+  if (t.includes('snow')) return 'snow';
+  if (t.includes('rain')) return 'rain';
+  if (t.includes('fog')) return 'fog';
+  if (t.includes('drought')) return 'drought';
+  if (t.includes('clear')) return 'clear';
+  return 'cloudy';
+}
+
+export function timeOfDayOf(calendarText: string): string {
+  const t = calendarText.toLowerCase();
+  for (const w of ['morning', 'midday', 'afternoon', 'evening', 'night']) if (t.includes(w)) return w;
+  return 'day';
+}
+
+export function seasonOf(calendarText: string): string {
+  const t = calendarText.toLowerCase();
+  for (const w of ['spring', 'summer', 'autumn', 'winter']) if (t.includes(w)) return w;
+  return 'spring';
+}
+
+export function eraOf(person: PersonContext): string {
+  if (person.knowledge.includes('WRITING')) return 'writing';
+  if (person.knowledge.includes('FARMING') || person.knowledge.includes('POTTERY')) return 'farming';
+  if (person.knowledge.length > 0) return 'settled';
+  return 'foraging';
+}
+
+interface BeliefPayload {
+  peopleId?: number;
+  heardVoice?: boolean;
+  faith?: number;
+  stance?: number;
+  awareness?: number;
+  conception?: string;
+}
+
+export function faithBandOf(belief: BeliefPayload): string {
+  if (!belief.heardVoice) return 'unknowing';
+  if ((belief.faith ?? 0) < 20) return 'doubting';
+  if ((belief.faith ?? 0) < 45) return 'low';
+  if ((belief.faith ?? 0) < 70) return 'mid';
+  return 'high';
+}
+
+/** Basic ordered intent rules; P4.9 broadens the pattern lists. */
+export function intentOf(message: string): string {
+  const t = message.toLowerCase();
+  if (!t.trim()) return 'unclear';
+  const rules: Array<[string, RegExp[]]> = [
+    ['identity_claim', [/\bi am\b/, /\bi made\b/, /\byou were made\b/]],
+    ['commandment', [/\bnever\b.*\b(do|take|go|say)\b/, /\bdo not\b/]],
+    ['command', [/^\s*(go|take|bring|build|find|leave|come|make)\b/]],
+    ['origin_question', [/\bwho made\b/, /\bwhere did\b.*\bcome\b/, /\bwhy is there\b/]],
+    ['greeting', [/\bhello\b/, /\bi am here\b/, /\bdo you hear\b/]],
+    ['comfort', [/\bdo not fear\b/, /\bbe calm\b/, /\bi am with you\b/]],
+    ['praise_blessing', [/\bwell done\b/, /\bi am pleased\b/, /\byou are good\b/]],
+    ['rebuke_threat', [/\bpunish\b/, /\byou have failed\b/, /\banger\b/]],
+    ['prophecy', [/\brain\b/, /\bdays\b/, /\bwind\b/, /\bweather\b/]],
+    ['revelation', [/\bunder\b/, /\bhidden\b/, /\binside\b/, /\bthere is\b/]],
+    ['life_question', [/\bfood\b/, /\bchildren\b/, /\bpartner\b/, /\bpain\b/]],
+    ['other_gods', [/\bgods?\b.*\bhonou?r\b/, /\bidol\b/, /\bother powers\b/]],
+    ['apology', [/\bsorry\b/, /\bforgive\b/]],
+    ['test_of_faith', [/\bwould you\b/, /\bif i\b/]],
+    ['ask_prayer_or_tell_others', [/\bpray\b/, /\btell them\b/, /\bspeak of me\b/]],
+    ['small_talk', [/\bhow are you\b/, /\bthe weather\b/]],
+  ];
+  for (const [intent, patterns] of rules) if (patterns.some((p) => p.test(t))) return intent;
+  if (/\?$/.test(t.trim())) return 'origin_question';
+  return 'unclear';
+}
+
+/** What the Creator's message is about, as a noun slot. */
+export function creatorNounOf(message: string): string {
+  const m = message.toLowerCase().match(/\b(river|water|fire|stone|tree|forest|mountain|sea|night|day|rain|wind|sun|moon|star|child|mother|father|food|grain|wolf|deer|goat|fish|bird|house|path|gift|rule|voice)\b/);
+  return m ? m[1]! : '';
+}
+
+function relationshipOf(person: PersonContext, otherName: string): string {
+  const text = person.relationshipsText;
+  const idx = text.indexOf(otherName);
+  if (idx < 0) return 'stranger';
+  const around = text.slice(idx, idx + otherName.length + 20).toLowerCase();
+  if (around.includes('partner')) return 'partner';
+  if (around.includes('child')) return 'child';
+  if (around.includes('parent')) return 'parent';
+  if (around.includes('sibling') || around.includes('brother') || around.includes('sister')) return 'sibling';
+  if (around.includes('rival')) return 'rival';
+  return 'friend';
+}
+
+/** Builds the read-only world view the engine may use (C-ECO pipeline step 1). */
+export function extractFeatures(
+  req: MindRequest,
+  memories: readonly MemoryItem[],
+  worldSeed: number,
+): EcoWorldView {
+  const person = req.persons[0] ?? null;
+  const belief = (req.payload.belief ?? {}) as BeliefPayload;
+  const situation = req.situation;
+  const eventText = typeof req.payload.eventText === 'string' ? req.payload.eventText : '';
+  const creatorMessage = typeof req.payload.creatorMessage === 'string' ? req.payload.creatorMessage : '';
+  const other = req.persons[1] ?? null;
+  const placeText = situation?.placeText ?? 'the island';
+  const near = placeText.match(/near (.+)$/);
+  const slots: Record<string, string> = {};
+  if (person) {
+    slots.name = person.name;
+    if (other) slots.other = other.name;
+    slots.place = placeText.replace(/^the /, '');
+    if (near) slots.landmark = near[1]!;
+    slots.voice_name = '';
+    slots.need = needOf(person);
+    const parentOrChild =
+      person.relationshipsText
+        .split(';')
+        .map((s) => s.trim())
+        .find((s) => /\((child|parent|partner)\)/.test(s)) ?? '';
+    const relName = parentOrChild.split(' ')[0];
+    if (/\(child\)/.test(parentOrChild) && relName) slots.child = relName;
+    if (/\(partner\)/.test(parentOrChild) && relName) slots.partner = relName;
+    const discovery = person.knowledge[Math.abs(person.id * 13) % Math.max(1, person.knowledge.length)];
+    if (discovery) slots.discovery = discovery.toLowerCase().replace(/_/g, ' ');
+    const memory = memories[0]?.text;
+    if (memory) slots.event = memory.length > 70 ? `${memory.slice(0, 67)}…` : memory;
+    if (eventText) slots.event = eventText.length > 70 ? `${eventText.slice(0, 67)}…` : eventText;
+    const told = typeof req.payload.tellerVersion === 'string' ? req.payload.tellerVersion : '';
+    if (told) slots.story_excerpt = told.length > 90 ? `${told.slice(0, 87)}…` : told;
+    const noun = creatorNounOf(creatorMessage);
+    if (noun) slots.creator_noun = noun;
+  }
+  if (situation) {
+    slots.weather = weatherOf(situation.weatherText);
+    slots.season = seasonOf(situation.calendarText);
+  }
+  const peopleId = belief.peopleId ?? 1;
+  const peopleName = person?.peopleName ?? 'the people';
+  const view: EcoWorldView = {
+    worldSeed,
+    personId: person?.id ?? 0,
+    personName: person?.name ?? 'someone',
+    peopleId,
+    profile: profileOf(person),
+    faithBand: faithBandOf(belief),
+    stance: typeof belief.stance === 'number' ? belief.stance : 0,
+    awareness: typeof belief.awareness === 'number' ? belief.awareness : 0,
+    need: person ? needOf(person) : 'content',
+    moodBand: person ? moodBandOf(person) : 'steady',
+    weather: slots.weather ?? 'clear',
+    season: slots.season ?? 'spring',
+    timeOfDay: situation ? timeOfDayOf(situation.calendarText) : 'day',
+    stage: person?.stage ?? 'adult',
+    role: person?.roles[0] ?? 'none',
+    era: person ? eraOf(person) : 'foraging',
+    eventClass: eventClassOf(eventText),
+    intent: intentOf(creatorMessage),
+    contact: typeof req.payload.contact === 'string' ? req.payload.contact : 'first',
+    creatorMessage,
+    slots,
+    recentFragments: Array.isArray(req.payload.recentFragments) ? (req.payload.recentFragments as string[]) : [],
+    recentLines: Array.isArray(req.payload.recentLines) ? (req.payload.recentLines as string[]) : [],
+    voiceName: voiceNameFor(peopleName, peopleId),
+    exampleWords: Array.isArray(req.payload.exampleWords) ? (req.payload.exampleWords as string[]) : [],
+  };
+  // the voice name is per people, never global
+  if (slots.voice_name !== undefined) slots.voice_name = view.voiceName;
+  return view;
+}
+
+export { relationshipOf };

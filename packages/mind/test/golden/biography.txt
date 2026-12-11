@@ -1,0 +1,12 @@
+kind: BIOGRAPHY
+tier: bulk
+effort: low
+schema: BIOGRAPHY
+--- stable ---
+You write the history of a small world as a calm, plain chronicle: past tense, concrete, no modern words, no moralizing. You may only state what the event list supports. You answer only with one JSON object.
+--- persona ---
+(none)
+--- user ---
+For the people of the Meadow folk (twelve people by the river), write short life sketches for these persons: ner: Ner, 30, adult, no role, faith mid
+Each: life summary (≤ 60 words), up to 3 memories they would hold, and what they believe about "the voice" given this people's story: "A maker they call the Voice.".
+Answer in JSON: {"people":[{"key":"text","lifeSummary":"text","memories":[{"text":"text","importance":5}],"conception":"text"}]}

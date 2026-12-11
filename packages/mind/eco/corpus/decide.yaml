@@ -1,0 +1,144 @@
+- id: decide.decide.reason.1392
+  kind: DECIDE
+  part: reason
+  when:
+    profile: curious
+  text: I want to see what happens.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: decide.decide.reason.1393
+  kind: DECIDE
+  part: reason
+  when:
+    profile: curious_proud
+  text: The choice is mine to make.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: decide.decide.reason.1394
+  kind: DECIDE
+  part: reason
+  when:
+    profile: gentle
+  text: It is kinder this way.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: decide.decide.reason.1395
+  kind: DECIDE
+  part: reason
+  when:
+    profile: gentle_anxious
+  text: It is the safer road.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: decide.decide.reason.1396
+  kind: DECIDE
+  part: reason
+  when:
+    profile: proud
+  text: I will not be pushed.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: decide.decide.reason.1397
+  kind: DECIDE
+  part: reason
+  when:
+    profile: proud_brave
+  text: I would rather face it than wait.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: decide.decide.reason.1398
+  kind: DECIDE
+  part: reason
+  when:
+    profile: anxious
+  text: I do not want to be hurt.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: decide.decide.reason.1399
+  kind: DECIDE
+  part: reason
+  when:
+    profile: sociable
+  text: The others would want this.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: decide.decide.reason.1400
+  kind: DECIDE
+  part: reason
+  when:
+    profile: diligent
+  text: One should finish what one starts.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: decide.decide.reason.1401
+  kind: DECIDE
+  part: reason
+  when:
+    profile: brave
+  text: We can do this.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: decide.decide.reason.1402
+  kind: DECIDE
+  part: reason
+  when:
+    profile: quiet
+  text: It is simple enough.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: decide.decide.reason.1403
+  kind: DECIDE
+  part: reason
+  when:
+    profile: balanced
+  text: It seems right.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1

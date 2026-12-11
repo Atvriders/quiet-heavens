@@ -1,6 +1,36 @@
 import type { RngState, SimEvent, StarView, WeatherDay, WorldConfig } from '@qh/contracts';
+import type { MindRequest } from '@qh/contracts';
 import type { Human } from '../humans/model.js';
 import type { StructureState } from '../build/basic.js';
+
+export interface FocusState {
+  followedId: number | null;
+  selectedId: number | null;
+  openThreadIds: number[];
+}
+
+/** What the server feeds the sim for C-LOD and the pacing multiplier. */
+export interface MindRuntime {
+  maxFocal: number;
+  maxActive: number;
+  maxRequestsPerMinute: number;
+  createdPerMin: number;
+  projectedUsdPerHour: number;
+  pacingUsdPerHour: number;
+  speedIndex: number;
+  /** Eco has no budget to protect: pacing and the speed downgrade do not apply */
+  ecoMode: boolean;
+}
+
+/** Per (day, human) tag counters the faith model reads in P4. */
+export interface MindTagDay {
+  count: number;
+  stanceSum: number;
+  mentions: number;
+  thinks: number;
+  emotions: Record<string, number>;
+  signatures: Record<string, number>;
+}
 
 export interface TileMapState {
   size: number;
@@ -95,6 +125,18 @@ export interface WorldState {
   eventBuffer: SimEvent[];
   worldSeed: number;
   murmurAwakeTick: number | null;
+  /** coined words per household key (C-LEXICON) */
+  householdLexicons: Record<string, Record<string, string>>;
+  focus: FocusState;
+  mindRuntime: MindRuntime;
+  /** MindRequests created but not yet applied, oldest first */
+  mindRequests: MindRequest[];
+  /** created since the last drainMindRequests() */
+  newMindRequests: MindRequest[];
+  mindSeq: number;
+  /** last tick at which the person saw an event of salience >= 8 (C-LOD) */
+  lastBigSalienceTick: Record<number, number>;
+  mindTagsDaily: Record<string, MindTagDay>;
 }
 
 export type EngineState = WorldState;
@@ -113,6 +155,8 @@ export interface PeopleState {
   consonants: string[];
   vowels: string[];
   soundRules: number[];
+  /** the people's lexicon (most common adult form per concept, yearly) */
+  lexicon: Record<string, string>;
 }
 
 export interface HouseholdState {

@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react';
-import type { PresetId, SettingsView } from '@qh/contracts';
+import { PRESETS, type PresetId, type SettingsView } from '@qh/contracts';
 import { api, ApiError } from '../api/http.js';
-import { PresetCards } from './PresetCards.js';
+import { PresetCards, requiredProviders } from './PresetCards.js';
 
 type Route = { provider: 'anthropic' | 'deepseek' | 'openai-compatible' | 'eco'; model: string };
 type Routes = { smart: Route; fast: Route; bulk: Route };
 
 const PROVIDERS: Array<Route['provider']> = ['anthropic', 'deepseek', 'openai-compatible', 'eco'];
+const KEY_LABEL: Record<string, string> = {
+  anthropic: 'Anthropic key',
+  deepseek: 'DeepSeek key',
+  'openai-compatible': 'OpenAI-compatible key',
+};
+const TIERS = ['smart', 'fast', 'bulk'] as const;
 
 export function SettingsPage() {
   const [view, setView] = useState<SettingsView | null>(null);
@@ -17,6 +23,9 @@ export function SettingsPage() {
   const [reserve, setReserve] = useState('20');
   const [maxFocal, setMaxFocal] = useState('6');
   const [maxActive, setMaxActive] = useState('18');
+  const [everyoneFocal, setEveryoneFocal] = useState(true);
+  const [typingDelay, setTypingDelay] = useState(true);
+  const [tests, setTests] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -32,6 +41,8 @@ export function SettingsPage() {
         setReserve(String(v.ai.budget.reservePct));
         setMaxFocal(String(v.ai.budget.maxFocal));
         setMaxActive(String(v.ai.budget.maxActive));
+        setEveryoneFocal(v.ai.eco.everyoneFocal);
+        setTypingDelay(v.ai.eco.typingDelay);
       })
       .catch((err: ApiError) => setError(err.message));
   }, []);
@@ -42,12 +53,11 @@ export function SettingsPage() {
     setSaved(false);
     setBusy(true);
     try {
-      const firstKey = Object.entries(keys).find(([, k]) => k.trim() !== '');
       const body: Record<string, unknown> = {
         ai: {
           preset,
           ...(preset === 'custom' && routes ? { routes } : {}),
-          ...(firstKey ? { key: { provider: firstKey[0], apiKey: firstKey[1] } } : {}),
+          eco: { everyoneFocal, typingDelay },
           budget: {
             dailyCapUsd: Number(cap),
             reservePct: Number(reserve),
@@ -56,7 +66,12 @@ export function SettingsPage() {
           },
         },
       };
-      const next = await api.put<SettingsView>('/settings', body);
+      let next = await api.put<SettingsView>('/settings', body);
+      // Keys are write-only and one per request; Trio saves both in turn.
+      for (const [provider, apiKey] of Object.entries(keys)) {
+        if (!apiKey.trim()) continue;
+        next = await api.put<SettingsView>('/settings', { ai: { key: { provider, apiKey } } });
+      }
       setView(next);
       setKeys({});
       setSaved(true);
@@ -64,6 +79,22 @@ export function SettingsPage() {
       setError((err as ApiError).message);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function test(tier: 'smart' | 'fast' | 'bulk') {
+    setTests((t) => ({ ...t, [tier]: 'testing…' }));
+    try {
+      const res = await api.post<{ ok: boolean; model: string; latencyMs: number; error?: string }>(
+        '/settings/test-provider',
+        { tier: tier === 'bulk' ? 'fast' : tier },
+      );
+      setTests((t) => ({
+        ...t,
+        [tier]: res.ok ? `ok — ${res.model} (${Math.round(res.latencyMs)} ms)` : `failed — ${res.error ?? 'unknown'}`,
+      }));
+    } catch (err) {
+      setTests((t) => ({ ...t, [tier]: `failed — ${(err as ApiError).message}` }));
     }
   }
 
@@ -75,6 +106,9 @@ export function SettingsPage() {
       </section>
     );
   }
+
+  const providers = requiredProviders(preset);
+  const activeRoutes = preset === 'custom' ? routes : (PRESETS[preset] as Routes);
 
   return (
     <section className="qh-panel wide" aria-labelledby="settings-title">
@@ -92,16 +126,27 @@ export function SettingsPage() {
         ) : null}
 
         <h2>AI presets</h2>
-        <PresetCards value={preset} onChange={setPreset} keys={keys} onKey={setKeys} />
+        <PresetCards value={preset} onChange={setPreset} prices={view.ai.prices} customRoutes={routes} />
+        <p className="qh-hint">Prices are defaults: verify with your provider. DeepSeek charges double at peak hours.</p>
 
+        <h2>Keys</h2>
+        <p className="qh-hint">Keys are write-only: they are never shown again, only their last four characters.</p>
         <div className="qh-row">
-          {(['anthropic', 'deepseek', 'openai-compatible'] as const).map((p) => {
-            const k = view.keys[p];
+          {providers.map((p) => {
+            const stored = view.keys[p];
             return (
               <div className="qh-field" key={p}>
-                <label htmlFor={`stored-${p}`}>{p} key</label>
-                <span id={`stored-${p}`} className="qh-hint">
-                  {k.hasKey ? `•••• ${k.keyLast4 ?? ''}` : 'not set'}
+                <label htmlFor={`key-${p}`}>{KEY_LABEL[p] ?? `${p} key`}</label>
+                <input
+                  id={`key-${p}`}
+                  data-testid={`key-${p}`}
+                  type="password"
+                  autoComplete="off"
+                  value={keys[p] ?? ''}
+                  onChange={(e) => setKeys({ ...keys, [p]: e.target.value })}
+                />
+                <span className="qh-hint" data-testid={`stored-${p}`}>
+                  {stored.hasKey ? `•••• ${stored.keyLast4 ?? ''}` : 'not set'}
                 </span>
               </div>
             );
@@ -111,12 +156,13 @@ export function SettingsPage() {
         {preset === 'custom' && routes ? (
           <>
             <h2>Custom routes</h2>
-            {(['smart', 'fast', 'bulk'] as const).map((tier) => (
+            {TIERS.map((tier) => (
               <div className="qh-row" key={tier}>
                 <div className="qh-field">
                   <label htmlFor={`route-${tier}-provider`}>{tier} provider</label>
                   <select
                     id={`route-${tier}-provider`}
+                    data-testid={`route-${tier}-provider`}
                     value={routes[tier].provider}
                     onChange={(e) =>
                       setRoutes({ ...routes, [tier]: { ...routes[tier], provider: e.target.value as Route['provider'] } })
@@ -133,6 +179,7 @@ export function SettingsPage() {
                   <label htmlFor={`route-${tier}-model`}>{tier} model</label>
                   <input
                     id={`route-${tier}-model`}
+                    data-testid={`route-${tier}-model`}
                     type="text"
                     value={routes[tier].model}
                     onChange={(e) => setRoutes({ ...routes, [tier]: { ...routes[tier], model: e.target.value } })}
@@ -162,7 +209,56 @@ export function SettingsPage() {
             <input id="maxActive" type="number" min="0" value={maxActive} onChange={(e) => setMaxActive(e.target.value)} />
           </div>
         </div>
-        <p className="qh-hint">Prices are defaults: verify with your provider.</p>
+
+        <h2>Eco</h2>
+        <label className="qh-check">
+          <input
+            type="checkbox"
+            data-testid="eco-everyone-focal"
+            checked={everyoneFocal}
+            onChange={(e) => setEveryoneFocal(e.target.checked)}
+          />{' '}
+          Everyone is focal in Eco (no request limit)
+        </label>
+        <label className="qh-check">
+          <input
+            type="checkbox"
+            data-testid="eco-typing-delay"
+            checked={typingDelay}
+            onChange={(e) => setTypingDelay(e.target.checked)}
+          />{' '}
+          Typing delay before a reply
+        </label>
+
+        <h2>Test connection</h2>
+        <div className="qh-row">
+          {TIERS.filter((t) => activeRoutes?.[t]?.provider !== 'eco').length === 0 ? (
+            <div className="qh-field">
+              <button type="button" className="qh-small" data-testid="test-provider-fast" onClick={() => void test('fast')}>
+                Test connection
+              </button>
+              <span className="qh-hint" data-testid="test-result-fast">
+                {tests.fast ?? ''}
+              </span>
+            </div>
+          ) : (
+            TIERS.map((tier) => (
+              <div className="qh-field" key={tier}>
+                <button
+                  type="button"
+                  className="qh-small"
+                  data-testid={`test-provider-${tier}`}
+                  onClick={() => void test(tier)}
+                >
+                  Test {tier}
+                </button>
+                <span className="qh-hint" data-testid={`test-result-${tier}`}>
+                  {tests[tier] ?? ''}
+                </span>
+              </div>
+            ))
+          )}
+        </div>
 
         <button type="submit" disabled={busy}>
           {busy ? 'Saving…' : 'Save settings'}

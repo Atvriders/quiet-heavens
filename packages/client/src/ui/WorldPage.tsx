@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import type { AnimalView, HumanView, SimEvent, SpeedIndex, StaticMap, StatsView, WeatherNow, WorldSummary } from '@qh/contracts';
+import type {
+  AiStatus,
+  AnimalView,
+  HumanView,
+  SimEvent,
+  SpeedIndex,
+  StaticMap,
+  StatsView,
+  SettingsView,
+  WeatherNow,
+  WorldSummary,
+} from '@qh/contracts';
 import { api } from '../api/http.js';
 import { Stage } from '../render/Stage.js';
 import { WorldSocket, type WorldSocketMessage } from '../ws/client.js';
@@ -9,6 +20,9 @@ import { ForecastPanel } from './ForecastPanel.js';
 import { Inspector } from './Inspector.js';
 import { CreateHumanDialog } from './CreateHumanDialog.js';
 import { Notifications } from './Notifications.js';
+import { Bubbles } from './Bubbles.js';
+import { AiStatusPanel } from './AiStatus.js';
+import { bubbleFromEvent, pruneBubbles, type Bubble } from '../render/bubbles.js';
 
 export function WorldPage({ worldId }: { worldId: string }) {
   const host = useRef<HTMLDivElement | null>(null);
@@ -28,6 +42,10 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [following, setFollowing] = useState<number | null>(null);
   const [createAt, setCreateAt] = useState<[number, number] | null>(null);
   const [events, setEvents] = useState<SimEvent[]>([]);
+  const [bubbles, setBubbles] = useState<Bubble[]>([]);
+  const [ai, setAi] = useState<AiStatus | null>(null);
+  const [translate, setTranslate] = useState(true);
+  const [showThoughts, setShowThoughts] = useState(true);
   const [paused, setPaused] = useState<string | null>(null);
   const autoPause = { birth: true, death: true, discovery: false };
 
@@ -67,7 +85,12 @@ export function WorldPage({ worldId }: { worldId: string }) {
         } else if (msg.t === 'speed') {
           setSpeed((msg as unknown as { speed: SpeedIndex }).speed);
         } else if (msg.t === 'event') {
-          setEvents((prev) => [...prev.slice(-200), (msg as unknown as { event: SimEvent }).event]);
+          const ev = (msg as unknown as { event: SimEvent }).event;
+          setEvents((prev) => [...prev.slice(-200), ev]);
+          const bubble = bubbleFromEvent(ev, Date.now());
+          if (bubble) setBubbles((prev) => [...prev.slice(-11), bubble]);
+        } else if (msg.t === 'ai') {
+          setAi((msg as unknown as { status: AiStatus }).status);
         }
       });
       ws.connect();
@@ -78,6 +101,14 @@ export function WorldPage({ worldId }: { worldId: string }) {
       .get<WorldSummary>(`/worlds/${worldId}`)
       .then((w: WorldSummary) => !cancelled && setWorld(w))
       .catch(() => undefined);
+    void api
+      .get<SettingsView>('/settings')
+      .then((v) => {
+        if (cancelled) return;
+        setTranslate(v.ui.translate);
+        setShowThoughts(v.ui.showThoughts);
+      })
+      .catch(() => undefined);
     return () => {
       cancelled = true;
       socket.current?.close();
@@ -85,6 +116,17 @@ export function WorldPage({ worldId }: { worldId: string }) {
       stage.current = null;
     };
   }, [worldId]);
+
+  useEffect(() => {
+    const timer = setInterval(() => setBubbles((prev) => pruneBubbles(prev, Date.now())), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  async function toggleUi(key: 'translate' | 'showThoughts', value: boolean) {
+    if (key === 'translate') setTranslate(value);
+    else setShowThoughts(value);
+    await api.put<SettingsView>('/settings', { ui: { [key]: value } }).catch(() => undefined);
+  }
 
   useEffect(() => {
     stage.current?.select(selected);
@@ -116,7 +158,16 @@ export function WorldPage({ worldId }: { worldId: string }) {
   return (
     <section className="qh-world" aria-label="World">
       <FirmamentBar world={world} stats={stats} weather={weather} />
-      <div className="qh-map" ref={host} data-testid="world-canvas" />
+      <AiStatusPanel status={ai} />
+      <div className="qh-map" ref={host} data-testid="world-canvas">
+        <Bubbles
+          bubbles={bubbles}
+          humans={humans}
+          stage={stage.current}
+          translate={translate}
+          showThoughts={showThoughts}
+        />
+      </div>
       <Notifications
         events={events}
         autoPause={autoPause}
@@ -153,6 +204,26 @@ export function WorldPage({ worldId }: { worldId: string }) {
       <p className="qh-hint" data-testid="human-count">
         {humans.filter((h) => h.alive).length} people · click one to watch, click empty ground to shape a new person
       </p>
+      <div className="qh-view-toggles">
+        <button
+          type="button"
+          className="qh-small"
+          data-testid="translate-toggle"
+          aria-pressed={translate}
+          onClick={() => void toggleUi('translate', !translate)}
+        >
+          {translate ? 'Translate: on' : 'Translate: off'}
+        </button>
+        <button
+          type="button"
+          className="qh-small"
+          data-testid="thoughts-toggle"
+          aria-pressed={showThoughts}
+          onClick={() => void toggleUi('showThoughts', !showThoughts)}
+        >
+          {showThoughts ? 'Thoughts: on' : 'Thoughts: off'}
+        </button>
+      </div>
       <TimeBar
         speed={speed}
         onSpeed={(s) => void setWorldSpeed(s)}

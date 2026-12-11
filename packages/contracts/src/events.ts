@@ -1,6 +1,7 @@
 import type { DeathCause } from './human.js';
 import type { Discovery } from './culture.js';
-import type { WeatherDay } from './world.js';
+import type { WeatherDay, MemoryKind } from './world.js';
+import type { MindKind } from './mind.js';
 
 export type SimEvent =
   | E<'day.started', { dayIndex: number }>
@@ -43,6 +44,9 @@ export type SimEvent =
   | E<'vow.changed', { vow: 'noWonders' | 'addressMode'; from: string; to: string }>
   | E<'era.started', { fromYear: number; toYear: number }>
   | E<'era.finished', { fromYear: number; toYear: number; population: number }>
+  // ext: P3.5 — the sim never stores memory text; the server inserts these rows.
+  | E<'memory.write', { humanId: number; kind: MemoryKind; text: string; importance: number; people: number[]; tags: string[]; core: boolean }>
+  | E<'mind.expired', { requestId: string; kind: MindKind }>
   | E<'autopause', { reason: string }>;
 type E<T extends string, P> = { seq: number; tick: number; type: T } & P;
 

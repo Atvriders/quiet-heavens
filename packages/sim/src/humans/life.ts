@@ -6,21 +6,12 @@ import { clamp01, clamp100, freshBelief, freshSkills, freshTraits, round3, stage
 import { buildHuman } from './utility.js';
 import { getRegard, getTie, ensureTie, respectOf } from '../social/relationships.js';
 import { spoilDaily } from './items.js';
+import { coinBondWord } from '../lexicon/coin.js';
+import { learnLexiconAtTwelve, proceduralNameFor } from '../lexicon/names.js';
 
-const CONSONANTS = ['k', 't', 'p', 's', 'm', 'n', 'l', 'r', 'v', 'th', 'sh', 'h', 'b', 'd', 'g', 'f'];
-const VOWELS = ['a', 'e', 'i', 'o', 'u', 'ae', 'ei', 'ou'];
-
+/** P3.6: names come from the people's own phonology (replaces the P2.6 stub). */
 export function proceduralName(state: WorldState, surnameOf: Human | null): string {
-  const rng = new Rng([...state.rng.lexicon!] as [number, number, number, number]);
-  const syllables = 2 + Math.floor(rng.next() * 2);
-  let out = '';
-  for (let i = 0; i < syllables; i++) {
-    out += CONSONANTS[Math.floor(rng.next() * CONSONANTS.length)]! + VOWELS[Math.floor(rng.next() * VOWELS.length)]!;
-  }
-  const first = out.charAt(0).toUpperCase() + out.slice(1);
-  state.rng.lexicon = rng.s;
-  const family = surnameOf ? surnameOf.name.split(' ')[1] : undefined;
-  return family ? `${first} ${family}` : first;
+  return proceduralNameFor(state, surnameOf);
 }
 
 export function isBetweenAges(h: Human, tick: number, min: number, max: number): boolean {
@@ -65,6 +56,7 @@ export function bondPair(state: WorldState, a: Human, b: Human): void {
   const tie = ensureTie(state, a.id, b.id);
   tie.bond = 'partner';
   emit(state, 'human.bonded', { a: a.id, b: b.id });
+  coinBondWord(state, a, b);
   // Household: the pair forms one, taking either's previous household or a new one.
   let household = state.households.find((hh) => hh.id === a.householdId) ?? state.households.find((hh) => hh.id === b.householdId);
   if (!household) {
@@ -202,6 +194,7 @@ export function lifeDaily(state: WorldState, tweaks: LifeOptions = {}): void {
         }
       }
     }
+    if (age >= 12 && !h.lexiconLearned) learnLexiconAtTwelve(state, h);
     h.bondsTestedDay = state.tick;
     h.mood = round3(clamp100(0.15 * h.needs.satiety + 0.15 * h.needs.hydration + 0.1 * h.needs.energy + 0.1 * h.needs.warmth + 0.2 * h.needs.health + 0.15 * h.needs.social + 0.15 * h.needs.safety + h.emotionBias));
   }

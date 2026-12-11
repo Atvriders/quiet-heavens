@@ -9,6 +9,7 @@ export async function registerStatusRoutes(app: FastifyInstance): Promise<void> 
 
   app.get('/api/status', { preHandler: requireSession(deps) }, async () => {
     const s = store.get();
+    if (app.qhMind) return { worlds: [], ai: app.qhMind.status() };
     const eco = Object.values(s.ai.routes).every((r) => r.provider === 'eco');
     const ai: AiStatus = {
       preset: s.ai.preset,

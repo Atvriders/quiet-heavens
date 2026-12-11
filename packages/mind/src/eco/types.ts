@@ -1,0 +1,61 @@
+import type { MindKind } from '@qh/contracts';
+
+export type EcoPart =
+  | 'opener' | 'core' | 'followup' | 'line' | 'thought' | 'prayer' | 'memory'
+  | 'insight' | 'whisper' | 'sentence' | 'reason' | 'closer' | 'response' | 'beat';
+
+export interface EcoTags {
+  mentionsCreator?: boolean;
+  stance?: [number, number];
+  thinksOfCreator?: boolean;
+  emotions?: string[];
+  signature?: number;
+}
+
+export interface EcoFragment {
+  id: string;
+  kind: MindKind;
+  part: EcoPart;
+  when: Record<string, string | number | boolean | Array<string | number>>;
+  text: string;
+  tags: EcoTags;
+  joins: string[];
+  weight: number;
+}
+
+export interface EcoCorpus {
+  fragments: EcoFragment[];
+  grammar: Record<string, string[]>;
+}
+
+/** Everything the engine may use about the moment; built from the request. */
+export interface EcoWorldView {
+  worldSeed: number;
+  personId: number;
+  personName: string;
+  peopleId: number;
+  profile: string;
+  faithBand: string;
+  stance: number;
+  awareness: number;
+  need: string;
+  moodBand: string;
+  weather: string;
+  season: string;
+  timeOfDay: string;
+  stage: string;
+  role: string;
+  era: string;
+  eventClass: string;
+  intent: string;
+  contact: string;
+  creatorMessage: string;
+  slots: Record<string, string>;
+  recentFragments: string[];
+  /** lines these people have already said; never repeat one verbatim */
+  recentLines: string[];
+  /** the people's voice name for the Creator ("Voice", "Maker", …) */
+  voiceName: string;
+  /** sample words of the people's phonology, for NAME */
+  exampleWords: string[];
+}

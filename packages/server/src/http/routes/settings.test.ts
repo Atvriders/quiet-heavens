@@ -97,7 +97,7 @@ describe('settings', () => {
     }
   });
 
-  it('test-provider for a paid tier answers 501 until P3', async () => {
+  it('test-provider for a paid tier without a key answers provider_error', async () => {
     const t = await makeTestApp();
     try {
       const cookie = await doSetup(t);
@@ -113,8 +113,8 @@ describe('settings', () => {
         headers: { cookie, origin: TEST_ORIGIN },
         payload: { tier: 'fast' },
       });
-      expect(res.statusCode).toBe(501);
-      expect(res.json().error).toBe('not_implemented_until_P3');
+      expect(res.statusCode).toBe(502);
+      expect(res.json().message).toBe('no_key');
     } finally {
       await t.close();
     }

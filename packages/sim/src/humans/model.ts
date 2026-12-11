@@ -28,6 +28,8 @@ export interface PlanStep {
   target: TargetRef | null;
   when: 'morning' | 'midday' | 'afternoon' | 'evening' | 'night' | 'any';
   source: 'llm' | 'template';
+  /** the mind's one-line reason, shown in the inspector */
+  why?: string;
 }
 
 export interface InventorySlot {
@@ -112,6 +114,22 @@ export interface Human {
   visited: string[];
   lastUnderRoofTick: number | null;
   bondsTestedDay: number | null;
+  /** REFLECT's running life summary (C-MIND PersonContext.lifeSummary) */
+  lifeSummary: string;
+  /** the last few things this person saw or heard, newest last (≤8) */
+  recentMoments: string[];
+  /** pacing debt so PLAN/REFLECT fire every baseDays × m */
+  mind: { planDebt: number; reflectDebt: number; lastPlanTick: number | null; lastReflectTick: number | null };
+  /** the person's own word forms (C-LEXICON): concept → word */
+  lexicon: Record<string, string>;
+  /** words heard once, adopted on the second hearing */
+  heardWords: Record<string, { word: string; count: number }>;
+  /** private words (BOND:a-b) that only their pair uses */
+  privateWords: Record<string, string>;
+  /** true once the lexicon was copied (with drift) at age twelve */
+  lexiconLearned: boolean;
+  /** lines this person has said, so Eco never repeats one verbatim */
+  recentLines: string[];
 }
 
 export function freshTraits(partial?: Partial<Traits>): Traits {

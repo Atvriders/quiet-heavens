@@ -1,4 +1,4 @@
-import { TICKS_PER_DAY, type SimEvent } from '@qh/contracts';
+import { TICKS_PER_DAY, calendarAt, type SimEvent } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import type { Human } from './model.js';
@@ -16,6 +16,7 @@ import { observeHourly, dailyTriggers, tryDiscover } from '../tech/discoveries.j
 import { structureDecayDaily } from '../build/basic.js';
 import { illnessDaily, lightningFire } from './needs.js';
 import { Rng } from '@qh/contracts';
+import { recomputePeopleLexicon } from '../lexicon/coin.js';
 
 export function finderFor(state: WorldState) {
   return pathFinderFor(state);
@@ -149,8 +150,13 @@ export function humansDaily(state: WorldState, season: 'spring' | 'summer' | 'au
   for (const h of state.humans) {
     if (!h.alive) continue;
     dailyTriggers(state, h, season, goats && state.structures.some((s) => s.kind === 'pen'));
-    h.lod = 'BACKGROUND';
+    // A plan is for one day (C-MIND PLAN expiry); the next dawn brings a new one.
+    h.planSteps = [];
   }
+  if (calendarAt(state.tick).dayIndex % 120 === 0) {
+    for (const p of state.people) recomputePeopleLexicon(state, p.id);
+  }
+  // LOD is recomputed every game hour by the mind layer (C-LOD), not reset here.
   return [];
 }
 

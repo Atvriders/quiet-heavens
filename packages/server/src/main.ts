@@ -16,6 +16,8 @@ import { registerHumanRoutes } from './http/routes/humans.js';
 import { registerStatusRoutes } from './http/routes/status.js';
 import { registerSettingsRoutes } from './http/routes/settings.js';
 import { registerStatic } from './http/static.js';
+import { registerMemoryRoutes } from './http/routes/memories.js';
+import { MindService } from './ai/mindService.js';
 
 const log = createLogger(process.stdout);
 const config = loadConfig(process.env);
@@ -34,15 +36,25 @@ migrate(db);
 const secretKey = loadOrCreateSecretKey(config.dataDir);
 ensureSetupCode(db, config.dataDir, log);
 
-const worlds = new WorldRegistry({ db, now: Date.now });
-worlds.loadAll();
+const runnerHost: { db: typeof db; now: typeof Date.now; mind?: MindService } = { db, now: Date.now };
+const worlds = new WorldRegistry(runnerHost);
 const app = createApp({ db, dataDir: config.dataDir, features: FEATURES, secretKey, log, worlds });
+const mind = new MindService({
+  db,
+  settings: () => app.qhStore.get(),
+  // keys come only from settings, decrypted in memory for the call
+  decryptKey: (provider) => (provider === 'eco' ? null : app.qhStore.getKey(provider)),
+});
+app.qhMind = mind;
+runnerHost.mind = mind;
+worlds.loadAll();
 await registerSetupRoutes(app);
 await registerAuthRoutes(app);
 await registerSettingsRoutes(app);
 await registerStatusRoutes(app);
 await registerWorldRoutes(app);
 await registerHumanRoutes(app);
+await registerMemoryRoutes(app);
 await registerWsHub(app);
 await registerStatic(app);
 

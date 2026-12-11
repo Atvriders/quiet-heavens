@@ -1,0 +1,70 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
+import type { Concept } from '@qh/contracts';
+import type { EcoCorpus, EcoFragment } from './types.js';
+
+const FILES = ['plan', 'react', 'scene', 'reflect', 'decide', 'grammar'] as const;
+
+function candidates(): string[] {
+  return [
+    fileURLToPath(new URL('../../eco/corpus/', import.meta.url)),
+    fileURLToPath(new URL('./corpus/', import.meta.url)),
+  ];
+}
+
+export function corpusDir(): string {
+  for (const dir of candidates()) if (existsSync(dir)) return dir;
+  throw new Error('eco corpus not found (run npm run build or the corpus generator)');
+}
+
+let cached: EcoCorpus | null = null;
+
+/** Loads and lightly checks the committed YAML corpus (C-ECO). */
+export function loadCorpus(): EcoCorpus {
+  if (cached) return cached;
+  const dir = corpusDir();
+  const fragments: EcoFragment[] = [];
+  let grammar: Record<string, string[]> = {};
+  for (const name of FILES) {
+    const text = readFileSync(`${dir}${name}.yaml`, 'utf8');
+    const parsed = parse(text) as unknown;
+    if (name === 'grammar') {
+      grammar = parsed as Record<string, string[]>;
+      continue;
+    }
+    if (!Array.isArray(parsed)) throw new Error(`corpus ${name}.yaml is not a list`);
+    for (const raw of parsed) {
+      const f = raw as EcoFragment;
+      if (!f || typeof f.id !== 'string' || typeof f.text !== 'string' || !f.kind || !f.part) {
+        throw new Error(`bad fragment in ${name}.yaml: ${JSON.stringify(raw).slice(0, 80)}`);
+      }
+      fragments.push({ ...f, when: f.when ?? {}, tags: f.tags ?? {}, joins: f.joins ?? [], weight: f.weight ?? 1 });
+    }
+  }
+  cached = { fragments, grammar };
+  return cached;
+}
+
+/** Test hook: replace the cached corpus. */
+export function setCorpusForTests(corpus: EcoCorpus | null): void {
+  cached = corpus;
+}
+
+export const COVERAGE_TOPICS = [
+  'shared_need', 'food', 'weather', 'season', 'place', 'recent_event', 'voice',
+  'child', 'work', 'story', 'idol', 'messenger', 'grief', 'gossip',
+] as const;
+
+export const COVERAGE_RELATIONSHIPS = [
+  'partner', 'parent', 'child', 'sibling', 'friend', 'rival', 'stranger', 'other_people',
+] as const;
+
+export const NEED_STATES = ['hungry', 'thirsty', 'tired', 'cold', 'lonely', 'afraid'] as const;
+export const FAITH_BANDS = ['unknowing', 'doubting', 'low', 'mid', 'high'] as const;
+export const MOOD_BANDS = ['happy', 'steady', 'low', 'wretched'] as const;
+export const TECH_ERAS = ['foraging', 'settled', 'farming', 'writing'] as const;
+export const STANCE_BANDS = ['warm', 'neutral', 'cold'] as const;
+export const PROFILE_GROUPS = ['warm', 'proud', 'anxious', 'steady'] as const;
+
+export type CorpusConcept = Concept;

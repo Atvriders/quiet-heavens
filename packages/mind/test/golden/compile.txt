@@ -1,0 +1,17 @@
+kind: COMPILE
+tier: smart
+effort: medium
+schema: COMPILE
+--- stable ---
+You turn a commandment, given in plain language, into rules a simulation can check. You answer only with one JSON object.
+A rule is FORBID or REQUIRE, an action, a target, and optionally when it applies and how often (REQUIRE only).
+Actions: any of the listed action kinds, or EAT_FROM, HARM, KILL, WORSHIP_OTHER, LIE, WORK.
+Targets: landmark (use its id), resource (berry_bush, fruit_tree, wild_grain, roots, reeds, clay, flint, stone, timber, fish, eggs), item, human (optionally a role), deity (any god but the speaker), any. A place that is not a landmark cannot be targeted: restate such a rule with checkable=false.
+If part of the commandment cannot be checked by actions (e.g. "love each other", "remember me"), set checkable=false for that rule and restate it in text.
+Never invent targets that are not listed. Confidence is how sure you are the rule matches the speaker's intent.
+--- persona ---
+(none)
+--- user ---
+Commandment: "Never take fish from the river at night."
+Landmarks: river (the river)   Action kinds: MOVE, WANDER, EXPLORE, CLIMB, CROSS, FLEE, MIGRATE, DRINK, EAT, SLEEP, REST, SIT, WARM, FORAGE, HUNT, FISH, PLANT, TEND, HARVEST, HERD, COOK, GATHER_WOOD, GATHER_STONE, GATHER_REEDS, GATHER_CLAY, CRAFT, BUILD, REPAIR, MAKE_FIRE, TEND_FIRE, CARVE, WRITE, READ, TALK, TEACH, TELL_STORY, PLAY, CARE, COURT, BOND, MOURN, BURY, PRAY, WORSHIP, OFFER, PREACH, PROPHESY, OBSERVE_SKY, INSPECT, BREAK, LOOK_REFLECTION, SIT_BY_WATER, DIG, ARGUE, FIGHT, THROW_STONE, DEFEND, INCITE, JOIN_MOB, EAT_FROM, HARM, KILL, WORSHIP_OTHER, LIE, WORK   Roles: messenger, chief, priest, prophet, elder, healer, carver, ferryman, farmer, hunter
+Answer in JSON: {"rules":[{"mode":"FORBID","action":"ACTION_KIND","target":{"kind":"landmark","id":"text","resource":"text","item":"text","role":"text"},"when":{"season":"spring","everyNthDay":0,"timeOfDay":"day"},"frequency":{"perDays":7,"min":2},"text":"text","checkable":false,"confidence":0}],"notes":"text"}
