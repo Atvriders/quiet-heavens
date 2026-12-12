@@ -40,6 +40,7 @@ import { buildHuman } from './humans/utility.js';
 import { createHumanInputCheck, humanDetail, humanView, peoplesView, statsView } from './humans/views.js';
 import { humansDaily, humansHourly, humanTick } from './humans/tick.js';
 import { prayersDaily } from './creator/prayers.js';
+import { cropsDaily } from './farm/crops.js';
 import { covenantDaily } from './covenant/checker.js';
 import { faithDaily } from './metrics/faith.js';
 import { harvestMultiplier, performMiracle, type MiracleKind } from './creator/miracles.js';
@@ -214,6 +215,7 @@ export class Sim {
     ecologyDaily(this.state, day);
     const season = SEASONS[Math.floor((dayIndex % 120) / 30)] as 'spring' | 'summer' | 'autumn' | 'winter';
     humansDaily(this.state, season);
+    cropsDaily(this.state, season);
     prayersDaily(this.state, dayIndex);
     covenantDaily(this.state, dayIndex);
     faithDaily(this.state);

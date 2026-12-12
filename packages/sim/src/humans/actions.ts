@@ -1,6 +1,7 @@
 import { trySkySighting } from '../metrics/awareness.js';
 import { revealFact } from '../facts/reveal.js';
 import { harvestMultiplier } from '../creator/miracles.js';
+import { harvestField, nearestField, plantField } from '../farm/crops.js';
 import type { ActionKind, Discovery, ItemKind, LifeStage } from '@qh/contracts';
 import { TICKS_PER_DAY } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
@@ -529,6 +530,16 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       trySkySighting(state, h);
       h.emotionBias = Math.min(20, h.emotionBias + 2);
       tryDiscover(state, h, 'sky', {});
+      break;
+    }
+    case 'PLANT': {
+      const field = nearestField(state, h);
+      if (field && removeItem(h, 'grain', 1)) plantField(state, field);
+      break;
+    }
+    case 'HARVEST': {
+      const field = nearestField(state, h);
+      if (field) harvestField(state, h, field);
       break;
     }
     case 'INSPECT': {
