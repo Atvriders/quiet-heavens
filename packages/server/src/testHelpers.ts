@@ -16,6 +16,14 @@ import { registerStatusRoutes } from './http/routes/status.js';
 import { registerSettingsRoutes } from './http/routes/settings.js';
 import { ensureSetupCode } from './auth/setupCode.js';
 import { registerMemoryRoutes } from './http/routes/memories.js';
+import { registerThreadRoutes } from './http/routes/threads.js';
+import { registerPrayerRoutes } from './http/routes/prayers.js';
+import { registerCovenantRoutes } from './http/routes/covenant.js';
+import { registerStatsRoutes } from './http/routes/stats.js';
+import { registerObjectRoutes } from './http/routes/objects.js';
+import { registerCreatorActRoutes } from './http/routes/creatorActs.js';
+import { registerLedgerRoutes } from './http/routes/ledger.js';
+import { ThreadService } from './creator/threads.js';
 import { MindService } from './ai/mindService.js';
 import type { Adapters } from '@qh/mind';
 import { FEATURES } from './features.js';
@@ -28,6 +36,7 @@ export interface TestApp {
   db: Db;
   worlds: WorldRegistry;
   mind: MindService;
+  threads: ThreadService;
   dir: string;
   logLines: string[];
   code: string;
@@ -70,6 +79,13 @@ await registerStatusRoutes(app);
 await registerWorldRoutes(app);
 await registerHumanRoutes(app);
 await registerMemoryRoutes(app);
+await registerThreadRoutes(app);
+await registerPrayerRoutes(app);
+await registerCovenantRoutes(app);
+await registerStatsRoutes(app);
+await registerObjectRoutes(app);
+await registerCreatorActRoutes(app);
+await registerLedgerRoutes(app);
 await registerWsHub(app);
   const mind = new MindService({
     db,
@@ -79,13 +95,16 @@ await registerWsHub(app);
     ...(opts.adapters ? { adapters: opts.adapters } : {}),
   });
   app.qhMind = mind;
+  app.qhThreads = new ThreadService(db, (id) => app.qhWorlds.get(id) ?? undefined);
   host.mind = mind;
+  host.settings = () => app.qhStore.get();
   await app.ready();
   return {
     app,
     db,
     worlds: app.qhWorlds,
     mind,
+    threads: app.qhThreads as ThreadService,
     dir,
     logLines,
     code,

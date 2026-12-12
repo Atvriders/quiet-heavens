@@ -22,6 +22,9 @@ import { CreateHumanDialog } from './CreateHumanDialog.js';
 import { Notifications } from './Notifications.js';
 import { Bubbles } from './Bubbles.js';
 import { AiStatusPanel } from './AiStatus.js';
+import { Voice } from './Voice.js';
+import { CovenantPanel, LedgerPanel, PrayersInbox } from './CreatorPanels.js';
+import { Charts } from './Charts.js';
 import { bubbleFromEvent, pruneBubbles, type Bubble } from '../render/bubbles.js';
 
 export function WorldPage({ worldId }: { worldId: string }) {
@@ -47,6 +50,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [translate, setTranslate] = useState(true);
   const [showThoughts, setShowThoughts] = useState(true);
   const [paused, setPaused] = useState<string | null>(null);
+  const [panel, setPanel] = useState<'voice' | 'prayers' | 'covenant' | 'ledger' | 'charts' | null>(null);
   const autoPause = { birth: true, death: true, discovery: false };
 
   useEffect(() => {
@@ -224,6 +228,47 @@ export function WorldPage({ worldId }: { worldId: string }) {
           {showThoughts ? 'Thoughts: on' : 'Thoughts: off'}
         </button>
       </div>
+      <div className="qh-view-toggles qh-creator-bar">
+        <button type="button" className="qh-small" data-testid="open-voice" onClick={() => setPanel('voice')}>
+          Voice
+        </button>
+        <button type="button" className="qh-small" data-testid="open-prayers" onClick={() => setPanel('prayers')}>
+          Prayers
+        </button>
+        <button type="button" className="qh-small" data-testid="open-covenant" onClick={() => setPanel('covenant')}>
+          Covenant
+        </button>
+        <button type="button" className="qh-small" data-testid="open-ledger" onClick={() => setPanel('ledger')}>
+          The Vows
+        </button>
+        <button type="button" className="qh-small" data-testid="open-charts" onClick={() => setPanel('charts')}>
+          Charts
+        </button>
+        {['rain', 'calm', 'heal', 'bless_harvest'].map((kind) => (
+          <button
+            key={kind}
+            type="button"
+            className="qh-small"
+            data-testid={`miracle-${kind}`}
+            disabled={world?.vows.noWonders ?? true}
+            title={world?.vows.noWonders ? 'You vowed: no wonders.' : 'Ask for a wonder.'}
+            onClick={() =>
+              void api
+                .post(`/worlds/${worldId}/miracles`, { kind, targetId: selected })
+                .catch((err) => setPaused((err as Error).message))
+            }
+          >
+            {kind.replace('_', ' ')}
+          </button>
+        ))}
+      </div>
+      {panel === 'voice' ? (
+        <Voice worldId={worldId} humanId={selected ?? humans[0]?.id ?? null} onClose={() => setPanel(null)} />
+      ) : null}
+      {panel === 'prayers' ? <PrayersInbox worldId={worldId} /> : null}
+      {panel === 'covenant' ? <CovenantPanel worldId={worldId} /> : null}
+      {panel === 'ledger' ? <LedgerPanel worldId={worldId} /> : null}
+      {panel === 'charts' ? <Charts worldId={worldId} humanId={selected} /> : null}
       <TimeBar
         speed={speed}
         onSpeed={(s) => void setWorldSpeed(s)}

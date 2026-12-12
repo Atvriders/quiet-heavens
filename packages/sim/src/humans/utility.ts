@@ -1,3 +1,4 @@
+import { requireBonus } from '../covenant/checker.js';
 import { TICKS_PER_DAY } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
@@ -258,7 +259,8 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   const push = (kind: Parameters<typeof startAction>[2], target: TargetRef | null, score: number) => {
     if (!canStart(state, h, kind, target)) return;
     if (!reachable(state, h, target)) return;
-    candidates.push({ kind, target, score });
+    // A known REQUIRE window that is open and unmet makes the deed +30 (C-COVENANT).
+    candidates.push({ kind, target, score: score + requireBonus(state, h, kind) });
   };
 
   const weightOf = (kind: string, extra = 0): number => {
@@ -450,6 +452,8 @@ export function buildHuman(state: WorldState, opts: CreateHumanOptions): Human {
     path: null,
     pathIndex: 0,
     inventory: [],
+    itemSources: {},
+    ruleKeeps: [],
     knowledge: [],
     skills: freshSkills(),
     roles: [],

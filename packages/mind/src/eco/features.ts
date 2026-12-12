@@ -130,28 +130,31 @@ export function faithBandOf(belief: BeliefPayload): string {
 
 /** Basic ordered intent rules; P4.9 broadens the pattern lists. */
 export function intentOf(message: string): string {
-  const t = message.toLowerCase();
-  if (!t.trim()) return 'unclear';
+  const t = message.toLowerCase().trim();
+  if (!t) return 'unclear';
+  // A long stretch of abstraction with no second person and no question is
+  // understood only in part (C-ECO's in-character comprehension).
+  if (t.split(/\s+/).length > 18 && !/\byou\b/.test(t) && !/\?$/.test(t)) return 'unclear';
   const rules: Array<[string, RegExp[]]> = [
-    ['identity_claim', [/\bi am\b/, /\bi made\b/, /\byou were made\b/]],
-    ['commandment', [/\bnever\b.*\b(do|take|go|say)\b/, /\bdo not\b/]],
-    ['command', [/^\s*(go|take|bring|build|find|leave|come|make)\b/]],
-    ['origin_question', [/\bwho made\b/, /\bwhere did\b.*\bcome\b/, /\bwhy is there\b/]],
-    ['greeting', [/\bhello\b/, /\bi am here\b/, /\bdo you hear\b/]],
-    ['comfort', [/\bdo not fear\b/, /\bbe calm\b/, /\bi am with you\b/]],
-    ['praise_blessing', [/\bwell done\b/, /\bi am pleased\b/, /\byou are good\b/]],
-    ['rebuke_threat', [/\bpunish\b/, /\byou have failed\b/, /\banger\b/]],
-    ['prophecy', [/\brain\b/, /\bdays\b/, /\bwind\b/, /\bweather\b/]],
-    ['revelation', [/\bunder\b/, /\bhidden\b/, /\binside\b/, /\bthere is\b/]],
-    ['life_question', [/\bfood\b/, /\bchildren\b/, /\bpartner\b/, /\bpain\b/]],
-    ['other_gods', [/\bgods?\b.*\bhonou?r\b/, /\bidol\b/, /\bother powers\b/]],
     ['apology', [/\bsorry\b/, /\bforgive\b/]],
-    ['test_of_faith', [/\bwould you\b/, /\bif i\b/]],
-    ['ask_prayer_or_tell_others', [/\bpray\b/, /\btell them\b/, /\bspeak of me\b/]],
-    ['small_talk', [/\bhow are you\b/, /\bthe weather\b/]],
+    ['comfort', [/\bdo not fear\b/, /\bbe calm\b/, /\bnot alone\b/, /\bnot angry\b/, /\bi am with you\b/]],
+    ['greeting', [/\bhello\b/, /\bi am here\b/, /\bdo you hear\b/, /\bhear me\b/, /\bcan you hear\b/]],
+    ['praise_blessing', [/\bwell done\b/, /\bpleased\b/, /\bi bless\b/, /\byou are good\b/, /\bthank you\b/]],
+    ['rebuke_threat', [/\bpunish\b/, /\byou have failed\b/, /\bam angry\b/]],
+    ['other_gods', [/\bother gods\b/, /\bidols?\b/, /\bother powers\b/]],
+    ['test_of_faith', [/\bwould you\b/, /^if i\b/, /\bif i asked\b/]],
+    ['revelation', [/\bhidden\b/, /\binside\b/, /\bunder the\b/, /\bburied\b/, /\bstone that i should\b/]],
+    ['ask_prayer_or_tell_others', [/\bpray\b/, /\btell (them|the others)\b/, /\bspeak of me\b/]],
+    ['commandment', [/\bnever\b/, /\bdo not\b/, /\bmust not\b/, /\bnot forget\b/, /\byou shall not\b/]],
+    ['command', [/^\s*(go|take|bring|build|find|leave|come|make|tell me)\b/]],
+    ['life_question', [/\bfood\b/, /\bchildren\b/, /\bpartner\b/, /\bpain\b/, /\bhow are the\b/]],
+    ['small_talk', [/\bhow are you\b/, /\bweather is\b/, /\bdays grow\b/, /\bmild for the season\b/]],
+    ['origin_question', [/\bwho made\b/, /\bwho are you\b/, /\bwhere did\b/, /\bwhy is there\b/, /\bwhat is the meaning\b/]],
+    ['prophecy', [/\brain will\b/, /\bwind will\b/, /\bstorm will\b/, /\bweather will\b/, /\bin \d+ days\b/, /\bbefore the week\b/, /\bwill (rise|fall|stop|turn|come|end)\b/]],
+    ['identity_claim', [/\bi am the (maker|one who|ground|light)\b/, /\bi made\b/, /\byou were made\b/, /\bi am the maker\b/]],
   ];
   for (const [intent, patterns] of rules) if (patterns.some((p) => p.test(t))) return intent;
-  if (/\?$/.test(t.trim())) return 'origin_question';
+  if (/\?$/.test(t)) return 'origin_question';
   return 'unclear';
 }
 

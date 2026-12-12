@@ -9,7 +9,8 @@ import {
   type WorldConfig,
   type WorldSummary,
 } from '@qh/contracts';
-import { Sim } from '@qh/sim';
+import { Sim, biomeName, needsText, peopleFaith, worldAwareness } from '@qh/sim';
+import type { CreatorMessageInput, Human } from '@qh/sim';
 import type { Db } from '../db/db.js';
 import type { MindService } from '../ai/mindService.js';
 
@@ -27,12 +28,19 @@ export interface RunnerHost {
   now: () => number;
   /** the AI mind service; absent in sim-only tests */
   mind?: MindService;
+  /** the live settings, for auto-pause; absent means "never auto-pause" */
+  settings?: () => { ui: { autoPause: Record<string, boolean> } };
 }
 
 /**
  * Paces one world: convert elapsed real time into ticks, step in chunks, persist snapshots and events,
  * and hand events to subscribers. Never waits for anything.
  */
+/** The day.started payload carries the day that begins now. */
+function dayIndexFromPayload(payload: Record<string, unknown>): number {
+  return typeof payload.dayIndex === 'number' ? payload.dayIndex : 0;
+}
+
 export class WorldRunner {
   sim: Sim;
   speed: SpeedIndex = 0;
@@ -185,6 +193,7 @@ export class WorldRunner {
 
   /** C-LOD inputs: FOCAL caps, request rate and projected spend. */
   private pacingAt = 0;
+  private pausedByPrayer = false;
   private pacingVals = {
     maxFocal: 0,
     maxActive: 0,
@@ -276,8 +285,169 @@ export class WorldRunner {
       for (const ev of events) {
         const { seq, tick, type, ...payload } = ev as SimEvent & { seq: number; tick: number; type: string };
         st.run(this.id, seq, tick, type, JSON.stringify(payload));
+        // C-FAITH: midnight wrote rows; the stats table keeps them traceable.
+        if (type === 'day.started') {
+          this.persistStats(dayIndexFromPayload(payload));
+        }
+        // C-EVENTS: the Creator's acts are the Ledger.
+        if (
+          type === 'miracle' ||
+          type === 'vow.changed' ||
+          type === 'messenger.chosen' ||
+          type === 'covenant.compiled'
+        ) {
+          const p = payload as Record<string, unknown>;
+          const summary =
+            type === 'miracle'
+              ? `miracle: ${String(p.kind)}`
+              : type === 'vow.changed'
+                ? `vow ${String(p.vow)}: ${String(p.from)} → ${String(p.to)}`
+                : type === 'messenger.chosen'
+                  ? 'a messenger was chosen'
+                  : 'a commandment was compiled';
+          const seq = (
+            db.prepare('SELECT COALESCE(MAX(seq), 0) + 1 AS seq FROM ledger WHERE world_id = ?').get(
+              this.id,
+            ) as { seq: number }
+          ).seq;
+          db.prepare(
+            'INSERT INTO ledger (world_id, seq, tick, kind, summary, details_json) VALUES (?, ?, ?, ?, ?, ?)',
+          ).run(this.id, seq, tick, type, summary, JSON.stringify(p));
+        }
+        // C-PRAYER: a prayer said to the Creator becomes an inbox row.
+        if (type === 'prayer') {
+          const p = payload as { prayerId: number | null; humanId: number; text: string; to: string | number };
+          if (p.to === 'creator' && typeof p.prayerId === 'number') {
+            const h = this.sim.state.humans.find((x) => x.id === p.humanId);
+            db.prepare(
+              'INSERT OR REPLACE INTO prayers (world_id, id, human_id, tick, text, status, context_json) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            ).run(
+              this.id,
+              p.prayerId,
+              p.humanId,
+              tick,
+              p.text.slice(0, 400),
+              'open',
+              JSON.stringify(this.contextFor(h)),
+            );
+            this.pausedByPrayer = true;
+          }
+        }
+        // A reply is a message row plus its Ledger entry, in the same write.
+        if (type === 'creator.reply') {
+          const p = payload as { threadId: number; messageId: number; humanId: number; text: string; native: string };
+          const id = (
+            db
+              .prepare('SELECT COALESCE(MAX(id), 0) + 1 AS id FROM messages WHERE world_id = ?')
+              .get(this.id) as { id: number }
+          ).id;
+          db.prepare(
+            'INSERT INTO messages (world_id, id, thread_id, tick, author, kind, text, native, fact_id, status, delivered_tick) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)',
+          ).run(this.id, id, p.threadId, tick, `human:${p.humanId}`, 'reply', p.text, p.native, 'delivered', tick);
+          db.prepare('UPDATE messages SET status = ?, delivered_tick = ? WHERE world_id = ? AND id = ?').run(
+            'delivered',
+            tick,
+            this.id,
+            p.messageId,
+          );
+          const seq = (
+            db
+              .prepare('SELECT COALESCE(MAX(seq), 0) + 1 AS seq FROM ledger WHERE world_id = ?')
+              .get(this.id) as { seq: number }
+          ).seq;
+          db.prepare(
+            'INSERT INTO ledger (world_id, seq, tick, kind, summary, details_json) VALUES (?, ?, ?, ?, ?, ?)',
+          ).run(
+            this.id,
+            seq,
+            tick,
+            'creator.reply',
+            p.text.slice(0, 120),
+            JSON.stringify({ threadId: p.threadId, messageId: id, humanId: p.humanId }),
+          );
+        }
       }
     });
+    if (this.pausedByPrayer) {
+      this.pausedByPrayer = false;
+      if (this.host.settings?.().ui.autoPause.prayer) this.setSpeed(0);
+    }
+  }
+
+  /** The midnight faith rows for the day that just ended (C-FAITH). */
+  private persistStats(dayIndex: number): void {
+    const day = dayIndex - 1;
+    const state = this.sim.state;
+    const rows = state.faithLedger.filter((r) => r.day === day);
+    if (rows.length === 0) return;
+    const st = this.host.db.prepare(
+      'INSERT OR REPLACE INTO stats (world_id, day_index, scope, faith, awareness, population, extra_json) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    );
+    const alive = state.humans.filter((h) => h.alive).length;
+    st.run(
+      this.id,
+      day,
+      'world',
+      state.faithDailyWorld[day] ?? 0,
+      worldAwareness(state),
+      alive,
+      JSON.stringify({ source: 'faith' }),
+    );
+    const people = new Set(state.humans.filter((h) => h.alive).map((h) => h.peopleId));
+    for (const peopleId of people) {
+      st.run(
+        this.id,
+        day,
+        `people:${peopleId}`,
+        peopleFaith(state, peopleId),
+        worldAwareness(state),
+        state.humans.filter((h) => h.alive && h.peopleId === peopleId).length,
+        JSON.stringify({ peopleId }),
+      );
+    }
+    for (const row of rows) {
+      st.run(
+        this.id,
+        day,
+        `human:${row.humanId}`,
+        row.faith,
+        state.humans.find((h) => h.id === row.humanId)?.belief.awareness ?? 0,
+        1,
+        JSON.stringify({
+          talk: row.talk,
+          attention: row.attention,
+          action: row.action,
+          T: row.T,
+          A: row.A,
+          X: row.X,
+          n: row.n,
+        }),
+      );
+    }
+  }
+
+  /** A Creator message delivered now: persisted, ledgered and broadcast. */
+  deliverCreatorMessage(m: CreatorMessageInput): void {
+    const events = this.sim.deliverCreatorMessage(m);
+    this.persistEvents(events);
+    for (const l of this.listeners) l(events);
+  }
+
+  /** What the inbox shows beside the words (C-API PrayerView.context). */
+  private contextFor(h: Human | undefined): {
+    needsText: string;
+    placeText: string;
+    eventText: string | null;
+  } {
+    if (!h) return { needsText: '', placeText: '', eventText: null };
+    const cal = calendarAt(this.sim.tick);
+    const map = this.sim.state.map;
+    const biome = biomeName(map ? (map.biome[h.y * map.size + h.x] ?? 0) : 0);
+    return {
+      needsText: needsText(h.needs),
+      placeText: `${biome}, ${cal.season} day ${cal.dayOfSeason}`,
+      eventText: h.recentMoments.at(-1) ?? null,
+    };
   }
 
   summary(): WorldSummary {
@@ -298,6 +468,10 @@ export class WorldRunner {
       population: stats.population,
       eraRunning: false,
       murmurAwake: this.sim.views.murmur().awake,
+      vows: {
+        noWonders: this.sim.state.config.vows.noWonders,
+        addressMode: this.sim.state.config.vows.addressMode,
+      },
     };
   }
 }

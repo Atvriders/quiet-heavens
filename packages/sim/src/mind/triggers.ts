@@ -144,7 +144,13 @@ function reflectTriggers(state: WorldState): void {
     const top = Object.entries(h.actionCounts)
       .filter(([kind]) => !['WANDER', 'SIT', 'SIT_BY_WATER', 'MOVE'].includes(kind))
       .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))[0]?.[0];
-    createMindRequest(state, 'REFLECT', [h], top ? { todayAction: top } : {});
+    const s = h.belief.sightings;
+    const places = [s.sky, s.riverbed, s.summit].filter((t) => t !== null).length;
+    createMindRequest(state, 'REFLECT', [h], {
+      ...(top ? { todayAction: top } : {}),
+      // C-AWARE: someone who has seen it in two places gets that fact named.
+      ...(places >= 2 ? { signatureHint: 'two_places' } : {}),
+    });
   }
 }
 

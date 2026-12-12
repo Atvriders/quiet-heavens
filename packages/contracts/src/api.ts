@@ -9,6 +9,8 @@ export interface WorldSummary {
   id: string; name: string; seed: number; size: WorldSize; createdAt: string;
   tick: number; year: number; season: Season; dayOfSeason: number; speed: SpeedIndex; running: boolean;
   population: number; eraRunning: boolean; murmurAwake: boolean;
+  /** C-VOWS: the client shows the vow that forbids wonders */
+  vows: { noWonders: boolean; addressMode: 'anyone' | 'messenger' };
 }
 export interface ThreadView {
   id: number; kind: 'humans' | 'murmur'; participants: Array<{ id: number; name: string; alive: boolean }>;

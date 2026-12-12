@@ -111,6 +111,8 @@ export function giveBirth(state: WorldState, mother: Human): void {
       appearance,
       traits,
       inventory: [],
+      itemSources: {},
+      ruleKeeps: [],
       knowledge: [],
       skills: freshSkills(),
       belief: freshBelief(),

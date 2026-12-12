@@ -2,6 +2,7 @@ import type { RngState, SimEvent, StarView, WeatherDay, WorldConfig } from '@qh/
 import type { MindRequest } from '@qh/contracts';
 import type { Human } from '../humans/model.js';
 import type { StructureState } from '../build/basic.js';
+import type { PrayerState } from '../creator/prayers.js';
 
 export interface FocusState {
   followedId: number | null;
@@ -118,6 +119,28 @@ export interface WorldState {
   rules: unknown[];
   facts: HiddenFactState[];
   nextPrayerId: number;
+  /** prayers said to the Creator, oldest first (C-PRAYER) */
+  prayers: PrayerState[];
+  /** every covenant test fired so far (C-FAITH action component) */
+  covenantTests: Array<{ humanId: number; day: number; ruleId: number; kept: boolean }>;
+  /** per person and day: how many tests fired and how many were kept */
+  covenantDaily: Record<string, { tests: number; kept: number }>;
+  /** midnight faith rows for the stats table (C-FAITH traceability) */
+  faithLedger: Array<{
+    day: number;
+    humanId: number;
+    talk: number | null;
+    attention: number;
+    action: number;
+    T: number;
+    A: number;
+    X: number;
+    faith: number;
+    n: { T: number; A: number; X: number };
+  }>;
+  faithDailyWorld: Record<number, number>;
+  /** an active bless_harvest, or null (C-MIRACLES) */
+  harvestBlessing: { peopleId: number | null; untilDay: number } | null;
   /** test hook: multiplies every discovery chance (C-TECH tests use 1e6) */
   discoveryChanceMultiplier?: number;
   creationWindowClosed?: boolean;
@@ -125,6 +148,8 @@ export interface WorldState {
   eventBuffer: SimEvent[];
   worldSeed: number;
   murmurAwakeTick: number | null;
+  /** C-MESSENGER: who the Creator may address in messenger mode */
+  messengerId: number | null;
   /** coined words per household key (C-LEXICON) */
   householdLexicons: Record<string, Record<string, string>>;
   focus: FocusState;
@@ -188,6 +213,8 @@ export interface StoryState {
   originKind: 'creator_message' | 'commandment' | 'event' | 'prophecy';
   originalText: string;
   originTick: number;
+  /** the Creator message this story came from, if any */
+  messageId?: number;
   versions: Array<{
     holderId: number;
     text: string;
@@ -207,4 +234,6 @@ export interface HiddenFactState {
   revealBy: 'BREAK' | 'DIG' | 'INSPECT' | 'TIME';
   revealed: boolean;
   revealedTick: number | null;
+  /** TIME facts come true on this day (C-REVELATION) */
+  futureDay?: number;
 }

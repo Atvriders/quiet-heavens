@@ -23,3 +23,5 @@ export * from './eco/voice.js';
 export * from './eco/tags.js';
 export * from './eco/engine.js';
 export * from './eco/validateCorpus.js';
+export { compileCommandment } from './eco/compile.js';
+export type { CompiledRule, CompiledCommandment } from './eco/compile.js';

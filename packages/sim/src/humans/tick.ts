@@ -1,3 +1,4 @@
+import { tryRiverbedSighting, trySummitSighting } from '../metrics/awareness.js';
 import { TICKS_PER_DAY, calendarAt, type SimEvent } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
@@ -98,6 +99,9 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
     }
   }
   if (h.action) tickAction(state, h, (hh, to) => walk(state, hh, to));
+  // C-AWARE: the two quiet chances — the dry riverbed and the peak.
+  trySummitSighting(state, h);
+  if (state.tick % 6 === 0) tryRiverbedSighting(state, h);
   h.mood = moodOf(h);
   if (h.action?.kind === 'SLEEP') {
     h.mood = round3(h.mood);

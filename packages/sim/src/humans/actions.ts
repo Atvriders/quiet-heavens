@@ -1,7 +1,13 @@
+import { trySkySighting } from '../metrics/awareness.js';
+import { revealFact } from '../facts/reveal.js';
+import { harvestMultiplier } from '../creator/miracles.js';
 import type { ActionKind, Discovery, ItemKind, LifeStage } from '@qh/contracts';
 import { TICKS_PER_DAY } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
+import { gateCovenant } from '../covenant/checker.js';
+import { createMindRequest } from '../mind/triggers.js';
+import type { CovenantRule } from '@qh/contracts';
 import type { Human, PlanStep, TargetRef } from './model.js';
 import { clamp100, round3, stageAtLeast, stageFor, ageOf } from './model.js';
 import { addItem, addItemForce, bestFood, countItem, haveAll, NUTRITION, RAW, removeItem, takeAll } from './items.js';
@@ -236,6 +242,9 @@ export function startAction(state: WorldState, h: Human, kind: ActionKind, targe
   if (h.action) return false;
   if (!canStart(state, h, kind, target)) return false;
   if (!canReachTarget(state, h, kind, target)) return false;
+  // A known rule may stop the deed before it starts (C-COVENANT).
+  const verdict = gateCovenant(state, h, kind, target, (rule) => askKeepRule(state, h, rule));
+  if (verdict === 'block') return false;
   const rule = ACTION_RULES[kind];
   const work = rule.work(state, h, target);
   h.action = { kind, target, startedTick: state.tick, durationTicks: work, data: {} };
@@ -243,6 +252,35 @@ export function startAction(state: WorldState, h: Human, kind: ActionKind, targe
   h.actionCounts[kind] = (h.actionCounts[kind] ?? 0) + 1;
   if (h.recentActions.length > 40) h.recentActions.shift();
   return true;
+}
+
+/**
+ * FOCAL and ACTIVE people decide for themselves, at most once per rule a day.
+ * The DECIDE request carries the rule; a "keep" choice excludes the deed.
+ */
+function askKeepRule(state: WorldState, h: Human, rule: CovenantRule): void {
+  const day = Math.floor(state.tick / 144);
+  const already = state.mindRequests.some(
+    (r) =>
+      r.kind === 'DECIDE' &&
+      r.subjects[0] === h.id &&
+      r.payload.ruleId === rule.id &&
+      Math.floor(r.createdTick / 144) === day,
+  );
+  if (already) return;
+  void day;
+  createMindRequest(
+    state,
+    'DECIDE',
+    [h],
+    {
+      ruleId: rule.id,
+      action: rule.action,
+      ruleText: rule.text,
+      deadlineTick: state.tick + 12,
+    },
+    { priority: 1 },
+  );
 }
 
 /** Force an action even if one is running (used by habits and plans). */
@@ -351,7 +389,8 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       if (node) {
         node.qty = Math.max(0, node.qty - 1);
         const item = node.kind === 'berry_bush' ? 'berries' : node.kind === 'fruit_tree' ? 'fruit' : node.kind === 'wild_grain' ? 'grain' : node.kind === 'roots' ? 'roots' : 'eggs';
-        const qty = 4 + Math.floor(h.skills.foraging / 25);
+        // C-MIRACLES: a blessed season gives half again.
+        const qty = Math.ceil((4 + Math.floor(h.skills.foraging / 25)) * harvestMultiplier(state, h));
         addItem(state, h, item as ItemKind, qty);
         h.skills.foraging = Math.min(100, h.skills.foraging + 0.25);
         h.needs.satiety = clamp100(h.needs.satiety + 5);
@@ -486,19 +525,27 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       break;
     }
     case 'OBSERVE_SKY': {
-      h.belief.sightings.sky = state.tick;
+      // C-AWARE: level 1 only when the sigil itself is seen, not every night.
+      trySkySighting(state, h);
       h.emotionBias = Math.min(20, h.emotionBias + 2);
       tryDiscover(state, h, 'sky', {});
       break;
     }
     case 'INSPECT': {
       h.emotionBias = Math.min(20, h.emotionBias + 1);
+      const node = state.nodes.find((n) => n.kind === 'stone' && n.x === h.x && n.y === h.y);
+      if (node) revealFact(state, h, { kind: 'node', id: node.id });
       break;
     }
     case 'BREAK': {
+      if (target?.kind === 'node' && typeof target.id === 'number') {
+        revealFact(state, h, { kind: 'node', id: target.id });
+      }
       break;
     }
     case 'DIG': {
+      if (target?.kind === 'tile') revealFact(state, h, { kind: 'tile', x: target.x, y: target.y });
+      else revealFact(state, h, { kind: 'tile', x: h.x, y: h.y });
       break;
     }
     case 'LOOK_REFLECTION': {

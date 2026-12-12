@@ -4,7 +4,7 @@ import { openDb } from './db/db.js';
 import { migrate } from './db/migrate.js';
 import { loadOrCreateSecretKey } from './crypto/secretKey.js';
 import { createApp } from './http/app.js';
-import { WorldRegistry } from './world/registry.js';
+import { WorldRegistry, type RunnerHost } from './world/registry.js';
 import { registerWsHub } from './ws/hub.js';
 import { createLogger } from './log.js';
 import { FEATURES } from './features.js';
@@ -17,6 +17,14 @@ import { registerStatusRoutes } from './http/routes/status.js';
 import { registerSettingsRoutes } from './http/routes/settings.js';
 import { registerStatic } from './http/static.js';
 import { registerMemoryRoutes } from './http/routes/memories.js';
+import { registerThreadRoutes } from './http/routes/threads.js';
+import { registerPrayerRoutes } from './http/routes/prayers.js';
+import { registerCovenantRoutes } from './http/routes/covenant.js';
+import { registerStatsRoutes } from './http/routes/stats.js';
+import { registerObjectRoutes } from './http/routes/objects.js';
+import { registerCreatorActRoutes } from './http/routes/creatorActs.js';
+import { registerLedgerRoutes } from './http/routes/ledger.js';
+import { ThreadService } from './creator/threads.js';
 import { MindService } from './ai/mindService.js';
 
 const log = createLogger(process.stdout);
@@ -36,7 +44,7 @@ migrate(db);
 const secretKey = loadOrCreateSecretKey(config.dataDir);
 ensureSetupCode(db, config.dataDir, log);
 
-const runnerHost: { db: typeof db; now: typeof Date.now; mind?: MindService } = { db, now: Date.now };
+const runnerHost: RunnerHost = { db, now: Date.now };
 const worlds = new WorldRegistry(runnerHost);
 const app = createApp({ db, dataDir: config.dataDir, features: FEATURES, secretKey, log, worlds });
 const mind = new MindService({
@@ -47,6 +55,8 @@ const mind = new MindService({
 });
 app.qhMind = mind;
 runnerHost.mind = mind;
+app.qhThreads = new ThreadService(db, (id) => worlds.get(id) ?? undefined);
+runnerHost.settings = () => app.qhStore.get();
 worlds.loadAll();
 await registerSetupRoutes(app);
 await registerAuthRoutes(app);
@@ -55,6 +65,13 @@ await registerStatusRoutes(app);
 await registerWorldRoutes(app);
 await registerHumanRoutes(app);
 await registerMemoryRoutes(app);
+await registerThreadRoutes(app);
+await registerPrayerRoutes(app);
+await registerCovenantRoutes(app);
+await registerStatsRoutes(app);
+await registerObjectRoutes(app);
+await registerCreatorActRoutes(app);
+await registerLedgerRoutes(app);
 await registerWsHub(app);
 await registerStatic(app);
 

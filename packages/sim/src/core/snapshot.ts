@@ -36,6 +36,12 @@ function normalizeState(s: WorldState): WorldState {
   s.mindSeq ??= 0;
   s.lastBigSalienceTick ??= {};
   s.mindTagsDaily ??= {};
+  s.messengerId ??= null;
+  s.prayers ??= [];
+  s.covenantTests ??= [];
+  s.covenantDaily ??= {};
+  s.faithLedger ??= [];
+  s.faithDailyWorld ??= {};
   s.householdLexicons ??= {};
   for (const p of s.people) p.lexicon ??= {};
   for (const h of s.humans) {

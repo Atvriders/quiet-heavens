@@ -1,0 +1,135 @@
+import type { StoryState, WorldState } from '../core/state.js';
+import { emit } from '../core/events.js';
+import { emitMemoryWrite } from '../mind/memoryEvents.js';
+import { createMindRequest } from '../mind/triggers.js';
+import type { Human } from '../humans/model.js';
+import { canReach } from './reach.js';
+
+export interface CreatorMessageInput {
+  threadId: number;
+  messageId: number;
+  toIds: number[];
+  text: string;
+  kind: 'speech' | 'commandment';
+  factId: number | null;
+}
+
+/** The last few things the voice said, newest last (P-REPLY priorContacts). */
+function priorContactsOf(state: WorldState, h: Human): string[] {
+  const held = state.stories.filter((s) =>
+    s.versions.some((v) => v.holderId === h.id),
+  );
+  return held.slice(-6).map((s) => s.originalText);
+}
+
+function originStory(
+  state: WorldState,
+  m: CreatorMessageInput,
+  recipients: Human[],
+): StoryState {
+  const story: StoryState = {
+    id: ++state.counters.story!,
+    originKind: m.kind === 'commandment' ? 'commandment' : 'creator_message',
+    originalText: m.text.slice(0, 600),
+    originTick: state.tick,
+    messageId: m.messageId,
+    versions: recipients.map((h) => ({
+      holderId: h.id,
+      text: m.text.slice(0, 600),
+      fidelity: 1,
+      generation: 0,
+      learnedTick: state.tick,
+      fromId: null,
+      written: false,
+    })),
+  };
+  state.stories.push(story);
+  return story;
+}
+
+/**
+ * C-STORY origin, C-BELIEF heardVoice, C-LOD REPLY: one revelation memory per
+ * recipient, trust up a notch, a Story at fidelity 1, and a REPLY request that
+ * knows who else felt it.
+ */
+export function deliverCreatorMessage(
+  state: WorldState,
+  m: CreatorMessageInput,
+): void {
+  emit(state, 'creator.message', {
+    threadId: m.threadId,
+    messageId: m.messageId,
+    toIds: [...m.toIds],
+    text: m.text,
+    kind: m.kind,
+    factId: m.factId,
+  });
+  if (m.kind === 'commandment') {
+    const landmarks = (state.map?.landmarks ?? []).map((l) => ({ id: l.kind, name: l.displayName }));
+    createMindRequest(
+      state,
+      'COMPILE',
+      [],
+      { text: m.text, messageId: m.messageId, landmarks },
+      { priority: 1, lods: ['FOCAL'] },
+    );
+  }
+  const recipients = m.toIds
+    .map((id) => state.humans.find((h) => h.id === id && canReach(state, id) === 'ok'))
+    .filter((h): h is Human => h !== undefined);
+  if (recipients.length === 0) return;
+  originStory(state, m, recipients);
+  for (const h of recipients) {
+    const priorContacts = priorContactsOf(state, h);
+    h.belief.heardVoice = true;
+    h.belief.firstHeardTick ??= state.tick;
+    h.belief.trustInVoice = Math.min(1, h.belief.trustInVoice + 0.05);
+    emitMemoryWrite(state, h.id, {
+      kind: 'revelation',
+      text: `The voice that is not a sound said: "${m.text.trim().slice(0, 200)}"`,
+      importance: 10,
+      core: true,
+      tags: [m.kind === 'commandment' ? 'commandment' : 'voice'],
+    });
+    if (m.factId !== null) h.belief.pendingFacts.push({ factId: m.factId, toldTick: state.tick });
+    const otherNames = recipients.filter((o) => o.id !== h.id).map((o) => o.name);
+    // C-ECO conversation state and entities for the Eco reply.
+    const heldStories = state.stories.filter((st) => st.versions.some((v) => v.holderId === h.id));
+    const lastStory = heldStories.at(-1);
+    const silentDays = lastStory ? Math.floor((state.tick - lastStory.originTick) / 144) : 0;
+    const unansweredPrayers = state.prayers.filter(
+      (p) => p.humanId === h.id && p.status === 'open' && Math.floor((state.tick - p.tick) / 144) >= 1,
+    ).length;
+    const contact =
+      heldStories.length === 0
+        ? 'first'
+        : unansweredPrayers > 0
+          ? 'after_unanswered'
+          : silentDays >= 30
+            ? 'after_silence'
+            : 'repeat';
+    const entities = [
+      ...state.humans.filter((x) => x.alive && x.id !== h.id).map((x) => x.name),
+      ...(state.map?.landmarks ?? []).map((l) => l.displayName),
+    ].slice(0, 12);
+    createMindRequest(
+      state,
+      'REPLY',
+      [h],
+      {
+        creatorMessage: m.text,
+        threadId: m.threadId,
+        messageId: m.messageId,
+        otherNames,
+        priorContacts,
+        verification: null,
+        contact,
+        priorMessages: heldStories.length,
+        silentDays,
+        unansweredPrayers,
+        entities,
+      },
+      { priority: 0 },
+    );
+  }
+}

@@ -43,15 +43,6 @@ function sh(cmd) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Stop the pump and wait for it to report paused; a pause lands at the next chunk. */
-async function pauseWorld(id, ms = 60_000) {
-  await api('POST', `/worlds/${id}/control`, { speed: 0 });
-  await waitFor(async () => {
-    const r = await api('GET', `/worlds/${id}`);
-    return r.json && r.json.running === false ? true : null;
-  }, ms, 'pause').catch(() => {});
-}
-
 async function waitFor(fn, ms, label) {
   const until = Date.now() + ms;
   let lastErr = null;
@@ -184,7 +175,8 @@ async function main() {
       // mind requests have a game-hour boundary to land on (C-SIM).
       return r.json && r.json.tick >= 306 ? true : null;
     }, 60_000, 'run past the second dawn').catch((err) => fail('run', err.message));
-    await pauseWorld(worldId);
+    // Leave it running: a reply needs game hours to pass (step 10). The ages
+    // step pauses by itself once fast-forward exists (P7).
     pass('simulation ran 2 game days');
 
     if (listed.includes('minds') && firstHuman !== null) {
@@ -199,7 +191,6 @@ async function main() {
       if (!human) {
         await api('POST', `/worlds/${worldId}/control`, { speed: 2 });
         human = await waitFor(readPlan, 60_000, 'plan').catch((err) => fail('minds', err.message));
-        await pauseWorld(worldId);
       }
       if (human.plan.source !== 'template' && human.plan.source !== 'llm') fail('minds', 'unknown plan source');
       pass('a human has a plan');
@@ -207,6 +198,8 @@ async function main() {
 
     if (listed.includes('creator') && firstHuman !== null) {
       step = 10;
+      // A prayer may have auto-paused the world; an answer needs game hours.
+      await api('POST', `/worlds/${worldId}/control`, { speed: 2 });
       const thread = await api('POST', `/worlds/${worldId}/threads`, { humanIds: [firstHuman] });
       if (thread.status !== 200) fail('creator', `thread status ${thread.status} ${thread.text}`);
       const sent = await api('POST', `/worlds/${worldId}/threads/${thread.json.id}/messages`, {

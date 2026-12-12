@@ -91,6 +91,75 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
         ) {
           send({ t: 'event', event: ev });
         }
+        // C-WS chat: the Creator's words and the answers they get.
+        // C-WS prayer: the inbox hears about it the moment it is written.
+        if (ev.type === 'prayer' && ev.to === 'creator' && typeof ev.prayerId === 'number') {
+          const row = app.qhDeps.db
+            .prepare('SELECT * FROM prayers WHERE world_id = ? AND id = ?')
+            .get(runner.id, ev.prayerId) as
+            | { id: number; human_id: number; tick: number; text: string; status: string; context_json: string }
+            | undefined;
+          if (row) {
+            const human = runner.sim.state.humans.find((h) => h.id === row.human_id);
+            send({
+              t: 'prayer',
+              prayer: {
+                id: row.id,
+                humanId: row.human_id,
+                humanName: human?.name ?? 'someone',
+                tick: row.tick,
+                text: row.text,
+                status: row.status as 'open' | 'answered' | 'dismissed',
+                context: JSON.parse(row.context_json) as {
+                  needsText: string;
+                  placeText: string;
+                  eventText: string | null;
+                },
+              },
+            });
+          }
+        }
+        if (ev.type === 'creator.message') {
+          send({
+            t: 'chat',
+            threadId: ev.threadId,
+            message: {
+              id: ev.messageId,
+              threadId: ev.threadId,
+              tick: ev.tick,
+              author: { kind: 'creator' },
+              kind: ev.kind,
+              text: ev.text,
+              native: null,
+              status: 'pending',
+              factId: ev.factId,
+            },
+          });
+          for (const id of ev.toIds) send({ t: 'typing', threadId: ev.threadId, humanId: id, on: true });
+        }
+        if (ev.type === 'creator.reply') {
+          const human = runner.sim.state.humans.find((h) => h.id === ev.humanId);
+          send({ t: 'typing', threadId: ev.threadId, humanId: ev.humanId, on: false });
+          // The runner wrote the row before it called us; send its real id.
+          const row = app.qhDeps.db
+            .prepare('SELECT id FROM messages WHERE world_id = ? AND thread_id = ? ORDER BY id DESC LIMIT 1')
+            .get(runner.id, ev.threadId) as { id: number } | undefined;
+          send({
+            t: 'chat',
+            threadId: ev.threadId,
+            message: {
+              id: row?.id ?? 0,
+              threadId: ev.threadId,
+              tick: ev.tick,
+              author: { kind: 'human', humanId: ev.humanId, name: human?.name ?? 'someone' },
+              kind: 'reply',
+              text: ev.text,
+              native: ev.native,
+              status: 'delivered',
+              factId: null,
+            },
+          });
+        }
       }
     });
     socket.on('message', (raw: unknown) => {

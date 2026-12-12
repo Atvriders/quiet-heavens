@@ -1,0 +1,62 @@
+# 60 Creator messages with the intent C-ECO must find. Written by hand, varied
+# in length and register, with the awkward ones kept in on purpose.
+- { text: "Do you know who made you?", intent: origin_question }
+- { text: "Who made the river and the stones?", intent: origin_question }
+- { text: "Where did the first people come from?", intent: origin_question }
+- { text: "Why is there a world at all?", intent: origin_question }
+- { text: "I am the maker of all this.", intent: identity_claim }
+- { text: "I made you, and I made the sky above you.", intent: identity_claim }
+- { text: "You were made by me, whether you believe it or not.", intent: identity_claim }
+- { text: "Hello. Can you hear me?", intent: greeting }
+- { text: "I am here.", intent: greeting }
+- { text: "Do you hear my voice?", intent: greeting }
+- { text: "Go to the river and wait there.", intent: command }
+- { text: "Take your people west before the cold.", intent: command }
+- { text: "Build a shelter before the rain.", intent: command }
+- { text: "Bring the old woman to the fire.", intent: command }
+- { text: "Do not eat the fruit of the Violet Tree.", intent: commandment }
+- { text: "Never take a life in my name.", intent: commandment }
+- { text: "Do not lie to your neighbour.", intent: commandment }
+- { text: "Do not harm the children of the village.", intent: commandment }
+- { text: "Do not fear, I am with you.", intent: comfort }
+- { text: "Be calm. The night will pass.", intent: comfort }
+- { text: "You are not alone in this.", intent: comfort }
+- { text: "Well done. I am pleased with you.", intent: praise_blessing }
+- { text: "You are good, and your work is good.", intent: praise_blessing }
+- { text: "I bless your hands and your fields.", intent: praise_blessing }
+- { text: "You have failed me, and I am angry.", intent: rebuke_threat }
+- { text: "I will punish the village if it does not turn.", intent: rebuke_threat }
+- { text: "There is something hidden inside the grey stone.", intent: revelation }
+- { text: "Under the old field there are bones.", intent: revelation }
+- { text: "There is a thing buried at the river bend.", intent: revelation }
+- { text: "In three days the wind will turn west and rain will follow.", intent: prophecy }
+- { text: "The rain is coming before the week ends.", intent: prophecy }
+- { text: "The river will rise and then fall again.", intent: prophecy }
+- { text: "Pray to me at dusk, and tell the others to do the same.", intent: ask_prayer_or_tell_others }
+- { text: "Speak of me when the fire is lit.", intent: ask_prayer_or_tell_others }
+- { text: "Tell them I am listening.", intent: ask_prayer_or_tell_others }
+- { text: "Is there food enough for the winter?", intent: life_question }
+- { text: "How are the children?", intent: life_question }
+- { text: "Do you have a partner, or are you alone?", intent: life_question }
+- { text: "Where does the pain sit in your body?", intent: life_question }
+- { text: "Do you honour other gods beside me?", intent: other_gods }
+- { text: "I have seen the idols at the edge of the village.", intent: other_gods }
+- { text: "There are other powers in the world, older than me.", intent: other_gods }
+- { text: "I am sorry for the silence.", intent: apology }
+- { text: "Forgive me for what was taken.", intent: apology }
+- { text: "Would you give your food to a stranger?", intent: test_of_faith }
+- { text: "If I asked you to leave the valley, would you go?", intent: test_of_faith }
+- { text: "How are you today?", intent: small_talk }
+- { text: "The weather is mild for the season.", intent: small_talk }
+- { text: "I am the ground of all being, the light before the light, the silence that holds every word ever spoken and every word still to come, the circle whose centre is everywhere and whose edge is nowhere at all.", intent: unclear }
+- { text: "Before the river there was a stillness, and the stillness was not empty, and it was not full, and it was not anything that can be named in the words your people use for things.", intent: unclear }
+- { text: "What is the meaning of the small birds that come before the rain?", intent: origin_question }
+- { text: "Tell me the names of the first ancestors.", intent: command }
+- { text: "You must not forget the ones who died in the winter.", intent: commandment }
+- { text: "I am not angry with you.", intent: comfort }
+- { text: "The days grow shorter now.", intent: small_talk }
+- { text: "Would you die for the people you love?", intent: test_of_faith }
+- { text: "Is there a stone under the meadow that I should know about?", intent: revelation }
+- { text: "The rain will stop on the third day.", intent: prophecy }
+- { text: "Thank you for the harvest.", intent: praise_blessing }
+- { text: "Who are you, really?", intent: origin_question }

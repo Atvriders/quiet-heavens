@@ -1,3 +1,4 @@
+import type { Human } from './humans/model.js';
 import {
   Rng,
   RNG_STREAMS,
@@ -38,12 +39,18 @@ import { buildStaticMap } from './views/staticMap.js';
 import { buildHuman } from './humans/utility.js';
 import { createHumanInputCheck, humanDetail, humanView, peoplesView, statsView } from './humans/views.js';
 import { humansDaily, humansHourly, humanTick } from './humans/tick.js';
+import { prayersDaily } from './creator/prayers.js';
+import { covenantDaily } from './covenant/checker.js';
+import { faithDaily } from './metrics/faith.js';
+import { harvestMultiplier, performMiracle, type MiracleKind } from './creator/miracles.js';
+import { generateFacts } from './facts/generate.js';
+import { timeFactsDaily } from './facts/reveal.js';
 import { structureView } from './build/basic.js';
 import { SEASONS } from '@qh/contracts';
 import { mindTick } from './mind/triggers.js';
 import { applyMindOutput } from './mind/apply.js';
 import { expiredAt } from './mind/expire.js';
-import { createMindRequest } from './mind/triggers.js';
+import { deliverCreatorMessage, type CreatorMessageInput } from './creator/deliver.js';
 
 export class SimError extends Error {
   constructor(public code: string) {
@@ -92,6 +99,7 @@ export class Sim {
       eraFraction: null,
       worldSeed: init.config.seed >>> 0,
       murmurAwakeTick: null,
+      messengerId: null,
       humans: [],
       structures: [],
       people: [
@@ -115,6 +123,12 @@ export class Sim {
       rules: [],
       facts: [],
       nextPrayerId: 0,
+      prayers: [],
+      covenantTests: [],
+      covenantDaily: {},
+      faithLedger: [],
+      faithDailyWorld: {},
+      harvestBlessing: null,
       eventBuffer: [],
       householdLexicons: {},
       focus: { followedId: null, selectedId: null, openThreadIds: [] },
@@ -144,6 +158,8 @@ export class Sim {
       }
     }
     ensureWeatherThrough(state, 0);
+    // C-REVELATION: the world is made with things hidden in it.
+    generateFacts(state);
     return new Sim(state);
   }
 
@@ -198,6 +214,10 @@ export class Sim {
     ecologyDaily(this.state, day);
     const season = SEASONS[Math.floor((dayIndex % 120) / 30)] as 'spring' | 'summer' | 'autumn' | 'winter';
     humansDaily(this.state, season);
+    prayersDaily(this.state, dayIndex);
+    covenantDaily(this.state, dayIndex);
+    faithDaily(this.state);
+    timeFactsDaily(this.state, dayIndex);
   }
 
   createHuman(input: HumanCreateInput): { humanId: number; events: SimEvent[] } {
@@ -253,61 +273,58 @@ export class Sim {
    * voice heard, and creates one REPLY job per recipient (the full Creator
    * surface — threads, facts, commandments — arrives in P4).
    */
-  deliverCreatorMessage(m: {
-    threadId: number;
-    messageId: number;
-    toIds: number[];
-    text: string;
-    kind: 'speech' | 'commandment';
-    factId: number | null;
-  }): SimEvent[] {
-    emit(this.state, 'creator.message', {
-      threadId: m.threadId,
-      messageId: m.messageId,
-      toIds: [...m.toIds],
-      text: m.text,
-      kind: m.kind,
-      factId: m.factId,
-    });
-    const recipients = m.toIds
-      .map((id) => this.state.humans.find((h) => h.id === id && h.alive))
-      .filter((h): h is NonNullable<typeof h> => h !== undefined);
-    for (const h of recipients) {
-      h.belief.heardVoice = true;
-      h.belief.firstHeardTick ??= this.state.tick;
-      const otherNames = recipients.filter((o) => o.id !== h.id).map((o) => o.name);
-      createMindRequest(
-        this.state,
-        'REPLY',
-        [h],
-        {
-          creatorMessage: m.text,
-          threadId: m.threadId,
-          messageId: m.messageId,
-          otherNames,
-          priorContacts: [],
-          verification: null,
-        },
-        { priority: 0 },
-      );
+  deliverCreatorMessage(m: CreatorMessageInput): SimEvent[] {
+    const before = this.state.eventBuffer.length;
+    deliverCreatorMessage(this.state, m);
+    return this.state.eventBuffer.splice(before);
+  }
+
+  /** The server closes a prayer: dismissed by the Creator or answered. */
+  resolvePrayer(prayerId: number, status: 'answered' | 'dismissed'): SimEvent[] {
+    const prayer = this.state.prayers.find((p) => p.id === prayerId);
+    if (prayer) prayer.status = status;
+    return [];
+  }
+
+  /** C-COVENANT: a compiled commandment becomes rules this world lives by. */
+  applyCovenant(rules: CovenantRule[]): SimEvent[] {
+    const ruleIds: number[] = [];
+    for (const rule of rules) {
+      const id = ++this.state.counters.rule!;
+      ruleIds.push(id);
+      this.state.rules.push({ ...rule, id });
     }
+    emit(this.state, 'covenant.compiled', { messageId: 0, ruleIds });
     return this.state.eventBuffer.splice(0);
   }
 
-  applyCovenant(_rules: CovenantRule[]): SimEvent[] {
-    throw new SimError('not_implemented');
+  /** C-MIRACLES: refuse when the vow forbids wonders (C-VOWS). */
+  performMiracle(kind: MiracleKind, targetId: number | null): SimEvent[] {
+    if (this.state.config.vows.noWonders) throw new SimError('vow_no_wonders');
+    performMiracle(this.state, kind, targetId);
+    return this.state.eventBuffer.splice(0);
   }
 
-  performMiracle(_kind: 'rain' | 'calm' | 'heal' | 'bless_harvest', _targetId: number | null): SimEvent[] {
-    throw new SimError('not_implemented');
+  setAddressMode(mode: AddressMode): SimEvent[] {
+    const from = this.state.config.vows.addressMode;
+    if (from === mode) return [];
+    this.state.config.vows.addressMode = mode;
+    emit(this.state, 'vow.changed', { vow: 'addressMode', from, to: mode });
+    return this.state.eventBuffer.splice(0);
   }
 
-  setAddressMode(_mode: AddressMode): SimEvent[] {
-    throw new SimError('not_implemented');
+  chooseMessenger(humanId: number): SimEvent[] {
+    const h = this.state.humans.find((x) => x.id === humanId && x.alive);
+    if (!h) throw new SimError('not_allowed');
+    this.state.messengerId = humanId;
+    h.belief.messenger = { messengerId: humanId, status: 'follower' };
+    emit(this.state, 'messenger.chosen', { humanId, ageIndex: 0 });
+    return this.state.eventBuffer.splice(0);
   }
 
-  chooseMessenger(_humanId: number): SimEvent[] {
-    throw new SimError('not_allowed');
+  /** Public for tests: the yield a person's fields give right now. */
+  harvestMultiplierFor(h: Human): number {
+    return harvestMultiplier(this.state, h);
   }
 
   /** Feeds C-LOD: the followed person, the selection and open Creator threads. */
@@ -369,7 +386,7 @@ export class Sim {
     forecast: (days: number): WeatherDay[] => computeForecast(this.state, days),
     stories: (): StoryView[] => [],
     covenant: (): CovenantRule[] => [],
-    age: (): AgeState => ({ index: 0, messengerId: null, startTick: 0, endTick: null }),
+    age: (): AgeState => ({ index: 0, messengerId: this.state.messengerId, startTick: 0, endTick: null }),
     murmur: (): MurmurView => ({
       awake: this.state.murmurAwakeTick !== null,
       name: this.state.config.murmur.name,
@@ -383,7 +400,7 @@ export class Sim {
       animals: animalsFor(this.state),
       structures: this.state.structures.map(structureView),
       weather: computeWeatherNow(this.state),
-      age: { index: 0, messengerId: null, startTick: 0, endTick: null },
+      age: { index: 0, messengerId: this.state.messengerId, startTick: 0, endTick: null },
       murmur: {
         awake: this.state.murmurAwakeTick !== null,
         name: this.state.config.murmur.name,

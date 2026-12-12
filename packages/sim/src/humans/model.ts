@@ -89,6 +89,12 @@ export interface Human {
   path: Array<[number, number]> | null;
   pathIndex: number;
   inventory: InventorySlot[];
+  /** the last day this person looked for the riverbed pattern (C-AWARE) */
+  lastRiverbedRollDay?: number;
+  /** where a carried thing came from (C-COVENANT EAT_FROM) */
+  itemSources: Record<string, string>;
+  /** rules this person is keeping right now; the deed is excluded until then */
+  ruleKeeps: Array<{ ruleId: number; action: string; target: string; untilTick: number }>;
   knowledge: Discovery[];
   skills: Record<Skill, number>;
   roles: Role[];

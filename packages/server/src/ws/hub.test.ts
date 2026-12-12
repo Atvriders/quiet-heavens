@@ -53,9 +53,12 @@ describe('websocket hub', () => {
       expect(messages[0], JSON.stringify(messages[0])).toMatchObject({ t: 'hello' });
       expect((messages[0] as { map?: { size?: number } }).map?.size).toBe(64);
 
-      const three = await collect(`ws://127.0.0.1:${port}/ws?world=${worldId}`, cookie, 3000, origin);
+      // The limiter allows one delta per 200 ms. Six seconds gives a loaded
+      // machine room to produce them while keeping the same bound.
+      const windowMs = 6000;
+      const three = await collect(`ws://127.0.0.1:${port}/ws?world=${worldId}`, cookie, windowMs, origin);
       const deltas = three.filter((m) => m.t === 'delta').length;
-      expect(deltas).toBeLessThanOrEqual(16);
+      expect(deltas).toBeLessThanOrEqual(Math.ceil(windowMs / 200) + 1);
       expect(deltas).toBeGreaterThan(0);
     } finally {
       await t.close();

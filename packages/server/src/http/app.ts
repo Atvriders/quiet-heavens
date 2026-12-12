@@ -7,6 +7,7 @@ import { SettingsStore } from '../settings/store.js';
 import { createRateLimiter, type RateLimiter } from '../auth/rateLimit.js';
 import { WorldRegistry } from '../world/registry.js';
 import type { MindService } from '../ai/mindService.js';
+import type { ThreadService } from '../creator/threads.js';
 import { registerHealth } from './health.js';
 import { installSecurityHeaders } from './security.js';
 
@@ -29,6 +30,7 @@ export function createApp(deps: AppDeps): FastifyInstance {
   app.decorate('qhLoginLimiter', createRateLimiter({ now: deps.now }));
   app.decorate('qhWorlds', deps.worlds ?? new WorldRegistry({ db: deps.db, now: deps.now ?? Date.now }));
   app.decorate('qhMind', null as MindService | null);
+  app.decorate('qhThreads', null as ThreadService | null);
   installSecurityHeaders(app);
   app.register(cookie);
   registerHealth(app, { features: deps.features, startedAtMs: deps.now ? deps.now() : Date.now() });
@@ -47,5 +49,6 @@ declare module 'fastify' {
     qhLoginLimiter: RateLimiter;
     qhWorlds: WorldRegistry;
     qhMind: MindService | null;
+    qhThreads: ThreadService | null;
   }
 }

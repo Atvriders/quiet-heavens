@@ -13,6 +13,8 @@ import { clamp01, clamp100, NAME_RE } from '../humans/model.js';
 import { bondPair } from '../humans/life.js';
 import { getRegard } from '../social/relationships.js';
 import { STRUCTURE_NAMES } from '../build/basic.js';
+import { emitViolation, knowsRule, recordTest, targetKey } from '../covenant/checker.js';
+import { applySignatureTag } from '../metrics/awareness.js';
 import { expiredAt } from './expire.js';
 import { coinConcept, ECO_COIN_PRIORITY, hearWord, householdKey, lexOf } from '../lexicon/coin.js';
 import { renderNative } from '../lexicon/render.js';
@@ -191,13 +193,23 @@ function say(state: WorldState, speaker: Human, toNames: readonly (string | null
 
 function pray(state: WorldState, h: Human, text: string | null): void {
   if (!text || !text.trim()) return;
-  emit(state, 'prayer', {
-    prayerId: state.nextPrayerId++,
+  const id = state.nextPrayerId++;
+  const text_ = text.trim();
+  state.prayers.push({
+    id,
     humanId: h.id,
-    text: text.trim(),
+    tick: state.tick,
+    text: text_,
+    status: 'open',
+    chargedThroughDay: -1,
+  });
+  emit(state, 'prayer', {
+    prayerId: id,
+    humanId: h.id,
+    text: text_,
     to: 'creator',
   });
-  h.recentMoments = [...h.recentMoments, `You prayed: "${text.trim()}"`].slice(-8);
+  h.recentMoments = [...h.recentMoments, `You prayed: "${text_}"`].slice(-8);
 }
 
 function applyRelationships(state: WorldState, from: Human, changes: readonly RelOut[]): void {
@@ -226,10 +238,8 @@ function applyTags(state: WorldState, h: Human, tags: TagsOut | undefined): void
   } else if (tags.thinksOfCreator) {
     h.belief.heardVoice = true;
   }
-  if (tags.signature !== 'none') {
-    const lvl = tags.signature === 'pattern' ? 1 : tags.signature === 'meaningful' ? 2 : 3;
-    if (lvl > h.belief.awareness) h.belief.awareness = lvl as 0 | 1 | 2 | 3;
-  }
+  // C-AWARE: a tag may only raise someone who has seen the sigil themselves.
+  applySignatureTag(state, h, tags.signature);
   const day = Math.floor((36 + state.tick) / 144);
   const key = `${day}:${h.id}`;
   const row =
@@ -402,6 +412,28 @@ function applyDecide(state: WorldState, h: Human, payload: Record<string, unknow
       emitMemoryWrite(state, other.id, { kind: 'observation', text: `I bonded with ${h.name}.`, importance: 8, people: [h.id], core: true });
     }
   }
+  // C-COVENANT: the person has decided about a rule they know.
+  const ruleId = typeof payload.ruleId === 'number' ? payload.ruleId : null;
+  if (ruleId !== null) {
+    const rule = state.rules.find((r) => (r as { id?: number }).id === ruleId) as
+      | { id: number; action: string; target: Parameters<typeof targetKey>[0] }
+      | undefined;
+    if (rule) {
+      const keep = /keep|yes|obey|refuse/i.test(out.choice) && !/break|no/i.test(out.choice);
+      if (keep) {
+        h.ruleKeeps.push({
+          ruleId,
+          action: rule.action,
+          target: targetKey(rule.target as never),
+          untilTick: state.tick + 144,
+        });
+        recordTest(state, h, ruleId, true);
+      } else {
+        recordTest(state, h, ruleId, false);
+        emitViolation(state, h, rule as never, knowsRule(h, ruleId));
+      }
+    }
+  }
   if (out.says) say(state, h, [other?.name ?? null], out.says);
   applyTags(state, h, out.tags);
 }
@@ -458,16 +490,27 @@ function applyRetell(state: WorldState, h: Human, payload: Record<string, unknow
 }
 
 function applyCompile(state: WorldState, payload: Record<string, unknown>, out: CompileOutput): void {
+  const messageId = typeof payload.messageId === 'number' ? payload.messageId : 0;
   const ruleIds: number[] = [];
   for (const rule of out.rules) {
     const id = ++state.counters.rule!;
     ruleIds.push(id);
-    state.rules.push({ id, source: 'compile', ...rule });
+    state.rules.push({ id, messageId, source: 'compile', ...rule });
   }
-  emit(state, 'covenant.compiled', {
-    messageId: typeof payload.messageId === 'number' ? payload.messageId : 0,
-    ruleIds,
-  });
+  // Everyone who heard the commandment knows what it says (C-COVENANT knowledge).
+  const story = state.stories.find((s) => s.messageId === messageId);
+  if (story) {
+    for (const v of story.versions) {
+      const holder = state.humans.find((h) => h.id === v.holderId);
+      if (!holder) continue;
+      for (const id of ruleIds) {
+        if (!holder.belief.knownRules.some((k) => k.ruleId === id)) {
+          holder.belief.knownRules.push({ ruleId: id, fidelity: Math.max(0.3, v.fidelity) });
+        }
+      }
+    }
+  }
+  emit(state, 'covenant.compiled', { messageId, ruleIds });
 }
 
 /**

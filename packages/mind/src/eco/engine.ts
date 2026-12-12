@@ -7,6 +7,7 @@ import { matches, scoreFragment, select } from './select.js';
 import { applyVoice, clipWords, stageLimit, voiceFor } from './voice.js';
 import { tagsFor } from './tags.js';
 import { ecoFallback } from '../providers/Eco.js';
+import { compileCommandment } from './compile.js';
 import type { EcoCorpus, EcoFragment, EcoWorldView } from './types.js';
 
 type FeatureRecord = Record<string, string | number | boolean>;
@@ -67,6 +68,12 @@ export class EcoEngine {
         return this.name(view, rng);
       case 'RETELL':
         return this.retell(req, rng);
+      case 'REPLY':
+        return this.reply(req, view, rng);
+      case 'COMPILE': {
+        const payload = req.payload as { text?: string; landmarks?: Array<{ id: string; name: string }> };
+        return compileCommandment(payload.text ?? '', payload.landmarks ?? []);
+      }
       default:
         return ecoFallback(req.kind);
     }
@@ -286,6 +293,47 @@ export class EcoEngine {
     for (let i = 0; i < syllables; i++) out += rng.pick(pool);
     const name = out.charAt(0).toUpperCase() + out.slice(1);
     return { name, gloss: 'a name', domain: null };
+  }
+
+  /**
+   * P-REPLY: the voice has just spoken, and this is what the person sends back.
+   * P4.9 adds intent, entity echo and contact state; the corpus already splits
+   * by stance band and by whether the voice is new.
+   */
+  private reply(req: MindRequest, view: EcoWorldView, rng: Rng): unknown {
+    const payload = req.payload ?? {};
+    const opener = this.textOr('REPLY', 'opener', view, rng, '', {});
+    const core = this.textOr('REPLY', 'core', view, rng, 'I hear you.', {});
+    const follow = this.textOr('REPLY', 'followup', view, rng, '', {});
+    const thought = this.textOr('REPLY', 'thought', view, rng, 'It spoke.', {});
+    const memory = this.textOr('REPLY', 'memory', view, rng, 'The voice answered me.', {});
+    const conception = this.textOr('REPLY', 'insight', view, rng, '', {});
+    const warm = view.stance > 0.2;
+    const cold = view.stance < -0.2;
+    const emotions = cold ? ['doubt'] : warm ? ['awe'] : ['hope'];
+    // C-ECO echo: a named person, place or thing is named back.
+    const entities = Array.isArray(payload.entities) ? (payload.entities as string[]) : [];
+    const echo =
+      entities.length > 0 && !entities.some((e) => core.text.toLowerCase().includes(e.toLowerCase()))
+        ? ` You speak of ${entities[0]}, and I have heard that name.`
+        : '';
+    const text = [opener.text, core.text].filter(Boolean).join(' ') + echo + (follow.text ? ` ${follow.text}` : '');
+    return {
+      reply: text.slice(0, 300),
+      thought: thought.text.slice(0, 240),
+      memory: { text: memory.text.slice(0, 280), importance: 7 },
+      conception: conception.text.slice(0, 200),
+      willDo: null,
+      tellOthers: warm ? true : rng.next() < 0.5,
+      coin: [],
+      tags: {
+        mentionsCreator: true,
+        stanceToCreator: Math.max(-1, Math.min(1, view.stance + (warm ? 0.1 : 0))),
+        thinksOfCreator: true,
+        signature: 'none',
+        emotions,
+      },
+    };
   }
 
   private retell(req: MindRequest, rng: Rng): unknown {

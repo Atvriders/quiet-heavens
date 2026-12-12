@@ -191,6 +191,28 @@ export function Inspector({
           </button>
         ) : null}
       </section>
+
+      <section aria-label="Belief" data-testid="inspector-belief">
+        <h3>Belief</h3>
+        <p data-testid="belief-conception">{detail.belief.conception || 'No idea of the voice yet.'}</p>
+        <p className="qh-sub" data-testid="belief-components">
+          T {detail.belief.components.T.toFixed(2)} · A {detail.belief.components.A.toFixed(2)} · X{' '}
+          {detail.belief.components.X.toFixed(2)}
+        </p>
+        <p data-testid="belief-faith">Faith {Math.round(detail.belief.faith)}</p>
+        <p data-testid="belief-trust">Trust {detail.belief.trustInVoice.toFixed(2)}</p>
+        <p data-testid="belief-awareness">Awareness {detail.belief.awareness}</p>
+        <p data-testid="belief-sightings">
+          Seen: sky {detail.belief.sightings.sky !== null ? 'yes' : 'no'} · riverbed{' '}
+          {detail.belief.sightings.riverbed !== null ? 'yes' : 'no'} · summit{' '}
+          {detail.belief.sightings.summit !== null ? 'yes' : 'no'}
+        </p>
+        <p data-testid="belief-rules">
+          {detail.belief.knownRules.length === 0
+            ? 'Knows no rules.'
+            : detail.belief.knownRules.map((r) => `rule ${r.ruleId} (${r.fidelity.toFixed(1)})`).join(', ')}
+        </p>
+      </section>
     </aside>
   );
 }

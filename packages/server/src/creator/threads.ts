@@ -1,0 +1,279 @@
+import type { MessageView, ThreadView } from '@qh/contracts';
+import { canReach } from '@qh/sim';
+import type { Db } from '../db/db.js';
+import type { WorldRunner } from '../world/registry.js';
+
+interface ThreadRow {
+  id: number;
+  kind: string;
+  participants_json: string;
+  created_tick: number;
+}
+
+interface MessageRow {
+  id: number;
+  thread_id: number;
+  tick: number;
+  author: string;
+  kind: string;
+  text: string;
+  native: string | null;
+  fact_id: number | null;
+  status: string;
+}
+
+export class ThreadError extends Error {
+  constructor(
+    readonly code: 'not_found' | 'not_reachable' | 'invalid_input',
+    message: string,
+  ) {
+    super(message);
+    this.name = 'ThreadError';
+  }
+}
+
+const AUTHOR_RE = /^human:(\d+)$/;
+
+/**
+ * C-API threads: one row per conversation, messages appended in the same
+ * transaction as the Ledger row for the Creator act (C-DB).
+ */
+export class ThreadService {
+  constructor(
+    private readonly db: Db,
+    private readonly runnerFor: (worldId: string) => WorldRunner | undefined,
+  ) {}
+
+  private runner(worldId: string): WorldRunner {
+    const runner = this.runnerFor(worldId) ?? undefined;
+    if (!runner) throw new ThreadError('not_found', 'No such world.');
+    return runner;
+  }
+
+  private nextId(table: 'threads' | 'messages', worldId: string): number {
+    const row = this.db
+      .prepare(`SELECT COALESCE(MAX(id), 0) + 1 AS id FROM ${table} WHERE world_id = ?`)
+      .get(worldId) as { id: number } | undefined;
+    return row?.id ?? 1;
+  }
+
+  list(worldId: string): ThreadView[] {
+    const rows = this.db
+      .prepare('SELECT * FROM threads WHERE world_id = ? ORDER BY id DESC')
+      .all(worldId) as unknown as ThreadRow[];
+    return rows.map((r) => this.view(worldId, r));
+  }
+
+  private view(worldId: string, row: ThreadRow): ThreadView {
+    const participants = (JSON.parse(row.participants_json) as number[]).map((id) => {
+      const h = this.runner(worldId).sim.state.humans.find((x) => x.id === id);
+      return { id, name: h?.name ?? 'someone', alive: Boolean(h?.alive) };
+    });
+    const last = this.db
+      .prepare('SELECT MAX(tick) AS tick FROM messages WHERE world_id = ? AND thread_id = ?')
+      .get(worldId, row.id) as { tick: number | null } | undefined;
+    const pending = this.db
+      .prepare(
+        "SELECT COUNT(*) AS n FROM messages WHERE world_id = ? AND thread_id = ? AND status = 'pending'",
+      )
+      .get(worldId, row.id) as { n: number } | undefined;
+    return {
+      id: row.id,
+      kind: row.kind === 'murmur' ? 'murmur' : 'humans',
+      participants,
+      lastMessageTick: last?.tick ?? null,
+      pending: pending?.n ?? 0,
+    };
+  }
+
+  /** Whole-number ids, no duplicates, at least one. */
+  private checkIds(ids: unknown): number[] {
+    if (!Array.isArray(ids) || ids.length === 0) {
+      throw new ThreadError('invalid_input', 'humanIds must be a non-empty array.');
+    }
+    const out: number[] = [];
+    for (const raw of ids) {
+      const id = Number(raw);
+      if (!Number.isInteger(id) || id <= 0) {
+        throw new ThreadError('invalid_input', 'humanIds must be whole numbers.');
+      }
+      if (!out.includes(id)) out.push(id);
+    }
+    return out;
+  }
+
+  create(worldId: string, input: { humanIds?: unknown; murmur?: unknown }): ThreadView {
+    const runner = this.runner(worldId);
+    if (input.murmur === true) {
+      const id = this.nextId('threads', worldId);
+      this.db
+        .prepare(
+          'INSERT INTO threads (world_id, id, kind, participants_json, created_tick) VALUES (?, ?, ?, ?, ?)',
+        )
+        .run(worldId, id, 'murmur', '[]', runner.sim.tick);
+      return this.view(worldId, {
+        id,
+        kind: 'murmur',
+        participants_json: '[]',
+        created_tick: runner.sim.tick,
+      });
+    }
+    const ids = this.checkIds(input.humanIds);
+    for (const id of ids) {
+      const verdict = canReach(runner.sim.state, id);
+      if (verdict === 'unknown') {
+        throw new ThreadError('not_reachable', `No human ${id}.`);
+      }
+      if (verdict !== 'ok') {
+        throw new ThreadError('not_reachable', `Human ${id} cannot hear you (${verdict}).`);
+      }
+    }
+    // One open thread per set of people: reuse instead of multiplying rows.
+    const wanted = [...ids].sort((a, b) => a - b).join(',');
+    const existing = (
+      this.db
+        .prepare("SELECT * FROM threads WHERE world_id = ? AND kind = 'humans' ORDER BY id DESC")
+        .all(worldId) as unknown as ThreadRow[]
+    ).find(
+      (r) =>
+        (JSON.parse(r.participants_json) as number[])
+          .slice()
+          .sort((a, b) => a - b)
+          .join(',') === wanted,
+    );
+    if (existing) {
+      this.answerPrayers(worldId, ids);
+      return this.view(worldId, existing);
+    }
+    const id = this.nextId('threads', worldId);
+    this.db
+      .prepare(
+        'INSERT INTO threads (world_id, id, kind, participants_json, created_tick) VALUES (?, ?, ?, ?, ?)',
+      )
+      .run(worldId, id, 'humans', JSON.stringify(ids), runner.sim.tick);
+    this.answerPrayers(worldId, ids);
+    return this.view(worldId, {
+      id,
+      kind: 'humans',
+      participants_json: JSON.stringify(ids),
+      created_tick: runner.sim.tick,
+    });
+  }
+
+  /** Opening a conversation with someone answers the prayers they left open. */
+  private answerPrayers(worldId: string, humanIds: readonly number[]): void {
+    if (humanIds.length === 0) return;
+    const runner = this.runner(worldId);
+    const rows = this.db
+      .prepare("SELECT id FROM prayers WHERE world_id = ? AND status = 'open'")
+      .all(worldId) as unknown as Array<{ id: number }>;
+    const open = this.db.prepare("UPDATE prayers SET status = 'answered' WHERE world_id = ? AND id = ?");
+    for (const row of rows) {
+      const owner = runner.sim.state.prayers.find((p) => p.id === row.id);
+      if (!owner || !humanIds.includes(owner.humanId)) continue;
+      open.run(worldId, row.id);
+      runner.sim.resolvePrayer(row.id, 'answered');
+    }
+  }
+
+  messages(worldId: string, threadId: number, before: number | null, limit: number): MessageView[] {
+    this.runner(worldId);
+    const rows = (
+      before !== null && Number.isFinite(before)
+        ? this.db
+            .prepare(
+              'SELECT * FROM messages WHERE world_id = ? AND thread_id = ? AND id < ? ORDER BY id ASC LIMIT ?',
+            )
+            .all(worldId, threadId, before, limit)
+        : this.db
+            .prepare('SELECT * FROM messages WHERE world_id = ? AND thread_id = ? ORDER BY id ASC LIMIT ?')
+            .all(worldId, threadId, limit)
+    ) as unknown as MessageRow[];
+    return rows.map((r) => this.messageView(worldId, r));
+  }
+
+  messageView(worldId: string, row: MessageRow): MessageView {
+    const m = AUTHOR_RE.exec(row.author);
+    const human = m ? this.runner(worldId).sim.state.humans.find((h) => h.id === Number(m[1])) : undefined;
+    return {
+      id: row.id,
+      threadId: row.thread_id,
+      tick: row.tick,
+      author:
+        row.author === 'creator'
+          ? { kind: 'creator' }
+          : row.author === 'murmur'
+            ? { kind: 'murmur' }
+            : { kind: 'human', humanId: Number(m?.[1] ?? 0), name: human?.name ?? 'someone' },
+      kind: row.kind as MessageView['kind'],
+      text: row.text,
+      native: row.native,
+      status: row.status as MessageView['status'],
+      factId: row.fact_id,
+    };
+  }
+
+  /** Post a Creator message: the row and its Ledger entry land together. */
+  post(
+    worldId: string,
+    threadId: number,
+    body: { text?: unknown; kind?: unknown; factId?: unknown },
+  ): MessageView {
+    const runner = this.runner(worldId);
+    const text = typeof body.text === 'string' ? body.text.trim() : '';
+    if (!text) throw new ThreadError('invalid_input', 'A message needs text.');
+    const kind = body.kind === 'commandment' ? 'commandment' : 'speech';
+    const factId =
+      typeof body.factId === 'number' && Number.isInteger(body.factId) ? body.factId : null;
+    const thread = this.db
+      .prepare('SELECT * FROM threads WHERE world_id = ? AND id = ?')
+      .get(worldId, threadId) as ThreadRow | undefined;
+    if (!thread) throw new ThreadError('not_found', 'No such thread.');
+    const participants = JSON.parse(thread.participants_json) as number[];
+    if (participants.length > 0) {
+      for (const id of participants) {
+        if (canReach(runner.sim.state, id) !== 'ok') {
+          throw new ThreadError('not_reachable', `Human ${id} cannot hear you any more.`);
+        }
+      }
+    }
+    const id = this.nextId('messages', worldId);
+    const tick = runner.sim.tick;
+    this.db.tx(() => {
+      this.db
+        .prepare(
+          'INSERT INTO messages (world_id, id, thread_id, tick, author, kind, text, native, fact_id, status, delivered_tick) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, NULL)',
+        )
+        .run(worldId, id, threadId, tick, 'creator', kind, text.slice(0, 2000), factId, 'pending');
+      const seq = (
+        this.db
+          .prepare('SELECT COALESCE(MAX(seq), 0) + 1 AS seq FROM ledger WHERE world_id = ?')
+          .get(worldId) as { seq: number }
+      ).seq;
+      this.db
+        .prepare(
+          'INSERT INTO ledger (world_id, seq, tick, kind, summary, details_json) VALUES (?, ?, ?, ?, ?, ?)',
+        )
+        .run(
+          worldId,
+          seq,
+          tick,
+          kind === 'commandment' ? 'covenant.commandment' : 'creator.message',
+          text.slice(0, 120),
+          JSON.stringify({ threadId, messageId: id, toIds: participants, factId }),
+        );
+    });
+    runner.deliverCreatorMessage({
+      threadId,
+      messageId: id,
+      toIds: participants,
+      text,
+      kind,
+      factId,
+    });
+    const row = this.db
+      .prepare('SELECT * FROM messages WHERE world_id = ? AND id = ?')
+      .get(worldId, id) as unknown as MessageRow;
+    return this.messageView(worldId, row);
+  }
+}

@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { HumanCreateInput } from '@qh/contracts';
 import { requireSession } from '../security.js';
-import { SimError } from '@qh/sim';
+import { SimError, createMindRequest } from '@qh/sim';
 
 function notFound(reply: FastifyReply) {
   return reply.status(404).send({ error: 'not_found', message: 'No such world.' });
@@ -60,6 +60,57 @@ export async function registerHumanRoutes(app: FastifyInstance): Promise<void> {
         if (!human) return notFound(reply);
         human.needs.health = 0;
         human.needs.hydration = 0;
+        return reply.status(204).send();
+      },
+    );
+
+    // Test-only: make one person pray right now, so the inbox can be proven.
+    app.post<{ Params: { id: string; hid: string } }>(
+      '/api/test/worlds/:id/pray/:hid',
+      { preHandler: requireSession(deps) },
+      async (req, reply) => {
+        const runner = registry.get(req.params.id);
+        if (!runner) return notFound(reply);
+        const human = runner.sim.state.humans.find((h) => h.id === Number(req.params.hid) && h.alive);
+        if (!human) return notFound(reply);
+        const req2 = createMindRequest(runner.sim.state, 'PLAN', [human], {}, { priority: 0 });
+        const events = runner.sim.applyMindResult({
+          requestId: req2.id,
+          worldId: runner.id,
+          kind: 'PLAN',
+          ok: true,
+          source: 'template',
+          output: {
+            thought: 'The sky is shut.',
+            intentions: [{ action: 'GATHER_WOOD', target: null, when: 'morning', why: 'the fire is low' }],
+            prayer: 'Please, if you are there, send rain.',
+            prayerTo: 'the voice',
+            idea: null,
+            coin: [],
+            tags: {
+              mentionsCreator: true,
+              stanceToCreator: 0.6,
+              thinksOfCreator: true,
+              signature: 'none',
+              emotions: ['hope'],
+            },
+          },
+          memoriesWritten: [],
+        });
+        runner.recordEvents(events);
+        return reply.status(204).send();
+      },
+    );
+
+    // Test-only: force a drought for the next 40 days (C-WEATHER).
+    app.post<{ Params: { id: string } }>(
+      '/api/test/worlds/:id/drought',
+      { preHandler: requireSession(deps) },
+      async (req, reply) => {
+        const runner = registry.get(req.params.id);
+        if (!runner) return notFound(reply);
+        const day = Math.floor(runner.sim.state.tick / 144);
+        runner.sim.state.forcedRegime = { regime: 'drought', untilDay: day + 40 };
         return reply.status(204).send();
       },
     );

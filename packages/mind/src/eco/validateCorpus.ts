@@ -116,8 +116,34 @@ export function validateCorpus(
   }
 
   if (opts.phase === 'full') {
+    // C-ECO REPLY minimums: openers 17 intents x 12 profiles >= 2, cores
+    // 17 intents x 4 contact states >= 4, follow-ups 12 profiles x 5 faith
+    // bands >= 2.
     const reply = fragments.filter((f) => f.kind === 'REPLY');
-    if (reply.length === 0) problems.push('coverage REPLY: no fragments yet (arrives in P4.9)');
+    const openers = reply.filter((f) => f.part === 'opener');
+    const cores = reply.filter((f) => f.part === 'core');
+    const follows = reply.filter((f) => f.part === 'followup');
+    const openCells = new Map<string, number>();
+    for (const f of openers) {
+      const k = `${f.when.intent}/${f.when.profile}`;
+      openCells.set(k, (openCells.get(k) ?? 0) + 1);
+    }
+    if (openCells.size < 17 * 12) problems.push(`coverage REPLY openers: ${openCells.size} of ${17 * 12} cells`);
+    for (const [k, n] of openCells) if (n < 2) problems.push(`coverage REPLY opener ${k}: ${n} < 2`);
+    const coreCells = new Map<string, number>();
+    for (const f of cores) {
+      const k = `${f.when.intent}/${f.when.contact}`;
+      coreCells.set(k, (coreCells.get(k) ?? 0) + 1);
+    }
+    if (coreCells.size < 17 * 4) problems.push(`coverage REPLY cores: ${coreCells.size} of ${17 * 4} cells`);
+    for (const [k, n] of coreCells) if (n < 4) problems.push(`coverage REPLY core ${k}: ${n} < 4`);
+    const followCells = new Map<string, number>();
+    for (const f of follows) {
+      const k = `${f.when.profile}/${f.when.faithBand}`;
+      followCells.set(k, (followCells.get(k) ?? 0) + 1);
+    }
+    if (followCells.size < 12 * 5) problems.push(`coverage REPLY follow-ups: ${followCells.size} of ${12 * 5} cells`);
+    for (const [k, n] of followCells) if (n < 2) problems.push(`coverage REPLY follow-up ${k}: ${n} < 2`);
     counts.reply = reply.length;
   }
 
