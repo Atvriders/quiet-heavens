@@ -1,7 +1,7 @@
 import type { StructureView } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 
-export type StructureKind = 'fire_pit' | 'lean_to' | 'hut' | 'raft' | 'grave' | 'pile' | 'cairn' | 'workbench' | 'loom' | 'kiln' | 'shrine' | 'tomb' | 'dock' | 'field' | 'pen' | 'stockade' | 'tablet' | 'stele' | 'canal' | 'well';
+export type StructureKind = 'fire_pit' | 'lean_to' | 'hut' | 'granary' | 'temple' | 'raft' | 'grave' | 'pile' | 'cairn' | 'workbench' | 'loom' | 'kiln' | 'shrine' | 'tomb' | 'dock' | 'field' | 'pen' | 'stockade' | 'tablet' | 'stele' | 'canal' | 'well';
 
 export interface StructureState {
   id: number;
@@ -29,24 +29,26 @@ export interface StructureDef {
   decayPerDay: number;
 }
 
-export const STRUCTURES: StructureKind[] = ['fire_pit', 'lean_to', 'hut', 'raft', 'grave', 'pile', 'cairn', 'workbench', 'loom', 'kiln', 'shrine', 'tomb', 'dock', 'field', 'pen', 'stockade', 'tablet', 'stele', 'canal', 'well'];
+export const STRUCTURES: StructureKind[] = ['fire_pit', 'lean_to', 'hut', 'granary', 'temple', 'raft', 'grave', 'pile', 'cairn', 'workbench', 'loom', 'kiln', 'shrine', 'tomb', 'dock', 'field', 'pen', 'stockade', 'tablet', 'stele', 'canal', 'well'];
 
 export const STRUCTURE_DEFS: Record<StructureKind, StructureDef> = {
   fire_pit: { kind: 'fire_pit', work: 18, needs: [{ item: 'stone', qty: 3 }, { item: 'wood', qty: 2 }], discovery: 'FIRE', shelter: false, fire: true, decayPerDay: 0.2 },
-  lean_to: { kind: 'lean_to', work: 30, needs: [{ item: 'wood', qty: 4 }, { item: 'reeds', qty: 2 }], discovery: 'SHELTER', shelter: true, fire: false, decayPerDay: 0.1 },
-  hut: { kind: 'hut', work: 90, needs: [{ item: 'wood', qty: 8 }, { item: 'reeds', qty: 4 }, { item: 'stone', qty: 2 }], discovery: 'HUT', shelter: true, fire: false, decayPerDay: 0.05 },
-  raft: { kind: 'raft', work: 24, needs: [{ item: 'wood', qty: 5 }], discovery: 'RAFT', shelter: false, fire: false, decayPerDay: 1.2 },
+  lean_to: { kind: 'lean_to', work: 6, needs: [{ item: 'wood', qty: 6 }, { item: 'reeds', qty: 4 }], discovery: 'SHELTER', shelter: true, fire: false, decayPerDay: 1 },
+  granary: { kind: 'granary', work: 20, needs: [{ item: 'wood', qty: 10 }, { item: 'clay', qty: 10 }], discovery: 'POTTERY', shelter: false, fire: false, decayPerDay: 0.2 },
+  temple: { kind: 'temple', work: 120, needs: [{ item: 'stone', qty: 40 }, { item: 'wood', qty: 10 }], discovery: 'MASONRY', shelter: false, fire: false, decayPerDay: 0.05 },
+  hut: { kind: 'hut', work: 30, needs: [{ item: 'wood', qty: 15 }, { item: 'reeds', qty: 10 }, { item: 'clay', qty: 6 }], discovery: 'HUT', shelter: true, fire: false, decayPerDay: 0.3 },
+  raft: { kind: 'raft', work: 12, needs: [{ item: 'wood', qty: 8 }, { item: 'reeds', qty: 6 }], discovery: 'RAFT', shelter: false, fire: false, decayPerDay: 0.5 },
   grave: { kind: 'grave', work: 10, needs: [], discovery: null, shelter: false, fire: false, decayPerDay: 0 },
   pile: { kind: 'pile', work: 8, needs: [], discovery: null, shelter: false, fire: false, decayPerDay: 0.2 },
   cairn: { kind: 'cairn', work: 12, needs: [{ item: 'stone', qty: 4 }], discovery: null, shelter: false, fire: false, decayPerDay: 0 },
   workbench: { kind: 'workbench', work: 40, needs: [{ item: 'wood', qty: 6 }, { item: 'stone', qty: 3 }], discovery: 'STONE_TOOLS', shelter: false, fire: false, decayPerDay: 0.5 },
   loom: { kind: 'loom', work: 50, needs: [{ item: 'wood', qty: 6 }, { item: 'reeds', qty: 4 }], discovery: 'WEAVING', shelter: false, fire: false, decayPerDay: 0.5 },
   kiln: { kind: 'kiln', work: 60, needs: [{ item: 'clay', qty: 6 }, { item: 'stone', qty: 4 }], discovery: 'POTTERY', shelter: false, fire: false, decayPerDay: 0.4 },
-  shrine: { kind: 'shrine', work: 70, needs: [{ item: 'stone', qty: 8 }], discovery: 'MASONRY', shelter: false, fire: false, decayPerDay: 0.1 },
-  tomb: { kind: 'tomb', work: 120, needs: [{ item: 'stone', qty: 12 }], discovery: 'TOMBS', shelter: false, fire: false, decayPerDay: 0.05 },
+  shrine: { kind: 'shrine', work: 10, needs: [{ item: 'stone', qty: 6 }], discovery: 'CARVING', shelter: false, fire: false, decayPerDay: 0.1 },
+  tomb: { kind: 'tomb', work: 24, needs: [{ item: 'stone', qty: 12 }], discovery: 'TOMBS', shelter: false, fire: false, decayPerDay: 0.02 },
   dock: { kind: 'dock', work: 40, needs: [{ item: 'wood', qty: 8 }], discovery: 'RAFT', shelter: false, fire: false, decayPerDay: 0.8 },
-  field: { kind: 'field', work: 50, needs: [{ item: 'grain', qty: 2 }], discovery: 'FARMING', shelter: false, fire: false, decayPerDay: 0.2 },
-  pen: { kind: 'pen', work: 60, needs: [{ item: 'wood', qty: 10 }], discovery: 'DOMESTICATION', shelter: false, fire: false, decayPerDay: 0.4 },
+  field: { kind: 'field', work: 6, needs: [], discovery: 'FARMING', shelter: false, fire: false, decayPerDay: 0 },
+  pen: { kind: 'pen', work: 12, needs: [{ item: 'wood', qty: 12 }], discovery: 'DOMESTICATION', shelter: false, fire: false, decayPerDay: 0.3 },
   stockade: { kind: 'stockade', work: 80, needs: [{ item: 'wood', qty: 14 }], discovery: null, shelter: false, fire: false, decayPerDay: 0.3 },
   tablet: { kind: 'tablet', work: 20, needs: [{ item: 'clay', qty: 2 }], discovery: 'WRITING', shelter: false, fire: false, decayPerDay: 0.1 },
   stele: { kind: 'stele', work: 60, needs: [{ item: 'stone', qty: 6 }], discovery: 'MASONRY', shelter: false, fire: false, decayPerDay: 0 },

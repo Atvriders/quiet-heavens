@@ -488,7 +488,8 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       const s = state.structures.find(
         (x) => x.builtTick !== null && x.condition < 100 && Math.max(Math.abs(x.x - h.x), Math.abs(x.y - h.y)) <= 1,
       );
-      if (s) s.condition = Math.min(100, s.condition + 15);
+      // C-STRUCTURES: REPAIR restores 10% per tick.
+      if (s) s.condition = Math.min(100, s.condition + 10);
       break;
     }
     case 'MAKE_FIRE': {
