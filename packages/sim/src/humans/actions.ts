@@ -1,3 +1,5 @@
+import { FORD_FLOOD_LEVEL } from '@qh/contracts';
+import { WARMUP_START } from '../weather/table.js';
 import { trySkySighting } from '../metrics/awareness.js';
 import { revealFact } from '../facts/reveal.js';
 import { harvestMultiplier } from '../creator/miracles.js';
@@ -133,7 +135,7 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   WANDER: { minStage: 'child', requires: () => true, duration: () => 6, work: () => 6 },
   EXPLORE: { minStage: 'child', requires: () => true, duration: () => 30, work: () => 30 },
   CLIMB: { minStage: 'child', requires: (s) => s.map!.landmarks.some((l) => l.kind === 'summit' || l.kind === 'old_road'), duration: () => 6, work: () => 6 },
-  CROSS: { minStage: 'child', requires: (s) => s.map!.fords.length > 0, duration: () => 4, work: () => 4 },
+  CROSS: { minStage: 'child', requires: (s, h) => crossAllowed(s, h), duration: () => 4, work: () => 4 },
   FLEE: { minStage: 'child', requires: () => true, duration: () => 6, work: () => 6 },
   MIGRATE: { minStage: 'adult', requires: () => false, duration: () => 0, work: () => 0 },
   DRINK: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 3, range: 1 },
@@ -335,6 +337,24 @@ function adjacentNodes(state: WorldState, h: Human, kinds: string[]): Array<{ id
 function oneOf<T>(arr: T[], r: number): T | undefined {
   if (arr.length === 0) return undefined;
   return arr[Math.min(arr.length - 1, Math.floor(r * arr.length))];
+}
+
+/**
+ * C-STRUCTURES: fords flood above FORD_FLOOD_LEVEL; a built raft on a river
+ * tile beside the person is the other way across.
+ */
+function crossAllowed(s: WorldState, h: Human): boolean {
+  const day = Math.floor((36 + s.tick) / 144);
+  const level = s.weatherTable[day - WARMUP_START]?.riverLevel ?? 0;
+  if (s.map!.fords.length > 0 && level < FORD_FLOOD_LEVEL) return true;
+  const map = s.map!;
+  return s.structures.some(
+    (r) =>
+      r.kind === 'raft' &&
+      r.builtTick !== null &&
+      Math.max(Math.abs(r.x - h.x), Math.abs(r.y - h.y)) <= 2 &&
+      map.riverMask[r.y * map.size + r.x] === 1,
+  );
 }
 
 export function completeAction(state: WorldState, h: Human, kind: ActionKind, target: TargetRef | null): void {
