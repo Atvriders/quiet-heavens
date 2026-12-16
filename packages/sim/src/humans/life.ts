@@ -158,7 +158,11 @@ export function lifeDaily(state: WorldState, tweaks: LifeOptions = {}): void {
       kill(state, h, age >= 50 ? 'old_age' : 'illness');
       continue;
     }
-    spoilDaily(state, h, false);
+    // C-STRUCTURES: food kept at a built granary spoils at half rate.
+    const nearGranary = state.structures.some(
+      (st) => st.kind === 'granary' && st.builtTick !== null && Math.max(Math.abs(st.x - h.x), Math.abs(st.y - h.y)) <= 3,
+    );
+    spoilDaily(state, h, nearGranary);
     // conception
     if (
       h.sex === 'F' &&

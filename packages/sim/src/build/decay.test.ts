@@ -2,6 +2,7 @@ import { DEFAULT_WORLD_CONFIG } from '@qh/contracts';
 import { describe, expect, it } from 'vitest';
 import { Sim } from '../sim.js';
 import { structureDecayDaily } from './basic.js';
+import { spoilDaily } from '../humans/items.js';
 
 function makeSim(): Sim {
   return Sim.create({ worldId: 'w_p51decay', config: { ...DEFAULT_WORLD_CONFIG, seed: 2, size: 'S' } });
@@ -43,5 +44,21 @@ describe('P5.1 structure decay', () => {
     } as never);
     structureDecayDaily(sim.state);
     expect(sim.state.structures[0]!.condition).toBeCloseTo(99.7, 6);
+  });
+});
+
+describe('P5.1 granary spoilage', () => {
+  it('keeps meat for six days at a granary instead of three', () => {
+    const sim = makeSim();
+    const [mx, my] = sim.state.map!.meadow;
+    const id = sim.createHuman({ name: 'Ash', sex: 'F', x: mx, y: my, surprise: true }).humanId;
+    const h = sim.state.humans.find((x) => x.id === id)!;
+    h.inventory.push({ item: 'meat', qty: 1, acquiredTick: 0 });
+    sim.state.tick = 4 * 144; // four days old: spoiled without a granary
+    expect(spoilDaily(sim.state, h, false)).toContain('meat');
+    h.inventory.push({ item: 'meat', qty: 1, acquiredTick: 0 });
+    expect(spoilDaily(sim.state, h, true)).not.toContain('meat'); // granary keeps it
+    sim.state.tick = 7 * 144;
+    expect(spoilDaily(sim.state, h, true)).toContain('meat'); // but not forever
   });
 });
