@@ -12,6 +12,8 @@ COPY packages/client/package.json packages/client/
 RUN npm ci --no-audit --no-fund
 COPY tsconfig.base.json ./
 COPY packages ./packages
+# @qh/mind's build runs scripts/copy-corpus.mjs, so the scripts must be present.
+COPY scripts ./scripts
 ARG GIT_SHA=unknown
 RUN QH_GIT_SHA="$GIT_SHA" npm run build
 RUN npm ci --omit=dev --no-audit --no-fund --ignore-scripts \
