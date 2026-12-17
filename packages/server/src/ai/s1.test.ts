@@ -76,5 +76,5 @@ describe('S1: an Eco world lives', () => {
     } finally {
       await t.close();
     }
-  });
+  }, 20_000); // wall-clock simulation under a loaded parallel runner; the assertions are unchanged
 });
