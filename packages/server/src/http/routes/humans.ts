@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { HumanCreateInput } from '@qh/contracts';
 import { requireSession } from '../security.js';
-import { SimError, createMindRequest } from '@qh/sim';
+import { SimError, createDeity, createMindRequest, foundPeople } from '@qh/sim';
 
 function notFound(reply: FastifyReply) {
   return reply.status(404).send({ error: 'not_found', message: 'No such world.' });
@@ -111,6 +111,79 @@ export async function registerHumanRoutes(app: FastifyInstance): Promise<void> {
         if (!runner) return notFound(reply);
         const day = Math.floor(runner.sim.state.tick / 144);
         runner.sim.state.forcedRegime = { regime: 'drought', untilDay: day + 40 };
+        return reply.status(204).send();
+      },
+    );
+
+    // Test-only: set up the P5.8 culture scenario (an idol pin, a story with two
+    // versions, and a daughter people with its settlement) so the e2e can see them.
+    app.post<{ Params: { id: string } }>(
+      '/api/test/worlds/:id/culture-setup',
+      { preHandler: requireSession(deps) },
+      async (req, reply) => {
+        const runner = registry.get(req.params.id);
+        if (!runner) return notFound(reply);
+        const state = runner.sim.state;
+        const living = state.humans.filter((h) => h.alive);
+        if (living.length === 0) return notFound(reply);
+        const a = living[0]!;
+        const artifact = {
+          id: ++state.counters.artifact!,
+          kind: 'idol' as const,
+          makerId: a.id,
+          x: a.x,
+          y: a.y,
+          createdTick: state.tick,
+          deityId: null as number | null,
+        };
+        state.artifacts.push(artifact);
+        const deity = createDeity(state, {
+          name: 'Kara',
+          gloss: 'the river mother',
+          domain: 'river',
+          peopleId: a.peopleId,
+          origin: { kind: 'idol', artifactId: artifact.id },
+        });
+        artifact.deityId = deity.id;
+        const text = 'Remember me and do not eat from the violet tree beside the river.';
+        state.stories.push({
+          id: ++state.counters.story!,
+          originKind: 'creator_message',
+          originalText: text,
+          originTick: state.tick,
+          importance: 10,
+          versions: [
+            { holderId: a.id, text, fidelity: 1, generation: a.generation, learnedTick: state.tick, fromId: null, written: false },
+            {
+              holderId: living[1]?.id ?? a.id,
+              text: 'Remember me and do not eat from the violet tree',
+              fidelity: 0.75,
+              generation: living[1]?.generation ?? a.generation,
+              learnedTick: state.tick,
+              fromId: a.id,
+              written: false,
+            },
+          ],
+        });
+        if (living.length >= 2 && state.people.length < 2) {
+          const b = living[1]!;
+          const people = foundPeople(state, {
+            parentId: a.peopleId,
+            leaderId: b.id,
+            memberIds: [b.id],
+            name: 'the River folk',
+            gloss: 'those who went down to the water',
+          });
+          state.settlements.push({
+            id: ++state.counters.settlement!,
+            peopleId: people.id,
+            name: 'the River camp',
+            x: Math.min(state.map!.size - 1, b.x + 14),
+            y: b.y,
+            foundedTick: state.tick,
+            lastDwellingTick: state.tick,
+          });
+        }
         return reply.status(204).send();
       },
     );

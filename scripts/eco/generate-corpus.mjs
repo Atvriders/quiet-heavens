@@ -283,6 +283,37 @@ const grammar = {
   ],
 };
 
+// ---------- P5.9 culture additions (appended so earlier ids do not move) ----------
+// SCENE beats: the split topic (7 new culture topics live in their own files).
+const SPLIT_LINES = [
+  'Some of us left to found a new people.',
+  'The split began with a quarrel by the fire.',
+  'A new people took the far bank for their own.',
+  'They say the split was long coming.',
+  'Our people is two peoples now.',
+  'I do not know yet which people I belong to.',
+];
+for (const stance of ['warm', 'neutral', 'cold']) for (let i = 0; i < 6; i++) {
+  const tail = STANCE_TAIL[stance][i % 3];
+  const text = tail ? `${SPLIT_LINES[i]} ${tail}` : SPLIT_LINES[i];
+  add('scene', 'CONVERSE_SCENE', 'beat', { topic: 'split', stanceBand: stance }, `${text} #softener#`, T(false, null, false));
+}
+for (let i = 0; i < 2; i++) {
+  add('scene', 'CONVERSE_SCENE', 'memory', { topic: 'split' }, i === 0 ? 'Talked with {other} about a new people.' : 'Heard more about the split.', T(false, null, false), ['memory']);
+}
+// REACT: the split event class (4 groups x 3).
+const SPLIT_STEMS = [
+  'Some of our people left to make a new home.',
+  'A new people was founded beyond the {place}.',
+  'The people is split, and the far bank is theirs now.',
+];
+for (const group of GROUPS) for (let i = 0; i < 3; i++) {
+  add('react', 'REACT', 'memory', { eventClass: 'split', profileGroup: group }, `${SPLIT_STEMS[i]} ${GROUP_TAIL[group][i]}`, T(false, null, false), ['split']);
+}
+for (let i = 0; i < 3; i++) {
+  add('react', 'REACT', 'line', { eventClass: 'split' }, SPLIT_STEMS[i], T(false, null, false));
+}
+
 // ---------- write ----------
 const counts = {};
 for (const [file, list] of Object.entries(frags)) {

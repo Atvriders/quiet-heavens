@@ -1,4 +1,4 @@
-import type { RngState, SimEvent, StarView, WeatherDay, WorldConfig } from '@qh/contracts';
+import type { DeityDomain, RngState, SimEvent, StarView, WeatherDay, WorldConfig } from '@qh/contracts';
 import type { MindRequest } from '@qh/contracts';
 import type { Human } from '../humans/model.js';
 import type { StructureState } from '../build/basic.js';
@@ -112,10 +112,25 @@ export interface WorldState {
   humans: Human[];
   structures: StructureState[];
   people: PeopleState[];
+  settlements: SettlementState[];
+  /** per people: tension and how long it has stayed high (C-GROUPS) */
+  tension: Record<number, TensionState>;
+  /** test hook: a forced tension value per people id (C-GROUPS S8) */
+  forcedTension: Record<number, number>;
+  pendingSplit: PendingSplitState | null;
+  mobs: MobState[];
+  pendingMob: PendingMobState | null;
   households: HouseholdState[];
   regards: RegardState[];
   ties: TieState[];
   stories: StoryState[];
+  artifacts: ArtifactState[];
+  deities: DeityState[];
+  prophecies: ProphecyState[];
+  /** every prayer said to an entombed person (C-RELIGION ancestor rule) */
+  ancestorPrayers: Array<{ ancestorId: number; humanId: number; tick: number }>;
+  /** once-per-day/window habit rolls (habit id -> window key + result) */
+  habitRolls: Record<string, { key: string; ok: boolean }>;
   rules: unknown[];
   facts: HiddenFactState[];
   nextPrayerId: number;
@@ -184,6 +199,49 @@ export interface PeopleState {
   lexicon: Record<string, string>;
 }
 
+export interface SettlementState {
+  id: number;
+  peopleId: number;
+  name: string;
+  x: number;
+  y: number;
+  foundedTick: number;
+  lastDwellingTick: number;
+}
+
+export interface TensionState {
+  tension: number;
+  highDays: number;
+  budDays: number;
+  asked: boolean;
+  pendingSplit: boolean;
+}
+
+export interface MobState {
+  id: number;
+  inciterId: number;
+  targetId: number;
+  memberIds: number[];
+  formedTick: number;
+  active: boolean;
+  defending: boolean;
+  pendingReDecisions: number;
+}
+
+export interface PendingMobState {
+  inciterId: number;
+  targetId: number;
+  joined: number[];
+  pending: number;
+}
+
+export interface PendingSplitState {
+  peopleId: number;
+  leaderId: number;
+  followers: number[];
+  pending: number;
+}
+
 export interface HouseholdState {
   id: number;
   peopleId: number;
@@ -213,6 +271,8 @@ export interface StoryState {
   originKind: 'creator_message' | 'commandment' | 'event' | 'prophecy';
   originalText: string;
   originTick: number;
+  /** C-HABITS gates (evening tales >= 6, scribing >= 8); Creator words are 10 */
+  importance: number;
   /** the Creator message this story came from, if any */
   messageId?: number;
   versions: Array<{
@@ -224,6 +284,51 @@ export interface StoryState {
     fromId: number | null;
     written: boolean;
   }>;
+}
+
+export interface ArtifactState {
+  id: number;
+  kind: 'idol' | 'figure' | 'tablet' | 'stele';
+  makerId: number;
+  x: number;
+  y: number;
+  createdTick: number;
+  deityId: number | null;
+  /** WRITE text for tablet and stele (P5.7) */
+  text?: string;
+  /** the story a tablet or stele preserves */
+  storyId?: number;
+  /** the stone node an idol was carved from (C-REVELATION flaw mapping) */
+  sourceNodeId?: number;
+}
+
+export interface DeityState {
+  id: number;
+  name: string;
+  gloss: string;
+  domain: DeityDomain;
+  peopleId: number;
+  bornTick: number;
+  origin:
+    | { kind: 'idol'; artifactId: number }
+    | { kind: 'ancestor'; humanId: number }
+    | { kind: 'prophecy'; humanId: number };
+  /** offerings kept for the deity (C-RELIGION) */
+  store: Array<{ item: string; qty: number }>;
+}
+
+export interface ProphecyState {
+  id: number;
+  claimantId: number;
+  text: string;
+  kind: 'rain_within' | 'drought_returns' | 'other';
+  dueTick: number;
+  deityId: number | 'creator' | null;
+  resolved: boolean;
+  fulfilled: boolean | null;
+  /** those who heard the claim (C-RELIGION) */
+  witnessIds: number[];
+  claimTick: number;
 }
 
 export interface HiddenFactState {

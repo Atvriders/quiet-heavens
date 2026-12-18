@@ -7417,3 +7417,207 @@
     emotions: []
   joins: []
   weight: 1
+- id: react.react.memory.1424
+  kind: REACT
+  part: memory
+  when:
+    eventClass: split
+    profileGroup: warm
+  text: Some of our people left to make a new home. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - split
+  weight: 1
+- id: react.react.memory.1425
+  kind: REACT
+  part: memory
+  when:
+    eventClass: split
+    profileGroup: warm
+  text: A new people was founded beyond the {place}. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - split
+  weight: 1
+- id: react.react.memory.1426
+  kind: REACT
+  part: memory
+  when:
+    eventClass: split
+    profileGroup: warm
+  text: The people is split, and the far bank is theirs now. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - split
+  weight: 1
+- id: react.react.memory.1427
+  kind: REACT
+  part: memory
+  when:
+    eventClass: split
+    profileGroup: proud
+  text: Some of our people left to make a new home. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - split
+  weight: 1
+- id: react.react.memory.1428
+  kind: REACT
+  part: memory
+  when:
+    eventClass: split
+    profileGroup: proud
+  text: A new people was founded beyond the {place}. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - split
+  weight: 1
+- id: react.react.memory.1429
+  kind: REACT
+  part: memory
+  when:
+    eventClass: split
+    profileGroup: proud
+  text: The people is split, and the far bank is theirs now. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - split
+  weight: 1
+- id: react.react.memory.1430
+  kind: REACT
+  part: memory
+  when:
+    eventClass: split
+    profileGroup: anxious
+  text: Some of our people left to make a new home. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - split
+  weight: 1
+- id: react.react.memory.1431
+  kind: REACT
+  part: memory
+  when:
+    eventClass: split
+    profileGroup: anxious
+  text: A new people was founded beyond the {place}. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - split
+  weight: 1
+- id: react.react.memory.1432
+  kind: REACT
+  part: memory
+  when:
+    eventClass: split
+    profileGroup: anxious
+  text: The people is split, and the far bank is theirs now. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - split
+  weight: 1
+- id: react.react.memory.1433
+  kind: REACT
+  part: memory
+  when:
+    eventClass: split
+    profileGroup: steady
+  text: Some of our people left to make a new home. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - split
+  weight: 1
+- id: react.react.memory.1434
+  kind: REACT
+  part: memory
+  when:
+    eventClass: split
+    profileGroup: steady
+  text: A new people was founded beyond the {place}. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - split
+  weight: 1
+- id: react.react.memory.1435
+  kind: REACT
+  part: memory
+  when:
+    eventClass: split
+    profileGroup: steady
+  text: The people is split, and the far bank is theirs now. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - split
+  weight: 1
+- id: react.react.line.1436
+  kind: REACT
+  part: line
+  when:
+    eventClass: split
+  text: Some of our people left to make a new home.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1437
+  kind: REACT
+  part: line
+  when:
+    eventClass: split
+  text: A new people was founded beyond the {place}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: react.react.line.1438
+  kind: REACT
+  part: line
+  when:
+    eventClass: split
+  text: The people is split, and the far bank is theirs now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1

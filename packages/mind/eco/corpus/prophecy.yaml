@@ -1,0 +1,308 @@
+- id: prophecy.converse_scene.beat.41
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: warm
+  text: "A prophecy was spoken by the fire. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.42
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: warm
+  text: "The prophecy says the rain will come. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.43
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: warm
+  text: "I do not know if the prophecy is true. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.44
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: warm
+  text: "Who can say what a prophecy means? We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.45
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: warm
+  text: "The prophecy hangs over the {place}. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.46
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: warm
+  text: "We wait on the prophecy, and wait. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.47
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: neutral
+  text: "A prophecy was spoken by the fire. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.48
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: neutral
+  text: "The prophecy says the rain will come. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.49
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: neutral
+  text: "I do not know if the prophecy is true. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.50
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: neutral
+  text: "Who can say what a prophecy means? #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.51
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: neutral
+  text: "The prophecy hangs over the {place}. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.52
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: neutral
+  text: "We wait on the prophecy, and wait. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.53
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: cold
+  text: "A prophecy was spoken by the fire. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.54
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: cold
+  text: "The prophecy says the rain will come. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.55
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: cold
+  text: "I do not know if the prophecy is true. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.56
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: cold
+  text: "Who can say what a prophecy means? We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.57
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: cold
+  text: "The prophecy hangs over the {place}. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.beat.58
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: prophecy
+    stanceBand: cold
+  text: "We wait on the prophecy, and wait. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: prophecy.converse_scene.memory.59
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: prophecy
+  text: Talked with {other} about the day.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: prophecy.converse_scene.memory.60
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: prophecy
+  text: Heard more of what the others say.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: prophecy.react.line.181
+  kind: REACT
+  part: line
+  when:
+    eventClass: prophecy
+  text: A prophecy was spoken by the fire.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.2
+      - 0.6
+    thinksOfCreator: true
+    emotions:
+      - doubt
+  joins: []
+  weight: 1
+- id: prophecy.react.line.182
+  kind: REACT
+  part: line
+  when:
+    eventClass: prophecy
+  text: The words said the rain would come.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.2
+      - 0.6
+    thinksOfCreator: true
+    emotions:
+      - doubt
+  joins: []
+  weight: 1
+- id: prophecy.react.line.183
+  kind: REACT
+  part: line
+  when:
+    eventClass: prophecy
+  text: We wait to see if the claim is true.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.2
+      - 0.6
+    thinksOfCreator: true
+    emotions:
+      - doubt
+  joins: []
+  weight: 1

@@ -457,6 +457,8 @@ export function buildHuman(state: WorldState, opts: CreateHumanOptions): Human {
     knowledge: [],
     skills: freshSkills(),
     roles: [],
+    influence: 0,
+    roleActs: {},
     lod: 'BACKGROUND',
     planSteps: [],
     forcedAction: null,

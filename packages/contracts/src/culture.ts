@@ -31,6 +31,9 @@ export interface MobView { id: number; inciterId: number; targetId: number; memb
 
 export interface SettlementView { id: number; peopleId: number; name: string; x: number; y: number }
 
+export type PinKind = 'idol' | 'tomb' | 'temple' | 'stele';
+export interface PinView { id: number; kind: PinKind; label: string; x: number; y: number; year: number }
+
 export const SEASONS_FOR_RULES: Season[] = ['spring', 'summer', 'autumn', 'winter'];
 
 /** C-LEXICON: the 118 core concepts. */

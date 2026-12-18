@@ -58,4 +58,6 @@ export interface EcoWorldView {
   voiceName: string;
   /** sample words of the people's phonology, for NAME */
   exampleWords: string[];
+  /** P5.9: topics this person has on their mind today (idol, messenger, prophecy, …) */
+  hotTopics: string[];
 }

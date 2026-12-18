@@ -199,4 +199,11 @@ export function dailyTriggers(state: WorldState, h: Human, season: 'spring' | 's
   const stored = h.inventory.reduce((s, i) => s + i.qty, 0);
   if (stored >= 20) tryDiscover(state, h, 'storage', {});
   if (h.action === null && (h.inventory.some((i) => i.item === 'stone' || i.item === 'wood'))) tryDiscover(state, h, 'idle', {});
+  // C-TECH WRITING: holding a story of importance >= 8 as messenger, priest or
+  // elder, idle with stone or clay (the mind's `idea` gives the x5 boost).
+  if (h.action === null && (state.messengerId === h.id || h.roles.includes('messenger') || h.roles.includes('priest') || h.roles.includes('elder'))) {
+    const holdsWeighty = state.stories.some((st) => st.importance >= 8 && st.versions.some((v) => v.holderId === h.id));
+    const hasStoneOrClay = h.inventory.some((i) => i.qty > 0 && (i.item === 'stone' || i.item === 'clay'));
+    if (holdsWeighty && hasStoneOrClay) tryDiscover(state, h, 'idle_office', {});
+  }
 }

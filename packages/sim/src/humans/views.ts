@@ -3,6 +3,7 @@ import type { WorldState } from '../core/state.js';
 import type { Human } from './model.js';
 import { ageOf, clamp01, round3, stageFor } from './model.js';
 import { relationshipsFor } from '../social/relationships.js';
+import { intelligibility } from '../lexicon/intelligibility.js';
 import { urgentNeed } from './model.js';
 
 export function humanView(_state: WorldState, h: Human, tick: number): HumanView {
@@ -65,6 +66,8 @@ export function humanDetail(state: WorldState, h: Human): HumanDetail {
     },
     relationships: relationshipsFor(state, h),
     recentThoughts: thoughts,
+    influence: h.influence,
+    devotions: h.belief.devotions.map((d) => ({ deityId: d.deityId, devotion: d.devotion })),
     pendingMind: state.mindRequests.filter((r) => r.subjects.includes(h.id)).length,
     deathTick: h.deathTick,
     deathCause: h.deathCause,
@@ -98,8 +101,12 @@ export function peoplesView(state: WorldState): PeopleView[] {
       population: members.length,
       faith,
       awareness,
-      settlements: [],
-      intelligibility: [],
+      settlements: state.settlements
+        .filter((st) => st.peopleId === p.id)
+        .map((st) => ({ id: st.id, peopleId: st.peopleId, name: st.name, x: st.x, y: st.y })),
+      intelligibility: state.people
+        .filter((o) => o.id !== p.id)
+        .map((o) => ({ peopleId: o.id, value: round3(intelligibility(p.lexicon, o.lexicon)) })),
     };
   });
 }

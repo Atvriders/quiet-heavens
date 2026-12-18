@@ -402,7 +402,7 @@ describe('P2.8 discoveries', () => {
 describe('P2.10 habits', () => {
   it('the registry holds exactly the habits registered so far', () => {
     expect(registeredHabitIds().sort()).toEqual(
-      ['night_watch', 'cooking', 'upkeep', 'keeping_fire', 'grief', 'quarrel', 'curiosity', 'teaching', 'herding', 'climbing_to_look'].sort(),
+      ['night_watch', 'cooking', 'upkeep', 'keeping_fire', 'grief', 'quarrel', 'curiosity', 'teaching', 'herding', 'climbing_to_look', 'evening_tales', 'worship_morning', 'worship_evening', 'offering', 'ancestor_prayer'].sort(),
     );
   });
 

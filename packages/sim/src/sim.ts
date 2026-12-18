@@ -36,11 +36,18 @@ import { weatherNow as computeWeatherNow, forecast as computeForecast, tileTempC
 import { ecologyDaily, ecologyHourly } from './ecology/ecology.js';
 import { animalsFor } from './ecology/animals.js';
 import { buildStaticMap } from './views/staticMap.js';
+import { pinsFor } from './views/pins.js';
 import { buildHuman } from './humans/utility.js';
 import { createHumanInputCheck, humanDetail, humanView, peoplesView, statsView } from './humans/views.js';
 import { humansDaily, humansHourly, humanTick } from './humans/tick.js';
 import { prayersDaily } from './creator/prayers.js';
 import { cropsDaily } from './farm/crops.js';
+import { devotionDaily } from './religion/devotion.js';
+import { prophecyDaily } from './religion/prophecy.js';
+import { rolesDaily } from './roles/roles.js';
+import { tensionDaily } from './groups/tension.js';
+import { mobTick } from './mob/mob.js';
+import { settlementsDaily, mergeDaily } from './groups/peoples.js';
 import { covenantDaily } from './covenant/checker.js';
 import { faithDaily } from './metrics/faith.js';
 import { harvestMultiplier, performMiracle, type MiracleKind } from './creator/miracles.js';
@@ -67,7 +74,7 @@ export interface SimInit {
 
 const BASE_COUNTERS = [
   'human', 'animal', 'node', 'structure', 'artifact', 'people', 'settlement', 'deity', 'story', 'rule', 'prayer',
-  'thread', 'message', 'fact', 'coin',
+  'thread', 'message', 'fact', 'coin', 'prophecy', 'mob',
 ];
 
 function freshRngState(): Record<string, RngState> {
@@ -117,10 +124,21 @@ export class Sim {
           lexicon: {},
         },
       ],
+      settlements: [],
+      tension: {},
+      forcedTension: {},
+      pendingSplit: null,
+      mobs: [],
+      pendingMob: null,
       households: [],
       regards: [],
       ties: [],
       stories: [],
+      artifacts: [],
+      deities: [],
+      prophecies: [],
+      ancestorPrayers: [],
+      habitRolls: {},
       rules: [],
       facts: [],
       nextPrayerId: 0,
@@ -197,6 +215,7 @@ export class Sim {
         humanTick(this.state, h);
       }
       if (this.state.tick % 6 === 0) humansHourly(this.state);
+      mobTick(this.state);
       mindTick(this.state);
       if (this.state.eventBuffer.length > 0) out.push(...this.state.eventBuffer.splice(0));
     }
@@ -220,6 +239,12 @@ export class Sim {
     covenantDaily(this.state, dayIndex);
     faithDaily(this.state);
     timeFactsDaily(this.state, dayIndex);
+    devotionDaily(this.state);
+    prophecyDaily(this.state, dayIndex);
+    rolesDaily(this.state, dayIndex);
+    settlementsDaily(this.state, dayIndex);
+    tensionDaily(this.state, dayIndex);
+    mergeDaily(this.state, dayIndex);
   }
 
   createHuman(input: HumanCreateInput): { humanId: number; events: SimEvent[] } {
@@ -386,7 +411,24 @@ export class Sim {
     stats: (): StatsView => statsView(this.state),
     weatherNow: (): WeatherNow => computeWeatherNow(this.state),
     forecast: (days: number): WeatherDay[] => computeForecast(this.state, days),
-    stories: (): StoryView[] => [],
+    pins: (): import('@qh/contracts').PinView[] => pinsFor(this.state),
+    mobs: (): import('@qh/contracts').MobView[] =>
+      this.state.mobs.map((m) => ({
+        id: m.id,
+        inciterId: m.inciterId,
+        targetId: m.targetId,
+        memberIds: [...m.memberIds],
+        formedTick: m.formedTick,
+        active: m.active,
+      })),
+    stories: (): StoryView[] =>
+      this.state.stories.map((s) => ({
+        id: s.id,
+        originKind: s.originKind,
+        originalText: s.originalText,
+        originTick: s.originTick,
+        versions: s.versions.map((v) => ({ ...v })),
+      })),
     covenant: (): CovenantRule[] => [],
     age: (): AgeState => ({ index: 0, messengerId: this.state.messengerId, startTick: 0, endTick: null }),
     murmur: (): MurmurView => ({

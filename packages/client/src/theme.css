@@ -152,3 +152,22 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .qh-thoughts li, .qh-memories li { font-size: 13px; color: var(--qh-parchment-2); }
 .qh-card-tiers { display: block; font-size: 11px; opacity: 0.75; }
 .qh-check { display: block; margin: 4px 0; }
+
+/* P5.8 culture: map pins, story viewer, peoples panel */
+.qh-map-pin {
+  position: absolute; transform: translate(-50%, -140%);
+  font-size: 11px; padding: 1px 6px; border-radius: 9px; white-space: nowrap;
+  background: rgba(11, 15, 31, 0.82); border: 1px solid currentColor;
+  pointer-events: none; z-index: 3;
+}
+.qh-peoples { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.qh-people-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.qh-hue-chip { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.qh-people-stats { font-size: 13px; color: var(--qh-sepia); }
+.qh-intelligibility { border-collapse: collapse; margin-top: 6px; font-size: 13px; }
+.qh-intelligibility th, .qh-intelligibility td { padding: 3px 8px; border: 1px solid rgba(200, 162, 74, 0.35); text-align: left; }
+.qh-story { margin: 10px 0; }
+.qh-story-versions { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 8px; }
+.qh-story-version p { margin: 2px 0; font-size: 13px; color: var(--qh-sepia); }
+.qh-fidelity { height: 6px; background: rgba(255, 255, 255, 0.12); border-radius: 3px; overflow: hidden; max-width: 260px; }
+.qh-fidelity span { display: block; height: 100%; background: var(--qh-gold, #c8a24a); }

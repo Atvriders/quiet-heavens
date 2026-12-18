@@ -1,0 +1,464 @@
+- id: writing.converse_scene.beat.101
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: warm
+  text: "The inscription by the {place} says what was told. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.102
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: warm
+  text: "I traced the inscription with my finger. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.103
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: warm
+  text: "An inscription keeps words longer than memory. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.104
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: warm
+  text: "They cut an inscription in the standing stone. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.105
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: warm
+  text: "The inscription is the same each time you read it. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.106
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: warm
+  text: "A stele bears an inscription for the children. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.107
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: neutral
+  text: "The inscription by the {place} says what was told. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.108
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: neutral
+  text: "I traced the inscription with my finger. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.109
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: neutral
+  text: "An inscription keeps words longer than memory. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.110
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: neutral
+  text: "They cut an inscription in the standing stone. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.111
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: neutral
+  text: "The inscription is the same each time you read it. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.112
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: neutral
+  text: "A stele bears an inscription for the children. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.113
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: cold
+  text: "The inscription by the {place} says what was told. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.114
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: cold
+  text: "I traced the inscription with my finger. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.115
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: cold
+  text: "An inscription keeps words longer than memory. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.116
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: cold
+  text: "They cut an inscription in the standing stone. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.117
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: cold
+  text: "The inscription is the same each time you read it. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.beat.118
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: inscription
+    stanceBand: cold
+  text: "A stele bears an inscription for the children. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.converse_scene.memory.119
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: inscription
+  text: Talked with {other} about the day.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: writing.converse_scene.memory.120
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: inscription
+  text: Heard more of what the others say.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: writing.react.memory.166
+  kind: REACT
+  part: memory
+  when:
+    eventClass: inscription
+    profileGroup: warm
+  text: A stele was raised with marks on it. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - inscription
+  weight: 1
+- id: writing.react.memory.167
+  kind: REACT
+  part: memory
+  when:
+    eventClass: inscription
+    profileGroup: warm
+  text: They cut the story into a tablet today. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - inscription
+  weight: 1
+- id: writing.react.memory.168
+  kind: REACT
+  part: memory
+  when:
+    eventClass: inscription
+    profileGroup: warm
+  text: An inscription now keeps the words we spoke. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - inscription
+  weight: 1
+- id: writing.react.memory.169
+  kind: REACT
+  part: memory
+  when:
+    eventClass: inscription
+    profileGroup: proud
+  text: A stele was raised with marks on it. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - inscription
+  weight: 1
+- id: writing.react.memory.170
+  kind: REACT
+  part: memory
+  when:
+    eventClass: inscription
+    profileGroup: proud
+  text: They cut the story into a tablet today. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - inscription
+  weight: 1
+- id: writing.react.memory.171
+  kind: REACT
+  part: memory
+  when:
+    eventClass: inscription
+    profileGroup: proud
+  text: An inscription now keeps the words we spoke. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - inscription
+  weight: 1
+- id: writing.react.memory.172
+  kind: REACT
+  part: memory
+  when:
+    eventClass: inscription
+    profileGroup: anxious
+  text: A stele was raised with marks on it. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - inscription
+  weight: 1
+- id: writing.react.memory.173
+  kind: REACT
+  part: memory
+  when:
+    eventClass: inscription
+    profileGroup: anxious
+  text: They cut the story into a tablet today. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - inscription
+  weight: 1
+- id: writing.react.memory.174
+  kind: REACT
+  part: memory
+  when:
+    eventClass: inscription
+    profileGroup: anxious
+  text: An inscription now keeps the words we spoke. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - inscription
+  weight: 1
+- id: writing.react.memory.175
+  kind: REACT
+  part: memory
+  when:
+    eventClass: inscription
+    profileGroup: steady
+  text: A stele was raised with marks on it. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - inscription
+  weight: 1
+- id: writing.react.memory.176
+  kind: REACT
+  part: memory
+  when:
+    eventClass: inscription
+    profileGroup: steady
+  text: They cut the story into a tablet today. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - inscription
+  weight: 1
+- id: writing.react.memory.177
+  kind: REACT
+  part: memory
+  when:
+    eventClass: inscription
+    profileGroup: steady
+  text: An inscription now keeps the words we spoke. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - inscription
+  weight: 1
+- id: writing.react.line.178
+  kind: REACT
+  part: line
+  when:
+    eventClass: inscription
+  text: A stele was raised with marks on it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.react.line.179
+  kind: REACT
+  part: line
+  when:
+    eventClass: inscription
+  text: They cut the story into a tablet today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: writing.react.line.180
+  kind: REACT
+  part: line
+  when:
+    eventClass: inscription
+  text: An inscription now keeps the words we spoke.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1

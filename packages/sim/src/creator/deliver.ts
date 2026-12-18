@@ -32,12 +32,14 @@ function originStory(
     originKind: m.kind === 'commandment' ? 'commandment' : 'creator_message',
     originalText: m.text.slice(0, 600),
     originTick: state.tick,
+    // The Creator's words are the weightiest a person can carry (C-HABITS 6/8).
+    importance: 10,
     messageId: m.messageId,
     versions: recipients.map((h) => ({
       holderId: h.id,
       text: m.text.slice(0, 600),
       fidelity: 1,
-      generation: 0,
+      generation: h.generation,
       learnedTick: state.tick,
       fromId: null,
       written: false,

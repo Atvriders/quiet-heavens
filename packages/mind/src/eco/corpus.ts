@@ -4,7 +4,7 @@ import { parse } from 'yaml';
 import type { Concept } from '@qh/contracts';
 import type { EcoCorpus, EcoFragment } from './types.js';
 
-const FILES = ['plan', 'react', 'scene', 'reflect', 'decide', 'reply', 'grammar'] as const;
+const FILES = ['plan', 'react', 'scene', 'reflect', 'decide', 'reply', 'religion', 'prophecy', 'mob', 'writing', 'naming', 'retell', 'grammar'] as const;
 
 function candidates(): string[] {
   return [
@@ -54,6 +54,7 @@ export function setCorpusForTests(corpus: EcoCorpus | null): void {
 export const COVERAGE_TOPICS = [
   'shared_need', 'food', 'weather', 'season', 'place', 'recent_event', 'voice',
   'child', 'work', 'story', 'idol', 'messenger', 'grief', 'gossip',
+  'temple', 'offering', 'prophecy', 'split', 'mob', 'defence', 'inscription',
 ] as const;
 
 export const COVERAGE_RELATIONSHIPS = [

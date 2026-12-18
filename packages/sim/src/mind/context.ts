@@ -107,6 +107,8 @@ function describeTarget(t: NonNullable<Human['planSteps'][number]['target']>): s
       return `a resource`;
     case 'structure':
       return `a structure`;
+    case 'artifact':
+      return `an artifact`;
     case 'tile':
       return `(${t.x},${t.y})`;
   }

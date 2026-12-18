@@ -1,6 +1,7 @@
 import { DEFAULT_WORLD_CONFIG } from '@qh/contracts';
 import { describe, expect, it } from 'vitest';
 import { Sim } from '../sim.js';
+import { startAction, tickAction } from '../humans/actions.js';
 import { structureDecayDaily } from './basic.js';
 import { spoilDaily } from '../humans/items.js';
 
@@ -44,6 +45,33 @@ describe('P5.1 structure decay', () => {
     } as never);
     structureDecayDaily(sim.state);
     expect(sim.state.structures[0]!.condition).toBeCloseTo(99.7, 6);
+  });
+});
+
+describe('P5.1 repair', () => {
+  it('REPAIR restores 10% per tick', () => {
+    const sim = makeSim();
+    const [mx, my] = sim.state.map!.meadow;
+    const id = sim.createHuman({ name: 'Ash', sex: 'F', x: mx, y: my, surprise: true, ageYears: 25 }).humanId;
+    const h = sim.state.humans.find((x) => x.id === id)!;
+    sim.state.structures.push({
+      id: 3,
+      kind: 'lean_to',
+      x: mx,
+      y: my,
+      condition: 40,
+      progress: 100,
+      builtTick: 0,
+      data: {},
+    } as never);
+    const s = sim.state.structures[0]!;
+    expect(startAction(sim.state, h, 'REPAIR', null)).toBe(true);
+    sim.state.tick += 1;
+    tickAction(sim.state, h, () => false);
+    expect(s.condition).toBe(50);
+    sim.state.tick += 1;
+    tickAction(sim.state, h, () => false);
+    expect(s.condition).toBe(60);
   });
 });
 

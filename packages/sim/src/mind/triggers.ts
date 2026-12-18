@@ -158,6 +158,26 @@ function conversationCooldown(state: WorldState): number {
   return Math.round(36 * intervalMultiplier(state));
 }
 
+/** P5.9: what this person has on their mind today (idol, temple, prophecy, mob, inscription, split, messenger). */
+function hotTopicsFor(state: WorldState, h: Human): string[] {
+  const out: string[] = [];
+  const sameDay = (tick: number) => Math.floor((36 + tick) / 144) === Math.floor((36 + state.tick) / 144);
+  if (state.messengerId === h.id) out.push('messenger');
+  if (state.artifacts.some((a) => a.kind === 'idol' && sameDay(a.createdTick))) out.push('idol');
+  if (state.structures.some((s) => s.kind === 'temple' && s.builtTick !== null && sameDay(s.builtTick))) out.push('temple');
+  for (const p of state.prophecies) {
+    if (!sameDay(p.claimTick)) continue;
+    const claimant = state.humans.find((x) => x.id === p.claimantId);
+    if (claimant && claimant.peopleId === h.peopleId) out.push('prophecy');
+  }
+  if (state.mobs.some((m) => m.active && sameDay(m.formedTick))) out.push('mob');
+  if (state.artifacts.some((a) => (a.kind === 'stele' || a.kind === 'tablet') && a.text && sameDay(a.createdTick))) {
+    out.push('inscription');
+  }
+  if (state.people.some((p) => p.parentId !== null && sameDay(p.foundedTick))) out.push('split');
+  return out;
+}
+
 /**
  * The CONVERSE trigger (C-SOCIAL): two people within 2 tiles talk. One of them
  * followed by the player → CONVERSE_TURN for that person; otherwise a scene.
@@ -190,7 +210,8 @@ function conversationTriggers(state: WorldState): void {
           transcript: [],
         }, { priority: 2 });
       } else {
-        createMindRequest(state, 'CONVERSE_SCENE', [a, b]);
+        const hotTopics = [...new Set([...hotTopicsFor(state, a), ...hotTopicsFor(state, b)])];
+        createMindRequest(state, 'CONVERSE_SCENE', [a, b], hotTopics.length > 0 ? { hotTopics } : {});
       }
     }
   }

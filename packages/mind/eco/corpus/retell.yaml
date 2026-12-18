@@ -1,0 +1,168 @@
+- id: retell.retell.line.211
+  kind: RETELL
+  part: line
+  when:
+    from: the
+    to: a
+  text: the / a
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - paraphrase
+  weight: 1
+- id: retell.retell.line.212
+  kind: RETELL
+  part: line
+  when:
+    from: a
+    to: the
+  text: a / the
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - paraphrase
+  weight: 1
+- id: retell.retell.line.213
+  kind: RETELL
+  part: line
+  when:
+    from: and
+    to: then
+  text: and / then
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - paraphrase
+  weight: 1
+- id: retell.retell.line.214
+  kind: RETELL
+  part: line
+  when:
+    from: but
+    to: and
+  text: but / and
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - paraphrase
+  weight: 1
+- id: retell.retell.line.215
+  kind: RETELL
+  part: line
+  when:
+    from: this
+    to: that
+  text: this / that
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - paraphrase
+  weight: 1
+- id: retell.retell.line.216
+  kind: RETELL
+  part: line
+  when:
+    from: these
+    to: those
+  text: these / those
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - paraphrase
+  weight: 1
+- id: retell.retell.line.217
+  kind: RETELL
+  part: line
+  when:
+    from: here
+    to: there
+  text: here / there
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - paraphrase
+  weight: 1
+- id: retell.retell.line.218
+  kind: RETELL
+  part: line
+  when:
+    from: will
+    to: shall
+  text: will / shall
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - paraphrase
+  weight: 1
+- id: retell.retell.line.219
+  kind: RETELL
+  part: line
+  when:
+    from: would
+    to: could
+  text: would / could
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - paraphrase
+  weight: 1
+- id: retell.retell.line.220
+  kind: RETELL
+  part: line
+  when:
+    from: can
+    to: could
+  text: can / could
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - paraphrase
+  weight: 1
+- id: retell.retell.line.221
+  kind: RETELL
+  part: line
+  when:
+    from: so
+    to: very
+  text: so / very
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - paraphrase
+  weight: 1
+- id: retell.retell.line.222
+  kind: RETELL
+  part: line
+  when:
+    from: no
+    to: not
+  text: no / not
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - paraphrase
+  weight: 1

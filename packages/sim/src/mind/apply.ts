@@ -1,8 +1,10 @@
 import {
   CONCEPTS,
+  DEITY_DOMAINS,
   Rng,
   type ActionKind,
   type Concept,
+  type DeityDomain,
   type MindResult,
   type SimEvent,
 } from '@qh/contracts';
@@ -19,6 +21,12 @@ import { expiredAt } from './expire.js';
 import { coinConcept, ECO_COIN_PRIORITY, hearWord, householdKey, lexOf } from '../lexicon/coin.js';
 import { renderNative } from '../lexicon/render.js';
 import { emitMemoryWrite, type MemoryWrite } from './memoryEvents.js';
+import { applyRetellText, bestStoryForListener, tellStoryDirect } from '../story/stories.js';
+import { createDeity, ecoDeityDomain } from '../religion/deities.js';
+import { resolveFollow, resolveLeave } from '../groups/split.js';
+import { namePeople, nameSettlement } from '../groups/peoples.js';
+import { resolveJoin } from '../mob/mob.js';
+import { resolveDefend } from '../mob/defend.js';
 
 /** Structural views of the P-SCHEMAS outputs; validation happened in @qh/mind. */
 interface TagsOut {
@@ -364,6 +372,17 @@ function applyScene(state: WorldState, req: { subjects: number[] }, out: SceneOu
     if (o.memory?.text) remember(state, person.id, o.memory, { kind: 'conversation' });
     applyRelationships(state, person, o.relationshipChanges ?? []);
     applyTags(state, person, o.tags);
+    // C-HABITS storyTold: the listener receives the speaker's version through the
+    // C-STORY budget rule, with deterministic truncation (no extra RETELL call).
+    if (o.storyTold) {
+      for (const speaker of people) {
+        if (speaker.id === person.id) continue;
+        const story = bestStoryForListener(state, speaker, person);
+        if (!story) continue;
+        tellStoryDirect(state, speaker, person, story);
+        break;
+      }
+    }
   }
   coinScene(state, people, out.coined, source);
 }
@@ -403,6 +422,24 @@ function applyReflect(state: WorldState, h: Human, out: ReflectOutput): void {
 
 function applyDecide(state: WorldState, h: Human, payload: Record<string, unknown>, out: DecideOutput): void {
   const decision = String(payload.decision ?? '');
+  // C-GROUPS: leave_people and follow_leader drive a split.
+  if (decision === 'leave_people') {
+    resolveLeave(state, h, out.choice);
+    return;
+  }
+  if (decision === 'follow_leader') {
+    resolveFollow(state, h, out.choice);
+    return;
+  }
+  if (decision === 'join_mob') {
+    resolveJoin(state, h, out.choice);
+    return;
+  }
+  if (decision === 'defend_mob') {
+    const mob = state.mobs.find((m) => m.id === Number(payload.mobId));
+    resolveDefend(state, h, mob, out.choice);
+    return;
+  }
   const otherId = typeof payload.otherId === 'number' ? payload.otherId : null;
   const other = otherId !== null ? state.humans.find((o) => o.id === otherId && o.alive) : null;
   if (decision === 'bond' && other) {
@@ -459,6 +496,35 @@ function applyReply(state: WorldState, h: Human, payload: Record<string, unknown
 }
 
 function applyName(state: WorldState, payload: Record<string, unknown>, out: NameOutput): void {
+  // C-GROUPS: a daughter people or a new settlement gets its NAME.
+  if (typeof payload.peopleId === 'number') {
+    namePeople(state, payload.peopleId, out.name, out.gloss);
+    return;
+  }
+  if (typeof payload.settlementId === 'number') {
+    nameSettlement(state, payload.settlementId, out.name);
+    return;
+  }
+  // C-RELIGION: an idol's NAME names a new deity (domain river or sun/stone/sky).
+  const artifactId = typeof payload.artifactId === 'number' ? payload.artifactId : null;
+  if (artifactId !== null) {
+    const artifact = state.artifacts.find((a) => a.id === artifactId);
+    if (!artifact || artifact.deityId !== null) return;
+    const maker = state.humans.find((h) => h.id === artifact.makerId);
+    if (!maker) return;
+    const raw = out.domain;
+    const domain: DeityDomain =
+      raw && (DEITY_DOMAINS as readonly string[]).includes(raw) ? (raw as DeityDomain) : ecoDeityDomain(state, artifact.x, artifact.y);
+    const deity = createDeity(state, {
+      name: out.name.trim().slice(0, 24) || 'The Nameless',
+      gloss: out.gloss.trim().slice(0, 60) || 'a name',
+      domain,
+      peopleId: maker.peopleId,
+      origin: { kind: 'idol', artifactId },
+    });
+    artifact.deityId = deity.id;
+    return;
+  }
   const childId = typeof payload.childId === 'number' ? payload.childId : null;
   if (childId === null) return;
   const child = state.humans.find((h) => h.id === childId);
@@ -471,22 +537,13 @@ function applyName(state: WorldState, payload: Record<string, unknown>, out: Nam
 function applyRetell(state: WorldState, h: Human, payload: Record<string, unknown>, out: RetellOutput): void {
   const storyId = typeof payload.storyId === 'number' ? payload.storyId : null;
   const story = storyId !== null ? state.stories.find((s) => s.id === storyId) : undefined;
-  if (story) {
-    const version = story.versions.find((v) => v.holderId === h.id);
-    if (version) version.text = out.text.slice(0, 600);
-    else {
-      story.versions.push({
-        holderId: h.id,
-        text: out.text.slice(0, 600),
-        fidelity: 0.9,
-        generation: 1,
-        learnedTick: state.tick,
-        fromId: null,
-        written: false,
-      });
-    }
-  }
-  emitMemoryWrite(state, h.id, { kind: 'story', text: out.text, importance: 6, tags: ['story'] });
+  if (!story) return;
+  const listenerIds = Array.isArray(payload.listenerIds)
+    ? (payload.listenerIds as unknown[]).filter((id): id is number => typeof id === 'number')
+    : [];
+  const tellerVersion = typeof payload.tellerVersion === 'string' ? payload.tellerVersion : undefined;
+  // C-STORY: online RETELL output longer than the listener's budget is cut to the budget.
+  applyRetellText(state, h, story, listenerIds, out.text.trim(), { budgetOverrideText: tellerVersion });
 }
 
 function applyCompile(state: WorldState, payload: Record<string, unknown>, out: CompileOutput): void {

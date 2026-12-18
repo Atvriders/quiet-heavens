@@ -11,7 +11,7 @@ export const SLOT_CATALOG = new Set([
 export const MODERN_BLOCKLIST = [
   'money', 'city', 'cities', 'book', 'books', 'machine', 'machines', 'science', 'phone', 'computer',
   'engine', 'school', 'letter', 'letters', 'nation', 'army', 'king', 'queen', 'sword', 'iron', 'steel',
-  'coin', 'coins', 'wheel', 'clock', 'church', 'temple', 'priesthood', 'hospital', 'doctor', 'police',
+  'coin', 'coins', 'wheel', 'clock', 'church', 'priesthood', 'hospital', 'doctor', 'police',
   'president', 'government', 'democracy', 'god damn', 'christ', 'jesus', 'bible', 'quran', 'torah',
 ];
 

@@ -1,4 +1,5 @@
 import { Rng, TICKS_PER_DAY, TICKS_PER_YEAR } from '@qh/contracts';
+import { inheritDevotions } from '../religion/devotion.js';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import type { Human } from './model.js';
@@ -201,6 +202,11 @@ export function lifeDaily(state: WorldState, tweaks: LifeOptions = {}): void {
       }
     }
     if (age >= 12 && !h.lexiconLearned) learnLexiconAtTwelve(state, h);
+    // C-RELIGION: a child inherits half their parents' mean devotion at age 12.
+    if (age >= 12 && !h.devotionInherited) {
+      inheritDevotions(state, h);
+      h.devotionInherited = true;
+    }
     h.bondsTestedDay = state.tick;
     h.mood = round3(clamp100(0.15 * h.needs.satiety + 0.15 * h.needs.hydration + 0.1 * h.needs.energy + 0.1 * h.needs.warmth + 0.2 * h.needs.health + 0.15 * h.needs.social + 0.15 * h.needs.safety + h.emotionBias));
   }

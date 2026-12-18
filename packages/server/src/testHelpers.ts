@@ -23,6 +23,8 @@ import { registerStatsRoutes } from './http/routes/stats.js';
 import { registerObjectRoutes } from './http/routes/objects.js';
 import { registerCreatorActRoutes } from './http/routes/creatorActs.js';
 import { registerLedgerRoutes } from './http/routes/ledger.js';
+import { registerStoryRoutes } from './http/routes/stories.js';
+import { registerPeopleRoutes } from './http/routes/peoples.js';
 import { ThreadService } from './creator/threads.js';
 import { MindService } from './ai/mindService.js';
 import type { Adapters } from '@qh/mind';
@@ -86,6 +88,8 @@ await registerStatsRoutes(app);
 await registerObjectRoutes(app);
 await registerCreatorActRoutes(app);
 await registerLedgerRoutes(app);
+await registerStoryRoutes(app);
+await registerPeopleRoutes(app);
 await registerWsHub(app);
   const mind = new MindService({
     db,

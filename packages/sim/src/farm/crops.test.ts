@@ -24,9 +24,13 @@ describe('P5.1 crops', () => {
     expect(plantField(sim.state, f)).toBe(true);
     cropsDaily(sim.state, 'spring');
     expect(f.data.ripe).toBe(0);
-    sim.state.tick = (5 + CROP_DAYS) * TICKS_PER_DAY; // day 45
+    sim.state.tick = 44 * TICKS_PER_DAY; // calendar day 44: 39 days on, not yet
+    cropsDaily(sim.state, 'summer');
+    expect(f.data.ripe).toBe(0);
+    sim.state.tick = 45 * TICKS_PER_DAY; // calendar day 45: 40 days on
     cropsDaily(sim.state, 'summer');
     expect(f.data.ripe).toBe(1);
+    expect(CROP_DAYS).toBe(40);
     const h = sim.state.humans;
     const id = sim.createHuman({ name: 'Ash', sex: 'F', x: sim.state.map!.meadow[0], y: sim.state.map!.meadow[1], surprise: true }).humanId;
     const human = sim.state.humans.find((x) => x.id === id)!;

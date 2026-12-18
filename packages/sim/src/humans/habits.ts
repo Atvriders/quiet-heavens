@@ -4,6 +4,12 @@ import type { Human } from '../humans/model.js';
 import { canStart, startAction } from '../humans/actions.js';
 import { getRegard, getTie, ensureTie } from '../social/relationships.js';
 import { ageOf } from '../humans/model.js';
+import { listenersFor, versionOf } from '../story/stories.js';
+import { maxDevotion } from '../religion/devotion.js';
+import { ritualSiteFor } from '../religion/worship.js';
+import { OFFERING_FOODS } from '../religion/offerings.js';
+import { ANCESTOR_RESPECT, tombFor } from '../religion/ancestors.js';
+import { respectOf } from '../social/relationships.js';
 
 export interface ActionChoice {
   kind: import('@qh/contracts').ActionKind;
@@ -14,6 +20,8 @@ export interface HabitDef {
   id: string;
   /** [startMinute, endMinute) of the game day */
   window?: [number, number];
+  /** "per day" / "per window" habits roll once per period, not per check */
+  oncePer?: 'day' | 'window';
   when: (state: WorldState, h: Human) => boolean;
   chance: (state: WorldState, h: Human) => number;
   act: (state: WorldState, h: Human) => ActionChoice | null;
@@ -57,6 +65,92 @@ function skyToday(state: WorldState): string {
   const row = state.weatherTable.find((w) => w.dayIndex === day);
   return row?.sky ?? 'clear';
 }
+
+// --- evening tales ----------------------------------------------------------
+// C-HABITS: 18:00-21:00, at a lit fire, with a listener within 3 tiles who lacks
+// a story the teller holds (importance >= 6) or holds it at lower fidelity.
+registerHabit({
+  id: 'evening_tales',
+  window: [18 * 60, 21 * 60],
+  when: (state, h) =>
+    litFireWithin(state, h, 2) !== undefined &&
+    state.stories.some(
+      (s) => s.importance >= 6 && versionOf(s, h.id) !== undefined && listenersFor(state, h, s, 3).length > 0,
+    ),
+  chance: () => 0.25,
+  act: () => ({ kind: 'TELL_STORY', target: null }),
+});
+
+
+// --- worship (C-HABITS) -----------------------------------------------------
+// devotion >= 0.3, a site within 10 tiles, 07:00-09:00 or 17:00-19:00; one roll
+// per window at 0.5 * devotion.
+registerHabit({
+  id: 'worship_morning',
+  window: [7 * 60, 9 * 60],
+  oncePer: 'window',
+  when: (state, h) => {
+    const top = maxDevotion(h);
+    return top !== null && top.devotion >= 0.3 && ritualSiteFor(state, h, 10) !== null;
+  },
+  chance: (_state, h) => 0.5 * (maxDevotion(h)?.devotion ?? 0),
+  act: () => ({ kind: 'WORSHIP', target: null }),
+});
+registerHabit({
+  id: 'worship_evening',
+  window: [17 * 60, 19 * 60],
+  oncePer: 'window',
+  when: (state, h) => {
+    const top = maxDevotion(h);
+    return top !== null && top.devotion >= 0.3 && ritualSiteFor(state, h, 10) !== null;
+  },
+  chance: (_state, h) => 0.5 * (maxDevotion(h)?.devotion ?? 0),
+  act: () => ({ kind: 'WORSHIP', target: null }),
+});
+
+// --- offering (C-HABITS) ----------------------------------------------------
+// devotion >= 0.4 to a deity, holds food, that deity's site within 10 tiles.
+registerHabit({
+  id: 'offering',
+  oncePer: 'day',
+  when: (state, h) => {
+    const top = maxDevotion(h);
+    if (!top || top.devotion < 0.4) return false;
+    if (!h.inventory.some((i) => i.qty > 0 && (OFFERING_FOODS as readonly string[]).includes(i.item))) return false;
+    const site = ritualSiteFor(state, h, 10);
+    return site !== null && site.deityId === top.deityId;
+  },
+  chance: () => 0.1,
+  act: () => ({ kind: 'OFFER', target: null }),
+});
+
+// --- ancestor prayer (C-HABITS) ---------------------------------------------
+// kin of an entombed person with respectOf >= 70, the tomb within 10 tiles.
+registerHabit({
+  id: 'ancestor_prayer',
+  oncePer: 'day',
+  when: (state, h) =>
+    state.humans.some((o) => {
+      if (o.alive) return false;
+      if (!(h.partnerId === o.id || h.parents.includes(o.id) || h.children.includes(o.id))) return false;
+      if (respectOf(state, o.id) < ANCESTOR_RESPECT) return false;
+      const tomb = tombFor(state, o.id);
+      return tomb !== null && Math.max(Math.abs(tomb.x - h.x), Math.abs(tomb.y - h.y)) <= 10;
+    }),
+  chance: () => 0.1,
+  act: (state, h) => {
+    for (const o of state.humans) {
+      if (o.alive) continue;
+      if (!(h.partnerId === o.id || h.parents.includes(o.id) || h.children.includes(o.id))) continue;
+      if (respectOf(state, o.id) < ANCESTOR_RESPECT) continue;
+      const tomb = tombFor(state, o.id);
+      if (tomb && Math.max(Math.abs(tomb.x - h.x), Math.abs(tomb.y - h.y)) <= 10) {
+        return { kind: 'PRAY', target: { kind: 'structure', id: tomb.id } };
+      }
+    }
+    return null;
+  },
+});
 
 // --- night watch -----------------------------------------------------------
 registerHabit({
@@ -223,7 +317,19 @@ export function checkHabits(state: WorldState, h: Human): ActionChoice | null {
     if (habit.window && !inWindow(minute, habit.window)) continue;
     if (!habit.when(state, h)) continue;
     const p = Math.min(1, habit.chance(state, h));
-    if (rng.next() >= p) continue;
+    if (habit.oncePer) {
+      const day = Math.floor((36 + state.tick) / TICKS_PER_DAY);
+      const period = habit.oncePer === 'window' ? `${day}:${habit.window?.[0] ?? 0}` : `${day}`;
+      const slot = `${h.id}:${habit.id}`;
+      const prev = state.habitRolls[slot];
+      if (prev && prev.key === period) {
+        if (!prev.ok) continue;
+      } else {
+        const ok = rng.next() < p;
+        state.habitRolls[slot] = { key: period, ok };
+        if (!ok) continue;
+      }
+    } else if (rng.next() >= p) continue;
     const act = habit.act(state, h);
     if (!act) continue;
     if (!canStart(state, h, act.kind, act.target)) continue;

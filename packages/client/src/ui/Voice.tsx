@@ -21,6 +21,8 @@ export function Voice({
   const [commandment, setCommandment] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Keep the typing line up briefly even when an instant reply lands first.
+  const [holdTyping, setHoldTyping] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -50,6 +52,7 @@ export function Voice({
   const send = async () => {
     if (!text.trim() || busy) return;
     setBusy(true);
+    setHoldTyping(true);
     setError(null);
     try {
       let target = thread;
@@ -68,6 +71,7 @@ export function Voice({
       setError((err as Error).message);
     } finally {
       setBusy(false);
+      window.setTimeout(() => setHoldTyping(false), 900);
     }
   };
 
@@ -96,7 +100,7 @@ export function Voice({
             ) : null}
           </p>
         ))}
-        {pending > 0 ? (
+        {pending > 0 || holdTyping ? (
           <p className="qh-voice-typing" data-testid="voice-typing">
             {thread?.participants.map((p) => p.name).join(', ')} {pending === 1 ? 'is' : 'are'} answering…
           </p>

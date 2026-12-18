@@ -1,0 +1,144 @@
+- id: naming.name.line.199
+  kind: NAME
+  part: line
+  when:
+    nameKind: people
+  text: the people of the river bend
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: naming.name.line.200
+  kind: NAME
+  part: line
+  when:
+    nameKind: people
+  text: those who keep the old words
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: naming.name.line.201
+  kind: NAME
+  part: line
+  when:
+    nameKind: people
+  text: the people of the open meadow
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: naming.name.line.202
+  kind: NAME
+  part: line
+  when:
+    nameKind: settlement
+  text: the camp by the reeds
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: naming.name.line.203
+  kind: NAME
+  part: line
+  when:
+    nameKind: settlement
+  text: the place where the fire was lit
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: naming.name.line.204
+  kind: NAME
+  part: line
+  when:
+    nameKind: settlement
+  text: a home by the water
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: naming.name.line.205
+  kind: NAME
+  part: line
+  when:
+    nameKind: idol
+  text: a god of the river stone
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: naming.name.line.206
+  kind: NAME
+  part: line
+  when:
+    nameKind: idol
+  text: a god carved by our hands
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: naming.name.line.207
+  kind: NAME
+  part: line
+  when:
+    nameKind: idol
+  text: a name heard in the wood
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: naming.name.line.208
+  kind: NAME
+  part: line
+  when:
+    nameKind: child
+  text: the small one of the house
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: naming.name.line.209
+  kind: NAME
+  part: line
+  when:
+    nameKind: child
+  text: the late-born of the family
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: naming.name.line.210
+  kind: NAME
+  part: line
+  when:
+    nameKind: child
+  text: the child of the morning
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1

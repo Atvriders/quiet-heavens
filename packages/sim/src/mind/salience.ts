@@ -141,6 +141,22 @@ export function salienceFor(state: WorldState, h: Human, ev: SimEvent): Salience
       if (ev.a !== h.id && ev.b !== h.id) return null;
       return { salience: SALIENCE.householdBirth, text: `You bonded with ${nameOf(state, ev.a === h.id ? ev.b : ev.a)}.`, people: [ev.a === h.id ? ev.b : ev.a] };
     }
+    case 'artifact.made': {
+      if (!h.alive || ev.kind !== 'idol') return null;
+      const maker = state.humans.find((x) => x.id === ev.makerId);
+      if (!maker || maker.peopleId !== h.peopleId) return null;
+      return { salience: SALIENCE.firstIdolSight, text: `An idol was carved among us.`, people: [maker.id] };
+    }
+    case 'inscription.made': {
+      if (!h.alive || typeof ev.text !== 'string') return null;
+      const maker = state.humans.find((x) => x.id === ev.makerId);
+      if (!maker || maker.peopleId !== h.peopleId) return null;
+      return { salience: SALIENCE.anothersDiscovery, text: `A stele was raised with an inscription on it.`, people: [maker.id] };
+    }
+    case 'structure.built': {
+      if (!h.alive || ev.kind !== 'temple') return null;
+      return { salience: SALIENCE.firstIdolSight, text: `A temple of stone was raised among us.`, people: [] };
+    }
     default:
       return null;
   }

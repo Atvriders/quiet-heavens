@@ -1,8 +1,9 @@
 // The eval-free polyfills: the app's CSP forbids unsafe-eval (O-FIRSTRUN §7).
 import 'pixi.js/unsafe-eval';
 import { Application, Container, Graphics } from 'pixi.js';
-import { BIOMES, type AnimalView, type HumanView, type StaticMap, type WeatherNow } from '@qh/contracts';
+import { BIOMES, type AnimalView, type HumanView, type StaticMap, type StructureView, type WeatherNow } from '@qh/contracts';
 import { actionGlyph, clothingColor, figureScale, hairColor, skinColor } from './humans.js';
+import { structureAlpha, structureLook } from './structures.js';
 
 export const TILE_W = 64;
 export const TILE_H = 32;
@@ -26,6 +27,8 @@ export class Stage {
   private humans = new Graphics();
   private selection = new Graphics();
   private landmarks = new Graphics();
+  private structures = new Graphics();
+  private structuresData: StructureView[] = [];
   private weatherFx = new Graphics();
   private nightOverlay = new Graphics();
   private droughtOverlay = new Graphics();
@@ -50,7 +53,7 @@ export class Stage {
     }
     host.appendChild(this.app.canvas);
     this.app.stage.addChild(this.world);
-    this.world.addChild(this.terrain, this.animals, this.landmarks, this.humans, this.selection, this.weatherFx, this.nightOverlay, this.droughtOverlay);
+    this.world.addChild(this.terrain, this.landmarks, this.structures, this.animals, this.humans, this.selection, this.weatherFx, this.nightOverlay, this.droughtOverlay);
     this.app.ticker.add(() => this.animate());
     const canvas = this.app.canvas;
     canvas.addEventListener('pointerdown', (e) => {
@@ -102,6 +105,11 @@ export class Stage {
       this.droughtOverlay.rect(-5000, -5000, 10000, 10000).fill({ color: 0x8a6a2a, alpha: 0.10 });
     }
     void this.weatherFx;
+  }
+
+  setStructures(list: StructureView[]): void {
+    this.structuresData = list;
+    this.drawStructures();
   }
 
   setHumans(list: HumanView[]): void {
@@ -234,6 +242,35 @@ export class Stage {
         this.selection.ellipse(x, y + 2, 15, 8).stroke({ color: 0x8fd7ff, width: 1.5 });
       }
       void actionGlyph;
+    }
+  }
+
+  private drawStructures(): void {
+    this.structures.clear();
+    for (const s of this.structuresData) {
+      const [x, y] = iso(s.x, s.y);
+      const look = structureLook(s.kind);
+      const alpha = structureAlpha(s);
+      switch (look.shape) {
+        case 'round':
+          this.structures.ellipse(x, y - 2, look.sx, look.sy).fill({ color: look.color, alpha });
+          break;
+        case 'triangle':
+          this.structures
+            .poly([x, y - look.sy * 1.8, x + look.sx, y, x - look.sx, y])
+            .fill({ color: look.color, alpha });
+          break;
+        case 'diamond':
+          this.structures
+            .poly([x, y - look.sy, x + look.sx, y, x, y + look.sy, x - look.sx, y])
+            .fill({ color: look.color, alpha });
+          break;
+        case 'line':
+          this.structures.rect(x - look.sx / 2, y - look.sy / 2, look.sx, look.sy).fill({ color: look.color, alpha });
+          break;
+        default:
+          this.structures.rect(x - look.sx / 2, y - look.sy, look.sx, look.sy).fill({ color: look.color, alpha });
+      }
     }
   }
 

@@ -1,0 +1,904 @@
+- id: mob.converse_scene.beat.61
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: warm
+  text: "A mob gathered by the {place} with stones. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.62
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: warm
+  text: "The mob was angry and loud. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.63
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: warm
+  text: "I stayed well away from the mob. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.64
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: warm
+  text: "Stones flew and the mob shouted. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.65
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: warm
+  text: "The mob went looking for someone. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.66
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: warm
+  text: "A mob is a fire that spreads. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.67
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: neutral
+  text: "A mob gathered by the {place} with stones. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.68
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: neutral
+  text: "The mob was angry and loud. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.69
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: neutral
+  text: "I stayed well away from the mob. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.70
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: neutral
+  text: "Stones flew and the mob shouted. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.71
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: neutral
+  text: "The mob went looking for someone. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.72
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: neutral
+  text: "A mob is a fire that spreads. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.73
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: cold
+  text: "A mob gathered by the {place} with stones. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.74
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: cold
+  text: "The mob was angry and loud. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.75
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: cold
+  text: "I stayed well away from the mob. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.76
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: cold
+  text: "Stones flew and the mob shouted. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.77
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: cold
+  text: "The mob went looking for someone. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.78
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: mob
+    stanceBand: cold
+  text: "A mob is a fire that spreads. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.memory.79
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: mob
+  text: Talked with {other} about the day.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: mob.converse_scene.memory.80
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: mob
+  text: Heard more of what the others say.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: mob.converse_scene.beat.81
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: warm
+  text: "One defender stood before the mob. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.82
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: warm
+  text: "The defender spoke and the crowd stopped. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.83
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: warm
+  text: "Who will defend us if not each other? I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.84
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: warm
+  text: "They defended the weakest among us. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.85
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: warm
+  text: "The defender did not raise a hand. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.86
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: warm
+  text: "We need no defender if we are just. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.87
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: neutral
+  text: "One defender stood before the mob. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.88
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: neutral
+  text: "The defender spoke and the crowd stopped. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.89
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: neutral
+  text: "Who will defend us if not each other? #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.90
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: neutral
+  text: "They defended the weakest among us. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.91
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: neutral
+  text: "The defender did not raise a hand. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.92
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: neutral
+  text: "We need no defender if we are just. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.93
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: cold
+  text: "One defender stood before the mob. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.94
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: cold
+  text: "The defender spoke and the crowd stopped. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.95
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: cold
+  text: "Who will defend us if not each other? Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.96
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: cold
+  text: "They defended the weakest among us. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.97
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: cold
+  text: "The defender did not raise a hand. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.beat.98
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: defence
+    stanceBand: cold
+  text: "We need no defender if we are just. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.converse_scene.memory.99
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: defence
+  text: Talked with {other} about the day.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: mob.converse_scene.memory.100
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: defence
+  text: Heard more of what the others say.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: mob.react.memory.151
+  kind: REACT
+  part: memory
+  when:
+    eventClass: defence
+    profileGroup: warm
+  text: One of us defended the hunted today. I am glad of the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - defence
+  weight: 1
+- id: mob.react.memory.152
+  kind: REACT
+  part: memory
+  when:
+    eventClass: defence
+    profileGroup: warm
+  text: A defender stood between the mob and its target. We should be together tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - defence
+  weight: 1
+- id: mob.react.memory.153
+  kind: REACT
+  part: memory
+  when:
+    eventClass: defence
+    profileGroup: warm
+  text: The crowd stopped when a defender stepped in. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - defence
+  weight: 1
+- id: mob.react.memory.154
+  kind: REACT
+  part: memory
+  when:
+    eventClass: defence
+    profileGroup: proud
+  text: One of us defended the hunted today. I know what it means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - defence
+  weight: 1
+- id: mob.react.memory.155
+  kind: REACT
+  part: memory
+  when:
+    eventClass: defence
+    profileGroup: proud
+  text: A defender stood between the mob and its target. I will not be surprised again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - defence
+  weight: 1
+- id: mob.react.memory.156
+  kind: REACT
+  part: memory
+  when:
+    eventClass: defence
+    profileGroup: proud
+  text: The crowd stopped when a defender stepped in. They will see what I do next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - defence
+  weight: 1
+- id: mob.react.memory.157
+  kind: REACT
+  part: memory
+  when:
+    eventClass: defence
+    profileGroup: anxious
+  text: One of us defended the hunted today. I do not trust it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - defence
+  weight: 1
+- id: mob.react.memory.158
+  kind: REACT
+  part: memory
+  when:
+    eventClass: defence
+    profileGroup: anxious
+  text: A defender stood between the mob and its target. I fear what comes after.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - defence
+  weight: 1
+- id: mob.react.memory.159
+  kind: REACT
+  part: memory
+  when:
+    eventClass: defence
+    profileGroup: anxious
+  text: The crowd stopped when a defender stepped in. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - defence
+  weight: 1
+- id: mob.react.memory.160
+  kind: REACT
+  part: memory
+  when:
+    eventClass: defence
+    profileGroup: steady
+  text: One of us defended the hunted today. It is what it is.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - defence
+  weight: 1
+- id: mob.react.memory.161
+  kind: REACT
+  part: memory
+  when:
+    eventClass: defence
+    profileGroup: steady
+  text: A defender stood between the mob and its target. We go on.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - defence
+  weight: 1
+- id: mob.react.memory.162
+  kind: REACT
+  part: memory
+  when:
+    eventClass: defence
+    profileGroup: steady
+  text: The crowd stopped when a defender stepped in. The work is the answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - defence
+  weight: 1
+- id: mob.react.line.163
+  kind: REACT
+  part: line
+  when:
+    eventClass: defence
+  text: One of us defended the hunted today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.react.line.164
+  kind: REACT
+  part: line
+  when:
+    eventClass: defence
+  text: A defender stood between the mob and its target.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.react.line.165
+  kind: REACT
+  part: line
+  when:
+    eventClass: defence
+  text: The crowd stopped when a defender stepped in.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.react.line.184
+  kind: REACT
+  part: line
+  when:
+    eventClass: mob
+  text: A crowd went to the {place} with stones.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.react.line.185
+  kind: REACT
+  part: line
+  when:
+    eventClass: mob
+  text: People cried for their own blood.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.react.line.186
+  kind: REACT
+  part: line
+  when:
+    eventClass: mob
+  text: A crowd formed and I stood at its edge.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.decide.line.187
+  kind: DECIDE
+  part: line
+  when:
+    decision: join_mob
+  text: We go to {other}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.decide.line.188
+  kind: DECIDE
+  part: line
+  when:
+    decision: join_mob
+  text: It is {other} we want.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.decide.line.189
+  kind: DECIDE
+  part: line
+  when:
+    decision: join_mob
+  text: Come, {other} will answer for it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.decide.line.190
+  kind: DECIDE
+  part: line
+  when:
+    decision: join_mob
+  text: Stand with me against {other}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.decide.line.191
+  kind: DECIDE
+  part: line
+  when:
+    decision: join_mob
+  text: The one who wronged us is {other}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.decide.line.192
+  kind: DECIDE
+  part: line
+  when:
+    decision: join_mob
+  text: We will find {other} by the fire.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.decide.line.193
+  kind: DECIDE
+  part: line
+  when:
+    decision: defend_mob
+  text: That is {other} who stands against us.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.decide.line.194
+  kind: DECIDE
+  part: line
+  when:
+    decision: defend_mob
+  text: Hold, {other} has stepped in.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.decide.line.195
+  kind: DECIDE
+  part: line
+  when:
+    decision: defend_mob
+  text: So {other} defends them.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.decide.line.196
+  kind: DECIDE
+  part: line
+  when:
+    decision: defend_mob
+  text: We do not fight {other}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.decide.line.197
+  kind: DECIDE
+  part: line
+  when:
+    decision: defend_mob
+  text: If {other} says so, I hold.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: mob.decide.line.198
+  kind: DECIDE
+  part: line
+  when:
+    decision: defend_mob
+  text: This is {other}, and I will not strike.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1

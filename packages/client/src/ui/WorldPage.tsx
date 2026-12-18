@@ -3,11 +3,13 @@ import type {
   AiStatus,
   AnimalView,
   HumanView,
+  PinView,
   SimEvent,
   SpeedIndex,
   StaticMap,
   StatsView,
   SettingsView,
+  StructureView,
   WeatherNow,
   WorldSummary,
 } from '@qh/contracts';
@@ -24,6 +26,9 @@ import { Bubbles } from './Bubbles.js';
 import { AiStatusPanel } from './AiStatus.js';
 import { Voice } from './Voice.js';
 import { CovenantPanel, LedgerPanel, PrayersInbox } from './CreatorPanels.js';
+import { PeoplesPanel } from './PeoplesPanel.js';
+import { StoryViewer } from './StoryViewer.js';
+import { PIN_GLYPH, pinStyle, pinTitle } from '../render/pins.js';
 import { Charts } from './Charts.js';
 import { bubbleFromEvent, pruneBubbles, type Bubble } from '../render/bubbles.js';
 
@@ -50,7 +55,9 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [translate, setTranslate] = useState(true);
   const [showThoughts, setShowThoughts] = useState(true);
   const [paused, setPaused] = useState<string | null>(null);
-  const [panel, setPanel] = useState<'voice' | 'prayers' | 'covenant' | 'ledger' | 'charts' | null>(null);
+  const [panel, setPanel] = useState<'voice' | 'prayers' | 'covenant' | 'ledger' | 'charts' | 'peoples' | 'stories' | null>(null);
+  const [pins, setPins] = useState<PinView[]>([]);
+  const [, setPinFrame] = useState(0);
   const autoPause = { birth: true, death: true, discovery: false };
 
   useEffect(() => {
@@ -63,7 +70,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
       socket.current = ws;
       ws.subscribe((msg: WorldSocketMessage) => {
         if (msg.t === 'hello') {
-          const hello = msg as unknown as { world: WorldSummary; map: StaticMap; stats: StatsView; dyn: { animals: AnimalView[]; weather: WeatherNow; humans?: HumanView[] } };
+          const hello = msg as unknown as { world: WorldSummary; map: StaticMap; stats: StatsView; dyn: { animals: AnimalView[]; weather: WeatherNow; humans?: HumanView[]; structures?: StructureView[] } };
           setWorld(hello.world);
           setStats(hello.stats);
           setWeather(hello.dyn.weather);
@@ -71,11 +78,13 @@ export function WorldPage({ worldId }: { worldId: string }) {
           s.setMap(hello.map);
           s.setWeather(hello.dyn.weather);
           s.setAnimals(hello.dyn.animals);
+          s.setStructures(hello.dyn.structures ?? []);
           s.setHumans(hello.dyn.humans ?? []);
           setHumans(hello.dyn.humans ?? []);
         } else if (msg.t === 'delta') {
-          const delta = msg as unknown as { animals?: AnimalView[]; weather?: WeatherNow; humans?: HumanView[] };
+          const delta = msg as unknown as { animals?: AnimalView[]; weather?: WeatherNow; humans?: HumanView[]; structures?: StructureView[] };
           if (delta.animals) s.setAnimals(delta.animals);
+          if (delta.structures) s.setStructures(delta.structures);
           if (delta.humans) {
             s.setHumans(delta.humans);
             setHumans(delta.humans);
@@ -126,6 +135,26 @@ export function WorldPage({ worldId }: { worldId: string }) {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    const load = () =>
+      api
+        .get<PinView[]>(`/worlds/${worldId}/pins`)
+        .then((list) => !cancelled && setPins(list))
+        .catch(() => undefined);
+    void load();
+    const timer = setInterval(load, 2000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [worldId]);
+
+  useEffect(() => {
+    const timer = setInterval(() => setPinFrame((v) => v + 1), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   async function toggleUi(key: 'translate' | 'showThoughts', value: boolean) {
     if (key === 'translate') setTranslate(value);
     else setShowThoughts(value);
@@ -171,6 +200,23 @@ export function WorldPage({ worldId }: { worldId: string }) {
           translate={translate}
           showThoughts={showThoughts}
         />
+        {pins.map((pin) => {
+          const pos = stage.current?.screenFor(pin.x + 0.5, pin.y + 0.5);
+          if (!pos) return null;
+          const style = pinStyle(pin, pos);
+          return (
+            <span
+              key={`${pin.kind}-${pin.id}`}
+              className="qh-map-pin"
+              data-testid="map-pin"
+              data-pin-kind={pin.kind}
+              style={{ left: style.left, top: style.top, color: style.color }}
+              title={pinTitle(pin)}
+            >
+              <span aria-hidden="true">{PIN_GLYPH[pin.kind]}</span> {pin.label}
+            </span>
+          );
+        })}
       </div>
       <Notifications
         events={events}
@@ -244,6 +290,12 @@ export function WorldPage({ worldId }: { worldId: string }) {
         <button type="button" className="qh-small" data-testid="open-charts" onClick={() => setPanel('charts')}>
           Charts
         </button>
+        <button type="button" className="qh-small" data-testid="open-peoples" onClick={() => setPanel('peoples')}>
+          Peoples
+        </button>
+        <button type="button" className="qh-small" data-testid="open-stories" onClick={() => setPanel('stories')}>
+          Stories
+        </button>
         {['rain', 'calm', 'heal', 'bless_harvest'].map((kind) => (
           <button
             key={kind}
@@ -269,6 +321,8 @@ export function WorldPage({ worldId }: { worldId: string }) {
       {panel === 'covenant' ? <CovenantPanel worldId={worldId} /> : null}
       {panel === 'ledger' ? <LedgerPanel worldId={worldId} /> : null}
       {panel === 'charts' ? <Charts worldId={worldId} humanId={selected} /> : null}
+      {panel === 'peoples' ? <PeoplesPanel worldId={worldId} onClose={() => setPanel(null)} /> : null}
+      {panel === 'stories' ? <StoryViewer worldId={worldId} onClose={() => setPanel(null)} /> : null}
       <TimeBar
         speed={speed}
         onSpeed={(s) => void setWorldSpeed(s)}

@@ -36,3 +36,6 @@ export { generateFacts, createWeatherFact, stoneFlawFacts, STONE_FLAW_CHANCE, BU
 export { revealFact, verify, timeFactsDaily, WITNESS_RANGE } from './facts/reveal.js';
 export { performMiracle, harvestMultiplier, MIRACLE_WITNESS_TILES } from './creator/miracles.js';
 export type { MiracleKind } from './creator/miracles.js';
+export { createDeity, nearRiver, mapFlawToIdol, carveIdol } from './religion/deities.js';
+export { foundPeople } from './groups/peoples.js';
+export { writeInscription } from './writing/inscribe.js';

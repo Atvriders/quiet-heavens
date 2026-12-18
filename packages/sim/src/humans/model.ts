@@ -21,6 +21,7 @@ export type TargetRef =
   | { kind: 'structure'; id?: number }
   | { kind: 'landmark'; id?: string }
   | { kind: 'tile'; x: number; y: number }
+  | { kind: 'artifact'; id?: number }
   | { kind: 'resourceKind'; id: string };
 
 export interface PlanStep {
@@ -62,7 +63,7 @@ export interface BeliefState {
   knownRules: Array<{ ruleId: number; fidelity: number }>;
   messenger: { messengerId: number | null; status: 'unaware' | 'heard' | 'follower' | 'rejecter' | 'undecided' };
   trustInVoice: number;
-  devotions: Array<{ deityId: number; devotion: number }>;
+  devotions: Array<{ deityId: number; devotion: number; acts?: number[] }>;
   pendingFacts: Array<{ factId: number; toldTick: number }>;
 }
 
@@ -98,6 +99,9 @@ export interface Human {
   knowledge: Discovery[];
   skills: Record<Skill, number>;
   roles: Role[];
+  influence: number;
+  /** role-relevant acts this year (C-ROLES): kind -> ticks */
+  roleActs?: Record<string, number[]>;
   lod: Lod;
   planSteps: PlanStep[];
   forcedAction: ActionKind | null;
@@ -134,6 +138,7 @@ export interface Human {
   privateWords: Record<string, string>;
   /** true once the lexicon was copied (with drift) at age twelve */
   lexiconLearned: boolean;
+  devotionInherited?: boolean;
   /** lines this person has said, so Eco never repeats one verbatim */
   recentLines: string[];
 }

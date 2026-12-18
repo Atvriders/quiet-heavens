@@ -261,3 +261,22 @@ describe('P3.8 freshness over thirty days', () => {
     expect(repeated / total).toBeLessThan(0.05);
   });
 });
+
+describe('P5.2 Eco retelling (C-STORY)', () => {
+  it('truncates deterministically: remove the word at floor(len * 0.618) until the budget', () => {
+    const words = Array.from({ length: 20 }, (_, i) => `w${i}`);
+    const req = request('RETELL', {}, { tellerVersion: words.join(' '), budgetWords: 14, storyTitle: 'A story', listenerNames: ['Cedar'] });
+    const out = engine.complete(req, [], extractFeatures(req, [], 42)) as { text: string };
+    // hand-computed removals: len 20 -> 12, 19 -> 11, 18 -> 11, 17 -> 10, 16 -> 9, 15 -> 9
+    const expected = [...words];
+    for (const i of [12, 11, 11, 10, 9, 9]) expected.splice(i, 1);
+    expect(expected).toHaveLength(14);
+    expect(out.text).toBe(expected.join(' '));
+  });
+
+  it('leaves a version shorter than the budget untouched', () => {
+    const req = request('RETELL', {}, { tellerVersion: 'one two three', budgetWords: 5, storyTitle: 'A story', listenerNames: ['Cedar'] });
+    const out = engine.complete(req, [], extractFeatures(req, [], 42)) as { text: string };
+    expect(out.text).toBe('one two three');
+  });
+});

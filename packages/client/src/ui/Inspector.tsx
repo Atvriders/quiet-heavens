@@ -213,6 +213,19 @@ export function Inspector({
             : detail.belief.knownRules.map((r) => `rule ${r.ruleId} (${r.fidelity.toFixed(1)})`).join(', ')}
         </p>
       </section>
+
+      <section aria-label="Culture" data-testid="inspector-culture">
+        <h3>Culture</h3>
+        <p data-testid="inspector-roles">
+          Roles: {detail.roles.length === 0 ? 'none yet' : detail.roles.join(', ')}
+        </p>
+        <p data-testid="inspector-influence">Influence {Math.round(detail.influence * 100)}%</p>
+        <p data-testid="inspector-devotions">
+          {detail.devotions.length === 0
+            ? 'Follows no god.'
+            : detail.devotions.map((d) => `god #${d.deityId} ${d.devotion.toFixed(2)}`).join(', ')}
+        </p>
+      </section>
     </aside>
   );
 }

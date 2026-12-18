@@ -6564,3 +6564,263 @@
   joins:
     - memory
   weight: 1
+- id: scene.converse_scene.beat.1404
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: warm
+  text: "Some of us left to found a new people. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1405
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: warm
+  text: "The split began with a quarrel by the fire. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1406
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: warm
+  text: "A new people took the far bank for their own. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1407
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: warm
+  text: "They say the split was long coming. We will get through it together. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1408
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: warm
+  text: "Our people is two peoples now. You are not alone in this. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1409
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: warm
+  text: "I do not know yet which people I belong to. I am glad you said so. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1410
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: neutral
+  text: "Some of us left to found a new people. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1411
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: neutral
+  text: "The split began with a quarrel by the fire. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1412
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: neutral
+  text: "A new people took the far bank for their own. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1413
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: neutral
+  text: "They say the split was long coming. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1414
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: neutral
+  text: "Our people is two peoples now. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1415
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: neutral
+  text: "I do not know yet which people I belong to. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1416
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: cold
+  text: "Some of us left to found a new people. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1417
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: cold
+  text: "The split began with a quarrel by the fire. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1418
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: cold
+  text: "A new people took the far bank for their own. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1419
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: cold
+  text: "They say the split was long coming. We should keep to our own work. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1420
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: cold
+  text: "Our people is two peoples now. It does not matter to me. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.beat.1421
+  kind: CONVERSE_SCENE
+  part: beat
+  when:
+    topic: split
+    stanceBand: cold
+  text: "I do not know yet which people I belong to. Say what you mean and go. #softener#"
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: scene.converse_scene.memory.1422
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: split
+  text: Talked with {other} about a new people.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1
+- id: scene.converse_scene.memory.1423
+  kind: CONVERSE_SCENE
+  part: memory
+  when:
+    topic: split
+  text: Heard more about the split.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - memory
+  weight: 1

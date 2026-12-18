@@ -8,6 +8,7 @@ import { applyVoice, clipWords, stageLimit, voiceFor } from './voice.js';
 import { tagsFor } from './tags.js';
 import { ecoFallback } from '../providers/Eco.js';
 import { compileCommandment } from './compile.js';
+import { retellText, type RetellSwap } from './retell.js';
 import type { EcoCorpus, EcoFragment, EcoWorldView } from './types.js';
 
 type FeatureRecord = Record<string, string | number | boolean>;
@@ -47,6 +48,8 @@ function featuresOf(view: EcoWorldView, extra: Record<string, string> = {}): Fea
  * phases fall back to the P-TEMPLATES stub.
  */
 export class EcoEngine {
+  private swaps: RetellSwap[] | undefined;
+
   constructor(private corpus: EcoCorpus = loadCorpus()) {}
 
   complete(req: MindRequest, memories: readonly MemoryItem[], view: EcoWorldView): unknown {
@@ -65,7 +68,7 @@ export class EcoEngine {
       case 'DECIDE':
         return this.decide(req, view, rng);
       case 'NAME':
-        return this.name(view, rng);
+        return this.name(req, view, rng);
       case 'RETELL':
         return this.retell(req, rng);
       case 'REPLY':
@@ -272,17 +275,30 @@ export class EcoEngine {
     let choice = options[0]!.id;
     if (decision === 'bond') choice = rng.next() < 0.65 ? 'yes' : 'not_yet';
     else if (decision === 'keep_rule') choice = rng.next() < (view.faithBand === 'high' ? 0.8 : 0.5) ? 'keep' : 'break';
+    else if (decision === 'follow_leader') choice = rng.next() < Number(req.payload.ecoFollowChance ?? 0.5) ? 'follow' : 'stay';
+    else if (decision === 'defend_mob') choice = rng.next() < Number(req.payload.joinChance ?? 0.5) ? 'join' : 'refuse';
     else choice = rng.pick(options).id;
     const reason = this.textOr('DECIDE', 'reason', view, rng, 'It is the safer road.');
+    // P5.9: incitement names the real target, defence names the real defender.
+    let says: string | null = null;
+    let lineFragment: EcoFragment | null = null;
+    if (decision === 'join_mob' || decision === 'defend_mob') {
+      const line = this.choose('DECIDE', 'line', view, rng, { decision });
+      if (line) {
+        says = line.text;
+        lineFragment = line.fragment;
+      }
+    }
+    const fragments = [reason.fragment, lineFragment].filter((f): f is EcoFragment => f !== null);
     return {
       choice,
       reason: reason.text,
-      says: null,
-      tags: tagsFor(reason.fragment ? [reason.fragment] : [], view, rng),
+      says,
+      tags: tagsFor(fragments, view, rng),
     };
   }
 
-  private name(view: EcoWorldView, rng: Rng): unknown {
+  private name(req: MindRequest, view: EcoWorldView, rng: Rng): unknown {
     const chunks: string[] = [];
     for (const word of view.exampleWords.slice(0, 8)) {
       for (let i = 0; i < word.length; i += 2) chunks.push(word.slice(i, i + 2));
@@ -292,7 +308,22 @@ export class EcoEngine {
     let out = '';
     for (let i = 0; i < syllables; i++) out += rng.pick(pool);
     const name = out.charAt(0).toUpperCase() + out.slice(1);
-    return { name, gloss: 'a name', domain: null };
+    const payload = req.payload ?? {};
+    const nameKind =
+      typeof payload.artifactId === 'number'
+        ? 'idol'
+        : typeof payload.peopleId === 'number'
+          ? 'people'
+          : typeof payload.settlementId === 'number'
+            ? 'settlement'
+            : 'child';
+    const gloss = this.choose('NAME', 'line', view, rng, { nameKind })?.text ?? 'a name';
+    if (typeof payload.artifactId === 'number') {
+      // C-RELIGION: an idol's god is a river god by the water, else the sim draws sun/stone/sky.
+      const domain = payload.nearRiver === true ? 'river' : null;
+      return { name, gloss, domain };
+    }
+    return { name, gloss, domain: null };
   }
 
   /**
@@ -336,15 +367,22 @@ export class EcoEngine {
     };
   }
 
+  private retellSwaps(): RetellSwap[] {
+    if (this.swaps === undefined) {
+      this.swaps = this.corpus.fragments
+        .filter((f) => f.kind === 'RETELL' && f.part === 'line' && typeof f.when.from === 'string' && typeof f.when.to === 'string')
+        .map((f) => ({ from: String(f.when.from), to: String(f.when.to) }));
+    }
+    return this.swaps;
+  }
+
   private retell(req: MindRequest, rng: Rng): unknown {
     const told = typeof req.payload.tellerVersion === 'string' ? req.payload.tellerVersion : 'So it was told.';
     const budget = typeof req.payload.budgetWords === 'number' ? req.payload.budgetWords : 120;
-    const swapped = told
-      .replace(/\bsaid\b/, 'spoke')
-      .replace(/\bwent\b/, 'walked')
-      .replace(/\bbig\b/, 'great');
-    void rng;
-    return { text: clipWords(swapped, budget) };
+    // C-STORY: deterministic truncation (remove the word at floor(len * 0.618)
+    // until len = budget) plus a light paraphrase over function words only, so
+    // fidelity falls only through truncation (P5.9).
+    return { text: retellText(told, budget, this.retellSwaps(), rng) };
   }
 
   private viewFor(view: EcoWorldView, person: PersonContext): EcoWorldView {
@@ -406,7 +444,16 @@ export function topicsAvailable(view: EcoWorldView, rng: Rng): string[] {
   if (has('landmark') && view.awareness >= 1) out.push('idol');
   if (view.eventClass === 'death') out.push('grief');
   if (view.eventClass === 'stranger') out.push('gossip');
+  // P5.9 relevant topics: what happened to this person today gets talked about.
+  for (const t of view.hotTopics) if (!out.includes(t)) out.push(t);
   const shuffled = rng.shuffle(out);
+  if (view.hotTopics.length > 0 && rng.next() < 0.7) {
+    const hot = shuffled.find((t) => view.hotTopics.includes(t));
+    if (hot) {
+      shuffled.splice(shuffled.indexOf(hot), 1);
+      shuffled.unshift(hot);
+    }
+  }
   return shuffled;
 }
 

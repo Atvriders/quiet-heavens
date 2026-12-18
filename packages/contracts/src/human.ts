@@ -50,4 +50,8 @@ export interface HumanDetail extends HumanView {
   plan: { summary: string; steps: string[]; madeTick: number; source: 'llm' | 'template' } | null;
   belief: BeliefView; relationships: RelationshipView[]; recentThoughts: Array<{ tick: number; text: string }>;
   pendingMind: number; deathTick: number | null; deathCause: DeathCause | null;
+  /** C-ROLES influence (additive, P5.4) */
+  influence: number;
+  /** C-RELIGION devotions (additive, P5.8) */
+  devotions: Array<{ deityId: number; devotion: number }>;
 }

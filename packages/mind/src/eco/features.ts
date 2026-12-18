@@ -1,3 +1,4 @@
+import { TICKS_PER_DAY } from '@qh/contracts';
 import type { MemoryItem, MindRequest, PersonContext } from '@qh/contracts';
 import type { EcoWorldView } from './types.js';
 import { profileOf } from './profiles.js';
@@ -29,6 +30,12 @@ const EVENT_CLASSES: Array<{ cls: string; words: string[] }> = [
   { cls: 'lie', words: ['lied', 'lie', 'false'] },
   { cls: 'bond', words: ['bond', 'partner', 'wed'] },
   { cls: 'quarrel', words: ['quarrel', 'angry', 'shout'] },
+  // P5.9 culture classes
+  { cls: 'temple', words: ['temple', 'shrine'] },
+  { cls: 'offering', words: ['offering', 'offered at', 'gift before', 'left a gift'] },
+  { cls: 'defence', words: ['defended', 'defender', 'stood between', 'stepped before', 'stood against the mob'] },
+  { cls: 'inscription', words: ['inscription', 'stele', 'tablet', 'carved marks', 'writing marks'] },
+  { cls: 'split', words: ['new people', 'new home', 'left the people', 'left your people', 'split from'] },
   { cls: 'mob', words: ['mob', 'stones', 'crowd'] },
   { cls: 'messenger', words: ['messenger', 'speaks for the voice'] },
   { cls: 'idol', words: ['idol', 'figure', 'carved'] },
@@ -177,6 +184,41 @@ function relationshipOf(person: PersonContext, otherName: string): string {
   return 'friend';
 }
 
+/** P5.9: topics with a live signal today — idols, temples, prophecies, mobs, splits, inscriptions, the messenger. */
+const HOT_TOPIC_PATTERNS: Array<[string, RegExp]> = [
+  ['idol', /\bidol\b|\bfigure\b|\bcarved\b/i],
+  ['temple', /\btemple\b|\bshrine\b/i],
+  ['offering', /\boffering\b|\boffered\b/i],
+  ['prophecy', /\bprophec|\bforetold\b/i],
+  ['mob', /\bmob\b|\bstones\b|\bcrowd\b/i],
+  ['defence', /\bdefend|\bstood between\b|\bstood against\b/i],
+  ['inscription', /\binscription\b|\bstele\b|\btablet\b/i],
+  ['split', /\bnew home\b|\bleft your people\b|\bnew people\b|\bsplit\b/i],
+  ['messenger', /\bmessenger\b/i],
+];
+
+function hotTopicsOf(req: MindRequest, person: PersonContext | null, memories: readonly MemoryItem[]): string[] {
+  const out: string[] = [];
+  const add = (t: string) => {
+    if (t && !out.includes(t)) out.push(t);
+  };
+  if (Array.isArray(req.payload.hotTopics)) {
+    for (const t of req.payload.hotTopics as unknown[]) if (typeof t === 'string') add(t);
+  }
+  if (person) {
+    for (const r of person.roles) {
+      if (r === 'messenger') add('messenger');
+      if (r === 'prophet') add('prophecy');
+    }
+  }
+  for (const m of memories) {
+    // only what happened today is on people's lips tonight
+    if (req.createdTick - m.tick > TICKS_PER_DAY) continue;
+    for (const [topic, re] of HOT_TOPIC_PATTERNS) if (re.test(m.text)) add(topic);
+  }
+  return out;
+}
+
 /** Builds the read-only world view the engine may use (C-ECO pipeline step 1). */
 export function extractFeatures(
   req: MindRequest,
@@ -195,6 +237,8 @@ export function extractFeatures(
   if (person) {
     slots.name = person.name;
     if (other) slots.other = other.name;
+    if (typeof req.payload.targetName === 'string' && req.payload.targetName) slots.other = req.payload.targetName;
+    if (typeof req.payload.defenderName === 'string' && req.payload.defenderName) slots.other = req.payload.defenderName;
     slots.place = placeText.replace(/^the /, '');
     if (near) slots.landmark = near[1]!;
     slots.voice_name = '';
@@ -249,6 +293,7 @@ export function extractFeatures(
     recentLines: Array.isArray(req.payload.recentLines) ? (req.payload.recentLines as string[]) : [],
     voiceName: voiceNameFor(peopleName, peopleId),
     exampleWords: Array.isArray(req.payload.exampleWords) ? (req.payload.exampleWords as string[]) : [],
+    hotTopics: hotTopicsOf(req, person, memories),
   };
   // the voice name is per people, never global
   if (slots.voice_name !== undefined) slots.voice_name = view.voiceName;
