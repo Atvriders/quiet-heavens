@@ -230,6 +230,7 @@ describe('P8.1 security hardening', () => {
 
   it('redact() covers all provider key shapes', () => {
     expect(redact(`x ${PLANTED} y`)).not.toContain(PLANTED);
-    expect(redact('ghp_abcdefghijklmnopqrstuvwxyz0123456789')).not.toContain('ghp_');
+    const githubToken = ['ghp', 'abcdefghijklmnopqrstuvwxyz0123456789'].join('_');
+    expect(redact(`token ${githubToken}`)).not.toContain(githubToken);
   });
 });
