@@ -2,9 +2,32 @@
 
 All notable releases of Quiet Heavens are recorded here.
 
-## Unreleased (1.1.0)
+## 1.1.0
 
-Round-2 fixes toward the next release:
+Released as the annotated tag `v1.1.0` (image `ghcr.io/atvriders/quiet-heavens:1.1.0`).
+
+### Faith under pressure
+
+- **Prophecy contests:** a prophet who names the exact day of rain can be challenged
+  by priests or other prophets; the contest resolves with respect, trust and
+  offerings at stake, and the loser's followers waver.
+- **Persecution:** priests can mark doors and burn huts of rival followers when
+  offerings fall; followers may flee, recant or stand, and the Murmur presses the
+  cost of keeping faith.
+- **Revelation, wells and the exodus:** hidden water can be revealed in arid
+  lands, dug for, and made into lasting wells; persecuted peoples can follow a
+  leader on a night exodus to a new shore.
+- **Relics:** broken, burned or abandoned inscriptions chip into relics that
+  followers carry; tools of the dead pass to kin, and retellings preserve the
+  original story longer.
+- **Havens:** the maker can grant a dead messenger and their dead followers a
+  separate world without Murmur, drought, wolves, aging, birth or death, where
+  names and bonds carry over and former households raise homes beside a spring.
+- **World pressure on screen:** marked doors, burned structures and exodus
+  routes appear on the map; the Inspector shows relics and grants havens; the
+  Ledger and Chronicle record pressure and haven acts.
+
+### Eco, conversation and accessibility
 
 - Eco speaks only written corpus fragments with recorded provenance
   (`parts: [{ fragmentId, text, slots }]`); generated word chains removed.

@@ -1,6 +1,6 @@
 {
   "name": "@qh/client",
-  "version": "0.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -16,7 +16,7 @@
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",
     "@fontsource/inter": "^5.3.1",
-    "@qh/contracts": "0.0.0",
+    "@qh/contracts": "1.1.0",
     "pixi.js": "^8.23.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
