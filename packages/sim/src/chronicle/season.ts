@@ -21,7 +21,7 @@ export function seasonChronicleDaily(state: WorldState, dayIndex: number): void 
   const calTo = calendarAt(tickTo);
   const events: ChronicleEventView[] = state.publicLog
     .filter((e) => e.tick > tickFrom && e.tick <= tickTo)
-    .map((e) => ({ type: 'event', year: calendarAt(e.tick).year, text: e.text.replace(/\.+$/, '') }));
+    .map((e) => ({ type: e.kind ?? 'event', year: calendarAt(e.tick).year, text: e.text.replace(/\.+$/, '') }));
   createMindRequest(
     state,
     'CHRONICLE',

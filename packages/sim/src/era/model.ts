@@ -73,6 +73,8 @@ export interface EraAggregate {
   hasTemple: boolean;
   hasInscription: boolean;
   knowledge: Discovery[];
+  /** ext: r2 C-RELICS: relic counts per linked story */
+  relics?: Array<{ storyId: number | null; count: number }>;
   foodSec: number;
   settlements: number;
   tension: number;

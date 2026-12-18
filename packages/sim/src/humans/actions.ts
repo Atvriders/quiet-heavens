@@ -10,6 +10,9 @@ import { maxDevotion } from '../religion/devotion.js';
 import { worshipAt, ritualSiteFor } from '../religion/worship.js';
 import { offerAt } from '../religion/offerings.js';
 import { claimProphecy } from '../religion/prophecy.js';
+import { nameRainDay, namedDayOccasion } from '../religion/contest.js';
+import { canBuildWellAt, waterSourceTiles } from '../facts/water.js';
+import { breakArtifactRelic, burnArtifactsAt } from '../items/relics.js';
 import { prayToAncestor } from '../religion/ancestors.js';
 import { recomputeRoles, recordRoleAct } from '../roles/roles.js';
 import { incite } from '../mob/incite.js';
@@ -30,7 +33,7 @@ import type { CovenantRule } from '@qh/contracts';
 import type { ActionInstance, Human, PlanStep, TargetRef } from './model.js';
 import { clamp100, round3, stageAtLeast, stageFor, ageOf } from './model.js';
 import { addItem, addItemForce, bestFood, countItem, haveAll, NUTRITION, RAW, removeItem, takeAll } from './items.js';
-import { STRUCTURE_DEFS, createStructure, type StructureKind, type StructureState } from '../build/basic.js';
+import { STRUCTURE_DEFS, createStructure, type StructureKind, type StructureState, recordBurnedStructure } from '../build/basic.js';
 import { makeIll } from './needs.js';
 import { tryDiscover } from '../tech/discoveries.js';
 import { tryConversation } from '../social/relationships.js';
@@ -113,6 +116,15 @@ export function isWaterTile(state: WorldState, x: number, y: number): boolean {
 export function waterAccessTiles(state: WorldState): Array<[number, number]> {
   const size = state.map!.size;
   const out: Array<[number, number]> = [];
+  const seen = new Set<string>();
+  const add = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x >= size || y >= size) return;
+    if (isWaterTile(state, x, y)) return;
+    const key = `${x}:${y}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push([x, y]);
+  };
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++) {
       if (isWaterTile(state, x, y)) continue;
@@ -120,8 +132,16 @@ export function waterAccessTiles(state: WorldState): Array<[number, number]> {
         isWaterTile(state, x + 1, y) || isWaterTile(state, x - 1, y) || isWaterTile(state, x, y + 1) || isWaterTile(state, x, y - 1);
       if (!fresh) continue;
       if (biomeNameOf(state.map!.biome[y * size + x]!) === 'ocean') continue;
-      out.push([x, y]);
+      add(x, y);
     }
+  // C-EXODUS: revealed hidden water and built wells are permanent water sources.
+  for (const [sx, sy] of waterSourceTiles(state)) {
+    add(sx, sy);
+    add(sx + 1, sy);
+    add(sx - 1, sy);
+    add(sx, sy + 1);
+    add(sx, sy - 1);
+  }
   return out;
 }
 
@@ -282,6 +302,9 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   DEFEND: { minStage: 'adolescent', requires: () => true, duration: () => 1, work: () => 4, range: 1 },
   INCITE: { minStage: 'adult', requires: () => true, duration: () => 1, work: () => 6, range: 4 },
   JOIN_MOB: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 4, range: 8 },
+  // ext: r2 C-PERSECUTION
+  MARK_DOOR: { minStage: 'adult', requires: () => true, duration: () => 1, work: () => 1, range: 4 },
+  BURN: { minStage: 'adult', requires: (_s, h) => h.knowledge.includes('FIRE'), duration: () => 1, work: () => 2, range: 4 },
 };
 
 export function canStart(state: WorldState, h: Human, kind: ActionKind, target: TargetRef | null): boolean {
@@ -445,7 +468,14 @@ function tickRepair(state: WorldState, h: Human, a: ActionInstance): ActionOutco
 function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcome {
   let s = typeof a.data?.sid === 'number' ? state.structures.find((x) => x.id === a.data?.sid) : undefined;
   if (!s && a.data?.sid === undefined) {
-    s = structureNeedingWork(state, h) ?? beginShelter(state, h) ?? undefined;
+    const tileTarget = a.target?.kind === 'tile' ? a.target : null;
+    if (tileTarget && canBuildWellAt(state, tileTarget.x, tileTarget.y)) {
+      s =
+        state.structures.find((st) => st.kind === 'well' && st.x === tileTarget.x && st.y === tileTarget.y) ??
+        createStructure(state, 'well', tileTarget.x, tileTarget.y, h.id);
+    } else {
+      s = structureNeedingWork(state, h) ?? beginShelter(state, h) ?? undefined;
+    }
     if (s) (a.data ??= {}).sid = s.id;
   }
   if (s && s.builtTick === null) {
@@ -733,7 +763,34 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       preach(state, h);
       break;
     }
+    case 'MARK_DOOR': {
+      // C-PERSECUTION: the mark is recorded by persecutionHourly/markNextDoor.
+      break;
+    }
+    case 'BURN': {
+      // C-PERSECUTION: a standalone BURN collapses the targeted structure.
+      const s = target?.kind === 'structure' && typeof target.id === 'number'
+        ? state.structures.find((x) => x.id === target.id)
+        : undefined;
+      if (s) {
+        const sx = s.x;
+        const sy = s.y;
+        s.condition = 0;
+        if (s.storage) s.storage.length = 0;
+        state.structures = state.structures.filter((x) => x.id !== s.id);
+        recordBurnedStructure(state, { id: s.id, kind: s.kind, x: sx, y: sy }, null);
+        for (const hh of state.households) if (hh.homeStructureId === s.id) hh.homeStructureId = null;
+        burnArtifactsAt(state, sx, sy, 1);
+      }
+      break;
+    }
     case 'PROPHESY': {
+      // C-CONTEST: a messenger holding a told rain fact names the day in public.
+      const namedFact = namedDayOccasion(state, h);
+      if (namedFact) {
+        nameRainDay(state, h, namedFact);
+        break;
+      }
       // C-RELIGION: a claim about the future; the prophet's own god (if any) is named.
       const top = maxDevotion(h);
       const deityId = top && top.devotion >= 0.5 ? top.deityId : h.belief.heardVoice ? 'creator' : null;
@@ -778,6 +835,8 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
         revealFact(state, h, { kind: 'node', id: target.id });
       } else if (target?.kind === 'artifact' && typeof target.id === 'number') {
         revealFact(state, h, { kind: 'artifact', id: target.id });
+        const artifact = state.artifacts.find((a) => a.id === target.id);
+        if (artifact) breakArtifactRelic(state, artifact);
       }
       break;
     }

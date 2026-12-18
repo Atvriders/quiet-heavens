@@ -69,7 +69,7 @@ export const STANCE_BANDS = ['warm', 'neutral', 'cold'] as const;
 export const PROFILE_GROUPS = ['warm', 'proud', 'anxious', 'steady'] as const;
 
 /** P6.5 C-ECO Murmur coverage cells. */
-export const MURMUR_TACTICS = ['credit', 'silence', 'tangible', 'weather', 'grievance', 'fear', 'pride', 'other'] as const;
+export const MURMUR_TACTICS = ['credit', 'silence', 'tangible', 'weather', 'grievance', 'fear', 'pride', 'make_it_cost', 'other'] as const;
 export const WHISPER_SITUATIONS = ['crisis', 'want', 'doubt', 'calm'] as const;
 export const MURMUR_MOODS = ['cold', 'amused', 'curious', 'defiant', 'weary'] as const;
 export const MURMUR_CHAT_INTENTS = [
@@ -82,6 +82,8 @@ export type CorpusConcept = Concept;
 export const CHRONICLE_EVENT_TYPES = [
   'drought', 'famine', 'epidemic', 'split', 'merge', 'extinct', 'idol',
   'cult', 'temple', 'prophet', 'settlement', 'technology', 'awareness', 'notable_death',
+  // ext: r2 P10.7 new event frames
+  'contest', 'persecution', 'recant', 'exodus', 'relic', 'haven',
 ] as const;
 export const CHRONICLE_MIN_FRAMES = 6;
 export const CHRONICLE_MIN_CONNECTIVES = 30;

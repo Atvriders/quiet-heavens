@@ -26,8 +26,15 @@ export type DeityDomain = (typeof DEITY_DOMAINS)[number];
 
 export interface DeityView { id: number; name: string; gloss: string; domain: DeityDomain; peopleId: number; bornTick: number }
 
-export interface ProphecyView { id: number; claimantId: number; text: string; kind: 'rain_within' | 'drought_returns' | 'other';
-  dueTick: number; deityId: number | 'creator' | null; resolved: boolean; fulfilled: boolean | null }
+export interface ProphecyView { id: number; claimantId: number; text: string; kind: 'rain_within' | 'drought_returns' | 'other' | 'rain_on';
+  dueTick: number; deityId: number | 'creator' | null; resolved: boolean; fulfilled: boolean | null;
+  // ext: r2 C-CONTEST
+  exactDay?: boolean; contesterId?: number | null; witnessIds?: number[] }
+
+/** ext: r2 C-PERSECUTION */
+export interface Persecution { id: number; persecutorId: number; counterId: number | null; targets: number[];
+  done: number[]; startedTick: number; endedTick: number | null;
+  endReason: 'list_done' | 'persecutor_dead' | 'targets_gone' | 'timeout' | null }
 
 export interface MobView { id: number; inciterId: number; targetId: number; memberIds: number[]; formedTick: number; active: boolean }
 

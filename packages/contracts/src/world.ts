@@ -29,6 +29,14 @@ export interface Vows { noWonders: boolean; addressMode: AddressMode }
 export type KinshipRule = 'founders_exception' | 'strict';
 export type CreationWindow = 'until_first_birth' | 'year_1' | 'always';
 
+// ext: r2 C-HAVEN — a link from a parent world's dead people to their haven world.
+export interface HavenLink {
+  havenWorldId: string;
+  parentWorldId: string;
+  humanIds: number[];
+  grantedTick: number;
+}
+
 export interface WorldConfig {
   name: string;
   seed: number; // uint32
@@ -39,6 +47,11 @@ export interface WorldConfig {
   kinship: KinshipRule;
   creationWindow: CreationWindow;
   sigil: SigilSpec;
+  // ext: r2 C-HAVEN
+  kind?: 'world' | 'haven';
+  parentWorldId?: string;
+  /** ext: r2 C-HAVEN — the link stored on a haven world's config for duplicates/inspector. */
+  havenLink?: HavenLink;
 }
 export const DEFAULT_WORLD_CONFIG: Omit<WorldConfig, 'seed'> = {
   name: 'Untitled world', size: 'M', vows: { noWonders: true, addressMode: 'anyone' },
@@ -91,7 +104,7 @@ export interface MemoryItem {
 
 // ---- C-REVELATION ----
 export interface HiddenFact { id: number; object: { kind: 'node' | 'structure' | 'artifact' | 'tile'; id?: number; x?: number; y?: number };
-  kind: 'flaw' | 'buried' | 'interior' | 'future_weather'; text: string; revealBy: 'BREAK' | 'DIG' | 'INSPECT' | 'TIME';
+  kind: 'flaw' | 'buried' | 'interior' | 'future_weather' | 'water'; text: string; revealBy: 'BREAK' | 'DIG' | 'INSPECT' | 'TIME';
   revealed: boolean; revealedTick: number | null }
 
 // ---- C-MESSENGER (ages) ----

@@ -8,6 +8,8 @@ interface WorldSummary {
   year: number;
   season: string;
   population: number;
+  kind?: 'world' | 'haven';
+  parentWorldId?: string;
 }
 
 export function WorldsPage() {
@@ -61,6 +63,11 @@ export function WorldsPage() {
                   >
                     {w.name}
                   </a>
+                  {w.kind === 'haven' ? (
+                    <span className="qh-haven-badge" data-testid="haven-badge">
+                      Haven
+                    </span>
+                  ) : null}
                 </td>
                 <td>{w.year}</td>
                 <td>{w.season}</td>

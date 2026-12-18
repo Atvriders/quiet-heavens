@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { HumanDetail, MemoryItem, NeedName } from '@qh/contracts';
 import { api } from '../api/http.js';
+import { navigate } from '../app/router.js';
 
 const NEED_LABELS: Record<NeedName, string> = {
   satiety: 'Satiety',
@@ -37,6 +38,10 @@ export function Inspector({
   const [error, setError] = useState<string | null>(null);
   const [memories, setMemories] = useState<MemoryItem[]>([]);
   const [nextMemory, setNextMemory] = useState<number | null>(null);
+  const [excludedCompanions, setExcludedCompanions] = useState<number[]>([]);
+  const [havenBusy, setHavenBusy] = useState(false);
+  const [havenError, setHavenError] = useState<string | null>(null);
+  const [grantedHaven, setGrantedHaven] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,6 +72,29 @@ export function Inspector({
       cancelled = true;
     };
   }, [worldId, humanId]);
+
+  async function grantHaven() {
+    if (!detail) return;
+    setHavenBusy(true);
+    setHavenError(null);
+    try {
+      const companions = (detail.havenCompanions ?? [])
+        .filter((c) => c.id !== detail.id && !excludedCompanions.includes(c.id))
+        .map((c) => c.id);
+      const res = await api.post<{ havenWorldId: string }>(`/worlds/${worldId}/havens`, {
+        humanIds: [detail.id, ...companions],
+      });
+      setGrantedHaven(res.havenWorldId);
+    } catch (err) {
+      setHavenError(err instanceof Error ? err.message : 'The haven could not be granted.');
+    } finally {
+      setHavenBusy(false);
+    }
+  }
+
+  function toggleCompanion(id: number) {
+    setExcludedCompanions((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
 
   async function moreMemories() {
     if (nextMemory === null) return;
@@ -142,8 +170,75 @@ export function Inspector({
 
       <section aria-label="Inventory">
         <h3>Carrying</h3>
-        <p>{detail.inventory.length ? detail.inventory.map((i) => `${i.qty} ${i.item}`).join(', ') : 'nothing'}</p>
+        <p>{detail.inventory.length ? detail.inventory.map((i) => `${i.qty} ${i.relic ? i.relic.label : i.item}`).join(', ') : 'nothing'}</p>
       </section>
+
+      <section aria-label="Relics" data-testid="inspector-relics">
+        <h3>Keepsakes</h3>
+        {detail.inventory.some((i) => i.relic) ? (
+          <ul className="qh-relics">
+            {detail.inventory
+              .filter((i) => i.relic)
+              .map((i) => (
+                <li key={`relic-${i.relic!.label}-${i.relic!.storyId ?? 'tool'}`} data-testid="relic-item">
+                  {i.relic!.label}
+                  {i.relic!.storyId !== null ? ` · story ${i.relic!.storyId}` : ''} · held by {i.relic!.holders.length}
+                </li>
+              ))}
+          </ul>
+        ) : (
+          <p className="qh-sub">No keepsake yet.</p>
+        )}
+      </section>
+
+      {!detail.alive ? (
+        <section aria-label="Haven" data-testid="inspector-haven">
+          <h3>Haven</h3>
+          {detail.haven || grantedHaven ? (
+            <p>
+              <button
+                type="button"
+                className="qh-small"
+                data-testid="open-haven"
+                onClick={() => navigate(`/worlds/${detail.haven?.havenWorldId ?? grantedHaven}`)}
+              >
+                Open haven
+              </button>
+            </p>
+          ) : detail.havenEligible ? (
+            <div>
+              <p className="qh-sub">Give this person a haven with the faithful dead who can share it.</p>
+              {detail.havenCompanions && detail.havenCompanions.length > 0 ? (
+                <fieldset className="qh-haven-companions">
+                  <legend>Companions</legend>
+                  {detail.havenCompanions.map((c) => (
+                    <label key={c.id}>
+                      <input
+                        type="checkbox"
+                        checked={!excludedCompanions.includes(c.id)}
+                        onChange={() => toggleCompanion(c.id)}
+                      />
+                      {c.name}
+                    </label>
+                  ))}
+                </fieldset>
+              ) : null}
+              <button
+                type="button"
+                className="qh-small"
+                data-testid="grant-haven"
+                disabled={havenBusy}
+                onClick={() => void grantHaven()}
+              >
+                Give them a haven
+              </button>
+              {havenError ? <p className="qh-error">{havenError}</p> : null}
+            </div>
+          ) : (
+            <p className="qh-sub">No haven is open to them.</p>
+          )}
+        </section>
+      ) : null}
 
       <section aria-label="Relationships">
         <h3>Bonds</h3>

@@ -1,5 +1,5 @@
 import type { SimEvent } from './events.js';
-import type { AiStatus, DynamicSnapshot, MessageView, PrayerView, StatsView, WorldSummary } from './api.js';
+import type { AiStatus, DynamicSnapshot, MessageView, PressureView, PrayerView, StatsView, WorldSummary } from './api.js';
 import type { StaticMap, WeatherNow } from './world.js';
 import type { AnimalView, StructureView } from './api.js';
 import type { HumanView } from './human.js';
@@ -8,6 +8,7 @@ import type { SpeedIndex } from './time.js';
 export type ServerMsg =
   | { t: 'hello'; protocol: 1; world: WorldSummary; map: StaticMap; dyn: DynamicSnapshot; stats: StatsView }
   | { t: 'delta'; tick: number; humans?: HumanView[]; animals?: AnimalView[]; structures?: StructureView[];
+      pressure?: PressureView;
       removed?: { humans?: number[]; animals?: number[]; structures?: number[] }; weather?: WeatherNow }
   | { t: 'stats'; stats: StatsView }
   | { t: 'event'; event: SimEvent }

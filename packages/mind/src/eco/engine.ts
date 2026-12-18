@@ -106,10 +106,15 @@ export class EcoEngine {
   ): Chosen | null {
     const feat = featuresOf(view, extra);
     const used = new Set(view.recentLines);
-    const candidates = this.corpus.fragments.filter(
+    let candidates = this.corpus.fragments.filter(
       (f) => f.kind === kind && f.part === part && matches(f.when, feat),
     );
     if (candidates.length === 0) return null;
+    // Round-2 decisions have decision-specific reasons; prefer them when present.
+    if (extra.decision) {
+      const specific = candidates.filter((f) => String(f.when.decision ?? '') === extra.decision);
+      if (specific.length > 0) candidates = specific;
+    }
     for (let attempt = 0; attempt < 32; attempt++) {
       const picked = select(
         candidates,
@@ -375,8 +380,19 @@ export class EcoEngine {
     else if (decision === 'follow_leader') choice = rng.next() < Number(req.payload.ecoFollowChance ?? 0.5) ? 'follow' : 'stay';
     else if (decision === 'defend_mob') choice = rng.next() < Number(req.payload.joinChance ?? 0.5) ? 'join' : 'refuse';
     else if (decision === 'follow_messenger') choice = rng.next() < Number(req.payload.joinChance ?? 0.5) ? 'follow' : 'refuse';
+    else if (decision === 'contest_prophecy')
+      choice = rng.next() < Number(req.payload.contestChance ?? 0) ? 'contest' : 'let_it_pass';
+    else if (decision === 'persecute')
+      choice = rng.next() < Number(req.payload.persecutionChance ?? 0.05) ? 'persecute' : 'let_it_pass';
+    else if (decision === 'recant_or_stand') {
+      const p = Number(req.payload.pRecant ?? 0.2);
+      choice = rng.next() < p ? 'recant' : rng.next() < 0.15 ? 'flee' : 'stand';
+    }
+    else if (decision === 'lead_exodus') choice = rng.next() < 0.4 ? 'lead' : 'stay';
+    else if (decision === 'join_exodus')
+      choice = rng.next() < Number(req.payload.joinChance ?? 0.4) ? 'go' : 'stay';
     else choice = rng.pick(options).id;
-    const reason = this.textOr('DECIDE', 'reason', view, rng, 'It is the safer road.');
+    const reason = this.textOr('DECIDE', 'reason', view, rng, 'It is the safer road.', { decision });
     // P5.9: incitement names the real target, defence names the real defender.
     let says: string | null = null;
     let lineFragment: EcoFragment | null = null;
@@ -628,6 +644,18 @@ function emotionsForEvent(eventClass: string): string[] {
     case 'fight':
     case 'mob':
       return ['fear', 'anger'];
+    case 'persecution':
+      return ['fear', 'anger'];
+    case 'recant':
+      return ['fear', 'doubt'];
+    case 'exodus':
+      return ['hope', 'fear'];
+    case 'relic':
+      return ['awe', 'grief'];
+    case 'contest':
+      return ['doubt', 'pride'];
+    case 'haven':
+      return ['awe', 'hope'];
     case 'discovery':
       return ['awe', 'joy'];
     case 'voice':

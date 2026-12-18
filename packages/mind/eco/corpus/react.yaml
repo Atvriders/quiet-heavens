@@ -7621,3 +7621,1317 @@
     emotions: []
   joins: []
   weight: 1
+- id: react.react.memory.r2.persecution.warm.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: persecution
+    profileGroup: warm
+  text: They marked our door in the night. I will stand by the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - persecution
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.persecution.warm.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: persecution
+    profileGroup: warm
+  text: A dwelling was burned while the neighbors watched. We should stay close tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - persecution
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.persecution.warm.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: persecution
+    profileGroup: warm
+  text: A tally was begun against those who follow. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - persecution
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.persecution.proud.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: persecution
+    profileGroup: proud
+  text: They marked our door in the night. I will remember who did this.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - persecution
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.persecution.proud.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: persecution
+    profileGroup: proud
+  text: A dwelling was burned while the neighbors watched. They will not see me bow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - persecution
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.persecution.proud.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: persecution
+    profileGroup: proud
+  text: A tally was begun against those who follow. I know what this means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - persecution
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.persecution.anxious.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: persecution
+    profileGroup: anxious
+  text: They marked our door in the night. I do not know what comes next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - persecution
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.persecution.anxious.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: persecution
+    profileGroup: anxious
+  text: A dwelling was burned while the neighbors watched. I fear the night will be long.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - persecution
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.persecution.anxious.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: persecution
+    profileGroup: anxious
+  text: A tally was begun against those who follow. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - persecution
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.persecution.steady.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: persecution
+    profileGroup: steady
+  text: They marked our door in the night. We will get through this work.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - persecution
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.persecution.steady.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: persecution
+    profileGroup: steady
+  text: A dwelling was burned while the neighbors watched. The day still turns as before.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - persecution
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.persecution.steady.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: persecution
+    profileGroup: steady
+  text: A tally was begun against those who follow. I keep my hands to the task.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - persecution
+  weight: 1
+  added: r2
+- id: react.react.line.r2.persecution.1
+  kind: REACT
+  part: line
+  when:
+    eventClass: persecution
+  text: They marked our door in the night.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.line.r2.persecution.2
+  kind: REACT
+  part: line
+  when:
+    eventClass: persecution
+  text: A dwelling was burned while the neighbors watched.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.line.r2.persecution.3
+  kind: REACT
+  part: line
+  when:
+    eventClass: persecution
+  text: A tally was begun against those who follow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.recant.warm.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: recant
+    profileGroup: warm
+  text: Someone took it back at the temple today. I will stand by the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - recant
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.recant.warm.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: recant
+    profileGroup: warm
+  text: A neighbor denied the voice to keep a roof. We should stay close tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - recant
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.recant.warm.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: recant
+    profileGroup: warm
+  text: Words spoken in the square were taken back. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - recant
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.recant.proud.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: recant
+    profileGroup: proud
+  text: Someone took it back at the temple today. I will remember who did this.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - recant
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.recant.proud.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: recant
+    profileGroup: proud
+  text: A neighbor denied the voice to keep a roof. They will not see me bow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - recant
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.recant.proud.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: recant
+    profileGroup: proud
+  text: Words spoken in the square were taken back. I know what this means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - recant
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.recant.anxious.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: recant
+    profileGroup: anxious
+  text: Someone took it back at the temple today. I do not know what comes next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - recant
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.recant.anxious.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: recant
+    profileGroup: anxious
+  text: A neighbor denied the voice to keep a roof. I fear the night will be long.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - recant
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.recant.anxious.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: recant
+    profileGroup: anxious
+  text: Words spoken in the square were taken back. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - recant
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.recant.steady.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: recant
+    profileGroup: steady
+  text: Someone took it back at the temple today. We will get through this work.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - recant
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.recant.steady.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: recant
+    profileGroup: steady
+  text: A neighbor denied the voice to keep a roof. The day still turns as before.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - recant
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.recant.steady.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: recant
+    profileGroup: steady
+  text: Words spoken in the square were taken back. I keep my hands to the task.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - recant
+  weight: 1
+  added: r2
+- id: react.react.line.r2.recant.1
+  kind: REACT
+  part: line
+  when:
+    eventClass: recant
+  text: Someone took it back at the temple today.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.line.r2.recant.2
+  kind: REACT
+  part: line
+  when:
+    eventClass: recant
+  text: A neighbor denied the voice to keep a roof.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.line.r2.recant.3
+  kind: REACT
+  part: line
+  when:
+    eventClass: recant
+  text: Words spoken in the square were taken back.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.exodus.warm.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: exodus
+    profileGroup: warm
+  text: The faithful left by night for a new home. I will stand by the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - exodus
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.exodus.warm.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: exodus
+    profileGroup: warm
+  text: A group crossed the desert toward a told well. We should stay close tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - exodus
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.exodus.warm.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: exodus
+    profileGroup: warm
+  text: The old homes stand quiet after the departure. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - exodus
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.exodus.proud.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: exodus
+    profileGroup: proud
+  text: The faithful left by night for a new home. I will remember who did this.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - exodus
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.exodus.proud.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: exodus
+    profileGroup: proud
+  text: A group crossed the desert toward a told well. They will not see me bow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - exodus
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.exodus.proud.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: exodus
+    profileGroup: proud
+  text: The old homes stand quiet after the departure. I know what this means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - exodus
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.exodus.anxious.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: exodus
+    profileGroup: anxious
+  text: The faithful left by night for a new home. I do not know what comes next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - exodus
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.exodus.anxious.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: exodus
+    profileGroup: anxious
+  text: A group crossed the desert toward a told well. I fear the night will be long.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - exodus
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.exodus.anxious.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: exodus
+    profileGroup: anxious
+  text: The old homes stand quiet after the departure. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - exodus
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.exodus.steady.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: exodus
+    profileGroup: steady
+  text: The faithful left by night for a new home. We will get through this work.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - exodus
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.exodus.steady.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: exodus
+    profileGroup: steady
+  text: A group crossed the desert toward a told well. The day still turns as before.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - exodus
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.exodus.steady.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: exodus
+    profileGroup: steady
+  text: The old homes stand quiet after the departure. I keep my hands to the task.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - exodus
+  weight: 1
+  added: r2
+- id: react.react.line.r2.exodus.1
+  kind: REACT
+  part: line
+  when:
+    eventClass: exodus
+  text: The faithful left by night for a new home.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.line.r2.exodus.2
+  kind: REACT
+  part: line
+  when:
+    eventClass: exodus
+  text: A group crossed the desert toward a told well.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.line.r2.exodus.3
+  kind: REACT
+  part: line
+  when:
+    eventClass: exodus
+  text: The old homes stand quiet after the departure.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.relic.warm.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: relic
+    profileGroup: warm
+  text: A chip of the broken stele was kept close. I will stand by the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - relic
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.relic.warm.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: relic
+    profileGroup: warm
+  text: A keepsake passed from a parent to a child. We should stay close tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - relic
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.relic.warm.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: relic
+    profileGroup: warm
+  text: An old tool still carries a parent name. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - relic
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.relic.proud.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: relic
+    profileGroup: proud
+  text: A chip of the broken stele was kept close. I will remember who did this.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - relic
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.relic.proud.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: relic
+    profileGroup: proud
+  text: A keepsake passed from a parent to a child. They will not see me bow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - relic
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.relic.proud.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: relic
+    profileGroup: proud
+  text: An old tool still carries a parent name. I know what this means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - relic
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.relic.anxious.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: relic
+    profileGroup: anxious
+  text: A chip of the broken stele was kept close. I do not know what comes next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - relic
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.relic.anxious.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: relic
+    profileGroup: anxious
+  text: A keepsake passed from a parent to a child. I fear the night will be long.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - relic
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.relic.anxious.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: relic
+    profileGroup: anxious
+  text: An old tool still carries a parent name. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - relic
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.relic.steady.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: relic
+    profileGroup: steady
+  text: A chip of the broken stele was kept close. We will get through this work.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - relic
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.relic.steady.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: relic
+    profileGroup: steady
+  text: A keepsake passed from a parent to a child. The day still turns as before.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - relic
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.relic.steady.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: relic
+    profileGroup: steady
+  text: An old tool still carries a parent name. I keep my hands to the task.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - relic
+  weight: 1
+  added: r2
+- id: react.react.line.r2.relic.1
+  kind: REACT
+  part: line
+  when:
+    eventClass: relic
+  text: A chip of the broken stele was kept close.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.line.r2.relic.2
+  kind: REACT
+  part: line
+  when:
+    eventClass: relic
+  text: A keepsake passed from a parent to a child.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.line.r2.relic.3
+  kind: REACT
+  part: line
+  when:
+    eventClass: relic
+  text: An old tool still carries a parent name.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.contest.warm.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: contest
+    profileGroup: warm
+  text: A priest stood against the named day. I will stand by the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - contest
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.contest.warm.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: contest
+    profileGroup: warm
+  text: Someone said the rain claim was wrong. We should stay close tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - contest
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.contest.warm.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: contest
+    profileGroup: warm
+  text: The square argued over the day of rain. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - contest
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.contest.proud.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: contest
+    profileGroup: proud
+  text: A priest stood against the named day. I will remember who did this.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - contest
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.contest.proud.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: contest
+    profileGroup: proud
+  text: Someone said the rain claim was wrong. They will not see me bow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - contest
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.contest.proud.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: contest
+    profileGroup: proud
+  text: The square argued over the day of rain. I know what this means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - contest
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.contest.anxious.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: contest
+    profileGroup: anxious
+  text: A priest stood against the named day. I do not know what comes next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - contest
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.contest.anxious.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: contest
+    profileGroup: anxious
+  text: Someone said the rain claim was wrong. I fear the night will be long.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - contest
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.contest.anxious.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: contest
+    profileGroup: anxious
+  text: The square argued over the day of rain. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - contest
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.contest.steady.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: contest
+    profileGroup: steady
+  text: A priest stood against the named day. We will get through this work.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - contest
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.contest.steady.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: contest
+    profileGroup: steady
+  text: Someone said the rain claim was wrong. The day still turns as before.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - contest
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.contest.steady.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: contest
+    profileGroup: steady
+  text: The square argued over the day of rain. I keep my hands to the task.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - contest
+  weight: 1
+  added: r2
+- id: react.react.line.r2.contest.1
+  kind: REACT
+  part: line
+  when:
+    eventClass: contest
+  text: A priest stood against the named day.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.line.r2.contest.2
+  kind: REACT
+  part: line
+  when:
+    eventClass: contest
+  text: Someone said the rain claim was wrong.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.line.r2.contest.3
+  kind: REACT
+  part: line
+  when:
+    eventClass: contest
+  text: The square argued over the day of rain.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.haven.warm.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: haven
+    profileGroup: warm
+  text: A dead messenger was given a quiet haven. I will stand by the others.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - haven
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.haven.warm.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: haven
+    profileGroup: warm
+  text: A haven opened for the faithful dead. We should stay close tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - haven
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.haven.warm.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: haven
+    profileGroup: warm
+  text: The dead wake together beyond the old world. It is good not to be alone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - haven
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.haven.proud.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: haven
+    profileGroup: proud
+  text: A dead messenger was given a quiet haven. I will remember who did this.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - haven
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.haven.proud.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: haven
+    profileGroup: proud
+  text: A haven opened for the faithful dead. They will not see me bow.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - haven
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.haven.proud.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: haven
+    profileGroup: proud
+  text: The dead wake together beyond the old world. I know what this means.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - haven
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.haven.anxious.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: haven
+    profileGroup: anxious
+  text: A dead messenger was given a quiet haven. I do not know what comes next.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - haven
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.haven.anxious.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: haven
+    profileGroup: anxious
+  text: A haven opened for the faithful dead. I fear the night will be long.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - haven
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.haven.anxious.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: haven
+    profileGroup: anxious
+  text: The dead wake together beyond the old world. We should be careful now.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - haven
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.haven.steady.1
+  kind: REACT
+  part: memory
+  when:
+    eventClass: haven
+    profileGroup: steady
+  text: A dead messenger was given a quiet haven. We will get through this work.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - haven
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.haven.steady.2
+  kind: REACT
+  part: memory
+  when:
+    eventClass: haven
+    profileGroup: steady
+  text: A haven opened for the faithful dead. The day still turns as before.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - haven
+  weight: 1
+  added: r2
+- id: react.react.memory.r2.haven.steady.3
+  kind: REACT
+  part: memory
+  when:
+    eventClass: haven
+    profileGroup: steady
+  text: The dead wake together beyond the old world. I keep my hands to the task.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+  - haven
+  weight: 1
+  added: r2
+- id: react.react.line.r2.haven.1
+  kind: REACT
+  part: line
+  when:
+    eventClass: haven
+  text: A dead messenger was given a quiet haven.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.line.r2.haven.2
+  kind: REACT
+  part: line
+  when:
+    eventClass: haven
+  text: A haven opened for the faithful dead.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: react.react.line.r2.haven.3
+  kind: REACT
+  part: line
+  when:
+    eventClass: haven
+  text: The dead wake together beyond the old world.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2

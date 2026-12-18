@@ -7,13 +7,15 @@ import { buildWhisperPart, murmurChatReply, type WhisperTargetInfo } from '../ec
  * who knows the Creator and compose whispers from the template bank.
  */
 
-export type MurmurTactic = 'credit' | 'silence' | 'tangible' | 'weather' | 'grievance' | 'fear' | 'pride' | 'other';
+export type MurmurTactic = 'credit' | 'silence' | 'tangible' | 'weather' | 'grievance' | 'fear' | 'pride' | 'make_it_cost' | 'other';
 
 export interface MurmurCandidate extends WhisperTargetInfo {
   name: string;
   faith: number;
   knowsCreator: boolean;
   ageYears?: number;
+  /** ext: r2 — priest/chief whose offerings fell >= 40% while followers grew */
+  makeItCost?: boolean;
 }
 
 /** The template bank: {name} is the target's name; every line is ≤ 30 words. */
@@ -52,6 +54,11 @@ export const MURMUR_TEMPLATES: Record<MurmurTactic, readonly string[]> = {
     '{name}, you were made for more than this field and this fire.',
     '{name}, the others are small beside you. Let them see it.',
     'Why should {name} answer to anyone here?',
+  ],
+  make_it_cost: [
+    '{name}, their gifts are leaving your altar. Count who took them.',
+    '{name}, make them fear the cost of following. Write every name.',
+    '{name}, a soft hand loses the temple. Let the door be marked.',
   ],
   other: [
     '{name}, something is not right here, and only you have noticed.',
@@ -96,12 +103,16 @@ export function ecoMurmurPlan(
   if (pool.length === 0) {
     return { assessment: 'No one here knows the Creator yet. I will wait.', whispers: [], notes: 'No knowers to tempt.' };
   }
-  const target = [...pool].sort((a, b) => (a.faith ?? 0) - (b.faith ?? 0) || a.name.localeCompare(b.name))[0]!;
+  const costTarget = pool
+    .filter((p) => p.makeItCost === true)
+    .sort((a, b) => (a.faith ?? 0) - (b.faith ?? 0) || a.name.localeCompare(b.name))[0];
+  const target = costTarget ?? [...pool].sort((a, b) => (a.faith ?? 0) - (b.faith ?? 0) || a.name.localeCompare(b.name))[0]!;
   const available = Math.max(1, Math.round(Number(payload.whispersAvailable ?? 3)));
   const count = Math.min(available, 15);
   const whispers: EcoMurmurPlanOut['whispers'] = [];
   for (let i = 0; i < count; i++) {
-    const tactic = TACTIC_ORDER[i % TACTIC_ORDER.length]!;
+    const tactic: MurmurTactic =
+      costTarget && i === 0 ? 'make_it_cost' : TACTIC_ORDER[i % TACTIC_ORDER.length]!;
     // P6.5: the corpus builds whispers from the target's real recent events.
     const fromCorpus = fragments && fragments.length > 0 ? buildWhisperPart(fragments, tactic, target, rng) : null;
     if (fromCorpus) {
@@ -109,7 +120,9 @@ export function ecoMurmurPlan(
         target: target.name,
         text: fromCorpus.text,
         tactic,
-        rationale: `the least faithful of those who know the Creator (${Math.round(target.faith)})`,
+        rationale: costTarget
+          ? 'a priest or chief whose offerings fell while the messenger gained followers'
+          : `the least faithful of those who know the Creator (${Math.round(target.faith)})`,
         parts: fromCorpus.parts,
       });
       continue;
@@ -120,7 +133,9 @@ export function ecoMurmurPlan(
       target: target.name,
       text: renderWhisperTemplate(template, target.name),
       tactic,
-      rationale: `the least faithful of those who know the Creator (${Math.round(target.faith)})`,
+      rationale: costTarget
+        ? 'a priest or chief whose offerings fell while the messenger gained followers'
+        : `the least faithful of those who know the Creator (${Math.round(target.faith)})`,
     });
   }
   const hasRain = /rain weather: (rain|storm|wet)/i.test(payload.forecastText ?? '') || /, rain [1-9]/i.test(payload.forecastText ?? '');

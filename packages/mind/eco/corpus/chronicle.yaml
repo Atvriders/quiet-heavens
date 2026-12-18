@@ -1886,3 +1886,471 @@
   tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
   joins: []
   weight: 1
+- id: chron.contest.r2.1
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: contest
+  text: 'In Year {year}, a named day was disputed: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.contest.r2.2
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: contest
+  text: 'Year {year} brought a challenge over the sky: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.contest.r2.3
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: contest
+  text: 'It was in Year {year} that a claim was tested: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.contest.r2.4
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: contest
+  text: 'Then, in Year {year}, a priest spoke against the day: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.contest.r2.5
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: contest
+  text: 'The people remember Year {year} for the dispute: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.contest.r2.6
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: contest
+  text: 'As the record tells, Year {year} held a contest: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.persecution.r2.1
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: persecution
+  text: 'In Year {year}, a tally began among the people: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.persecution.r2.2
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: persecution
+  text: 'Year {year} saw doors marked at night: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.persecution.r2.3
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: persecution
+  text: 'It was in Year {year} that fire came to a dwelling: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.persecution.r2.4
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: persecution
+  text: 'Later, in Year {year}, the faithful were pressed: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.persecution.r2.5
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: persecution
+  text: 'The record holds the hard season of Year {year}: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.persecution.r2.6
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: persecution
+  text: 'As the people tell it, Year {year} brought fear: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.recant.r2.1
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: recant
+  text: 'In Year {year}, a voice was taken back: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.recant.r2.2
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: recant
+  text: 'Year {year} heard someone deny the voice: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.recant.r2.3
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: recant
+  text: 'It was in Year {year} that words were taken back: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.recant.r2.4
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: recant
+  text: 'Then, in Year {year}, a roof was kept by yielding: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.recant.r2.5
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: recant
+  text: 'The record notes Year {year} for a recanting: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.recant.r2.6
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: recant
+  text: 'As the people tell it, Year {year} held a denial: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.exodus.r2.1
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: exodus
+  text: 'In Year {year}, the faithful left by night: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.exodus.r2.2
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: exodus
+  text: 'Year {year} saw a people set out for a new home: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.exodus.r2.3
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: exodus
+  text: 'It was in Year {year} that the travelers went out: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.exodus.r2.4
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: exodus
+  text: 'Later, in Year {year}, a new settlement was founded: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.exodus.r2.5
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: exodus
+  text: 'The record follows the road of Year {year}: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.exodus.r2.6
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: exodus
+  text: 'As the people tell it, Year {year} began a journey: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.relic.r2.1
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: relic
+  text: 'In Year {year}, a keepsake was kept: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.relic.r2.2
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: relic
+  text: 'Year {year} saw a small thing carried with care: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.relic.r2.3
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: relic
+  text: 'It was in Year {year} that a chip of stone was saved: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.relic.r2.4
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: relic
+  text: 'Then, in Year {year}, a parent tool passed on: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.relic.r2.5
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: relic
+  text: 'The record keeps the keepsake of Year {year}: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.relic.r2.6
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: relic
+  text: 'As the people tell it, Year {year} preserved a memory: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.haven.r2.1
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: haven
+  text: 'In Year {year}, a haven was granted: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.haven.r2.2
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: haven
+  text: 'Year {year} saw the dead given a quiet world: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.haven.r2.3
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: haven
+  text: 'It was in Year {year} that the faithful dead woke: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.haven.r2.4
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: haven
+  text: 'Then, in Year {year}, a haven opened beyond the old world: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.haven.r2.5
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: haven
+  text: 'The record remembers Year {year} for the gift: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: chron.haven.r2.6
+  kind: CHRONICLE
+  part: sentence
+  when:
+    event: haven
+  text: 'As the people tell it, Year {year} held a homecoming: {text}.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2

@@ -42,6 +42,13 @@ const NEED_WORDS = ['hungry', 'thirsty', 'tired', 'cold', 'lonely', 'afraid'] as
 
 /** 40 event classes (C-ECO); first match wins. */
 const EVENT_CLASSES: Array<{ cls: string; words: string[] }> = [
+  // ext: r2 P10.7 — round-2 event classes (checked before the older classes)
+  { cls: 'persecution', words: ['marked our door', 'door was marked', 'marked in the night', 'dwelling was burned', 'house was burned', 'began a tally', 'tally against'] },
+  { cls: 'recant', words: ['took it back', 'taken back', 'recanted', 'denied the voice', 'denied the messenger'] },
+  { cls: 'exodus', words: ['led the faithful', 'led them out', 'left by night', 'went out by night', 'crossed the desert', 'new home beyond', 'exodus'] },
+  { cls: 'relic', words: ['chip of the', 'keepsake', 'broken stele', 'inscribed stone', 'relic'] },
+  { cls: 'contest', words: ['appeared to contest', 'contested the', 'named day', 'stood against', 'said the rain claim was wrong'] },
+  { cls: 'haven', words: ['quiet haven', 'given a haven', 'haven opened', 'dead wake together'] },
   { cls: 'death', words: ['died', 'dead', 'gone', 'death', 'grave'] },
   { cls: 'birth', words: ['born', 'birth', 'child came'] },
   { cls: 'drought', words: ['drought', 'river thin', 'dry'] },

@@ -72,6 +72,30 @@ export { chooseMessenger } from './ages/messenger.js';
 export type { ChooseMessengerResult } from './ages/messenger.js';
 export { followChance, rollEcoFollow, resolveFollowMessenger, followersCount, setFollowerStatus, PREACH_RADIUS, ECO_REJECT_CHANCE } from './ages/follow.js';
 export { preach } from './ages/preach.js';
+export {
+  exodusLeader, exodusDirectionFor, toldWaterFactFor, exodusTriggered, recentFollowerHarm,
+  findExodusDestination, startExodus, resolveExodusJoin, exodusThirstMultiplier, arriveExodus,
+  exodusTravelTick, peopleKnowledge, exodusDaily, EXODUS_HARM_DAYS, EXODUS_DIRECTION_DAYS,
+  EXODUS_SITE_DISTANCE, EXODUS_DIRECTION_BONUS, EXODUS_LEAD_CHANCE, EXODUS_JOIN_CHANCE,
+  EXODUS_JOIN_CONDITION_CHANCE, EXODUS_GOAT_RANGE, EXODUS_SHADE_TILES,
+} from './groups/exodus.js';
+export {
+  WATER_FACT_TEXT, revealedWaterAt, builtWellAt, waterSourceTiles, isWaterSource, waterRevision,
+  canBuildWellAt, buildWellAt,
+} from './facts/water.js';
+export {
+  startPersecution, persecutionDaily, persecutionHourly, persecutionConditionsMet, persecutionChance,
+  mainDeityIdFor, isPriestOrChief, offeringWindow, followersNear, counterFor, knownFollowers,
+  orderedTargets, stakeOf, eligibleMarkingAgents, markNextDoor, bestBurnStructure, burnMarkedStructure,
+  kinDefendersFor, attemptKinDefense, maybeIncitePersecutionMob, checkPersecutionEnd, isMakeItCostTarget,
+  recantProbability, recantChance, rollEcoRecant, resolveRecantOrStand, holdsRelic,
+  PERSECUTION_FALL_RATIO, PERSECUTION_MIN_FOLLOWERS, PERSECUTION_FOLLOWER_RANGE,
+  PERSECUTION_BASE_CHANCE, PERSECUTION_WHISPER_CHANCE, PERSECUTION_WHISPER_DAYS,
+  PERSECUTION_MAX_AGENTS, PERSECUTION_AGENT_DEVOTION, PERSECUTION_AGENT_AFFINITY,
+  PERSECUTION_MARK_HOUR, PERSECUTION_BURN_DELAY_DAYS, PERSECUTION_WITNESS_TILES,
+  PERSECUTION_FEAR_DAYS, PERSECUTION_TIMEOUT_DAYS, PERSECUTION_KIN_AFFINITY,
+  PERSECUTION_DEFEND_CHANCE, PERSECUTION_DELAY_CHANCE, PERSECUTION_MOB_CHANCE,
+} from './religion/persecution.js';
 export { runEraYears } from './era/run.js';
 export type { EraRunResult } from './era/run.js';
 export { eraConvert, aggregateFor, peopleHasCreatorInscription } from './era/convert.js';
@@ -98,3 +122,16 @@ export type { ChronicleEventView } from './chronicle/text.js';
 export { rematerialize } from './era/rematerialize.js';
 export type { RematerializeResult } from './era/rematerialize.js';
 export { applyBiography } from './era/biography.js';
+export {
+  STONE_CHIP_CHANCE, PARTING_TOOL_CHANCE, RELIC_KIN_RANGE, RELIC_TOOL_KINDS,
+  inscriptionStoryIdFor, hasRelicForStory, giveStoneChip, breakArtifactRelic,
+  burnArtifactsAt, relicsLeftByExodus, mostUsedTool, partingToolsAtExodus, passRelicsAtDeath,
+} from './items/relics.js';
+export {
+  havenSeed, isDeadMessenger, isDeadFollowerOf, havenEligible, eligibleHavenCompanions,
+  havenConfig, populateHavenSim, createHavenSim,
+} from './worldgen/haven.js';
+export type { HavenConfigOptions, CreateHavenOptions, CreateHavenResult } from './worldgen/haven.js';
+export { pressureView } from './views/pressure.js';
+export { recordBurnedStructure } from './build/basic.js';
+export { createStructure } from './build/basic.js';

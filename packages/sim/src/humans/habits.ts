@@ -8,7 +8,7 @@ import { ageOf } from '../humans/model.js';
 import { listenersFor, versionOf } from '../story/stories.js';
 import { maxDevotion, devotionTo } from '../religion/devotion.js';
 import { ritualSiteFor } from '../religion/worship.js';
-import { OFFERING_FOODS } from '../religion/offerings.js';
+import { OFFERING_FOODS, offeringMultiplier } from '../religion/offerings.js';
 import { ANCESTOR_RESPECT, tombFor } from '../religion/ancestors.js';
 import { respectOf } from '../social/relationships.js';
 import { isPriest } from '../religion/priests.js';
@@ -121,7 +121,10 @@ registerHabit({
     const site = ritualSiteFor(state, h, 10);
     return site !== null && site.deityId === top.deityId;
   },
-  chance: () => 0.1,
+  chance: (state, h) => {
+    const top = maxDevotion(h);
+    return top ? 0.1 * offeringMultiplier(state, h.id, top.deityId) : 0.1;
+  },
   act: () => ({ kind: 'OFFER', target: null }),
 });
 

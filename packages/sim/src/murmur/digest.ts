@@ -13,6 +13,8 @@ export interface PublicEvent {
   tick: number;
   text: string;
   people: number[];
+  /** ext: r2 P10.7: chronicle frame type for round-2 events */
+  kind?: string;
 }
 
 export const PUBLIC_LOG_LIMIT = 80;
@@ -71,6 +73,86 @@ export function recordPublicEvents(state: WorldState, events: readonly SimEvent[
           tick: ev.tick,
           text: ev.fulfilled === true ? 'A prophecy came true.' : 'A prophecy failed.',
           people: [],
+        };
+        break;
+      case 'prophecy.contested': {
+        const claim = state.prophecies.find((pr) => pr.id === ev.prophecyId);
+        entry = {
+          tick: ev.tick,
+          text: `${nameOf(state, ev.contesterId)} stood against ${nameOf(state, claim?.claimantId)}'s named day.`,
+          people: [ev.contesterId as number],
+          kind: 'contest',
+        };
+        break;
+      }
+      // ext: r2 C-PERSECUTION (Chronicle entries)
+      case 'follower.changed':
+        if (ev.status === 'recanted') {
+          entry = {
+            tick: ev.tick,
+            text: `${nameOf(state, ev.humanId)} took it back at the temple.`,
+            people: [ev.humanId as number],
+            kind: 'recant',
+          };
+        }
+        break;
+      case 'persecution.list':
+        entry = {
+          tick: ev.tick,
+          text: `${nameOf(state, ev.persecutorId)} began a tally against the messenger's followers.`,
+          people: [ev.persecutorId as number],
+          kind: 'persecution',
+        };
+        break;
+      case 'persecution.marked':
+        entry = {
+          tick: ev.tick,
+          text: `A door was marked in the night: ${nameOf(state, ev.targetId)}.`,
+          people: [ev.targetId as number],
+          kind: 'persecution',
+        };
+        break;
+      case 'persecution.burned':
+        entry = {
+          tick: ev.tick,
+          text: `A dwelling burned: ${nameOf(state, ev.targetId)}.`,
+          people: [ev.targetId as number],
+          kind: 'persecution',
+        };
+        break;
+      case 'persecution.ended':
+        entry = { tick: ev.tick, text: 'The tally ended.', people: [], kind: 'persecution' };
+        break;
+      case 'exodus.departed':
+        entry = {
+          tick: ev.tick,
+          text: `${nameOf(state, ev.leaderId)} led the faithful out by night.`,
+          people: [ev.leaderId as number],
+          kind: 'exodus',
+        };
+        break;
+      case 'exodus.arrived':
+        entry = {
+          tick: ev.tick,
+          text: `The travelers arrived and made a new home.`,
+          people: [...(ev.memberIds as number[])],
+          kind: 'exodus',
+        };
+        break;
+      case 'relic.made':
+        entry = {
+          tick: ev.tick,
+          text: `${nameOf(state, ev.holderId)} kept a keepsake: ${String(ev.label)}.`,
+          people: [ev.holderId as number],
+          kind: 'relic',
+        };
+        break;
+      case 'haven.granted':
+        entry = {
+          tick: ev.tick,
+          text: `A haven was granted to ${(ev.humanIds as number[]).map((id) => nameOf(state, id)).join(', ')}.`,
+          people: [...(ev.humanIds as number[])],
+          kind: 'haven',
         };
         break;
       default:

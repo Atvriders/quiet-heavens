@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { Sim } from '../sim.js';
 import { generateFacts, createWeatherFact, stoneFlawFacts } from './generate.js';
 import { timeFactsDaily } from './reveal.js';
-import { completeAction, startAction } from '../humans/actions.js';
+import { completeAction, startAction, tickAction, waterAccessTiles } from '../humans/actions.js';
+import { WATER_FACT_TEXT, isWaterSource } from './water.js';
+import { biomeNameOf } from '../humans/path.js';
+import { STRUCTURE_DEFS } from '../build/basic.js';
 
 function config(seed = 1): WorldConfig {
   return { ...DEFAULT_WORLD_CONFIG, seed, size: 'S', name: `p46-${seed}` };
@@ -127,5 +130,85 @@ describe('P4.6 hidden facts', () => {
     const before = JSON.stringify(sim.state.facts);
     generateFacts(sim.state);
     expect(JSON.stringify(sim.state.facts)).toBe(before);
+  });
+});
+
+describe('P10.4 hidden water and wells', () => {
+  it('every island with desert has >= 1 water fact, north of a stone node, revealed by DIG', () => {
+    let withDesert = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      const sim = makeSim(seed);
+      const map = sim.state.map!;
+      const names = map.biome.map((b) => biomeNameOf(b));
+      if (!names.includes('desert')) continue;
+      withDesert++;
+      const waters = sim.state.facts.filter((f) => f.kind === 'water');
+      expect(waters.length, `seed ${seed}`).toBeGreaterThanOrEqual(1);
+      for (const f of waters) {
+        expect(f.text).toBe(WATER_FACT_TEXT);
+        expect(f.revealBy).toBe('DIG');
+        expect(f.object.kind).toBe('tile');
+        const x = f.object.x!;
+        const y = f.object.y!;
+        const rock = sim.state.nodes.find((n) => n.kind === 'stone' && n.x === x && n.y === y + 1);
+        expect(rock, `water at ${x},${y} is north of a stone node`).toBeDefined();
+        const north = biomeNameOf(map.biome[y * map.size + x]!);
+        expect(north).not.toBe('ocean');
+      }
+    }
+    expect(withDesert).toBeGreaterThan(0);
+  });
+
+  it('a revealed water tile is a permanent water source and can hold a well', () => {
+    let sim: Sim | null = null;
+    let fact: Sim['state']['facts'][number] | null = null;
+    for (let seed = 1; seed <= 12 && !fact; seed++) {
+      const candidate = makeSim(seed);
+      const f = candidate.state.facts.find((x) => x.kind === 'water');
+      if (f) {
+        sim = candidate;
+        fact = f;
+      }
+    }
+    expect(sim).not.toBeNull();
+    expect(fact).not.toBeNull();
+    const fx = fact!.object.x!;
+    const fy = fact!.object.y!;
+    const a = sim!.createHuman({ name: 'Ash', sex: 'F', x: fx, y: fy, surprise: true });
+    const h = sim!.state.humans.find((x) => x.id === a.humanId)!;
+    sim!.deliverCreatorMessage({
+      threadId: 1,
+      messageId: 1,
+      toIds: [h.id],
+      text: WATER_FACT_TEXT,
+      kind: 'speech',
+      factId: fact!.id,
+    });
+    expect(isWaterSource(sim!.state, fx, fy)).toBe(false);
+    sim!.state.eventBuffer.splice(0);
+    startAction(sim!.state, h, 'DIG', { kind: 'tile', x: fx, y: fy });
+    completeAction(sim!.state, h, 'DIG', { kind: 'tile', x: fx, y: fy });
+    h.action = null;
+    const events = sim!.state.eventBuffer.splice(0);
+    expect(events.some((e) => e.type === 'fact.revealed')).toBe(true);
+    expect(events.some((e) => e.type === 'revelation.verified' && e.humanId === h.id)).toBe(true);
+    expect(isWaterSource(sim!.state, fx, fy)).toBe(true);
+    expect(
+      waterAccessTiles(sim!.state).some(([x, y]) => Math.max(Math.abs(x - fx), Math.abs(y - fy)) <= 1),
+    ).toBe(true);
+    // The well needs no technology and takes 12 builder ticks.
+    expect(STRUCTURE_DEFS.well.work).toBe(12);
+    expect(STRUCTURE_DEFS.well.discovery).toBeNull();
+    expect(STRUCTURE_DEFS.well.decayPerDay).toBe(0.1);
+    expect(startAction(sim!.state, h, 'BUILD', { kind: 'tile', x: fx, y: fy })).toBe(true);
+    for (let i = 0; i < 40 && h.action; i++) {
+      sim!.state.tick += 1;
+      tickAction(sim!.state, h, () => false);
+    }
+    const well = sim!.state.structures.find((s) => s.kind === 'well' && s.x === fx && s.y === fy);
+    expect(well).toBeDefined();
+    expect(well!.builtTick).not.toBeNull();
+    expect(well!.condition).toBe(100);
+    expect(isWaterSource(sim!.state, fx, fy)).toBe(true);
   });
 });

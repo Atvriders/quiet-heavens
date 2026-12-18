@@ -145,15 +145,18 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
     illnessDaily(state, h, day, crowd, false, rng.next());
     state.rng.life = rng.s;
   }
-  if (state.tick % 60 === 0) {
+  if (state.tick % 60 === 0 && state.config.kind !== 'haven') {
     lightningFire(state, day, new Rng([...state.rng.weather!] as [number, number, number, number]).next(), h.x, h.y);
   }
 
-  const cause = checkDeath(state, h);
-  if (cause) {
-    kill(state, h, cause);
-    const rng = new Rng([...state.rng.life!] as [number, number, number, number]);
-    state.rng.life = rng.s;
+  // C-HAVEN: no death — the faithful dead live on in their haven.
+  if (state.config.kind !== 'haven') {
+    const cause = checkDeath(state, h);
+    if (cause) {
+      kill(state, h, cause);
+      const rng = new Rng([...state.rng.life!] as [number, number, number, number]);
+      state.rng.life = rng.s;
+    }
   }
   void dayIndex;
   void effectiveTemp;

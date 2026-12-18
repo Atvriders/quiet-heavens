@@ -38,6 +38,9 @@ export interface InventorySlot {
   qty: number;
   /** tick the item was gathered; used for spoilage */
   acquiredTick: number;
+  /** ext: r2 C-RELICS: unique item id for relic.made */
+  id?: number;
+  relic?: import('@qh/contracts').RelicInfo;
 }
 
 export interface ActionInstance {
@@ -61,7 +64,7 @@ export interface BeliefState {
   awareness: 0 | 1 | 2 | 3;
   sightings: { sky: number | null; riverbed: number | null; summit: number | null };
   knownRules: Array<{ ruleId: number; fidelity: number }>;
-  messenger: { messengerId: number | null; status: 'unaware' | 'heard' | 'follower' | 'rejecter' | 'undecided' };
+  messenger: { messengerId: number | null; status: 'unaware' | 'heard' | 'follower' | 'rejecter' | 'undecided' | 'recanted' };
   trustInVoice: number;
   devotions: Array<{ deityId: number; devotion: number; acts?: number[] }>;
   pendingFacts: Array<{ factId: number; toldTick: number }>;
@@ -96,6 +99,12 @@ export interface Human {
   kinDeathTick?: number;
   /** P6.3: proxy prophecy idea hint, consumed by the next PLAN or REACT */
   proxyIdea?: string;
+  /** ext: r2 C-PERSECUTION §Recant: Eco cannot make them a follower again before this tick */
+  recantedUntilTick?: number;
+  /** ext: r2 C-PERSECUTION §Recant: standing reduces the next p_recant by 0.15 each time */
+  recantPenalty?: number;
+  /** ext: r2 C-RELICS stub until P10.5: holding a relic lowers p_recant by 0.2 */
+  relicHeld?: boolean;
   /** where a carried thing came from (C-COVENANT EAT_FROM) */
   itemSources: Record<string, string>;
   /** rules this person is keeping right now; the deed is excluded until then */

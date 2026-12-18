@@ -20,6 +20,8 @@ export function chooseMessenger(state: WorldState, humanId: number): ChooseMesse
   }
   state.age.startTick = state.tick;
   state.messengerId = humanId;
+  (state.messengerLog ??= []).push({ messengerId: humanId, ageIndex: state.age.index, startTick: state.tick, endTick: null });
+  state.ageFirstFollowerId = null;
   h.belief.messenger = { messengerId: humanId, status: 'follower' };
   emit(state, 'messenger.chosen', { humanId, ageIndex: state.age.index });
   return 'ok';

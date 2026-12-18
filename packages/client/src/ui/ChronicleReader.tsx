@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { ChronicleEntry } from '@qh/contracts';
+import type { ChronicleEntry, LedgerEntry } from '@qh/contracts';
 import { api } from '../api/http.js';
 
 /** P7.7 the chronicle reader: world and people entries newest first, paged by `before`. */
@@ -8,6 +8,7 @@ export function ChronicleReader({ worldId, onClose }: { worldId: string; onClose
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [exhausted, setExhausted] = useState(false);
+  const [pressureActs, setPressureActs] = useState<LedgerEntry[]>([]);
   const PAGE = 50;
 
   useEffect(() => {
@@ -21,6 +22,20 @@ export function ChronicleReader({ worldId, onClose }: { worldId: string; onClose
       })
       .catch((err: Error) => !cancelled && setError(err.message))
       .finally(() => !cancelled && setLoading(false));
+    api
+      .get<LedgerEntry[]>(`/worlds/${worldId}/ledger?limit=100`)
+      .then((list) => {
+        if (cancelled) return;
+        setPressureActs(
+          list.filter(
+            (e) =>
+              e.kind === 'haven.granted' ||
+              e.kind.startsWith('exodus.') ||
+              e.kind.startsWith('persecution.'),
+          ),
+        );
+      })
+      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
@@ -75,6 +90,18 @@ export function ChronicleReader({ worldId, onClose }: { worldId: string; onClose
         <button type="button" className="qh-small" data-testid="chronicle-more" disabled={loading} onClick={() => void loadOlder()}>
           Load older entries
         </button>
+      ) : null}
+      {pressureActs.length > 0 ? (
+        <section className="qh-chronicle-acts" aria-label="Marks, journeys and havens">
+          <h3>Marks, journeys and havens</h3>
+          <ul>
+            {pressureActs.map((e) => (
+              <li key={`act-${e.seq}`} data-testid="chronicle-act">
+                {e.summary}
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
     </section>
   );

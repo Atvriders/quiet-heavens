@@ -374,15 +374,26 @@ export class WorldRunner {
           pruneRetention(db, this.id, tick);
         }
         // C-EVENTS: the Creator's acts are the Ledger.
+        const recanted =
+          type === 'follower.changed' && (payload as { status?: string }).status === 'recanted';
         if (
           type === 'miracle' ||
           type === 'vow.changed' ||
           type === 'messenger.chosen' ||
           type === 'covenant.compiled' ||
           type === 'era.started' ||
-          type === 'era.finished'
+          type === 'era.finished' ||
+          recanted ||
+          type === 'persecution.list' ||
+          type === 'persecution.marked' ||
+          type === 'persecution.burned' ||
+          type === 'persecution.ended' ||
+          type === 'exodus.departed' ||
+          type === 'exodus.arrived'
         ) {
           const p = payload as Record<string, unknown>;
+          const who = (id: unknown) =>
+            this.sim.state.humans.find((h) => h.id === id)?.name ?? 'someone';
           const summary =
             type === 'miracle'
               ? `miracle: ${String(p.kind)}`
@@ -394,7 +405,22 @@ export class WorldRunner {
                     ? `Era: Year ${String(p.fromYear)}–${String(p.toYear)}`
                     : type === 'era.finished'
                       ? `Era ended: ${String(p.population)} people`
-                      : 'a commandment was compiled';
+                      : recanted
+                        ? `${who(p.humanId)} recanted`
+                        : type === 'persecution.list'
+                          ? `${who(p.persecutorId)} began a tally`
+                          : type === 'persecution.marked'
+                            ? `a door was marked: ${who(p.targetId)}`
+                            : type === 'persecution.burned'
+                              ? `a dwelling burned: ${who(p.targetId)}`
+                              : type === 'persecution.ended'
+                                ? `the tally ended (${String(p.reason)})`
+                                : type === 'exodus.departed'
+                                  ? `${who(p.leaderId)} led the faithful out`
+                                  : type === 'exodus.arrived'
+                                    ? `the exodus arrived (${Array.isArray(p.memberIds) ? p.memberIds.length : 0} people)`
+                                    : 'a commandment was compiled';
+          const ledgerKind = recanted ? 'persecution.recanted' : type;
           const seq = (
             db.prepare('SELECT COALESCE(MAX(seq), 0) + 1 AS seq FROM ledger WHERE world_id = ?').get(
               this.id,
@@ -402,7 +428,7 @@ export class WorldRunner {
           ).seq;
           db.prepare(
             'INSERT INTO ledger (world_id, seq, tick, kind, summary, details_json) VALUES (?, ?, ?, ?, ?, ?)',
-          ).run(this.id, seq, tick, type, summary, JSON.stringify(p));
+          ).run(this.id, seq, tick, ledgerKind, summary, JSON.stringify(p));
         }
         // C-PRAYER: a prayer said to the Creator becomes an inbox row.
         if (type === 'prayer') {
@@ -607,6 +633,11 @@ export class WorldRunner {
       population: stats.population,
       eraRunning: this.eraRunning,
       murmurAwake: this.sim.views.murmur().awake,
+      // ext: r2 C-HAVEN
+      kind: this.sim.state.config.kind ?? 'world',
+      ...(this.sim.state.config.parentWorldId !== undefined
+        ? { parentWorldId: this.sim.state.config.parentWorldId }
+        : {}),
       vows: {
         noWonders: this.sim.state.config.vows.noWonders,
         addressMode: this.sim.state.config.vows.addressMode,
@@ -657,6 +688,21 @@ export class WorldRegistry {
     const id = newWorldId();
     const createdAt = new Date().toISOString();
     const sim = Sim.create({ worldId: id, config });
+    this.host.db
+      .prepare('INSERT INTO worlds (id, name, seed, config_json, created_at, tick, speed, snapshot_tick, deleted) VALUES (?, ?, ?, ?, ?, 0, 0, NULL, 0)')
+      .run(id, config.name, config.seed, JSON.stringify(config), createdAt);
+    const runner = new WorldRunner(this.host, id, createdAt, sim, config);
+    runner.snapshot('created');
+    this.runners.set(id, runner);
+    return runner;
+  }
+
+  /**
+   * ext: r2 C-HAVEN: persist a world already built by the sim (a haven) as a
+   * brand-new paused world.
+   */
+  adopt(id: string, config: WorldConfig, sim: Sim): WorldRunner {
+    const createdAt = new Date(this.host.now()).toISOString();
     this.host.db
       .prepare('INSERT INTO worlds (id, name, seed, config_json, created_at, tick, speed, snapshot_tick, deleted) VALUES (?, ?, ?, ?, ?, 0, 0, NULL, 0)')
       .run(id, config.name, config.seed, JSON.stringify(config), createdAt);

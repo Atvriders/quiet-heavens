@@ -3,6 +3,7 @@ import type { Human } from './model.js';
 import { clamp100, round3, stageFor, ageOf } from './model.js';
 import type { WorldState } from '../core/state.js';
 import { tryIgnite } from '../ecology/nodes.js';
+import { biomeNameOf } from './path.js';
 
 export interface NeedContext {
   tempC: number;
@@ -29,7 +30,13 @@ export function tickNeeds(state: WorldState, h: Human, ctx: NeedContext): void {
   const k = 1 / 6;
   const tEff = effectiveTemp(ctx);
   n.satiety -= (ctx.asleep ? 0.8 : 1.5) * k;
-  n.hydration -= (ctx.asleep ? 1.2 : 2.2) * k;
+  let thirst = 1;
+  const exodus = state.exoduses?.find((e) => e.arrivedTick === null && e.memberIds.includes(h.id));
+  if (exodus && !ctx.isNight && state.map && calendarAt(state.tick).season === 'summer') {
+    const biome = biomeNameOf(state.map.biome[h.y * state.map.size + h.x]!);
+    if (biome === 'desert' || biome === 'scrub') thirst = 1.5;
+  }
+  n.hydration -= (ctx.asleep ? 1.2 : 2.2) * k * thirst;
   if (ctx.asleep) n.energy += 12 * k;
   else n.energy -= 4 * k;
   n.warmth -= 0.6 * Math.max(0, 12 - tEff) * k;

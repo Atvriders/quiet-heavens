@@ -142,3 +142,393 @@
     emotions: []
   joins: []
   weight: 1
+- id: decide.decide.reason.r2.contest_prophecy.1
+  kind: DECIDE
+  part: reason
+  when:
+    decision: contest_prophecy
+  text: Someone must say the day is not theirs to name.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.contest_prophecy.2
+  kind: DECIDE
+  part: reason
+  when:
+    decision: contest_prophecy
+  text: I will not let a false day stand.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.contest_prophecy.3
+  kind: DECIDE
+  part: reason
+  when:
+    decision: contest_prophecy
+  text: My pride will not bow to a named day.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.contest_prophecy.4
+  kind: DECIDE
+  part: reason
+  when:
+    decision: contest_prophecy
+  text: If they are wrong, the people should know it.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.contest_prophecy.5
+  kind: DECIDE
+  part: reason
+  when:
+    decision: contest_prophecy
+  text: The rain belongs to the sky, not to them.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.contest_prophecy.6
+  kind: DECIDE
+  part: reason
+  when:
+    decision: contest_prophecy
+  text: I will speak against the claim before everyone.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.persecute.1
+  kind: DECIDE
+  part: reason
+  when:
+    decision: persecute
+  text: The offerings fell and someone must answer.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.persecute.2
+  kind: DECIDE
+  part: reason
+  when:
+    decision: persecute
+  text: A list will show who still stands with us.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.persecute.3
+  kind: DECIDE
+  part: reason
+  when:
+    decision: persecute
+  text: I will make their following cost them.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.persecute.4
+  kind: DECIDE
+  part: reason
+  when:
+    decision: persecute
+  text: The old god still deserves his due.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.persecute.5
+  kind: DECIDE
+  part: reason
+  when:
+    decision: persecute
+  text: I will not let the messenger take our god.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.persecute.6
+  kind: DECIDE
+  part: reason
+  when:
+    decision: persecute
+  text: A quiet lesson will settle this matter.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.recant_or_stand.1
+  kind: DECIDE
+  part: reason
+  when:
+    decision: recant_or_stand
+  text: I will take it back and keep my roof.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.recant_or_stand.2
+  kind: DECIDE
+  part: reason
+  when:
+    decision: recant_or_stand
+  text: I cannot deny what I heard with my own ears.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.recant_or_stand.3
+  kind: DECIDE
+  part: reason
+  when:
+    decision: recant_or_stand
+  text: I will stand, and let them burn the door.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.recant_or_stand.4
+  kind: DECIDE
+  part: reason
+  when:
+    decision: recant_or_stand
+  text: My family needs a home more than my pride.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.recant_or_stand.5
+  kind: DECIDE
+  part: reason
+  when:
+    decision: recant_or_stand
+  text: I will flee to the messenger before nightfall.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.recant_or_stand.6
+  kind: DECIDE
+  part: reason
+  when:
+    decision: recant_or_stand
+  text: The mark on my door will not move me.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.lead_exodus.1
+  kind: DECIDE
+  part: reason
+  when:
+    decision: lead_exodus
+  text: They burned our homes and we cannot stay.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.lead_exodus.2
+  kind: DECIDE
+  part: reason
+  when:
+    decision: lead_exodus
+  text: The told water lies beyond the desert rocks.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.lead_exodus.3
+  kind: DECIDE
+  part: reason
+  when:
+    decision: lead_exodus
+  text: I will lead the faithful out tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.lead_exodus.4
+  kind: DECIDE
+  part: reason
+  when:
+    decision: lead_exodus
+  text: The old settlement will not shelter us again.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.lead_exodus.5
+  kind: DECIDE
+  part: reason
+  when:
+    decision: lead_exodus
+  text: We will walk by night toward the new place.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.lead_exodus.6
+  kind: DECIDE
+  part: reason
+  when:
+    decision: lead_exodus
+  text: The water under the rock is worth the walk.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.join_exodus.1
+  kind: DECIDE
+  part: reason
+  when:
+    decision: join_exodus
+  text: I will follow the leader out tonight.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.join_exodus.2
+  kind: DECIDE
+  part: reason
+  when:
+    decision: join_exodus
+  text: My home is marked and I cannot remain.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.join_exodus.3
+  kind: DECIDE
+  part: reason
+  when:
+    decision: join_exodus
+  text: The messenger spoke of water in the desert.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.join_exodus.4
+  kind: DECIDE
+  part: reason
+  when:
+    decision: join_exodus
+  text: I will stay here with what is left.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.join_exodus.5
+  kind: DECIDE
+  part: reason
+  when:
+    decision: join_exodus
+  text: My kin are leaving and I go with them.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: decide.decide.reason.r2.join_exodus.6
+  kind: DECIDE
+  part: reason
+  when:
+    decision: join_exodus
+  text: The new place offers a roof we can build.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2

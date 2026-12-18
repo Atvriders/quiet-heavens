@@ -8,5 +8,7 @@ export const ACTION_KINDS = [
   'PRAY', 'WORSHIP', 'OFFER', 'PREACH', 'PROPHESY',
   'OBSERVE_SKY', 'INSPECT', 'BREAK', 'LOOK_REFLECTION', 'SIT_BY_WATER', 'DIG',
   'ARGUE', 'FIGHT', 'THROW_STONE', 'DEFEND', 'INCITE', 'JOIN_MOB',
+  // ext: r2 C-PERSECUTION
+  'MARK_DOOR', 'BURN',
 ] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];

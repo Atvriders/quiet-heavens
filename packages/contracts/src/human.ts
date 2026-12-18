@@ -2,6 +2,7 @@ import type { ActionKind } from './actions.js';
 import type { BeliefView } from './belief.js';
 import type { Discovery } from './culture.js';
 import type { ItemKind } from './culture.js';
+import type { HavenLink } from './world.js';
 
 export const TRAITS = ['curiosity', 'diligence', 'sociability', 'empathy', 'anxiety', 'pride', 'courage'] as const;
 export type TraitName = (typeof TRAITS)[number];
@@ -43,10 +44,13 @@ export interface RelationshipView {
 }
 export type Kin = 'none' | 'parent' | 'child' | 'sibling' | 'partner' | 'grandparent' | 'grandchild' | 'cousin' | 'other_kin';
 export type Bond = 'none' | 'friend' | 'partner' | 'rival';
+// ext: r2 C-RELICS
+export interface RelicInfo { kind: 'stone' | 'tool'; label: string; storyId: number | null; giverId: number | null; holders: number[] }
+
 export interface HumanDetail extends HumanView {
   birthTick: number; generation: number; parents: [number | null, number | null]; partnerId: number | null;
   children: number[]; householdId: number | null; traits: Traits; needs: Needs; mood: number;
-  knowledge: Discovery[]; skills: Record<Skill, number>; inventory: Array<{ item: ItemKind; qty: number }>;
+  knowledge: Discovery[]; skills: Record<Skill, number>; inventory: Array<{ item: ItemKind; qty: number; relic?: RelicInfo }>;
   plan: { summary: string; steps: string[]; madeTick: number; source: 'llm' | 'template' } | null;
   belief: BeliefView; relationships: RelationshipView[]; recentThoughts: Array<{ tick: number; text: string }>;
   pendingMind: number; deathTick: number | null; deathCause: DeathCause | null;
@@ -54,4 +58,10 @@ export interface HumanDetail extends HumanView {
   influence: number;
   /** C-RELIGION devotions (additive, P5.8) */
   devotions: Array<{ deityId: number; devotion: number }>;
+  /** ext: r2 C-HAVEN — this dead person's haven link, when one was granted */
+  haven?: HavenLink | null;
+  /** ext: r2 C-HAVEN — eligible to receive a haven (dead messenger or dead follower) */
+  havenEligible?: boolean;
+  /** ext: r2 C-HAVEN — the dead people who can share this person's haven */
+  havenCompanions?: Array<{ id: number; name: string }>;
 }

@@ -424,6 +424,33 @@ export function rematerialize(state: WorldState, model: EraModelState): Remateri
     }
   }
 
+  // 6b. C-RELICS: each people keeps its relic counts per linked story.
+  for (const agg of aggregates) {
+    const members = draftsByPeople.get(agg.peopleId);
+    if (!members || members.length === 0 || !agg.relics || agg.relics.length === 0) continue;
+    let slotIndex = 0;
+    for (const entry of agg.relics) {
+      for (let i = 0; i < entry.count; i++) {
+        const d = members[slotIndex % members.length]!;
+        const id = ++state.counters.relic!;
+        d.human.inventory.push({
+          item: 'stone',
+          qty: 1,
+          acquiredTick: state.tick,
+          id,
+          relic: {
+            kind: 'stone',
+            label: 'a relic of the old story',
+            storyId: entry.storyId,
+            giverId: null,
+            holders: [d.human.id],
+          },
+        });
+        slotIndex += 1;
+      }
+    }
+  }
+
   // 7. The age keeps its living messenger (a new person with the old name).
   if (messengerDraft) {
     state.messengerId = messengerDraft.human.id;

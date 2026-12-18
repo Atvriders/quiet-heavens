@@ -1,4 +1,4 @@
-import type { DeityDomain, RngState, SimEvent, StarView, WeatherDay, WorldConfig } from '@qh/contracts';
+import type { DeityDomain, Persecution, RngState, SimEvent, StarView, WeatherDay, WorldConfig } from '@qh/contracts';
 import type { MindRequest } from '@qh/contracts';
 import type { Human } from '../humans/model.js';
 import type { StructureState } from '../build/basic.js';
@@ -165,6 +165,8 @@ export interface WorldState {
   murmurAwakeTick: number | null;
   /** C-MESSENGER: who the Creator may address in messenger mode */
   messengerId: number | null;
+  /** ext: r2 C-HAVEN: every age's messenger, including ended ages (dead messenger eligibility) */
+  messengerLog?: Array<{ messengerId: number; ageIndex: number; startTick: number; endTick: number | null }>;
   /** coined words per household key (C-LEXICON) */
   householdLexicons: Record<string, Record<string, string>>;
   focus: FocusState;
@@ -189,6 +191,27 @@ export interface WorldState {
   eraModel: import('../era/model.js').EraModelState | null;
   /** P7.3 C-CHRONICLE: every chronicle entry, oldest first */
   chronicle: import('@qh/contracts').ChronicleEntry[];
+  /** ext: r2 C-CONTEST: loser-deity offering multipliers for witnesses */
+  offeringPenalties?: Array<{ humanId: number; deityId: number; untilTick: number; factor: number }>;
+  /** ext: r2 C-PERSECUTION */
+  persecutions: PersecutionState[];
+  /** ext: r2 C-EXODUS */
+  exoduses: ExodusState[];
+  /** ext: r2 P10.7: burned/collapsed structures kept as map markers */
+  burnedStructures?: Array<{ structureId: number; kind: string; x: number; y: number; targetId: number | null; tick: number }>;
+  /** burned dwellings and mob deaths of followers (last 10 days trigger) */
+  exodusHarm?: Array<{ kind: 'burned' | 'mob_death'; humanId: number; tick: number }>;
+  /** Creator-message direction names seen by the leader, newest last */
+  exodusDirectionLog?: Array<{ humanId: number; direction: string; tick: number }>;
+  /** successful offerings by deity and tick (for the 30/60-day fall check) */
+  offeringLog?: Array<{ deityId: number; humanId: number; tick: number }>;
+  /** witnesses of marking/burning (C-PERSECUTION fear rule) */
+  persecutionWitnesses?: Array<{ humanId: number; tick: number; kind: 'marking' | 'burning'; targetId?: number }>;
+  /** first follower of the current age (C-PERSECUTION violence) */
+  ageFirstFollowerId?: number | null;
+  /** public preaching/follower records for target knowledge */
+  preachingLog?: Array<{ speakerId: number; listenerIds: number[]; tick: number }>;
+  followerLog?: Array<{ humanId: number; messengerId: number; status: string; tick: number }>;
 }
 
 export type EngineState = WorldState;
@@ -289,6 +312,8 @@ export interface StoryState {
   importance: number;
   /** the Creator message this story came from, if any */
   messageId?: number;
+  /** ext: r2 C-CONTEST: the named-day claim this story tells of */
+  prophecyId?: number;
   versions: Array<{
     holderId: number;
     text: string;
@@ -316,6 +341,8 @@ export interface ArtifactState {
   sourceNodeId?: number;
   /** P7.2: the people an artifact belongs to (era conversion reads inscriptions) */
   peopleId?: number;
+  /** ext: r2 C-RELICS: left behind by an exodus; its chip was already taken */
+  chipTaken?: boolean;
 }
 
 export interface DeityState {
@@ -337,20 +364,67 @@ export interface ProphecyState {
   id: number;
   claimantId: number;
   text: string;
-  kind: 'rain_within' | 'drought_returns' | 'other';
+  kind: 'rain_within' | 'drought_returns' | 'other' | 'rain_on';
   dueTick: number;
   deityId: number | 'creator' | null;
   resolved: boolean;
   fulfilled: boolean | null;
-  /** those who heard the claim (C-RELIGION) */
+  /** those who heard the claim (C-RELIGION / C-CONTEST) */
   witnessIds: number[];
   claimTick: number;
+  // ext: r2 C-CONTEST
+  exactDay?: boolean;
+  contesterId?: number | null;
+  factId?: number | null;
+  claimX?: number;
+  claimY?: number;
+  contesterDeityId?: number | null;
+  contestAskedIds?: number[];
+  followAskedIds?: number[];
+}
+
+// ext: r2 C-PERSECUTION
+export interface PersecutionState extends Persecution {
+  deityId: number | null;
+  /** one mark per target, oldest first */
+  marks: Array<{
+    targetId: number;
+    structureId: number;
+    markedTick: number;
+    burnTick: number;
+    agents: number[];
+    burned: boolean;
+    defenseCheckedTick?: number;
+    mobDueTick?: number | null;
+    mobDone?: boolean;
+  }>;
+  lastMarkedDay?: number;
+}
+
+// ext: r2 C-EXODUS
+export interface ExodusState {
+  id: number;
+  leaderId: number;
+  sourcePeopleId: number;
+  memberIds: number[];
+  goatHerdIds: number[];
+  /** ext: r2 P10.7: where the march began (for the map route) */
+  fromX?: number;
+  fromY?: number;
+  toX: number;
+  toY: number;
+  waterFactId: number | null;
+  direction: string | null;
+  startedTick: number;
+  arrivedTick: number | null;
+  settlementId: number | null;
+  peopleId: number | null;
 }
 
 export interface HiddenFactState {
   id: number;
   object: { kind: 'node' | 'structure' | 'artifact' | 'tile'; id?: number; x?: number; y?: number };
-  kind: 'flaw' | 'buried' | 'interior' | 'future_weather';
+  kind: 'flaw' | 'buried' | 'interior' | 'future_weather' | 'water';
   text: string;
   revealBy: 'BREAK' | 'DIG' | 'INSPECT' | 'TIME';
   revealed: boolean;

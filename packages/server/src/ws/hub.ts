@@ -78,6 +78,7 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
           humans: dyn.humans,
           animals: dyn.animals,
           structures: dyn.structures,
+          pressure: dyn.pressure,
           ...(weatherKey !== lastWeatherSent ? { weather: dyn.weather } : {}),
         });
         lastWeatherSent = weatherKey;

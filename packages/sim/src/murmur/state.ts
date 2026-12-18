@@ -7,9 +7,9 @@ import { scheduleWhispers } from './schedule.js';
 import { maybeAttachProxyIdea } from './proxy.js';
 
 /** C-MURMUR tactics (the MURMUR_PLAN schema's enum). */
-export type WhisperTactic = 'credit' | 'silence' | 'tangible' | 'weather' | 'grievance' | 'fear' | 'pride' | 'other';
+export type WhisperTactic = 'credit' | 'silence' | 'tangible' | 'weather' | 'grievance' | 'fear' | 'pride' | 'make_it_cost' | 'other';
 
-const TACTICS: readonly WhisperTactic[] = ['credit', 'silence', 'tangible', 'weather', 'grievance', 'fear', 'pride', 'other'];
+const TACTICS: readonly WhisperTactic[] = ['credit', 'silence', 'tangible', 'weather', 'grievance', 'fear', 'pride', 'make_it_cost', 'other'];
 
 export function tacticOf(raw: unknown): WhisperTactic {
   return typeof raw === 'string' && (TACTICS as readonly string[]).includes(raw) ? (raw as WhisperTactic) : 'other';

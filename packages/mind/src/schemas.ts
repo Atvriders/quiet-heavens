@@ -133,7 +133,7 @@ export const MurmurPlanOut = z.object({
   whispers: z.array(z.object({
     target: z.string().max(40),
     text: z.string().max(220),
-    tactic: z.enum(['credit', 'silence', 'tangible', 'weather', 'grievance', 'fear', 'pride', 'other']),
+    tactic: z.enum(['credit', 'silence', 'tangible', 'weather', 'grievance', 'fear', 'pride', 'make_it_cost', 'other']),
     rationale: z.string().max(200),
   })).max(15),
   notes: z.string().max(300),

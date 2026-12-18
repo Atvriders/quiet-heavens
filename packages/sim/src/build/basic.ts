@@ -17,6 +17,8 @@ export interface StructureState {
   ownerId: number | null;
   /** generic per-kind counters (e.g. field growth) */
   data: Record<string, number>;
+  /** ext: r2 C-PERSECUTION: items kept in the structure are lost when it burns */
+  storage?: Array<{ item: string; qty: number }>;
 }
 
 export interface StructureDef {
@@ -53,7 +55,7 @@ export const STRUCTURE_DEFS: Record<StructureKind, StructureDef> = {
   tablet: { kind: 'tablet', work: 20, needs: [{ item: 'clay', qty: 2 }], discovery: 'WRITING', shelter: false, fire: false, decayPerDay: 0.1 },
   stele: { kind: 'stele', work: 60, needs: [{ item: 'stone', qty: 6 }], discovery: 'MASONRY', shelter: false, fire: false, decayPerDay: 0 },
   canal: { kind: 'canal', work: 100, needs: [], discovery: 'FARMING', shelter: false, fire: false, decayPerDay: 0.2 },
-  well: { kind: 'well', work: 70, needs: [{ item: 'stone', qty: 8 }], discovery: 'MASONRY', shelter: false, fire: false, decayPerDay: 0.1 },
+  well: { kind: 'well', work: 12, needs: [], discovery: null, shelter: false, fire: false, decayPerDay: 0.1 },
 };
 
 export function createStructure(state: WorldState, kind: StructureKind, x: number, y: number, builderId: number | null): StructureState {
@@ -73,6 +75,18 @@ export function createStructure(state: WorldState, kind: StructureKind, x: numbe
   };
   state.structures.push(s);
   return s;
+}
+
+/** ext: r2 P10.7: remember a burned/collapsed structure for the map overlay. */
+export function recordBurnedStructure(
+  state: WorldState,
+  s: Pick<StructureState, 'id' | 'kind' | 'x' | 'y'>,
+  targetId: number | null = null,
+): void {
+  const log = (state.burnedStructures ??= []);
+  if (log.some((b) => b.structureId === s.id)) return;
+  log.push({ structureId: s.id, kind: s.kind, x: s.x, y: s.y, targetId, tick: state.tick });
+  if (log.length > 60) state.burnedStructures = log.slice(-60);
 }
 
 export function structureAt(state: WorldState, x: number, y: number, kind?: StructureKind): StructureState | undefined {

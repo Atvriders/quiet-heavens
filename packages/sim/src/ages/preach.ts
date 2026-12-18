@@ -51,6 +51,7 @@ export function preach(state: WorldState, speaker: Human): void {
     setFollowerStatus(state, l, speaker.id, 'heard');
   }
   emit(state, 'preaching.heard', { messengerId: speaker.id, listenerIds: listeners.map((l) => l.id) });
+  (state.preachingLog ??= []).push({ speakerId: speaker.id, listenerIds: listeners.map((l) => l.id), tick: state.tick });
   for (const l of listeners) {
     if (l.lod === 'FOCAL' || l.lod === 'ACTIVE') {
       createMindRequest(

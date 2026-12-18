@@ -12,7 +12,7 @@ import { ecoMurmurChat, ecoMurmurPlan } from '../templates/murmur.js';
 const corpus = loadCorpus();
 const whisperFragments = corpus.fragments.filter((f) => f.kind === 'MURMUR_PLAN' && f.part === 'whisper');
 const chatFragments = corpus.fragments.filter((f) => f.kind === 'MURMUR_CHAT' && f.part === 'line');
-const TACTICS = ['credit', 'silence', 'tangible', 'weather', 'grievance', 'fear', 'pride', 'other'];
+const TACTICS = ['credit', 'silence', 'tangible', 'weather', 'grievance', 'fear', 'pride', 'make_it_cost', 'other'];
 const MOODS = ['cold', 'amused', 'curious', 'defiant', 'weary'];
 const INTENTS = ['identity_claim', 'origin_question', 'greeting', 'commandment', 'comfort', 'praise_blessing', 'rebuke_threat', 'apology'];
 const GRAPHIC = /\b(blood|kill|die|dead|stab|cut|burn|rip|tear|gore|wound|corpse|slaughter)\b/i;
@@ -56,6 +56,23 @@ describe('P6.5 real events in whispers', () => {
     expect(byTactic.get('silence')).not.toContain('Please send rain');
     expect(fillWhisperSlots('{name} did {achievement}.', plain)).toBeNull();
     expect(fillWhisperSlots('{name} said {prayer}.', plain)).toBeNull();
+  });
+
+  it('Eco targets a priest/chief whose offerings fell with make_it_cost first', () => {
+    const cost = { ...TARGET, name: 'Hazel', faith: 70, makeItCost: true };
+    const plan = ecoMurmurPlan(
+      { whispersAvailable: 3, people: [TARGET, cost] },
+      Rng.fromSeed(5, 'make-it-cost'),
+      corpus.fragments,
+    );
+    expect(plan.whispers[0]!.target).toBe('Hazel');
+    expect(plan.whispers[0]!.tactic).toBe('make_it_cost');
+    expect(plan.whispers[0]!.text).toContain('Hazel');
+    expect(plan.whispers[0]!.text).not.toMatch(/[{}]/);
+    expect(SCHEMAS.MURMUR_PLAN.safeParse(plan).success).toBe(true);
+    // Without a cost target the rotation stays on the ordinary tactics.
+    const normal = ecoMurmurPlan({ whispersAvailable: 3, people: [TARGET] }, Rng.fromSeed(5, 'no-cost'), corpus.fragments);
+    expect(normal.whispers.every((w) => w.tactic !== 'make_it_cost')).toBe(true);
   });
 
   it('builds every tactic from the corpus cell of the target situation', () => {
@@ -138,7 +155,7 @@ describe('P6.5 MURMUR_CHAT varies by intent and mood', () => {
 });
 
 describe('P6.5 Murmur corpus coverage', () => {
-  it('meets the C-ECO minimums: 8 tactics × 4 situations ≥ 4, 5 moods × 8 intents ≥ 2', () => {
+  it('meets the C-ECO minimums: 9 tactics × 4 situations ≥ 4, 5 moods × 8 intents ≥ 2', () => {
     const verdict = validateCorpus(corpus.fragments, corpus.grammar, { phase: 'full' });
     expect(verdict.problems).toEqual([]);
     for (const tactic of TACTICS) {

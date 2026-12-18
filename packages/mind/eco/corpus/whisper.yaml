@@ -2238,3 +2238,227 @@
   joins:
     - whisper
   weight: 1
+- id: murmur_plan.whisper.161
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: make_it_cost
+    situation: crisis
+  text: "{name}, while they pray elsewhere, your altar empties. Count who took the gifts."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.162
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: make_it_cost
+    situation: crisis
+  text: "{name}, the messenger eats your offerings and gives you fear. Mark the doors."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.163
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: make_it_cost
+    situation: crisis
+  text: "{name}, your god is losing the people. Make them pay for every follower."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.164
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: make_it_cost
+    situation: crisis
+  text: "{name}, the faithful are leaving with your grain. Give them a lesson in fear."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.165
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: make_it_cost
+    situation: want
+  text: "{name}, your table is thin and their basket is full. Say who is to blame."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.166
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: make_it_cost
+    situation: want
+  text: "{name}, the best cuts go to the messenger's friends. Count the names."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.167
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: make_it_cost
+    situation: want
+  text: "{name}, you gave them grain and they followed another. Take the cost back."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.168
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: make_it_cost
+    situation: want
+  text: "{name}, your store is almost empty. Teach them what leaving costs."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.169
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: make_it_cost
+    situation: doubt
+  text: "{name}, they doubt your power more than your god. Prove the price of doubt."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.170
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: make_it_cost
+    situation: doubt
+  text: "{name}, someone has counted your losses and laughed. Count them back."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.171
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: make_it_cost
+    situation: doubt
+  text: "{name}, the people whisper that your days are over. Make the whisper bite."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.172
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: make_it_cost
+    situation: doubt
+  text: "{name}, if you do nothing, another priest will take the altar. Act first."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.173
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: make_it_cost
+    situation: calm
+  text: "{name}, the day is quiet and your altar is not full. Keep a tally."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.174
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: make_it_cost
+    situation: calm
+  text: "{name}, peace is the time to count enemies. Write the names down."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.175
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: make_it_cost
+    situation: calm
+  text: "{name}, everyone is smiling at you and no one is bowing. Change that."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.176
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: make_it_cost
+    situation: calm
+  text: "{name}, the fire is low and your offerings lower. Show them the cost."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1

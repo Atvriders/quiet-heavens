@@ -9,6 +9,9 @@ export interface WorldSummary {
   id: string; name: string; seed: number; size: WorldSize; createdAt: string;
   tick: number; year: number; season: Season; dayOfSeason: number; speed: SpeedIndex; running: boolean;
   population: number; eraRunning: boolean; murmurAwake: boolean;
+  /** ext: r2 C-HAVEN — worlds default to 'world'; a haven is marked 'haven' */
+  kind?: 'world' | 'haven';
+  parentWorldId?: string;
   /** C-VOWS: the client shows the vow that forbids wonders */
   vows: { noWonders: boolean; addressMode: 'anyone' | 'messenger' };
 }
@@ -36,8 +39,17 @@ export interface AnimalView { id: number; kind: 'deer' | 'goat' | 'wolf'; x: num
   state: 'graze' | 'walk' | 'flee' | 'drink' | 'sleep' | 'hunt' }
 export interface StructureView { id: number; kind: string; x: number; y: number; condition: number; progress: number;
   name: string | null; ownerId: number | null }
+/** ext: r2 P10.7 — the world-pressure overlays (marked doors, burned structures, exodus routes). */
+export interface MarkedDoorView { persecutionId: number; structureId: number; targetId: number; x: number; y: number;
+  markedTick: number; burnTick: number }
+export interface BurnedStructureView { structureId: number; kind: string; x: number; y: number;
+  targetId: number | null; tick: number }
+export interface ExodusRouteView { id: number; leaderId: number; memberIds: number[]; fromX: number; fromY: number;
+  toX: number; toY: number; arrived: boolean }
+export interface PressureView { markedDoors: MarkedDoorView[]; burnedStructures: BurnedStructureView[];
+  exoduses: ExodusRouteView[] }
 export interface DynamicSnapshot { humans: HumanView[]; animals: AnimalView[]; structures: StructureView[];
-  weather: WeatherNow; age: AgeState; murmur: MurmurView }
+  weather: WeatherNow; age: AgeState; murmur: MurmurView; pressure: PressureView }
 export interface ProviderKeyView { hasKey: boolean; keyLast4: string | null }
 export type SettingsView = Settings & { keys: Record<Exclude<ProviderId, 'eco'>, ProviderKeyView> };
 export type SettingsInput = {

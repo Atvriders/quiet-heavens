@@ -1,4 +1,4 @@
-import { Rng } from '@qh/contracts';
+import { Rng, TICKS_PER_DAY } from '@qh/contracts';
 import { emit } from '../core/events.js';
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
@@ -15,21 +15,44 @@ export const ECO_REJECT_CHANCE = 0.3;
  * C-MESSENGER Eco follow probability:
  * p = clamp(0.15 + 0.3·trustInVoice + 0.2·faith/100 + 0.2·affinity(messenger)/100 − 0.2·maxDevotion, 0, 1)
  */
+/** C-PERSECUTION rule 6: a non-follower who saw a marking/burning has p_follow × 0.5 for 60 days. */
+export function fearMultiplier(state: WorldState, listener: Human): number {
+  if (listener.belief.messenger.status === 'follower') return 1;
+  const cutoff = state.tick - 60 * TICKS_PER_DAY;
+  return (state.persecutionWitnesses ?? []).some((w) => w.humanId === listener.id && w.tick >= cutoff) ? 0.5 : 1;
+}
+
+export function recantBlocked(state: WorldState, h: Human): boolean {
+  return h.recantedUntilTick !== undefined && state.tick < h.recantedUntilTick;
+}
+
 export function followChance(state: WorldState, listener: Human, messenger: Human): number {
+  if (recantBlocked(state, listener)) return 0;
   const trust = listener.belief.trustInVoice;
   const faith = listener.belief.faith / 100;
   const affinity = getRegardRaw(state, listener.id, messenger.id).affinity / 100;
   const devotion = maxDevotion(listener)?.devotion ?? 0;
-  return Math.max(0, Math.min(1, 0.15 + 0.3 * trust + 0.2 * faith + 0.2 * affinity - 0.2 * devotion));
+  const base = Math.max(0, Math.min(1, 0.15 + 0.3 * trust + 0.2 * faith + 0.2 * affinity - 0.2 * devotion));
+  return Math.max(0, Math.min(1, base * fearMultiplier(state, listener)));
 }
 
 export function setFollowerStatus(
   state: WorldState,
   h: Human,
   messengerId: number,
-  status: 'heard' | 'follower' | 'rejecter' | 'undecided',
+  status: 'heard' | 'follower' | 'rejecter' | 'undecided' | 'recanted',
 ): void {
+  if (status === 'follower' && recantBlocked(state, h)) return;
   h.belief.messenger = { messengerId, status };
+  (state.followerLog ??= []).push({ humanId: h.id, messengerId, status, tick: state.tick });
+  if (
+    status === 'follower' &&
+    state.messengerId === messengerId &&
+    h.id !== state.messengerId &&
+    state.ageFirstFollowerId == null
+  ) {
+    state.ageFirstFollowerId = h.id;
+  }
   emit(state, 'follower.changed', { humanId: h.id, status });
 }
 

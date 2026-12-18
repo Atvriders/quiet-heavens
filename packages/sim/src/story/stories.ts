@@ -7,6 +7,7 @@ import { emitMemoryWrite } from '../mind/memoryEvents.js';
 import { createMindRequest } from '../mind/triggers.js';
 import { fidelity as fidelityOf } from './fidelity.js';
 import { cutToBudget, deterministicTruncate, retellBudget, retellRate } from './retell.js';
+import { hasRelicForStory } from '../items/relics.js';
 
 /** Importance of the memory made when someone hears a story version. */
 export const STORY_MEMORY_IMPORTANCE = 6;
@@ -137,6 +138,13 @@ export function bestStoryToTell(
 export function tellStoryDirect(state: WorldState, teller: Human, listener: Human, story: StoryState): StoryVersion | null {
   const tell = versionOf(story, teller.id);
   if (!tell) return null;
+  if (hasRelicForStory(teller, story.id)) {
+    return receiveStory(state, story, listener, tell.text, {
+      fidelity: tell.fidelity,
+      fromId: teller.id,
+      written: false,
+    });
+  }
   const budget = listenerBudget(state, teller, listener, tell.text);
   return receiveStory(state, story, listener, deterministicTruncate(tell.text, budget), {
     fromId: teller.id,
@@ -186,6 +194,14 @@ export function applyRetellText(
   for (const id of listenerIds) {
     const listener = state.humans.find((o) => o.id === id && o.alive);
     if (!listener) continue;
+    if (hasRelicForStory(teller, story.id)) {
+      receiveStory(state, story, listener, outputText, {
+        fidelity: tell?.fidelity,
+        fromId: teller.id,
+        written: false,
+      });
+      continue;
+    }
     const budget = listenerBudget(state, teller, listener, basis);
     receiveStory(state, story, listener, cutToBudget(outputText, budget), { fromId: teller.id, written: false });
   }

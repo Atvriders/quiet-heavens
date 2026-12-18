@@ -13404,3 +13404,1159 @@
   joins: []
   weight: 1
   added: r2
+- id: reply.comfort.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: comfort
+    contact: first
+  text: My door is marked, yet your comfort reaches me.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.comfort.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: comfort
+    contact: repeat
+  text: You speak peace to a house that was burned.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.comfort.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: comfort
+    contact: after_silence
+  text: After the long silence, my exile still aches.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.comfort.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: comfort
+    contact: after_unanswered
+  text: I prayed in the ashes and heard nothing.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.rebuke_threat.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: rebuke_threat
+    contact: first
+  text: Threaten the roof and I still hold to you.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.rebuke_threat.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: rebuke_threat
+    contact: repeat
+  text: You warned me before, and the tally came.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.rebuke_threat.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: rebuke_threat
+    contact: after_silence
+  text: Your anger finds me already in exile.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.rebuke_threat.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: rebuke_threat
+    contact: after_unanswered
+  text: I have lost my home; what more will you take?
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.test_of_faith.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: test_of_faith
+    contact: first
+  text: Test me while my door bears their mark.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.test_of_faith.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: test_of_faith
+    contact: repeat
+  text: I stood before; I will stand in exile.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.test_of_faith.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: test_of_faith
+    contact: after_silence
+  text: The quiet tested me more than the fire.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.test_of_faith.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: test_of_faith
+    contact: after_unanswered
+  text: I called in the dark and kept my faith.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.commandment.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: commandment
+    contact: first
+  text: I will keep your rule though my home is gone.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.commandment.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: commandment
+    contact: repeat
+  text: They burned my roof; I still keep your word.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.commandment.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: commandment
+    contact: after_silence
+  text: In exile I remembered what you commanded.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.commandment.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: commandment
+    contact: after_unanswered
+  text: I kept the rule and lost the house.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.command.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: command
+    contact: first
+  text: I will go where you send me from this exile.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.command.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: command
+    contact: repeat
+  text: You told me to leave, and I left by night.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.command.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: command
+    contact: after_silence
+  text: I still hear the command across the desert.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.command.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: command
+    contact: after_unanswered
+  text: I obeyed before; tell me where to walk.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.praise_blessing.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: praise_blessing
+    contact: first
+  text: You bless me while I hide a marked door.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.praise_blessing.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: praise_blessing
+    contact: repeat
+  text: You praised me once; the stones still flew.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.praise_blessing.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: praise_blessing
+    contact: after_silence
+  text: Your blessing finds me far from my home.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.praise_blessing.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: praise_blessing
+    contact: after_unanswered
+  text: I thank you for breath in this exile.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.revelation.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: revelation
+    contact: first
+  text: You showed me the hidden rock in the desert.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.revelation.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: revelation
+    contact: repeat
+  text: The water you told of saved the walkers.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.revelation.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: revelation
+    contact: after_silence
+  text: In exile your hidden thing proved true.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.revelation.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: revelation
+    contact: after_unanswered
+  text: I dug where you said and found water.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.life_question.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: life_question
+    contact: first
+  text: My roof is burned but my hands still work.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.life_question.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: life_question
+    contact: repeat
+  text: I am hungry and far from my old home.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.life_question.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: life_question
+    contact: after_silence
+  text: My feet ache from the night road.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.life_question.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: life_question
+    contact: after_unanswered
+  text: My children are safe, though we are exiled.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.ask_prayer_or_tell_others.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: ask_prayer_or_tell_others
+    contact: first
+  text: I will tell the others of the water ahead.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.ask_prayer_or_tell_others.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: ask_prayer_or_tell_others
+    contact: repeat
+  text: I prayed in the cellar before they burned it.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.ask_prayer_or_tell_others.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: ask_prayer_or_tell_others
+    contact: after_silence
+  text: I still tell the story of the marked door.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.ask_prayer_or_tell_others.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: ask_prayer_or_tell_others
+    contact: after_unanswered
+  text: I will speak of you among the exiles.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.identity_claim.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: identity_claim
+    contact: first
+  text: If you made the desert, you know my thirst.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.identity_claim.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: identity_claim
+    contact: repeat
+  text: You say you are the maker; my home is ash.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.identity_claim.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: identity_claim
+    contact: after_silence
+  text: Your voice returns while I live in exile.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.identity_claim.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: identity_claim
+    contact: after_unanswered
+  text: You claim the world; I claim only my scars.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.greeting.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: greeting
+    contact: first
+  text: I hear you from behind a marked door.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.greeting.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: greeting
+    contact: repeat
+  text: You come again while my roof is ash.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.greeting.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: greeting
+    contact: after_silence
+  text: Your greeting reaches me after the long exile.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.greeting.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: greeting
+    contact: after_unanswered
+  text: I spoke to you when the stones flew.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.origin_question.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: origin_question
+    contact: first
+  text: Who made the world that took my home?
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.origin_question.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: origin_question
+    contact: repeat
+  text: You ask where we came from; we fled.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.origin_question.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: origin_question
+    contact: after_silence
+  text: The old home is gone and I still wonder.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.origin_question.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: origin_question
+    contact: after_unanswered
+  text: I asked why the fire came and heard nothing.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.small_talk.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: small_talk
+    contact: first
+  text: The weather is kind to travelers at least.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.small_talk.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: small_talk
+    contact: repeat
+  text: You ask of the day while I count scars.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.small_talk.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: small_talk
+    contact: after_silence
+  text: The road has changed since we last spoke.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.small_talk.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: small_talk
+    contact: after_unanswered
+  text: I have little talk after the burning.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.other_gods.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: other_gods
+    contact: first
+  text: The old gods did not save my door.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.other_gods.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: other_gods
+    contact: repeat
+  text: You warn of idols while mine lies scattered.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.other_gods.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: other_gods
+    contact: after_silence
+  text: In exile I carry no idol with me.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.other_gods.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: other_gods
+    contact: after_unanswered
+  text: I prayed to the old god and lost my roof.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.apology.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: apology
+    contact: first
+  text: You say sorry while my house still smokes.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.apology.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: apology
+    contact: repeat
+  text: Your apology comes after the tally ended.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.apology.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: apology
+    contact: after_silence
+  text: I accept your words though I remain exiled.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.apology.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: apology
+    contact: after_unanswered
+  text: Sorry is late for the ones who burned.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.prophecy.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: prophecy
+    contact: first
+  text: The named day came and the rain did not.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.prophecy.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: prophecy
+    contact: repeat
+  text: You speak of rain from a dry exile.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.prophecy.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: prophecy
+    contact: after_silence
+  text: The sky was silent through our journey.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.prophecy.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: prophecy
+    contact: after_unanswered
+  text: We waited for rain and crossed the desert.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.unclear.core.r2.first.1
+  kind: REPLY
+  part: core
+  when:
+    intent: unclear
+    contact: first
+  text: Your words are wind on a burned roof.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.unclear.core.r2.repeat.1
+  kind: REPLY
+  part: core
+  when:
+    intent: unclear
+    contact: repeat
+  text: I do not understand, but I remain here.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.unclear.core.r2.after_silence.1
+  kind: REPLY
+  part: core
+  when:
+    intent: unclear
+    contact: after_silence
+  text: The long silence blurred your meaning.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2
+- id: reply.unclear.core.r2.after_unanswered.1
+  kind: REPLY
+  part: core
+  when:
+    intent: unclear
+    contact: after_unanswered
+  text: I cannot parse a voice after the fire.
+  tags:
+    mentionsCreator: true
+    stance:
+    - -0.2
+    - 0.6
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+  added: r2

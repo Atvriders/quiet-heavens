@@ -11,6 +11,7 @@ import { bestFood } from './items.js';
 import { countItem } from './items.js';
 import { regardBetween } from '../social/relationships.js';
 import { anyHumanWithin, firstHumanWithin } from '../social/spatial.js';
+import { waterRevision } from '../facts/water.js';
 
 interface Derived {
   water: Array<[number, number]>;
@@ -20,7 +21,7 @@ interface Derived {
 const derivedCache = new Map<string, Derived>();
 
 function derived(state: WorldState): Derived {
-  const key = `${state.map!.size}:${state.map!.seed}`;
+  const key = `${state.map!.size}:${state.map!.seed}:${waterRevision(state)}`;
   const hit = derivedCache.get(key);
   if (hit) return hit;
   const d: Derived = { water: waterAccessTiles(state) };
@@ -35,7 +36,7 @@ export function nearestWater(state: WorldState, x: number, y: number): [number, 
     cache = new Map();
     waterCaches.set(state, cache);
   }
-  const key = `${x}:${y}`;
+  const key = `${x}:${y}:${waterRevision(state)}`;
   if (cache.has(key)) return cache.get(key) ?? null;
   let best: [number, number] | null = null;
   let bestD = Infinity;

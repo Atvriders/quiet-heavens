@@ -1,5 +1,6 @@
 import { Rng, TICKS_PER_DAY, TICKS_PER_YEAR } from '@qh/contracts';
 import { inheritDevotions } from '../religion/devotion.js';
+import { passRelicsAtDeath } from '../items/relics.js';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import type { Human } from './model.js';
@@ -153,19 +154,24 @@ export interface LifeOptions {
 export function lifeDaily(state: WorldState, tweaks: LifeOptions = {}): void {
   const rng = new Rng([...state.rng.life!] as [number, number, number, number]);
   const take = () => rng.next();
+  const haven = state.config.kind === 'haven';
   const granaries = state.structures.filter((st) => st.kind === 'granary' && st.builtTick !== null);
   // Bond candidates need a tie with familiarity >= 50; index those ties once
   // instead of scanning all O(n²) pairs every day.
   let bondCandidates: Map<number, Array<{ o: Human; tie: WorldState['ties'][number] }>> | null = null;
   for (const h of [...state.humans]) {
     if (!h.alive) continue;
+    // C-HAVEN: aging is off — keep every age constant by moving the birth tick with the calendar.
+    if (haven) h.birthTick += TICKS_PER_DAY;
     const age = ageOf(h, state.tick);
     const stage = stageFor(age);
-    // mortal hazard
-    const p = annualHazard(age) / 120;
-    if (take() < p) {
-      kill(state, h, age >= 50 ? 'old_age' : 'illness');
-      continue;
+    // mortal hazard (off in a haven: they live on)
+    if (!haven) {
+      const p = annualHazard(age) / 120;
+      if (take() < p) {
+        kill(state, h, age >= 50 ? 'old_age' : 'illness');
+        continue;
+      }
     }
     // C-STRUCTURES: food kept at a built granary spoils at half rate.
     let nearGranary = false;
@@ -173,8 +179,9 @@ export function lifeDaily(state: WorldState, tweaks: LifeOptions = {}): void {
       if (Math.max(Math.abs(st.x - h.x), Math.abs(st.y - h.y)) <= 3) { nearGranary = true; break; }
     }
     spoilDaily(state, h, nearGranary);
-    // conception
+    // conception (C-HAVEN: births are off)
     if (
+      !haven &&
       h.sex === 'F' &&
       h.partnerId !== null &&
       age >= 16 &&
@@ -192,8 +199,8 @@ export function lifeDaily(state: WorldState, tweaks: LifeOptions = {}): void {
         if (take() < pc) conceive(state, h, father);
       }
     }
-    // birth
-    if (h.sex === 'F' && h.pregnantUntilTick !== null && state.tick >= h.pregnantUntilTick) {
+    // birth (C-HAVEN: births are off)
+    if (!haven && h.sex === 'F' && h.pregnantUntilTick !== null && state.tick >= h.pregnantUntilTick) {
       giveBirth(state, h);
     }
     // Eco bond rule (only pairs with an existing tie of familiarity >= 50).
@@ -240,6 +247,10 @@ export function lifeDaily(state: WorldState, tweaks: LifeOptions = {}): void {
 
 export function kill(state: WorldState, h: Human, cause: import('@qh/contracts').DeathCause): void {
   if (!h.alive) return;
+  if (cause === 'violence' && h.belief.messenger.status === 'follower') {
+    (state.exodusHarm ??= []).push({ kind: 'mob_death', humanId: h.id, tick: state.tick });
+  }
+  passRelicsAtDeath(state, h);
   h.alive = false;
   bumpRelationshipText(state);
   h.deathTick = state.tick;

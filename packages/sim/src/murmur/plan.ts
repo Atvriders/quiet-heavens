@@ -3,6 +3,7 @@ import type { WorldState } from '../core/state.js';
 import { forecastTextFor, peopleDigestFor, publicEventsText, whisperHistoryFor } from './digest.js';
 import { forecastHintFor, latestAchievementFor, latestUnansweredPrayerFor, whisperSituationFor, type WhisperSituation } from './target.js';
 import { ageOf } from '../humans/model.js';
+import { isMakeItCostTarget } from '../religion/persecution.js';
 
 /** C-MURMUR: MURMUR_PLAN every 3 game days while awake. */
 export const MURMUR_PLAN_EVERY_DAYS = 3;
@@ -14,6 +15,8 @@ export interface MurmurPlanRequestPayload {
   people: Array<{
     name: string; faith: number; knowsCreator: boolean; ageYears: number;
     situation: WhisperSituation; latestAchievement: string | null; unansweredPrayer: string | null;
+    /** ext: r2 C-MURMUR make_it_cost */
+    makeItCost: boolean;
   }>;
   forecastHint: string | null;
   publicEvents: string;
@@ -39,6 +42,7 @@ export function murmurPlanPayload(state: WorldState): MurmurPlanRequestPayload {
         situation: whisperSituationFor(state, h),
         latestAchievement: latestAchievementFor(state, h),
         unansweredPrayer: latestUnansweredPrayerFor(state, h),
+        makeItCost: isMakeItCostTarget(state, h),
       })),
     forecastHint: forecastHintFor(state),
     publicEvents: publicEventsText(state),

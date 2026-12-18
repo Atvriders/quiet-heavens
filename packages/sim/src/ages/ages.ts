@@ -32,8 +32,16 @@ export function ageActive(state: WorldState): boolean {
 /** Ends the current age (once): the messenger id is cleared, endTick is stamped. */
 export function endAge(state: WorldState, _reason: 'death' | 'time' | 'mode'): boolean {
   if (!ageActive(state)) return false;
+  const activeId = state.messengerId;
   state.age.endTick = state.tick;
   state.messengerId = null;
+  // ext: r2 C-HAVEN: retain the age's messenger for haven eligibility after death.
+  if (activeId !== null) {
+    const log = (state.messengerLog ??= []);
+    const open = log.find((m) => m.messengerId === activeId && m.endTick === null);
+    if (open) open.endTick = state.tick;
+    else log.push({ messengerId: activeId, ageIndex: state.age.index, startTick: state.age.startTick, endTick: state.tick });
+  }
   return true;
 }
 

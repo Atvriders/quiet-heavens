@@ -16,6 +16,16 @@ export function FirmamentBar(props: { world: WorldSummary | null; stats: StatsVi
     : '06:00';
   return (
     <header className="qh-firmament qh-world-bar" aria-label="The firmament">
+      {world ? (
+        <span className="qh-world-name" data-testid="world-name">
+          {world.name}
+          {world.kind === 'haven' ? (
+            <span className="qh-haven-badge dark" data-testid="haven-world-badge">
+              Haven
+            </span>
+          ) : null}
+        </span>
+      ) : null}
       <span className="qh-title" data-testid="calendar">
         Year {year} · {seasonLabel} · Day {day} <span className="qh-clock">{clock}</span>
       </span>

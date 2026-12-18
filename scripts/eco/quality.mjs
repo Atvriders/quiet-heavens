@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { chromium } from '@playwright/test';
 import { Sim } from '../../packages/sim/dist/sim.js';
+import { createMindRequest } from '../../packages/sim/dist/index.js';
 import { DEFAULT_WORLD_CONFIG } from '../../packages/contracts/dist/index.js';
 import {
   EcoEngine,
@@ -600,6 +601,34 @@ function runWorld() {
     }
   }
   topPerPersonRepeated.sort((a, b) => b.count - a.count);
+  // ext: r2 P10.7 — include one real Eco REACT per round-2 event class in the
+  // provenance dump so check-lines proves the new written lines too.
+  const r2EventTexts = [
+    'They marked our door in the night.',
+    'A dwelling was burned in the night.',
+    'I took it back at the temple.',
+    'The faithful left by night for a new home.',
+    'A chip of the broken stele was kept close.',
+    'A priest stood against the named day.',
+    'A dead messenger was given a quiet haven.',
+  ];
+  const r2People = sim.state.humans.filter((h) => h.alive);
+  for (let i = 0; i < r2EventTexts.length; i++) {
+    const h = r2People[i % Math.max(1, r2People.length)];
+    if (!h) continue;
+    const req = createMindRequest(sim.state, 'REACT', [h], { eventText: r2EventTexts[i], salience: 8 }, { priority: 2 });
+    const view = extractFeatures(req, [], config.seed);
+    const output = engine.complete(req, [], view);
+    const checked = SCHEMAS.REACT.safeParse(output);
+    records.push({
+      kind: 'REACT',
+      tick: req.createdTick,
+      ok: checked.success,
+      output: checked.success ? checked.data : null,
+      rawOutput: output,
+      personId: h.id,
+    });
+  }
   const dumpRecords = collectDumpRecords(records);
   return {
     dumpRecords,

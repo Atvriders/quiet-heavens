@@ -14,6 +14,9 @@ import { applyMurmurChat } from '../murmur/chat.js';
 import { applyChronicle } from '../chronicle/apply.js';
 import { applyBiography } from '../era/biography.js';
 import { resolveFollowMessenger } from '../ages/follow.js';
+import { contestProphecy } from '../religion/contest.js';
+import { resolveRecantOrStand, startPersecution } from '../religion/persecution.js';
+import { resolveExodusJoin, startExodus } from '../groups/exodus.js';
 import { emit } from '../core/events.js';
 import type { Human, PlanStep, TargetRef } from '../humans/model.js';
 import { clamp01, clamp100, NAME_RE } from '../humans/model.js';
@@ -441,6 +444,30 @@ function applyDecide(state: WorldState, h: Human, payload: Record<string, unknow
   }
   if (decision === 'follow_messenger') {
     resolveFollowMessenger(state, h, Number(payload.messengerId), out.choice);
+    return;
+  }
+  if (decision === 'contest_prophecy') {
+    if (/contest/i.test(out.choice) && !/pass|decline|refuse/i.test(out.choice)) {
+      contestProphecy(state, h, Number(payload.prophecyId));
+    }
+    return;
+  }
+  if (decision === 'persecute') {
+    if (/persecute/i.test(out.choice) && !/pass|decline|refuse/i.test(out.choice)) {
+      startPersecution(state, h);
+    }
+    return;
+  }
+  if (decision === 'recant_or_stand') {
+    resolveRecantOrStand(state, h, Number(payload.persecutionId), out.choice);
+    return;
+  }
+  if (decision === 'lead_exodus') {
+    if (/lead|go/i.test(out.choice) && !/stay|refuse|no/i.test(out.choice)) startExodus(state, h);
+    return;
+  }
+  if (decision === 'join_exodus') {
+    resolveExodusJoin(state, h, Number(payload.exodusId), out.choice);
     return;
   }
   if (decision === 'join_mob') {

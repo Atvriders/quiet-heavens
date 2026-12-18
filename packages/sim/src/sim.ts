@@ -54,6 +54,7 @@ import { harvestMultiplier, performMiracle, type MiracleKind } from './creator/m
 import { generateFacts } from './facts/generate.js';
 import { timeFactsDaily } from './facts/reveal.js';
 import { structureView } from './build/basic.js';
+import { pressureView } from './views/pressure.js';
 import { SEASONS } from '@qh/contracts';
 import { mindTick } from './mind/triggers.js';
 import { applyMindOutput } from './mind/apply.js';
@@ -62,6 +63,8 @@ import { murmurDaily } from './murmur/wake.js';
 import { recordPublicEvents } from './murmur/digest.js';
 import { agesDaily, ageView, emptyAgeMeta, endAge } from './ages/ages.js';
 import { chooseMessenger as chooseMessengerCore } from './ages/messenger.js';
+import { persecutionDaily, persecutionHourly } from './religion/persecution.js';
+import { exodusDaily, exodusTravelTick } from './groups/exodus.js';
 import { murmurPressure } from './murmur/pressure.js';
 import { expiredAt } from './mind/expire.js';
 import { deliverCreatorMessage, type CreatorMessageInput } from './creator/deliver.js';
@@ -83,6 +86,12 @@ export interface SimInit {
 const BASE_COUNTERS = [
   'human', 'animal', 'node', 'structure', 'artifact', 'people', 'settlement', 'deity', 'story', 'rule', 'prayer',
   'thread', 'message', 'fact', 'coin', 'prophecy', 'mob', 'whisper', 'chronicle',
+  // ext: r2 C-PERSECUTION
+  'persecution',
+  // ext: r2 C-EXODUS
+  'exodus',
+  // ext: r2 C-RELICS
+  'relic',
 ];
 
 function freshRngState(): Record<string, RngState> {
@@ -95,10 +104,20 @@ export class Sim {
   constructor(public state: WorldState) {}
 
   static create(init: SimInit): Sim {
-    const generated: GeneratedWorld = generateWorld(init.config);
+    // C-HAVEN: a haven config always carries its kinder rules.
+    const config: WorldConfig =
+      init.config.kind === 'haven'
+        ? {
+            ...init.config,
+            murmur: { ...init.config.murmur, enabled: false },
+            memoryDecay: false,
+            vows: { ...init.config.vows, addressMode: 'anyone' },
+          }
+        : init.config;
+    const generated: GeneratedWorld = generateWorld(config);
     const state: WorldState = {
       worldId: init.worldId,
-      config: init.config,
+      config,
       tick: 0,
       eventSeq: 0,
       counters: Object.fromEntries(BASE_COUNTERS.map((k) => [k, 0])),
@@ -113,7 +132,7 @@ export class Sim {
       forcedRegime: null,
       weatherCursor: null,
       eraFraction: null,
-      worldSeed: init.config.seed >>> 0,
+      worldSeed: config.seed >>> 0,
       murmurAwakeTick: null,
       murmur: emptyMurmurState(),
       publicLog: [],
@@ -151,6 +170,16 @@ export class Sim {
       artifacts: [],
       deities: [],
       prophecies: [],
+      offeringPenalties: [],
+      persecutions: [],
+      exoduses: [],
+      exodusHarm: [],
+      exodusDirectionLog: [],
+      offeringLog: [],
+      persecutionWitnesses: [],
+      ageFirstFollowerId: null,
+      preachingLog: [],
+      followerLog: [],
       ancestorPrayers: [],
       habitRolls: {},
       rules: [],
@@ -190,6 +219,11 @@ export class Sim {
         state.rng[stream] = Rng.fromSeed(state.worldSeed, stream).s;
       }
     }
+    if (config.kind === 'haven') {
+      // C-HAVEN: creation is closed, and there are never wolves.
+      state.creationWindowClosed = true;
+      state.herds = state.herds.filter((h) => h.kind !== 'wolf');
+    }
     ensureWeatherThrough(state, 0);
     // C-REVELATION: the world is made with things hidden in it.
     generateFacts(state);
@@ -220,6 +254,8 @@ export class Sim {
       }
       if (this.state.tick % 6 === 0) {
         ecologyHourly(this.state);
+        persecutionHourly(this.state);
+        exodusTravelTick(this.state);
       }
       // humans in ascending id (C-RULES 2)
       const humans = this.state.humans;
@@ -260,6 +296,8 @@ export class Sim {
     timeFactsDaily(this.state, dayIndex);
     devotionDaily(this.state);
     prophecyDaily(this.state, dayIndex);
+    persecutionDaily(this.state, dayIndex);
+    exodusDaily(this.state, dayIndex);
     rolesDaily(this.state, dayIndex);
     settlementsDaily(this.state, dayIndex);
     tensionDaily(this.state, dayIndex);
@@ -478,6 +516,7 @@ export class Sim {
       weather: computeWeatherNow(this.state),
       age: this.views.age(),
       murmur: this.views.murmur(),
+      pressure: pressureView(this.state),
     }),
   };
 }

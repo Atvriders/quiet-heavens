@@ -74,7 +74,7 @@ export function generateOnce(seed: number, config: WorldConfig): GeneratedWorld 
     riverPath: river.path,
     lake: null,
   };
-  const herds = placeHerds(terrain, biome, rng);
+  const herds = placeHerds(terrain, biome, rng, config.kind !== 'haven');
   void counts;
   void landTiles;
   return {
@@ -148,6 +148,7 @@ function placeHerds(
   t: ReturnType<typeof buildTerrain>,
   biome: Uint8Array,
   rng: Rng,
+  includeWolves = true,
 ): HerdState[] {
   const herds: HerdState[] = [];
   let id = 1;
@@ -176,7 +177,7 @@ function placeHerds(
   const areaScale = (size / 96) ** 2;
   pick(['grass', 'forest'], Math.max(2, Math.round(6 * areaScale)), [5, 12], 'deer');
   pick(['hills', 'mountain'], Math.max(1, Math.round(4 * areaScale)), [4, 10], 'goat');
-  pick(['forest', 'hills'], Math.max(1, Math.round(2 * areaScale)), [3, 6], 'wolf');
+  if (includeWolves) pick(['forest', 'hills'], Math.max(1, Math.round(2 * areaScale)), [3, 6], 'wolf');
   return herds;
 }
 

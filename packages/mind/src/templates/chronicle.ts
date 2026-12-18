@@ -39,6 +39,12 @@ export const CHRONICLE_TYPE_FRAMES: Record<string, readonly string[]> = {
   split: ['A parting came in Year {year}: {text}.', 'In Year {year} the people divided: {text}.'],
   technology: ['In Year {year} something new was learned: {text}.', 'Year {year} brought a new craft: {text}.'],
   idol: ['In Year {year} hands made a god: {text}.', 'An idol was made in Year {year}: {text}.'],
+  contest: ['A named day was disputed in Year {year}: {text}.', 'In Year {year} a claim was challenged: {text}.'],
+  persecution: ['A hard season came in Year {year}: {text}.', 'In Year {year} the doors were marked: {text}.'],
+  recant: ['In Year {year} someone took back their words: {text}.', 'Year {year} heard a recanting: {text}.'],
+  exodus: ['A people set out in Year {year}: {text}.', 'In Year {year} the faithful left by night: {text}.'],
+  relic: ['A keepsake was remembered in Year {year}: {text}.', 'In Year {year} a small thing was kept: {text}.'],
+  haven: ['A haven was given in Year {year}: {text}.', 'In Year {year} the dead found rest: {text}.'],
 };
 
 /** What a temple entry's text is when its years saw no recorded event. */

@@ -1,7 +1,7 @@
 import { DISCOVERIES, calendarAt, type Discovery } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { tensionFor } from '../groups/tension.js';
-import { ageOf } from '../humans/model.js';
+import { ageOf, type Human } from '../humans/model.js';
 import { ensurePhonology } from '../lexicon/phonology.js';
 import { knowsCreator } from '../metrics/faith.js';
 import { murmurPressure } from '../murmur/pressure.js';
@@ -60,6 +60,20 @@ export function peopleHasCreatorInscription(state: WorldState, peopleId: number)
 }
 
 /** C-ERA conversion: every people's living members become one aggregate. */
+function relicCounts(members: readonly Human[]): Array<{ storyId: number | null; count: number }> {
+  const counts = new Map<number | null, number>();
+  for (const h of members) {
+    for (const slot of h.inventory) {
+      if (!slot.relic) continue;
+      const key = slot.relic.storyId;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .map(([storyId, count]) => ({ storyId, count }))
+    .sort((a, b) => (a.storyId ?? -1) - (b.storyId ?? -1));
+}
+
 export function aggregateFor(state: WorldState, peopleId: number): EraAggregate {
   const people = state.people.find((p) => p.id === peopleId);
   if (people) ensurePhonology(state, peopleId);
@@ -129,6 +143,7 @@ export function aggregateFor(state: WorldState, peopleId: number): EraAggregate 
     hasTemple: state.structures.some((s) => s.kind === 'temple' && s.builtTick !== null),
     hasInscription: peopleHasCreatorInscription(state, peopleId),
     knowledge: sortKnowledge(knowledge),
+    relics: relicCounts(members),
     foodSec: 0.5,
     settlements: Math.max(1, ownSettlements),
     tension: tensionFor(state, peopleId),

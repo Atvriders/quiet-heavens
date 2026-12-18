@@ -49,7 +49,11 @@ export function humanDetail(state: WorldState, h: Human): HumanDetail {
     mood: h.mood,
     knowledge: [...h.knowledge],
     skills: h.skills,
-    inventory: h.inventory.map((i) => ({ item: i.item as import('@qh/contracts').ItemKind, qty: i.qty })),
+    inventory: h.inventory.map((i) => ({
+      item: i.item as import('@qh/contracts').ItemKind,
+      qty: i.qty,
+      ...(i.relic ? { relic: { ...i.relic, holders: [...i.relic.holders] } } : {}),
+    })),
     plan: planFor(state, h),
     belief: {
       heardVoice: h.belief.heardVoice,

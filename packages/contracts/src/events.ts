@@ -28,6 +28,17 @@ export type SimEvent =
   | E<'deity.born', { deityId: number; name: string; gloss: string; domain: string }>
   | E<'prophecy.claimed', { prophecyId: number; claimantId: number; text: string; dueTick: number }>
   | E<'prophecy.resolved', { prophecyId: number; fulfilled: boolean | null }>
+  // ext: r2 C-CONTEST
+  | E<'prophecy.contested', { prophecyId: number; contesterId: number }>
+  // ext: r2 C-PERSECUTION / C-EXODUS / C-RELICS / C-HAVEN
+  | E<'persecution.list', { persecutionId: number; persecutorId: number; counterId: number | null; targetIds: number[] }>
+  | E<'persecution.marked', { persecutionId: number; targetId: number; structureId: number }>
+  | E<'persecution.burned', { persecutionId: number; targetId: number; structureId: number }>
+  | E<'persecution.ended', { persecutionId: number; reason: 'list_done' | 'persecutor_dead' | 'targets_gone' | 'timeout' }>
+  | E<'exodus.departed', { leaderId: number; memberIds: number[]; toX: number; toY: number }>
+  | E<'exodus.arrived', { leaderId: number; memberIds: number[]; settlementId: number | null; peopleId: number | null }>
+  | E<'relic.made', { itemId: number; holderId: number; label: string }>
+  | E<'haven.granted', { havenWorldId: string; humanIds: number[] }>
   | E<'story.retold', { storyId: number; fromId: number; toId: number; fidelity: number }>
   | E<'signature.sighted', { humanId: number; where: 'sky' | 'riverbed' | 'summit' }>
   | E<'awareness.changed', { humanId: number; level: 0 | 1 | 2 | 3 }>
@@ -37,7 +48,7 @@ export type SimEvent =
   | E<'mob.dispersed', { mobId: number; reason: 'defended' | 'timeout' | 'target_dead' | 'too_few' }>
   | E<'preaching.heard', { messengerId: number; listenerIds: number[] }>
   | E<'messenger.chosen', { humanId: number; ageIndex: number }>
-  | E<'follower.changed', { humanId: number; status: 'heard' | 'follower' | 'rejecter' | 'undecided' }>
+  | E<'follower.changed', { humanId: number; status: 'heard' | 'follower' | 'rejecter' | 'undecided' | 'recanted' }>
   | E<'inscription.made', { artifactId: number; text: string; makerId: number }>
   | E<'revelation.verified', { humanId: number; factId: number }>
   | E<'fact.revealed', { factId: number; byHumanId: number | null }>

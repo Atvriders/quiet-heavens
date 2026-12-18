@@ -6,6 +6,7 @@ import type {
   HumanView,
   MurmurView,
   PinView,
+  PressureView,
   SimEvent,
   SpeedIndex,
   StaticMap,
@@ -66,6 +67,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [panel, setPanel] = useState<'voice' | 'prayers' | 'covenant' | 'ledger' | 'charts' | 'peoples' | 'stories' | 'murmur' | 'messenger' | 'chronicle' | null>(null);
   const [pins, setPins] = useState<PinView[]>([]);
   const [murmur, setMurmur] = useState<MurmurView | null>(null);
+  const [pressure, setPressure] = useState<PressureView | null>(null);
   const [murmurRipples, setMurmurRipples] = useState<Array<{ id: number; x: number; y: number; perceived: boolean; until: number }>>([]);
   const [voiceMurmur, setVoiceMurmur] = useState(false);
   const [age, setAge] = useState<AgeState | null>(null);
@@ -86,7 +88,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
       socket.current = ws;
       ws.subscribe((msg: WorldSocketMessage) => {
         if (msg.t === 'hello') {
-          const hello = msg as unknown as { world: WorldSummary; map: StaticMap; stats: StatsView; dyn: { animals: AnimalView[]; weather: WeatherNow; humans?: HumanView[]; structures?: StructureView[]; murmur?: MurmurView; age?: AgeState } };
+          const hello = msg as unknown as { world: WorldSummary; map: StaticMap; stats: StatsView; dyn: { animals: AnimalView[]; weather: WeatherNow; humans?: HumanView[]; structures?: StructureView[]; murmur?: MurmurView; age?: AgeState; pressure?: PressureView } };
           setWorld(hello.world);
           setAddressMode(hello.world.vows?.addressMode ?? 'anyone');
           if (hello.dyn.age) setAge(hello.dyn.age);
@@ -102,13 +104,15 @@ export function WorldPage({ worldId }: { worldId: string }) {
             s.setMurmur(hello.dyn.murmur);
             setMurmur(hello.dyn.murmur);
           }
+          setPressure(hello.dyn.pressure ?? null);
           s.setHumans(hello.dyn.humans ?? []);
           humansRef.current = hello.dyn.humans ?? [];
           setHumans(hello.dyn.humans ?? []);
         } else if (msg.t === 'delta') {
-          const delta = msg as unknown as { animals?: AnimalView[]; weather?: WeatherNow; humans?: HumanView[]; structures?: StructureView[] };
+          const delta = msg as unknown as { animals?: AnimalView[]; weather?: WeatherNow; humans?: HumanView[]; structures?: StructureView[]; pressure?: PressureView };
           if (delta.animals) s.setAnimals(delta.animals);
           if (delta.structures) s.setStructures(delta.structures);
+          if (delta.pressure) setPressure(delta.pressure);
           if (delta.humans) {
             s.setHumans(delta.humans);
             humansRef.current = delta.humans;
@@ -305,6 +309,65 @@ export function WorldPage({ worldId }: { worldId: string }) {
             />
           );
         })}
+        {pressure && stage.current
+          ? pressure.exoduses
+              .filter((ex) => !ex.arrived)
+              .map((ex) => {
+                const a = stage.current?.screenFor(ex.fromX + 0.5, ex.fromY + 0.5);
+                const b = stage.current?.screenFor(ex.toX + 0.5, ex.toY + 0.5);
+                if (!a || !b) return null;
+                return (
+                  <svg
+                    key={`exodus-${ex.id}`}
+                    className="qh-exodus-route"
+                    data-testid="exodus-route"
+                    aria-label="The exodus route"
+                    role="img"
+                  >
+                    <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+                    <circle cx={b.x} cy={b.y} r={6} />
+                  </svg>
+                );
+              })
+          : null}
+        {pressure && stage.current
+          ? pressure.markedDoors.map((m) => {
+              const pos = stage.current?.screenFor(m.x + 0.5, m.y + 0.5);
+              if (!pos) return null;
+              return (
+                <span
+                  key={`mark-${m.persecutionId}-${m.structureId}`}
+                  className="qh-map-marked"
+                  data-testid="map-marked-door"
+                  style={{ left: pos.x, top: pos.y }}
+                  title="A marked door"
+                  aria-label="A marked door"
+                  role="img"
+                >
+                  Marked door
+                </span>
+              );
+            })
+          : null}
+        {pressure && stage.current
+          ? pressure.burnedStructures.map((b) => {
+              const pos = stage.current?.screenFor(b.x + 0.5, b.y + 0.5);
+              if (!pos) return null;
+              return (
+                <span
+                  key={`burn-${b.structureId}-${b.tick}`}
+                  className="qh-map-burned"
+                  data-testid="map-burned-structure"
+                  style={{ left: pos.x, top: pos.y }}
+                  title={`Burned ${b.kind.replace(/_/g, ' ')}`}
+                  aria-label={`Burned ${b.kind.replace(/_/g, ' ')}`}
+                  role="img"
+                >
+                  Burned {b.kind.replace(/_/g, ' ')}
+                </span>
+              );
+            })
+          : null}
       </div>
       <Notifications
         events={events}

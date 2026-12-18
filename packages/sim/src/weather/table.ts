@@ -27,15 +27,19 @@ function generateBlock(state: WorldState): void {
 
   // 1. Regimes.
   const regimes: Regime[] = [];
+  const haven = state.config.kind === 'haven';
   for (let d = start; d <= end; d++) {
-    const forced = forcedAt(state, d);
+    let forced = forcedAt(state, d);
+    if (haven && forced === 'drought') forced = 'dry';
     if (forced) {
       regimes.push(forced);
       cursor.droughtAge = forced === 'drought' ? cursor.droughtAge + 1 : 0;
       cursor.regime = forced;
       continue;
     }
-    const next = nextRegime(cursor.regime, d, years, rng.next(), cursor.droughtAge);
+    let next = nextRegime(cursor.regime, d, years, rng.next(), cursor.droughtAge);
+    // C-HAVEN: no droughts in a haven's weather table.
+    if (haven && next === 'drought') next = 'dry';
     cursor.droughtAge = next === 'drought' ? cursor.droughtAge + 1 : 0;
     cursor.regime = next;
     regimes.push(next);

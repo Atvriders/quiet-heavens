@@ -19,7 +19,7 @@
     "e2e": "playwright test",
     "dev": "node scripts/dev.mjs",
     "sweep": "node scripts/sweep-secrets.mjs",
-    "eco:check": "npm run build -w @qh/contracts && npm run build -w @qh/sim && npm run build -w @qh/mind && node scripts/eco/quality.mjs --dump-lines .tmp/eco-lines.jsonl --markdown .tmp/eco-quality.md && node scripts/eco/check-lines.mjs --corpus packages/mind/eco/corpus --lines .tmp/eco-lines.jsonl --require CONVERSE_SCENE,REPLY,PLAN,MURMUR_PLAN"
+    "eco:check": "npm run build -w @qh/contracts && npm run build -w @qh/sim && npm run build -w @qh/mind && node scripts/eco/quality.mjs --dump-lines .tmp/eco-lines.jsonl --markdown .tmp/eco-quality.md && node scripts/eco/check-lines.mjs --corpus packages/mind/eco/corpus --lines .tmp/eco-lines.jsonl --require CONVERSE_SCENE,REPLY,PLAN,MURMUR_PLAN,REACT,DECIDE,CHRONICLE"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
