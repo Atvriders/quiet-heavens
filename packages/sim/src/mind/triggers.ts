@@ -193,6 +193,15 @@ function hotTopicsFor(state: WorldState, h: Human): string[] {
 function conversationTriggers(state: WorldState): void {
   const living = state.humans.filter((h) => h.alive && isAdultish(h, state.tick));
   const cooldown = conversationCooldown(state);
+  // pairs already waiting for a scene: a set keeps the dense-village walk fast
+  const pending = new Set<string>();
+  for (const r of state.mindRequests) {
+    if ((r.kind === 'CONVERSE_SCENE' || r.kind === 'CONVERSE_TURN') && r.subjects.length >= 2) {
+      const x = r.subjects[0]!;
+      const y = r.subjects[1]!;
+      pending.add(x < y ? `${x}|${y}` : `${y}|${x}`);
+    }
+  }
   for (let i = 0; i < living.length; i++) {
     for (let j = i + 1; j < living.length; j++) {
       const a = living[i]!;
@@ -203,9 +212,9 @@ function conversationTriggers(state: WorldState): void {
       const rb = getRegard(state, b.id, a.id);
       const last = Math.max(ra.lastTalkTick ?? -Infinity, rb.lastTalkTick ?? -Infinity);
       if (state.tick - last < cooldown) continue;
-      if (state.mindRequests.some((r) => (r.kind === 'CONVERSE_SCENE' || r.kind === 'CONVERSE_TURN') && r.subjects.includes(a.id) && r.subjects.includes(b.id))) {
-        continue;
-      }
+      const pairKey = a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`;
+      if (pending.has(pairKey)) continue;
+      pending.add(pairKey);
       ra.lastTalkTick = state.tick;
       rb.lastTalkTick = state.tick;
       ensureTie(state, a.id, b.id);

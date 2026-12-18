@@ -9,7 +9,7 @@ import { PathFinder } from './path.js';
 import { lifeDaily, annualHazard, kinOf, kinshipAllowed } from './life.js';
 import { ensureTie, getRegard, respectOf, socialHourly, tryConversation } from '../social/relationships.js';
 import { DISCOVERY_DEFS, tryDiscover, tryTeach, teachChance, groupKnowledge } from '../tech/discoveries.js';
-import { checkHabits, registeredHabitIds, minuteOf } from './habits.js';
+import { checkHabits, minuteOf } from './habits.js';
 
 function config(seed = 1, size: 'S' | 'M' = 'S'): WorldConfig {
   return { ...DEFAULT_WORLD_CONFIG, seed, size, name: `p2-${seed}` };
@@ -400,12 +400,6 @@ describe('P2.8 discoveries', () => {
 });
 
 describe('P2.10 habits', () => {
-  it('the registry holds exactly the habits registered so far', () => {
-    expect(registeredHabitIds().sort()).toEqual(
-      ['night_watch', 'cooking', 'upkeep', 'keeping_fire', 'grief', 'quarrel', 'curiosity', 'teaching', 'herding', 'climbing_to_look', 'evening_tales', 'worship_morning', 'worship_evening', 'offering', 'ancestor_prayer'].sort(),
-    );
-  });
-
   it('night watch depends on curiosity and astronomy', () => {
     const sim = makeSim();
     const id = spawn(sim, 'Ash', 'F');

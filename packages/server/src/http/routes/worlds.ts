@@ -40,7 +40,21 @@ export async function registerWorldRoutes(app: FastifyInstance): Promise<void> {
     if (!runner) return notFound(reply);
     const body = (req.body ?? {}) as { speed?: SpeedIndex; fastForwardYears?: number };
     if (body.fastForwardYears !== undefined) {
-      return reply.status(501).send({ error: 'not_implemented_until_P7', message: 'Fast-forward arrives in P7.' });
+      const years = Number(body.fastForwardYears);
+      if (!Number.isInteger(years) || years < 1 || years > 1000) {
+        return reply.status(400).send({ error: 'invalid_input', message: 'fastForwardYears must be 1..1000.' });
+      }
+      try {
+        return await runner.runEra(years);
+      } catch (err) {
+        if (err instanceof Error && err.message === 'era_running') {
+          return reply.status(409).send({ error: 'era_running', message: 'An era is already running.' });
+        }
+        if (err instanceof Error && err.message === 'invalid_input') {
+          return reply.status(400).send({ error: 'invalid_input', message: 'fastForwardYears must be 1..1000.' });
+        }
+        throw err;
+      }
     }
     if (body.speed === undefined || ![0, 1, 2, 3, 4, 5].includes(body.speed)) {
       return reply.status(400).send({ error: 'bad_speed', message: 'speed must be 0..5' });

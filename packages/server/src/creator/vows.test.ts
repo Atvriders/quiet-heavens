@@ -161,7 +161,10 @@ describe('P4.7 vows, miracles and the Ledger', () => {
     expect(routes.sort()).toEqual(
       [
         'GET /api/worlds/:id/humans/:hid/memories',
+        'GET /api/worlds/:id/export',
+        'POST /api/worlds/import',
         'GET /api/worlds/:id/ledger',
+        'GET /api/worlds/:id/chronicle',
         'GET /api/worlds/:id/prayers',
         'GET /api/worlds/:id/covenant',
         'GET /api/worlds/:id/stats/series',

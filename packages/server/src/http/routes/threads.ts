@@ -43,6 +43,9 @@ export async function registerThreadRoutes(app: FastifyInstance): Promise<void> 
       if (!registry.get(req.params.id)) {
         return reply.status(404).send({ error: 'not_found', message: 'No such world.' });
       }
+      if (registry.get(req.params.id)?.eraRunning) {
+        return reply.status(409).send({ error: 'era_running', message: 'The Creator is silent while an era runs.' });
+      }
       const body = (req.body ?? {}) as { humanIds?: unknown; murmur?: unknown };
       try {
         // smoke.mjs (the deployment rehearsal) reads 200 here.
@@ -74,6 +77,9 @@ export async function registerThreadRoutes(app: FastifyInstance): Promise<void> 
     async (req, reply) => {
       if (!registry.get(req.params.id)) {
         return reply.status(404).send({ error: 'not_found', message: 'No such world.' });
+      }
+      if (registry.get(req.params.id)?.eraRunning) {
+        return reply.status(409).send({ error: 'era_running', message: 'The Creator is silent while an era runs.' });
       }
       const threadId = Number(req.params.tid);
       try {

@@ -24,6 +24,12 @@ export function FirmamentBar(props: { world: WorldSummary | null; stats: StatsVi
       </span>
       <span className="qh-metrics">
         Faith {Math.round(stats?.faith ?? 0)}% · Aware {Math.round(stats?.awareness ?? 0)}% · Pop {stats?.population ?? 0}
+        {stats?.followers !== null && stats?.followers !== undefined ? (
+          <span className="qh-followers" data-testid="followers">
+            {' '}
+            · Followers {stats.followers}
+          </span>
+        ) : null}
       </span>
     </header>
   );

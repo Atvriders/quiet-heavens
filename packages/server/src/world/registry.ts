@@ -1,8 +1,8 @@
-import { randomBytes } from 'node:crypto';
 import {
   DEFAULT_WORLD_CONFIG,
   SPEED_TICKS_PER_SECOND,
   calendarAt,
+  type MindRequest,
   type MindResult,
   type SimEvent,
   type SpeedIndex,
@@ -13,15 +13,11 @@ import { Sim, biomeName, needsText, peopleFaith, worldAwareness } from '@qh/sim'
 import type { CreatorMessageInput, Human } from '@qh/sim';
 import type { Db } from '../db/db.js';
 import type { MindService } from '../ai/mindService.js';
+import { insertWorldFile } from '../export/import.js';
+import { pruneRetention, replayUndeliveredCreatorMessages } from './durability.js';
+import { newWorldId } from './ids.js';
 
-const ID_ALPHABET = 'abcdefghijklmnopqrstuvwxyz234567';
-
-export function newWorldId(): string {
-  const bytes = randomBytes(12);
-  let id = 'w_';
-  for (let i = 0; i < 12; i++) id += ID_ALPHABET[bytes[i]! % 32];
-  return id;
-}
+export { newWorldId } from './ids.js';
 
 export interface RunnerHost {
   db: Db;
@@ -46,6 +42,9 @@ export class WorldRunner {
   speed: SpeedIndex = 0;
   private lastPumpMs: number;
   private listeners: Array<(events: SimEvent[]) => void> = [];
+  private eraListeners: Array<(fraction: number, year: number) => void> = [];
+  /** true while an era (fast-forward) is running; the pump is frozen */
+  eraRunning = false;
   private lastSnapshotDay = -1;
   private timer: NodeJS.Timeout | null = null;
   private dispatching = false;
@@ -56,6 +55,8 @@ export class WorldRunner {
   /** results whose creation tick is not yet behind the boundary */
   private deferredResults: MindResult[] = [];
   private createdTickById = new Map<string, number>();
+  /** fractional tick carry so slow speeds advance on a 100 ms timer */
+  private tickAcc = 0;
 
   constructor(
     private host: RunnerHost,
@@ -67,6 +68,9 @@ export class WorldRunner {
     this.sim = sim;
     this.lastPumpMs = host.now();
     this.secondMark = host.now();
+    // A restored world resumes on the day of its snapshot: the next auto
+    // snapshot waits for a new game day (never overwrites the crash boundary).
+    this.lastSnapshotDay = calendarAt(sim.tick).dayIndex;
   }
 
   get mind(): MindService | undefined {
@@ -78,6 +82,7 @@ export class WorldRunner {
     if (speed === 0 && this.speed !== 0) this.snapshot('pause');
     this.speed = speed;
     this.lastPumpMs = this.host.now();
+    this.tickAcc = 0;
   }
 
   onEvents(cb: (events: SimEvent[]) => void): () => void {
@@ -87,20 +92,76 @@ export class WorldRunner {
     };
   }
 
+  /** Era progress: fraction 0..1 and the era year reached. */
+  onEra(cb: (fraction: number, year: number) => void): () => void {
+    this.eraListeners.push(cb);
+    return () => {
+      this.eraListeners = this.eraListeners.filter((l) => l !== cb);
+    };
+  }
+
+  /**
+   * P7.2 / C-ERA: run an era of `years` (1..1000) off the request path, via
+   * setImmediate, with progress on the era listeners. The world is paused for
+   * the duration and resumes paused (S12).
+   */
+  async runEra(years: number): Promise<WorldSummary> {
+    if (this.eraRunning) throw new Error('era_running');
+    if (!Number.isInteger(years) || years < 1 || years > 1000) throw new Error('invalid_input');
+    this.setSpeed(0);
+    this.eraRunning = true;
+    const fromYear = calendarAt(this.sim.tick).year;
+    try {
+      await new Promise<void>((resolve, reject) => {
+        setImmediate(() => {
+          try {
+            const res = this.sim.runEra(years, (fraction) => {
+              const year = fromYear + Math.max(0, Math.min(years - 1, Math.round(fraction * years) - 1));
+              for (const l of this.eraListeners) l(fraction, year);
+            });
+            this.persistEvents(res.events);
+            for (const l of this.listeners) l(res.events);
+            if (res.mindRequests.length > 0) this.host.mind?.submit(this.id, res.mindRequests);
+            // Eco (and any already-resolved) era chronicle/biography results apply
+            // right away so the chronicle has entries when the world pauses.
+            if (this.host.mind) this.applyMinds();
+            this.snapshot('era');
+            resolve();
+          } catch (err) {
+            reject(err);
+          }
+        });
+      });
+    } finally {
+      this.eraRunning = false;
+    }
+    return this.summary();
+  }
+
   /** The pacing core. `nowMs` is injectable so tests can stall the clock. */
   pump(nowMs: number = this.host.now()): number {
-    if (this.dispatching) return 0;
+    if (this.dispatching || this.eraRunning) return 0;
     this.dispatching = true;
     try {
       const perSecond = SPEED_TICKS_PER_SECOND[this.speed];
       if (perSecond === 0) {
         this.lastPumpMs = nowMs;
+        this.tickAcc = 0;
         return 0;
       }
       const elapsedS = Math.max(0, (nowMs - this.lastPumpMs) / 1000);
       this.lastPumpMs = nowMs;
-      // Catch-up is capped at one second's worth of ticks, so a long stall never spirals.
-      const due = Math.min(Math.floor(elapsedS * perSecond), perSecond);
+      // Keep the fractional remainder: 1x is 2.4 ticks/s and the timer fires
+      // every 100 ms, so dropping the fraction would mean never advancing.
+      // Catch-up is capped at one second's worth of ticks, so a long stall
+      // never spirals.
+      this.tickAcc += elapsedS * perSecond;
+      let due = Math.floor(this.tickAcc);
+      this.tickAcc -= due;
+      if (due > perSecond) {
+        due = Math.floor(perSecond);
+        this.tickAcc = 0;
+      }
       let remaining = due;
       let total = 0;
       this.feedPacing(nowMs);
@@ -124,7 +185,7 @@ export class WorldRunner {
         this.ticksThisSecond = total;
         this.secondMark = nowMs;
       }
-      this.maybeSnapshot();
+      if (total > 0) this.maybeSnapshot();
       return total;
     } finally {
       this.dispatching = false;
@@ -250,12 +311,25 @@ export class WorldRunner {
       this.id,
     );
     db.prepare('UPDATE worlds SET tick = ?, speed = ?, snapshot_tick = ? WHERE id = ?').run(tick, this.speed, tick, this.id);
+    // Remember which game day this snapshot covers so the auto cadence (one per
+    // day at 1x-20x, one per 10 days at Max) does not fire on every pump tick.
+    this.lastSnapshotDay = calendarAt(tick).dayIndex;
     void reason;
   }
 
   /** Public wrapper for events produced outside the pump (e.g. a new human). */
   recordEvents(events: SimEvent[]): void {
     this.persistEvents(events);
+  }
+
+  /** P7.6: track a replayed MindRequest so its result applies at the next hour boundary. */
+  trackRecoveredRequest(req: MindRequest): void {
+    this.createdTickById.set(req.id, req.createdTick);
+  }
+
+  /** P7.6: queue a MindResult reused from mind_log (no provider call). */
+  recoverMindResult(result: MindResult): void {
+    this.deferredResults.push(result);
   }
 
   private persistEvents(events: SimEvent[]): void {
@@ -284,17 +358,24 @@ export class WorldRunner {
       );
       for (const ev of events) {
         const { seq, tick, type, ...payload } = ev as SimEvent & { seq: number; tick: number; type: string };
-        st.run(this.id, seq, tick, type, JSON.stringify(payload));
+        // Memory text and prayers already live in their own tables; persisting
+        // the memory.write / prayer events too would double the archive.
+        if (type !== 'memory.write' && type !== 'prayer') {
+          st.run(this.id, seq, tick, type, JSON.stringify(payload));
+        }
         // C-FAITH: midnight wrote rows; the stats table keeps them traceable.
         if (type === 'day.started') {
           this.persistStats(dayIndexFromPayload(payload));
+          pruneRetention(db, this.id, tick);
         }
         // C-EVENTS: the Creator's acts are the Ledger.
         if (
           type === 'miracle' ||
           type === 'vow.changed' ||
           type === 'messenger.chosen' ||
-          type === 'covenant.compiled'
+          type === 'covenant.compiled' ||
+          type === 'era.started' ||
+          type === 'era.finished'
         ) {
           const p = payload as Record<string, unknown>;
           const summary =
@@ -304,7 +385,11 @@ export class WorldRunner {
                 ? `vow ${String(p.vow)}: ${String(p.from)} → ${String(p.to)}`
                 : type === 'messenger.chosen'
                   ? 'a messenger was chosen'
-                  : 'a commandment was compiled';
+                  : type === 'era.started'
+                    ? `Era: Year ${String(p.fromYear)}–${String(p.toYear)}`
+                    : type === 'era.finished'
+                      ? `Era ended: ${String(p.population)} people`
+                      : 'a commandment was compiled';
           const seq = (
             db.prepare('SELECT COALESCE(MAX(seq), 0) + 1 AS seq FROM ledger WHERE world_id = ?').get(
               this.id,
@@ -365,6 +450,22 @@ export class WorldRunner {
             p.text.slice(0, 120),
             JSON.stringify({ threadId: p.threadId, messageId: id, humanId: p.humanId }),
           );
+        }
+        // P7.3: every CHRONICLE result becomes a chronicle row (title on the first line).
+        if (type === 'chronicle.written') {
+          const p = payload as {
+            id: number;
+            tickFrom: number;
+            tickTo: number;
+            scope: string;
+            peopleId: number | null;
+            title: string;
+            text: string;
+            source: string;
+          };
+          db.prepare(
+            'INSERT OR REPLACE INTO chronicle (world_id, id, tick_from, tick_to, scope, people_id, text, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+          ).run(this.id, p.id, p.tickFrom, p.tickTo, p.scope, p.peopleId, `${p.title}\n${p.text}`, p.source);
         }
         // P6.4: the Murmur's reply is a message row (author 'murmur') plus a Ledger entry.
         if (type === 'murmur.reply') {
@@ -499,7 +600,7 @@ export class WorldRunner {
       speed: this.speed,
       running: this.speed > 0,
       population: stats.population,
-      eraRunning: false,
+      eraRunning: this.eraRunning,
       murmurAwake: this.sim.views.murmur().awake,
       vows: {
         noWonders: this.sim.state.config.vows.noWonders,
@@ -528,11 +629,13 @@ export class WorldRegistry {
       if (this.runners.has(row.id)) continue;
       const config = JSON.parse(row.config_json) as WorldConfig;
       const snap = this.host.db
-        .prepare('SELECT data FROM snapshots WHERE world_id = ? ORDER BY tick DESC LIMIT 1')
-        .get(row.id) as { data: Uint8Array } | undefined;
+        .prepare('SELECT tick, data FROM snapshots WHERE world_id = ? ORDER BY tick DESC LIMIT 1')
+        .get(row.id) as { tick: number; data: Uint8Array } | undefined;
       const sim = snap ? Sim.restore(new Uint8Array(snap.data)) : Sim.create({ worldId: row.id, config });
       const runner = new WorldRunner(this.host, row.id, row.created_at, sim, config);
       runner.speed = 0; // after a restart worlds resume paused
+      // S16: replay Creator messages whose reply had not landed by the snapshot.
+      replayUndeliveredCreatorMessages(this.host.db, runner, snap ? snap.tick : -1);
       this.runners.set(row.id, runner);
     }
   }
@@ -555,6 +658,15 @@ export class WorldRegistry {
     const runner = new WorldRunner(this.host, id, createdAt, sim, config);
     runner.snapshot('created');
     this.runners.set(id, runner);
+    return runner;
+  }
+
+  /** P7.5: adopt a `.qhworld.json.gz` world file as a brand-new world. */
+  importWorld(bytes: Uint8Array): WorldRunner {
+    const imported = insertWorldFile(this.host.db, bytes, new Date(this.host.now()).toISOString());
+    const runner = new WorldRunner(this.host, imported.id, imported.createdAt, imported.sim, imported.config);
+    runner.speed = 0;
+    this.runners.set(imported.id, runner);
     return runner;
   }
 

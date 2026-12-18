@@ -7,6 +7,9 @@ import { matches, scoreFragment, select } from './select.js';
 import { applyVoice, clipWords, stageLimit, voiceFor } from './voice.js';
 import { tagsFor } from './tags.js';
 import { ecoFallback } from '../providers/Eco.js';
+import type { ChronicleTemplatePayload } from '../templates/chronicle.js';
+import type { BiographyTemplatePayload } from '../templates/biography.js';
+import { ecoChronicle, ecoBiography } from './chronicle.js';
 import { compileCommandment } from './compile.js';
 import { retellText, type RetellSwap } from './retell.js';
 import { ecoMurmurChat, ecoMurmurPlan, type EcoMurmurPlanInput, type EcoMurmurChatOut } from '../templates/murmur.js';
@@ -82,6 +85,10 @@ export class EcoEngine {
         return ecoMurmurPlan(req.payload as Partial<EcoMurmurPlanInput>, rng, this.corpus.fragments);
       case 'MURMUR_CHAT':
         return ecoMurmurChat(req.payload as { creatorMessage?: string; mood?: string }, rng, this.corpus.fragments) as EcoMurmurChatOut;
+      case 'CHRONICLE':
+        return ecoChronicle(req.payload as ChronicleTemplatePayload, rng, this.corpus.fragments);
+      case 'BIOGRAPHY':
+        return ecoBiography(req.payload as BiographyTemplatePayload, rng, this.corpus.fragments);
       default:
         return ecoFallback(req.kind);
     }
@@ -282,6 +289,7 @@ export class EcoEngine {
     else if (decision === 'keep_rule') choice = rng.next() < (view.faithBand === 'high' ? 0.8 : 0.5) ? 'keep' : 'break';
     else if (decision === 'follow_leader') choice = rng.next() < Number(req.payload.ecoFollowChance ?? 0.5) ? 'follow' : 'stay';
     else if (decision === 'defend_mob') choice = rng.next() < Number(req.payload.joinChance ?? 0.5) ? 'join' : 'refuse';
+    else if (decision === 'follow_messenger') choice = rng.next() < Number(req.payload.joinChance ?? 0.5) ? 'follow' : 'refuse';
     else choice = rng.pick(options).id;
     const reason = this.textOr('DECIDE', 'reason', view, rng, 'It is the safer road.');
     // P5.9: incitement names the real target, defence names the real defender.

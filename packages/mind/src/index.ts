@@ -28,3 +28,4 @@ export * from './templates/murmur.js';
 export * from './eco/retell.js';
 export * from './eco/murmur.js';
 export type { CompiledRule, CompiledCommandment } from './eco/compile.js';
+export * from './eco/chronicle.js';

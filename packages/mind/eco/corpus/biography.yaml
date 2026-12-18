@@ -1,0 +1,1204 @@
+- id: bio.opener.1
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} was born among {people}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.2
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} grew up in the huts of {people}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.3
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} was raised in {people}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.4
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} first saw light among {people}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.5
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} came into the world in {people}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.6
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} was a child of {people}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.7
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} spent early years among {people}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.8
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} was born to the people of {people}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.9
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} grew tall among {people}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.10
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} learned to walk in {people}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.11
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} was of {people} from birth."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.12
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} belonged to {people} from the first day."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.13
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} opened their eyes in {people}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.14
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} was welcomed into {people}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.15
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} began life among {people}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.16
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} was cradled in the camp of {people}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.17
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} was counted among {people} at birth."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.18
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} was born beside the fires of {people}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.19
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} first breathed the air of {people}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.opener.20
+  kind: BIOGRAPHY
+  part: opener
+  when: {}
+  text: "{name} was one of {people} from the start."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.role.1
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: role
+  text: "{name} was known as {role}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.role.2
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: role
+  text: The people named {name} their {role}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.role.3
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: role
+  text: In the camp {name} served as {role}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.role.4
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: role
+  text: Many came to {name}, who was {role}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.role.5
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: role
+  text: "{name} carried the work of {role}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.role.6
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: role
+  text: The folk looked to {name} as {role}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.role.7
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: role
+  text: "{name} stood among them as {role}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.role.8
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: role
+  text: It was {name} who acted as {role}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.role.9
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: role
+  text: "{name} held the place of {role}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.role.10
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: role
+  text: The people trusted {name} as {role}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.role.11
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: role
+  text: "{name} was the one they called {role}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.role.12
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: role
+  text: "{name} worked among them as {role}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.role.13
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: role
+  text: "{name} was marked by the office of {role}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.role.14
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: role
+  text: All knew {name} for {role}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.lineage.1
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: lineage
+  text: "{name} came of the line of {lineage}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.lineage.2
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: lineage
+  text: The line of {lineage} claimed {name}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.lineage.3
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: lineage
+  text: "{name} traced their blood to the line of {lineage}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.lineage.4
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: lineage
+  text: "{name} was born of the line of {lineage}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.lineage.5
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: lineage
+  text: The elders placed {name} in the line of {lineage}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.lineage.6
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: lineage
+  text: "{name} carried the name of the line of {lineage}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.lineage.7
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: lineage
+  text: Kin of the line of {lineage} raised {name}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.lineage.8
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: lineage
+  text: "{name} was counted in the line of {lineage}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.lineage.9
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: lineage
+  text: The house of the line of {lineage} gave {name} a place.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.lineage.10
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: lineage
+  text: "{name} was of the line of {lineage}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.lineage.11
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: lineage
+  text: The line of {lineage} was the family that shaped {name}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.lineage.12
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: lineage
+  text: Their people marked {name} as of the line of {lineage}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.faith.1
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: faith
+  text: "{name} was counted {faith}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.faith.2
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: faith
+  text: In the eyes of the folk {name} was {faith}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.faith.3
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: faith
+  text: The people called {name} {faith}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.faith.4
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: faith
+  text: "{name} stood among the {faith}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.faith.5
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: faith
+  text: Those who knew {name} said they were {faith}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.faith.6
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: faith
+  text: It was said of {name} that they were {faith}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.faith.7
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: faith
+  text: "{name} was numbered among the {faith}."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.faith.8
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: faith
+  text: The camp knew {name} as {faith}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.faith.9
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: faith
+  text: "{name} belonged to the {faith} of the people."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.faith.10
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: faith
+  text: When talk turned to belief, {name} was named {faith}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.version.1
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: version
+  text: 'The people keep the words of the Maker: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.version.2
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: version
+  text: 'The words the people remember: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.version.3
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: version
+  text: 'What they keep of the Maker: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.version.4
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: version
+  text: 'The old words they hold: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.version.5
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: version
+  text: 'Their memory of the Maker says: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.version.6
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: version
+  text: 'So they recall the Maker saying: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.version.7
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: version
+  text: 'The saying they treasure is: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.version.8
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: version
+  text: 'They keep this from the Maker: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.version.9
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: version
+  text: 'The Maker words kept among them: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.version.10
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: version
+  text: 'What the people still say: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.version.11
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: version
+  text: 'Their Maker story runs: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.version.12
+  kind: BIOGRAPHY
+  part: line
+  when:
+    kind: version
+  text: 'The words handed down: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.birthmem.1
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: birth
+  text: I was born among {people}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.birthmem.2
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: birth
+  text: I first saw the fires of {people}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.birthmem.3
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: birth
+  text: I grew up among the huts of {people}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.birthmem.4
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: birth
+  text: The first faces I knew were of {people}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.birthmem.5
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: birth
+  text: I came into the world in {people}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.makermem.1
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: maker
+  text: 'The words of the Maker we keep: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.makermem.2
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: maker
+  text: 'I hold what the Maker said: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.makermem.3
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: maker
+  text: 'Our people remember the Maker saying: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.makermem.4
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: maker
+  text: 'The old words are still said: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.makermem.5
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: maker
+  text: 'We keep this from the Maker: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.makermem.6
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: maker
+  text: 'The Maker spoke, and we remember: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.makermem.7
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: maker
+  text: 'Their voices carry the Maker words: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.makermem.8
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: maker
+  text: 'I was taught the Maker said: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.makermem.9
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: maker
+  text: 'The saying endures among us: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.makermem.10
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: maker
+  text: 'From the Maker we have: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.nomakermem.1
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: nomaker
+  text: We keep no words of the Maker in {people}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.nomakermem.2
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: nomaker
+  text: No Maker story was kept in {people}.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.nomakermem.3
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: nomaker
+  text: The people of {people} hold no Maker words.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.nomakermem.4
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: nomaker
+  text: I was taught no words of the Maker.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.nomakermem.5
+  kind: BIOGRAPHY
+  part: memory
+  when:
+    kind: nomaker
+  text: The camp of {people} remembers no words from the Maker.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.conception.1
+  kind: BIOGRAPHY
+  part: conception
+  when:
+    kind: maker
+  text: 'The Maker spoke, and we remember: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.conception.2
+  kind: BIOGRAPHY
+  part: conception
+  when:
+    kind: maker
+  text: 'The Maker watches over the people, and we keep: "{version}".'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.conception.3
+  kind: BIOGRAPHY
+  part: conception
+  when:
+    kind: maker
+  text: 'I have heard the Maker in the old words: "{version}".'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.conception.4
+  kind: BIOGRAPHY
+  part: conception
+  when:
+    kind: maker
+  text: 'The Maker is near when we keep the words: "{version}".'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.conception.5
+  kind: BIOGRAPHY
+  part: conception
+  when:
+    kind: maker
+  text: 'What the Maker said stays with me: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.conception.6
+  kind: BIOGRAPHY
+  part: conception
+  when:
+    kind: maker
+  text: 'I trust the words the people keep: "{version}".'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.conception.7
+  kind: BIOGRAPHY
+  part: conception
+  when:
+    kind: maker
+  text: 'The voice of the Maker is in our keeping: "{version}".'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.conception.8
+  kind: BIOGRAPHY
+  part: conception
+  when:
+    kind: maker
+  text: 'The Maker sees us and we remember: "{version}".'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.conception.9
+  kind: BIOGRAPHY
+  part: conception
+  when:
+    kind: maker
+  text: 'I hold to the Maker words: "{version}".'
+  tags:
+    mentionsCreator: true
+    thinksOfCreator: true
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.conception.10
+  kind: BIOGRAPHY
+  part: conception
+  when:
+    kind: maker
+  text: 'The old words are enough for me: "{version}".'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.conceptionno.1
+  kind: BIOGRAPHY
+  part: conception
+  when:
+    kind: nomaker
+  text: I have not heard the voice.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.conceptionno.2
+  kind: BIOGRAPHY
+  part: conception
+  when:
+    kind: nomaker
+  text: The Maker has not spoken to me.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.conceptionno.3
+  kind: BIOGRAPHY
+  part: conception
+  when:
+    kind: nomaker
+  text: I keep no words of the Maker.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1
+- id: bio.conceptionno.4
+  kind: BIOGRAPHY
+  part: conception
+  when:
+    kind: nomaker
+  text: I am still listening for the Maker.
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins: []
+  weight: 1

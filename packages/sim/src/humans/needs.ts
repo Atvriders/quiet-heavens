@@ -112,7 +112,7 @@ export function nearFire(state: WorldState, x: number, y: number): boolean {
 
 export function inShelter(state: WorldState, x: number, y: number): boolean {
   return state.structures.some(
-    (s) => ['lean_to', 'hut'].includes(s.kind) && s.condition > 0 && Math.hypot(s.x + 0.5 - x, s.y + 0.5 - y) <= 1,
+    (s) => (s.kind === 'lean_to' || s.kind === 'hut') && s.condition > 0 && Math.abs(s.x - x) <= 1 && Math.abs(s.y - y) <= 1,
   ) || state.map!.landmarks.some((l) => l.kind === 'echo_cave' && Math.hypot(l.x + 0.5 - x, l.y + 0.5 - y) <= 2);
 }
 

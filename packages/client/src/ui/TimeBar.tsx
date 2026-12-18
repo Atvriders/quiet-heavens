@@ -8,7 +8,13 @@ const SPEEDS: Array<{ index: SpeedIndex; label: string; title: string }> = [
   { index: 5, label: 'Max', title: 'Max' },
 ];
 
-export function TimeBar(props: { speed: SpeedIndex; onSpeed: (s: SpeedIndex) => void; onForecast: () => void }) {
+export function TimeBar(props: {
+  speed: SpeedIndex;
+  onSpeed: (s: SpeedIndex) => void;
+  onForecast: () => void;
+  onFastForward?: () => void;
+  eraRunning?: boolean;
+}) {
   const paused = props.speed === 0;
   return (
     <footer className="qh-timebar" aria-label="Time">
@@ -32,6 +38,12 @@ export function TimeBar(props: { speed: SpeedIndex; onSpeed: (s: SpeedIndex) => 
         </button>
       ))}
       <span className="qh-spacer" />
+      {props.eraRunning ? (
+        <span className="qh-sub" role="status" data-testid="era-banner">
+          Silence while the era runs…
+        </span>
+      ) : null}
+      {props.onFastForward ? <button onClick={props.onFastForward}>Let years pass…</button> : null}
       <button onClick={props.onForecast}>Forecast</button>
     </footer>
   );

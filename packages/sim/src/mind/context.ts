@@ -10,7 +10,7 @@ import {
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { ageOf, needsText, stageFor } from '../humans/model.js';
-import { getTie } from '../social/relationships.js';
+import { getTie , regardsFrom } from '../social/relationships.js';
 import { lexOf } from '../lexicon/coin.js';
 import { intelligibility, sharedWords as sharedBetween } from '../lexicon/intelligibility.js';
 import { STRUCTURE_NAMES } from '../build/basic.js';
@@ -62,22 +62,37 @@ function trustWord(trust: number): string {
   return 'does not trust';
 }
 
+const humanIndex = new WeakMap<WorldState, { arr: WorldState['humans']; len: number; map: Map<number, Human> }>();
+function humansById(state: WorldState): Map<number, Human> {
+  let hit = humanIndex.get(state);
+  if (!hit || hit.arr !== state.humans || hit.len !== state.humans.length) {
+    const map = new Map<number, Human>();
+    for (const o of state.humans) map.set(o.id, o);
+    hit = { arr: state.humans, len: state.humans.length, map };
+    humanIndex.set(state, hit);
+  }
+  return hit.map;
+}
+
 export function relationshipsText(state: WorldState, h: Human): string {
   const entries: Array<{ name: string; label: string; score: number }> = [];
-  for (const r of state.regards.filter((x) => x.from === h.id)) {
-    const other = state.humans.find((o) => o.id === r.to && o.alive);
-    if (!other) continue;
+  const byId = humansById(state);
+  const seen = new Set<string>();
+  for (const r of regardsFrom(state, h.id)) {
+    const other = byId.get(r.to);
+    if (!other || !other.alive) continue;
     const tie = getTie(state, h.id, other.id);
     const label = tie.bond !== 'none' ? tie.bond : other.partnerId === h.id ? 'partner' : 'friend';
     entries.push({ name: other.name, label: `${label}, ${trustWord(r.trust)}`, score: r.affinity });
+    seen.add(other.name);
   }
   for (const id of [h.partnerId, ...h.parents, ...h.children]) {
     if (id === null || id === undefined) continue;
-    if (entries.some((e) => e.name === state.humans.find((o) => o.id === id)?.name)) continue;
-    const other = state.humans.find((o) => o.id === id && o.alive);
-    if (!other) continue;
+    const other = byId.get(id);
+    if (!other || !other.alive || seen.has(other.name)) continue;
     const kin = other.id === h.partnerId ? 'partner' : h.parents.includes(other.id) ? 'parent' : 'child';
     entries.push({ name: other.name, label: kin, score: 100 });
+    seen.add(other.name);
   }
   entries.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   return entries.length ? entries.slice(0, 6).map((e) => `${e.name} (${e.label})`).join('; ') : 'no one close yet';
@@ -159,11 +174,13 @@ function placeText(state: WorldState, h: Human): string {
 
 function nearbyText(state: WorldState, h: Human): string {
   const parts: string[] = [];
-  const others = state.humans
-    .filter((o) => o.id !== h.id && o.alive)
-    .map((o) => ({ o, d: Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) }))
-    .filter((x) => x.d <= 6)
-    .sort((a, b) => a.d - b.d || a.o.id - b.o.id);
+  const others: Array<{ o: Human; d: number }> = [];
+  for (const o of state.humans) {
+    if (o.id === h.id || !o.alive) continue;
+    const d = Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y));
+    if (d <= 6) others.push({ o, d });
+  }
+  others.sort((a, b) => a.d - b.d || a.o.id - b.o.id);
   for (const { o, d } of others.slice(0, 4)) {
     const kin = o.id === h.partnerId ? 'partner' : h.children.includes(o.id) ? 'child' : h.parents.includes(o.id) ? 'parent' : null;
     parts.push(`${o.name}${kin ? ` (${kin})` : ''}, ${d} ${d === 1 ? 'step' : 'steps'} away`);

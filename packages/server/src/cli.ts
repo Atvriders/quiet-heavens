@@ -6,8 +6,8 @@ import { migrate } from './db/migrate.js';
 import { loadOrCreateSecretKey } from './crypto/secretKey.js';
 import { ensureSetupCode } from './auth/setupCode.js';
 import { deleteAllSessions } from './auth/sessions.js';
-import { gzipSync } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
+import { buildWorldFile, encodeWorldFile } from './export/export.js';
 
 const log = createLogger(process.stdout);
 const config = loadConfig(process.env);
@@ -53,24 +53,14 @@ switch (command) {
       process.exit(2);
     }
     const { db } = open();
-    const world = db.prepare('SELECT id, name, seed, config_json, created_at, tick FROM worlds WHERE id = ?').get(id) as
-      | { id: string; name: string; seed: number; config_json: string; created_at: string; tick: number }
-      | undefined;
-    if (!world) {
+    const payload = buildWorldFile(db, id);
+    if (!payload) {
       process.stderr.write(`no such world: ${id}\n`);
       db.close();
       process.exit(1);
     }
-    const snap = db
-      .prepare('SELECT tick, schema, data FROM snapshots WHERE world_id = ? ORDER BY tick DESC LIMIT 1')
-      .get(id) as { tick: number; schema: number; data: Uint8Array } | undefined;
-    const payload = {
-      format: 'qhworld',
-      version: 1,
-      world,
-      snapshot: snap ? { tick: snap.tick, schema: snap.schema, data: Buffer.from(snap.data).toString('base64') } : null,
-    };
-    writeFileSync(file, gzipSync(Buffer.from(JSON.stringify(payload))));
+    // Same file the HTTP export serves (P7.5): snapshot + events + lore, no secrets.
+    writeFileSync(file, encodeWorldFile(payload));
     process.stdout.write(`exported ${id} -> ${file}\n`);
     db.close();
     break;

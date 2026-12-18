@@ -35,7 +35,19 @@ export class SqliteMemoryStore implements MemoryStore {
     private worldId: string,
   ) {}
 
+  /** C-MEMORY cap: 300 non-core memories per person. */
+  static readonly NON_CORE_CAP = 300;
+  static readonly COMPRESS_BATCH = 50;
+
   add(item: MemoryInput): number {
+    const id = this.insert(item);
+    if (!item.core && this.countNonCore(item.humanId) > SqliteMemoryStore.NON_CORE_CAP) {
+      this.compress(item.humanId, item.tick);
+    }
+    return id;
+  }
+
+  private insert(item: MemoryInput): number {
     const next = this.db
       .prepare('SELECT COALESCE(MAX(id), 0) + 1 AS next FROM memories WHERE world_id = ?')
       .get(this.worldId) as { next: number };
@@ -58,6 +70,37 @@ export class SqliteMemoryStore implements MemoryStore {
         item.core ? 1 : 0,
       );
     return id;
+  }
+
+  /**
+   * C-MEMORY overflow: the 50 oldest non-core memories with importance <= 4
+   * become one summary memory. Bounded per person, so the table cannot grow
+   * without limit across a long game.
+   */
+  private compress(humanId: number, tick: number): void {
+    while (this.countNonCore(humanId) > SqliteMemoryStore.NON_CORE_CAP) {
+      const candidates = this.compressCandidates(humanId, SqliteMemoryStore.COMPRESS_BATCH);
+      if (candidates.length === 0) break;
+      const ids = candidates.map((c) => c.id);
+      const topics = [...new Set(candidates.map((c) => c.kind))].join(', ');
+      const text = `Summary of ${candidates.length} old memories (${topics}): ${candidates
+        .map((c) => c.text.slice(0, 32))
+        .join('; ')}`.slice(0, 280);
+      this.db.tx(() => {
+        const del = this.db.prepare('DELETE FROM memories WHERE world_id = ? AND id = ?');
+        for (const id of ids) del.run(this.worldId, id);
+        this.insert({
+          humanId,
+          tick: Math.max(tick, ...candidates.map((c) => c.tick)),
+          kind: 'summary',
+          text,
+          importance: 5,
+          people: [],
+          tags: ['summary'],
+          core: false,
+        });
+      });
+    }
   }
 
   all(humanId: number): MemoryItem[] {

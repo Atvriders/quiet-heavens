@@ -1,0 +1,81 @@
+import { useEffect, useState } from 'react';
+import type { ChronicleEntry } from '@qh/contracts';
+import { api } from '../api/http.js';
+
+/** P7.7 the chronicle reader: world and people entries newest first, paged by `before`. */
+export function ChronicleReader({ worldId, onClose }: { worldId: string; onClose: () => void }) {
+  const [entries, setEntries] = useState<ChronicleEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [exhausted, setExhausted] = useState(false);
+  const PAGE = 50;
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get<ChronicleEntry[]>(`/worlds/${worldId}/chronicle?limit=${PAGE}`)
+      .then((list) => {
+        if (cancelled) return;
+        setEntries(list);
+        setExhausted(list.length < PAGE);
+      })
+      .catch((err: Error) => !cancelled && setError(err.message))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [worldId]);
+
+  async function loadOlder() {
+    const oldest = entries.at(-1);
+    if (!oldest) return;
+    try {
+      setLoading(true);
+      const list = await api.get<ChronicleEntry[]>(`/worlds/${worldId}/chronicle?limit=${PAGE}&before=${oldest.id}`);
+      setEntries((prev) => [...prev, ...list]);
+      if (list.length < PAGE) setExhausted(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load the chronicle.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <section className="qh-panel wide" data-testid="chronicle-reader" aria-label="Chronicle">
+      <header className="qh-panel-head">
+        <h2>Chronicle</h2>
+        <button type="button" className="qh-small" data-testid="chronicle-close" onClick={onClose}>
+          Close
+        </button>
+      </header>
+      {error ? (
+        <p className="qh-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {loading && entries.length === 0 ? <p className="qh-sub">Reading the chronicle…</p> : null}
+      {!loading && entries.length === 0 && !error ? (
+        <p className="qh-sub" data-testid="chronicle-empty">
+          The chronicle is empty. Seasons and ages will be written here.
+        </p>
+      ) : null}
+      <ol className="qh-chronicle-list">
+        {entries.map((e) => (
+          <li key={e.id} className="qh-chronicle-entry" data-testid="chronicle-entry" data-scope={e.scope}>
+            <h3>{e.title}</h3>
+            <p className="qh-sub">
+              Years {e.fromYear}–{e.toYear} · {e.scope === 'world' ? 'the world' : 'a people'} · {e.source}
+            </p>
+            <p>{e.text}</p>
+          </li>
+        ))}
+      </ol>
+      {!exhausted && entries.length > 0 ? (
+        <button type="button" className="qh-small" data-testid="chronicle-more" disabled={loading} onClick={() => void loadOlder()}>
+          Load older entries
+        </button>
+      ) : null}
+    </section>
+  );
+}

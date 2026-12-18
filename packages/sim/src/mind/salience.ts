@@ -1,4 +1,5 @@
 import type { SimEvent } from '@qh/contracts';
+import { tieBetween, regardBetween } from '../social/relationships.js';
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { kinOf } from '../humans/life.js';
@@ -50,9 +51,9 @@ function kin(state: WorldState, a: Human, bId: number): boolean {
 
 function knows(state: WorldState, a: Human, bId: number): boolean {
   if (a.id === bId) return true;
-  const tie = state.ties.find((t) => (t.a === a.id && t.b === bId) || (t.a === bId && t.b === a.id));
+  const tie = tieBetween(state, a.id, bId);
   if (tie && tie.familiarity > 0) return true;
-  return state.regards.some((r) => r.from === a.id && r.to === bId);
+  return regardBetween(state, a.id, bId) !== undefined;
 }
 
 /**

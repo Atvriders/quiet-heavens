@@ -1,0 +1,166 @@
+import { useState } from 'react';
+import type { AgeState, HumanView } from '@qh/contracts';
+import { api, ApiError } from '../api/http.js';
+
+/**
+ * P7.1/P7.7 messenger mode: switch the address mode and choose one living
+ * person as the age's messenger. The choice is irreversible: a second
+ * selection is refused by the server (409) and the panel locks after one.
+ */
+export function MessengerPanel({
+  worldId,
+  humans,
+  age,
+  addressMode,
+  onAddressMode,
+  onAge,
+  onClose,
+}: {
+  worldId: string;
+  humans: HumanView[];
+  age: AgeState | null;
+  addressMode: 'anyone' | 'messenger';
+  onAddressMode: (mode: 'anyone' | 'messenger') => void;
+  onAge: (age: AgeState) => void;
+  onClose: () => void;
+}) {
+  const [pendingId, setPendingId] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const living = humans.filter((h) => h.alive);
+  const pending = pendingId === null ? null : (living.find((h) => h.id === pendingId) ?? null);
+  const messenger = age?.messengerId === null ? null : (living.find((h) => h.id === age?.messengerId) ?? null);
+  const locked = age?.messengerId !== null && age?.messengerId !== undefined && age.endTick === null;
+
+  async function chooseMode(mode: 'anyone' | 'messenger') {
+    setError(null);
+    try {
+      setBusy(true);
+      const next = await api.post<AgeState>(`/worlds/${worldId}/address-mode`, { mode });
+      onAddressMode(mode);
+      onAge(next);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not change the address mode.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirmSelection() {
+    if (!pending) return;
+    setError(null);
+    try {
+      setBusy(true);
+      const next = await api.post<AgeState>(`/worlds/${worldId}/messenger`, { humanId: pending.id });
+      onAge(next);
+      setPendingId(null);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'That person cannot be the messenger.',
+      );
+      setPendingId(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="qh-panel" data-testid="messenger-panel" aria-label="Messenger and ages">
+      <header className="qh-panel-head">
+        <h2>Messenger</h2>
+        <button type="button" className="qh-small" onClick={onClose} aria-label="Close messenger">
+          Close
+        </button>
+      </header>
+      <div className="qh-messenger-modes" role="group" aria-label="Address mode">
+        <button
+          type="button"
+          className={`qh-small ${addressMode === 'anyone' ? 'active' : ''}`}
+          data-testid="address-mode-anyone"
+          aria-pressed={addressMode === 'anyone'}
+          disabled={busy}
+          onClick={() => void chooseMode('anyone')}
+        >
+          Anyone may hear me
+        </button>
+        <button
+          type="button"
+          className={`qh-small ${addressMode === 'messenger' ? 'active' : ''}`}
+          data-testid="address-mode-messenger"
+          aria-pressed={addressMode === 'messenger'}
+          disabled={busy}
+          onClick={() => void chooseMode('messenger')}
+        >
+          Speak only through a messenger
+        </button>
+      </div>
+      <p className="qh-sub" data-testid="age-state">
+        Age {age ? age.index + 1 : 1}
+        {messenger ? ` · messenger: ${messenger.name}` : ' · no messenger yet'}
+      </p>
+      {locked ? (
+        <p className="qh-sub" data-testid="messenger-locked">
+          This age already has a messenger. The choice cannot be undone.
+        </p>
+      ) : null}
+      {addressMode === 'messenger' ? (
+        <ul className="qh-messenger-list" aria-label="Choose a messenger">
+          {living.map((h) => (
+            <li key={h.id}>
+              <button
+                type="button"
+                className="qh-small qh-messenger-candidate"
+                data-testid={`messenger-candidate-${h.id}`}
+                title={`Select ${h.name} as messenger`}
+                disabled={busy || locked}
+                onClick={() => {
+                  setError(null);
+                  setPendingId(h.id);
+                }}
+              >
+                {h.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="qh-sub">Switch to messenger mode to choose who carries your voice.</p>
+      )}
+      {error ? (
+        <p className="qh-error" role="alert" data-testid="messenger-error">
+          {error}
+        </p>
+      ) : null}
+      {pending ? (
+        <div className="qh-modal" role="dialog" aria-modal="true" aria-label="Confirm messenger" data-testid="messenger-confirm">
+          <div className="qh-panel">
+            <h2>Select {pending.name} as messenger?</h2>
+            <p className="qh-sub">Cannot be undone. Only {pending.name} will hear you in this age.</p>
+            <div className="qh-row">
+              <button
+                type="button"
+                className="qh-small"
+                data-testid="messenger-confirm-yes"
+                disabled={busy}
+                onClick={() => void confirmSelection()}
+              >
+                Select {pending.name} as messenger? · cannot be undone
+              </button>
+              <button
+                type="button"
+                className="qh-small"
+                data-testid="messenger-confirm-no"
+                disabled={busy}
+                onClick={() => setPendingId(null)}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}

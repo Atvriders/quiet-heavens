@@ -2,7 +2,8 @@ import type { MindKind } from '@qh/contracts';
 
 export type EcoPart =
   | 'opener' | 'core' | 'followup' | 'line' | 'thought' | 'prayer' | 'memory'
-  | 'insight' | 'whisper' | 'sentence' | 'reason' | 'closer' | 'response' | 'beat';
+  | 'insight' | 'whisper' | 'sentence' | 'reason' | 'closer' | 'response' | 'beat'
+  | 'connective' | 'role' | 'lineage' | 'faith' | 'version' | 'conception';
 
 export interface EcoTags {
   mentionsCreator?: boolean;

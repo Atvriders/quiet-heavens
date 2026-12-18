@@ -17,7 +17,9 @@ export interface StoryView { id: number; originKind: 'creator_message' | 'comman
 
 export interface PeopleView { id: number; name: string; gloss: string; hue: number; foundedTick: number; parentId: number | null;
   population: number; faith: number; awareness: number; settlements: Array<{ id: number; name: string; x: number; y: number }>;
-  intelligibility: Array<{ peopleId: number; value: number }> }
+  intelligibility: Array<{ peopleId: number; value: number }>;
+  /** P7.4: scaled down at rematerialization (total cap 300) */
+  represented?: boolean }
 
 export const DEITY_DOMAINS = ['river', 'sun', 'stone', 'sky', 'ancestor', 'voice'] as const;
 export type DeityDomain = (typeof DEITY_DOMAINS)[number];

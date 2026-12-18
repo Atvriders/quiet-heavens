@@ -11,11 +11,14 @@ import {
 import type { WorldState } from '../core/state.js';
 import { placeWhispers, queueMurmurPlan, type MurmurPlanInput } from '../murmur/state.js';
 import { applyMurmurChat } from '../murmur/chat.js';
+import { applyChronicle } from '../chronicle/apply.js';
+import { applyBiography } from '../era/biography.js';
+import { resolveFollowMessenger } from '../ages/follow.js';
 import { emit } from '../core/events.js';
 import type { Human, PlanStep, TargetRef } from '../humans/model.js';
 import { clamp01, clamp100, NAME_RE } from '../humans/model.js';
 import { bondPair } from '../humans/life.js';
-import { getRegard } from '../social/relationships.js';
+import { getRegard , invalidateRespect } from '../social/relationships.js';
 import { STRUCTURE_NAMES } from '../build/basic.js';
 import { emitViolation, knowsRule, recordTest, targetKey } from '../covenant/checker.js';
 import { applySignatureTag } from '../metrics/awareness.js';
@@ -230,6 +233,7 @@ function applyRelationships(state: WorldState, from: Human, changes: readonly Re
     r.affinity = clamp100(r.affinity + Math.max(-15, Math.min(15, c.affinity)));
     r.trust = clamp100(r.trust + Math.max(-15, Math.min(15, c.trust)));
     r.respect = clamp100(r.respect + Math.max(-10, Math.min(10, c.respect)));
+    invalidateRespect(state);
   }
 }
 
@@ -433,6 +437,10 @@ function applyDecide(state: WorldState, h: Human, payload: Record<string, unknow
     resolveFollow(state, h, out.choice);
     return;
   }
+  if (decision === 'follow_messenger') {
+    resolveFollowMessenger(state, h, Number(payload.messengerId), out.choice);
+    return;
+  }
   if (decision === 'join_mob') {
     resolveJoin(state, h, out.choice);
     return;
@@ -627,6 +635,14 @@ export function applyMindOutput(state: WorldState, result: MindResult): SimEvent
     case 'MURMUR_CHAT':
       // P6.4: the Murmur answers the Creator in its own thread.
       applyMurmurChat(state, req.payload, out as unknown as { reply: string; mood: string });
+      break;
+    case 'CHRONICLE':
+      // P7.3: one history entry (live season or era chunk).
+      applyChronicle(state, req.payload, out as unknown as { title?: unknown; text?: unknown }, result.source);
+      break;
+    case 'BIOGRAPHY':
+      // P7.4: life sketches for the notables named in the request.
+      applyBiography(state, out as { people?: unknown });
       break;
     default:
       break;

@@ -21,15 +21,29 @@ interface Msg {
   [k: string]: unknown;
 }
 
-function collect(url: string, cookie: string, ms: number, origin: string): Promise<Msg[]> {
+function collect(
+  url: string,
+  cookie: string,
+  ms: number,
+  origin: string,
+  onReady?: () => void,
+  until?: (msgs: Msg[]) => boolean,
+): Promise<Msg[]> {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(url, { headers: { cookie, origin } });
     const messages: Msg[] = [];
-    const timer = setTimeout(() => {
+    const finish = (): void => {
+      clearTimeout(timer);
       ws.close();
       resolve(messages);
-    }, ms);
-    ws.on('message', (data) => messages.push(JSON.parse(String(data)) as Msg));
+    };
+    const timer = setTimeout(finish, ms);
+    ws.on('message', (data) => {
+      const msg = JSON.parse(String(data)) as Msg;
+      messages.push(msg);
+      if (msg.t === 'hello') onReady?.();
+      if (until?.(messages)) finish();
+    });
     ws.on('error', (err) => {
       clearTimeout(timer);
       reject(err);
@@ -60,8 +74,27 @@ describe('P6.4 MURMUR_CHAT: the Murmur answers in its own thread', () => {
 
       const address = t.app.server.address();
       const port = typeof address === 'object' && address ? address.port : 0;
-      const collectPromise = collect(`ws://127.0.0.1:${port}/ws?world=${worldId}`, cookie, 3500, `http://127.0.0.1:${port}`);
-      await sleep(200); // let the socket subscribe before the first message
+      // Wait for the WS hello before posting, so the socket is subscribed to
+      // the creator.message (and its typing signal) under any load.
+      let markReady: () => void = () => {};
+      const ready = new Promise<void>((resolve) => {
+        markReady = resolve;
+      });
+      const collectPromise = collect(
+        `ws://127.0.0.1:${port}/ws?world=${worldId}`,
+        cookie,
+        8000,
+        `http://127.0.0.1:${port}`,
+        markReady,
+        (msgs) =>
+          msgs.some((m) => m.t === 'typing' && m.humanId === 'murmur' && m.on === false) &&
+          msgs.some(
+            (m) =>
+              m.t === 'chat' &&
+              (m.message as { author?: { kind?: string } } | undefined)?.author?.kind === 'murmur',
+          ),
+      );
+      await Promise.race([ready, sleep(3000)]);
 
       // The Murmur thread, then one Creator message in it.
       const thread = t.threads.create(worldId, { murmur: true });

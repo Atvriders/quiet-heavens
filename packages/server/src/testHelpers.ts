@@ -26,6 +26,8 @@ import { registerLedgerRoutes } from './http/routes/ledger.js';
 import { registerStoryRoutes } from './http/routes/stories.js';
 import { registerPeopleRoutes } from './http/routes/peoples.js';
 import { registerMurmurRoutes } from './http/routes/murmur.js';
+import { registerChronicleRoutes } from './http/routes/chronicle.js';
+import { registerExportRoutes } from './http/routes/exportImport.js';
 import { ThreadService } from './creator/threads.js';
 import { MindService } from './ai/mindService.js';
 import type { Adapters } from '@qh/mind';
@@ -92,6 +94,8 @@ await registerLedgerRoutes(app);
 await registerStoryRoutes(app);
 await registerPeopleRoutes(app);
 await registerMurmurRoutes(app);
+await registerChronicleRoutes(app);
+await registerExportRoutes(app);
 await registerWsHub(app);
   const mind = new MindService({
     db,

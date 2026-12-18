@@ -181,6 +181,14 @@ export interface WorldState {
   murmur: import('../murmur/state.js').MurmurState;
   /** P6.2: the public event record the Murmur's digest reads */
   publicLog: import('../murmur/digest.js').PublicEvent[];
+  /** P7.1 C-MESSENGER: the current age (index, start tick, end tick) */
+  age: import('../ages/ages.js').AgeMeta;
+  /** P7.2 C-ERA: the era event list (feeds the chronicle) */
+  eraEvents: import('../era/events.js').EraEvent[];
+  /** P7.2 C-ERA: the last era's aggregates (consumed by rematerialization) */
+  eraModel: import('../era/model.js').EraModelState | null;
+  /** P7.3 C-CHRONICLE: every chronicle entry, oldest first */
+  chronicle: import('@qh/contracts').ChronicleEntry[];
 }
 
 export type EngineState = WorldState;
@@ -201,6 +209,8 @@ export interface PeopleState {
   soundRules: number[];
   /** the people's lexicon (most common adult form per concept, yearly) */
   lexicon: Record<string, string>;
+  /** P7.4: the people was scaled down at rematerialization (total cap 300) */
+  represented?: boolean;
 }
 
 export interface SettlementState {
@@ -304,6 +314,8 @@ export interface ArtifactState {
   storyId?: number;
   /** the stone node an idol was carved from (C-REVELATION flaw mapping) */
   sourceNodeId?: number;
+  /** P7.2: the people an artifact belongs to (era conversion reads inscriptions) */
+  peopleId?: number;
 }
 
 export interface DeityState {

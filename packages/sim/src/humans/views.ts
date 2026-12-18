@@ -6,6 +6,7 @@ import { relationshipsFor } from '../social/relationships.js';
 import { intelligibility } from '../lexicon/intelligibility.js';
 import { urgentNeed } from './model.js';
 import { murmurPressure } from '../murmur/pressure.js';
+import { followersCount } from '../ages/follow.js';
 
 export function humanView(_state: WorldState, h: Human, tick: number): HumanView {
   return {
@@ -108,6 +109,7 @@ export function peoplesView(state: WorldState): PeopleView[] {
       intelligibility: state.people
         .filter((o) => o.id !== p.id)
         .map((o) => ({ peopleId: o.id, value: round3(intelligibility(p.lexicon, o.lexicon)) })),
+      ...(p.represented ? { represented: true } : {}),
     };
   });
 }
@@ -122,7 +124,7 @@ export function statsView(state: WorldState): StatsView {
     faith,
     awareness: living.length === 0 ? 0 : Math.max(...living.map((h) => h.belief.awareness)),
     population: living.length,
-    followers: null,
+    followers: state.messengerId === null ? null : followersCount(state),
     murmurPressure: state.murmurAwakeTick === null ? null : Math.round(murmurPressure(state) * 10) / 10,
     peoples: state.people.length,
   };

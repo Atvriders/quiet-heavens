@@ -27,6 +27,11 @@ export interface PrayerView {
   status: 'open' | 'answered' | 'dismissed'; context: { needsText: string; placeText: string; eventText: string | null };
 }
 export interface LedgerEntry { seq: number; tick: number; kind: string; summary: string; details: Record<string, unknown> }
+/** P7.3 C-CHRONICLE: one history entry (live season or era chunk). */
+export interface ChronicleEntry {
+  id: number; tickFrom: number; tickTo: number; scope: 'world' | 'people'; peopleId: number | null;
+  fromYear: number; toYear: number; title: string; text: string; source: 'llm' | 'template';
+}
 export interface AnimalView { id: number; kind: 'deer' | 'goat' | 'wolf'; x: number; y: number; herdId: number;
   state: 'graze' | 'walk' | 'flee' | 'drink' | 'sleep' | 'hunt' }
 export interface StructureView { id: number; kind: string; x: number; y: number; condition: number; progress: number;

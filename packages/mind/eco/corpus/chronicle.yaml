@@ -1,0 +1,1888 @@
+- id: chron.drought.1
+  kind: CHRONICLE
+  part: sentence
+  when: {event: drought}
+  text: "In Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.drought.2
+  kind: CHRONICLE
+  part: sentence
+  when: {event: drought}
+  text: "Year {year} is remembered because {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.drought.3
+  kind: CHRONICLE
+  part: sentence
+  when: {event: drought}
+  text: "It was in Year {year} that {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.drought.4
+  kind: CHRONICLE
+  part: sentence
+  when: {event: drought}
+  text: "Then, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.drought.5
+  kind: CHRONICLE
+  part: sentence
+  when: {event: drought}
+  text: "Later, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.drought.6
+  kind: CHRONICLE
+  part: sentence
+  when: {event: drought}
+  text: "In the course of Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.drought.7
+  kind: CHRONICLE
+  part: sentence
+  when: {event: drought}
+  text: "Rain failed in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.drought.8
+  kind: CHRONICLE
+  part: sentence
+  when: {event: drought}
+  text: "The wells ran low in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.drought.9
+  kind: CHRONICLE
+  part: sentence
+  when: {event: drought}
+  text: "Dust lay on the fields in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.drought.10
+  kind: CHRONICLE
+  part: sentence
+  when: {event: drought}
+  text: "The sky stayed hard in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.drought.11
+  kind: CHRONICLE
+  part: sentence
+  when: {event: drought}
+  text: "Dry winds ruled Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.drought.12
+  kind: CHRONICLE
+  part: sentence
+  when: {event: drought}
+  text: "The river shrank in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.famine.1
+  kind: CHRONICLE
+  part: sentence
+  when: {event: famine}
+  text: "In Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.famine.2
+  kind: CHRONICLE
+  part: sentence
+  when: {event: famine}
+  text: "Year {year} is remembered because {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.famine.3
+  kind: CHRONICLE
+  part: sentence
+  when: {event: famine}
+  text: "It was in Year {year} that {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.famine.4
+  kind: CHRONICLE
+  part: sentence
+  when: {event: famine}
+  text: "Then, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.famine.5
+  kind: CHRONICLE
+  part: sentence
+  when: {event: famine}
+  text: "Later, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.famine.6
+  kind: CHRONICLE
+  part: sentence
+  when: {event: famine}
+  text: "In the course of Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.famine.7
+  kind: CHRONICLE
+  part: sentence
+  when: {event: famine}
+  text: "Food ran short in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.famine.8
+  kind: CHRONICLE
+  part: sentence
+  when: {event: famine}
+  text: "The stores emptied in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.famine.9
+  kind: CHRONICLE
+  part: sentence
+  when: {event: famine}
+  text: "Empty bowls marked Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.famine.10
+  kind: CHRONICLE
+  part: sentence
+  when: {event: famine}
+  text: "Hunger walked the huts in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.famine.11
+  kind: CHRONICLE
+  part: sentence
+  when: {event: famine}
+  text: "The granary stood bare in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.famine.12
+  kind: CHRONICLE
+  part: sentence
+  when: {event: famine}
+  text: "Lean days came in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.epidemic.1
+  kind: CHRONICLE
+  part: sentence
+  when: {event: epidemic}
+  text: "In Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.epidemic.2
+  kind: CHRONICLE
+  part: sentence
+  when: {event: epidemic}
+  text: "Year {year} is remembered because {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.epidemic.3
+  kind: CHRONICLE
+  part: sentence
+  when: {event: epidemic}
+  text: "It was in Year {year} that {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.epidemic.4
+  kind: CHRONICLE
+  part: sentence
+  when: {event: epidemic}
+  text: "Then, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.epidemic.5
+  kind: CHRONICLE
+  part: sentence
+  when: {event: epidemic}
+  text: "Later, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.epidemic.6
+  kind: CHRONICLE
+  part: sentence
+  when: {event: epidemic}
+  text: "In the course of Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.epidemic.7
+  kind: CHRONICLE
+  part: sentence
+  when: {event: epidemic}
+  text: "Sickness came in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.epidemic.8
+  kind: CHRONICLE
+  part: sentence
+  when: {event: epidemic}
+  text: "A fever passed through in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.epidemic.9
+  kind: CHRONICLE
+  part: sentence
+  when: {event: epidemic}
+  text: "Coughs filled the huts in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.epidemic.10
+  kind: CHRONICLE
+  part: sentence
+  when: {event: epidemic}
+  text: "Illness spread in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.epidemic.11
+  kind: CHRONICLE
+  part: sentence
+  when: {event: epidemic}
+  text: "The people grew weak in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.epidemic.12
+  kind: CHRONICLE
+  part: sentence
+  when: {event: epidemic}
+  text: "A sickness lingered in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.split.1
+  kind: CHRONICLE
+  part: sentence
+  when: {event: split}
+  text: "In Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.split.2
+  kind: CHRONICLE
+  part: sentence
+  when: {event: split}
+  text: "Year {year} is remembered because {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.split.3
+  kind: CHRONICLE
+  part: sentence
+  when: {event: split}
+  text: "It was in Year {year} that {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.split.4
+  kind: CHRONICLE
+  part: sentence
+  when: {event: split}
+  text: "Then, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.split.5
+  kind: CHRONICLE
+  part: sentence
+  when: {event: split}
+  text: "Later, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.split.6
+  kind: CHRONICLE
+  part: sentence
+  when: {event: split}
+  text: "In the course of Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.split.7
+  kind: CHRONICLE
+  part: sentence
+  when: {event: split}
+  text: "The people parted in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.split.8
+  kind: CHRONICLE
+  part: sentence
+  when: {event: split}
+  text: "A division came in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.split.9
+  kind: CHRONICLE
+  part: sentence
+  when: {event: split}
+  text: "Families went separate ways in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.split.10
+  kind: CHRONICLE
+  part: sentence
+  when: {event: split}
+  text: "A new folk broke away in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.split.11
+  kind: CHRONICLE
+  part: sentence
+  when: {event: split}
+  text: "The camp divided in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.split.12
+  kind: CHRONICLE
+  part: sentence
+  when: {event: split}
+  text: "Two paths opened in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.merge.1
+  kind: CHRONICLE
+  part: sentence
+  when: {event: merge}
+  text: "In Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.merge.2
+  kind: CHRONICLE
+  part: sentence
+  when: {event: merge}
+  text: "Year {year} is remembered because {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.merge.3
+  kind: CHRONICLE
+  part: sentence
+  when: {event: merge}
+  text: "It was in Year {year} that {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.merge.4
+  kind: CHRONICLE
+  part: sentence
+  when: {event: merge}
+  text: "Then, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.merge.5
+  kind: CHRONICLE
+  part: sentence
+  when: {event: merge}
+  text: "Later, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.merge.6
+  kind: CHRONICLE
+  part: sentence
+  when: {event: merge}
+  text: "In the course of Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.merge.7
+  kind: CHRONICLE
+  part: sentence
+  when: {event: merge}
+  text: "Two peoples joined in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.merge.8
+  kind: CHRONICLE
+  part: sentence
+  when: {event: merge}
+  text: "The camps became one in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.merge.9
+  kind: CHRONICLE
+  part: sentence
+  when: {event: merge}
+  text: "A joining came in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.merge.10
+  kind: CHRONICLE
+  part: sentence
+  when: {event: merge}
+  text: "The peoples blended in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.merge.11
+  kind: CHRONICLE
+  part: sentence
+  when: {event: merge}
+  text: "Old feuds ended in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.merge.12
+  kind: CHRONICLE
+  part: sentence
+  when: {event: merge}
+  text: "One fire was shared in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.extinct.1
+  kind: CHRONICLE
+  part: sentence
+  when: {event: extinct}
+  text: "In Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.extinct.2
+  kind: CHRONICLE
+  part: sentence
+  when: {event: extinct}
+  text: "Year {year} is remembered because {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.extinct.3
+  kind: CHRONICLE
+  part: sentence
+  when: {event: extinct}
+  text: "It was in Year {year} that {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.extinct.4
+  kind: CHRONICLE
+  part: sentence
+  when: {event: extinct}
+  text: "Then, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.extinct.5
+  kind: CHRONICLE
+  part: sentence
+  when: {event: extinct}
+  text: "Later, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.extinct.6
+  kind: CHRONICLE
+  part: sentence
+  when: {event: extinct}
+  text: "In the course of Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.extinct.7
+  kind: CHRONICLE
+  part: sentence
+  when: {event: extinct}
+  text: "A people faded in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.extinct.8
+  kind: CHRONICLE
+  part: sentence
+  when: {event: extinct}
+  text: "The last voices fell silent in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.extinct.9
+  kind: CHRONICLE
+  part: sentence
+  when: {event: extinct}
+  text: "A name was lost in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.extinct.10
+  kind: CHRONICLE
+  part: sentence
+  when: {event: extinct}
+  text: "No hearth remained in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.extinct.11
+  kind: CHRONICLE
+  part: sentence
+  when: {event: extinct}
+  text: "The line ended in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.extinct.12
+  kind: CHRONICLE
+  part: sentence
+  when: {event: extinct}
+  text: "The people vanished in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.idol.1
+  kind: CHRONICLE
+  part: sentence
+  when: {event: idol}
+  text: "In Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.idol.2
+  kind: CHRONICLE
+  part: sentence
+  when: {event: idol}
+  text: "Year {year} is remembered because {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.idol.3
+  kind: CHRONICLE
+  part: sentence
+  when: {event: idol}
+  text: "It was in Year {year} that {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.idol.4
+  kind: CHRONICLE
+  part: sentence
+  when: {event: idol}
+  text: "Then, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.idol.5
+  kind: CHRONICLE
+  part: sentence
+  when: {event: idol}
+  text: "Later, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.idol.6
+  kind: CHRONICLE
+  part: sentence
+  when: {event: idol}
+  text: "In the course of Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.idol.7
+  kind: CHRONICLE
+  part: sentence
+  when: {event: idol}
+  text: "Hands carved a figure in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.idol.8
+  kind: CHRONICLE
+  part: sentence
+  when: {event: idol}
+  text: "An image was shaped in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.idol.9
+  kind: CHRONICLE
+  part: sentence
+  when: {event: idol}
+  text: "A carved god appeared in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.idol.10
+  kind: CHRONICLE
+  part: sentence
+  when: {event: idol}
+  text: "The people made an idol in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.idol.11
+  kind: CHRONICLE
+  part: sentence
+  when: {event: idol}
+  text: "A stone face was set up in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.idol.12
+  kind: CHRONICLE
+  part: sentence
+  when: {event: idol}
+  text: "Craft turned to worship in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.cult.1
+  kind: CHRONICLE
+  part: sentence
+  when: {event: cult}
+  text: "In Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.cult.2
+  kind: CHRONICLE
+  part: sentence
+  when: {event: cult}
+  text: "Year {year} is remembered because {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.cult.3
+  kind: CHRONICLE
+  part: sentence
+  when: {event: cult}
+  text: "It was in Year {year} that {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.cult.4
+  kind: CHRONICLE
+  part: sentence
+  when: {event: cult}
+  text: "Then, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.cult.5
+  kind: CHRONICLE
+  part: sentence
+  when: {event: cult}
+  text: "Later, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.cult.6
+  kind: CHRONICLE
+  part: sentence
+  when: {event: cult}
+  text: "In the course of Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.cult.7
+  kind: CHRONICLE
+  part: sentence
+  when: {event: cult}
+  text: "A secret circle formed in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.cult.8
+  kind: CHRONICLE
+  part: sentence
+  when: {event: cult}
+  text: "Quiet rites began in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.cult.9
+  kind: CHRONICLE
+  part: sentence
+  when: {event: cult}
+  text: "A cult gathered in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.cult.10
+  kind: CHRONICLE
+  part: sentence
+  when: {event: cult}
+  text: "Whispers of a new rite rose in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.cult.11
+  kind: CHRONICLE
+  part: sentence
+  when: {event: cult}
+  text: "The devoted banded together in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.cult.12
+  kind: CHRONICLE
+  part: sentence
+  when: {event: cult}
+  text: "A hidden altar was kept in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.temple.1
+  kind: CHRONICLE
+  part: sentence
+  when: {event: temple}
+  text: "In Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.temple.2
+  kind: CHRONICLE
+  part: sentence
+  when: {event: temple}
+  text: "Year {year} is remembered because {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.temple.3
+  kind: CHRONICLE
+  part: sentence
+  when: {event: temple}
+  text: "It was in Year {year} that {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.temple.4
+  kind: CHRONICLE
+  part: sentence
+  when: {event: temple}
+  text: "Then, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.temple.5
+  kind: CHRONICLE
+  part: sentence
+  when: {event: temple}
+  text: "Later, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.temple.6
+  kind: CHRONICLE
+  part: sentence
+  when: {event: temple}
+  text: "In the course of Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.temple.7
+  kind: CHRONICLE
+  part: sentence
+  when: {event: temple}
+  text: "A temple rose in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.temple.8
+  kind: CHRONICLE
+  part: sentence
+  when: {event: temple}
+  text: "The people raised a house of worship in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.temple.9
+  kind: CHRONICLE
+  part: sentence
+  when: {event: temple}
+  text: "Tall posts were set in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.temple.10
+  kind: CHRONICLE
+  part: sentence
+  when: {event: temple}
+  text: "A sacred hall was built in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.temple.11
+  kind: CHRONICLE
+  part: sentence
+  when: {event: temple}
+  text: "The door of a temple opened in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.temple.12
+  kind: CHRONICLE
+  part: sentence
+  when: {event: temple}
+  text: "Walls of worship went up in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.prophet.1
+  kind: CHRONICLE
+  part: sentence
+  when: {event: prophet}
+  text: "In Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.prophet.2
+  kind: CHRONICLE
+  part: sentence
+  when: {event: prophet}
+  text: "Year {year} is remembered because {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.prophet.3
+  kind: CHRONICLE
+  part: sentence
+  when: {event: prophet}
+  text: "It was in Year {year} that {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.prophet.4
+  kind: CHRONICLE
+  part: sentence
+  when: {event: prophet}
+  text: "Then, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.prophet.5
+  kind: CHRONICLE
+  part: sentence
+  when: {event: prophet}
+  text: "Later, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.prophet.6
+  kind: CHRONICLE
+  part: sentence
+  when: {event: prophet}
+  text: "In the course of Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.prophet.7
+  kind: CHRONICLE
+  part: sentence
+  when: {event: prophet}
+  text: "A prophet spoke in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.prophet.8
+  kind: CHRONICLE
+  part: sentence
+  when: {event: prophet}
+  text: "A voice claimed visions in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.prophet.9
+  kind: CHRONICLE
+  part: sentence
+  when: {event: prophet}
+  text: "One cried out a warning in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.prophet.10
+  kind: CHRONICLE
+  part: sentence
+  when: {event: prophet}
+  text: "A seer rose in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.prophet.11
+  kind: CHRONICLE
+  part: sentence
+  when: {event: prophet}
+  text: "A dream was declared in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.prophet.12
+  kind: CHRONICLE
+  part: sentence
+  when: {event: prophet}
+  text: "A speaker stirred the crowd in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.settlement.1
+  kind: CHRONICLE
+  part: sentence
+  when: {event: settlement}
+  text: "In Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.settlement.2
+  kind: CHRONICLE
+  part: sentence
+  when: {event: settlement}
+  text: "Year {year} is remembered because {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.settlement.3
+  kind: CHRONICLE
+  part: sentence
+  when: {event: settlement}
+  text: "It was in Year {year} that {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.settlement.4
+  kind: CHRONICLE
+  part: sentence
+  when: {event: settlement}
+  text: "Then, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.settlement.5
+  kind: CHRONICLE
+  part: sentence
+  when: {event: settlement}
+  text: "Later, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.settlement.6
+  kind: CHRONICLE
+  part: sentence
+  when: {event: settlement}
+  text: "In the course of Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.settlement.7
+  kind: CHRONICLE
+  part: sentence
+  when: {event: settlement}
+  text: "A new home was founded in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.settlement.8
+  kind: CHRONICLE
+  part: sentence
+  when: {event: settlement}
+  text: "Huts were raised in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.settlement.9
+  kind: CHRONICLE
+  part: sentence
+  when: {event: settlement}
+  text: "A camp took root in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.settlement.10
+  kind: CHRONICLE
+  part: sentence
+  when: {event: settlement}
+  text: "The people settled anew in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.settlement.11
+  kind: CHRONICLE
+  part: sentence
+  when: {event: settlement}
+  text: "Smoke rose from a new site in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.settlement.12
+  kind: CHRONICLE
+  part: sentence
+  when: {event: settlement}
+  text: "A dwelling place was marked in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.technology.1
+  kind: CHRONICLE
+  part: sentence
+  when: {event: technology}
+  text: "In Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.technology.2
+  kind: CHRONICLE
+  part: sentence
+  when: {event: technology}
+  text: "Year {year} is remembered because {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.technology.3
+  kind: CHRONICLE
+  part: sentence
+  when: {event: technology}
+  text: "It was in Year {year} that {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.technology.4
+  kind: CHRONICLE
+  part: sentence
+  when: {event: technology}
+  text: "Then, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.technology.5
+  kind: CHRONICLE
+  part: sentence
+  when: {event: technology}
+  text: "Later, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.technology.6
+  kind: CHRONICLE
+  part: sentence
+  when: {event: technology}
+  text: "In the course of Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.technology.7
+  kind: CHRONICLE
+  part: sentence
+  when: {event: technology}
+  text: "A new craft was learned in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.technology.8
+  kind: CHRONICLE
+  part: sentence
+  when: {event: technology}
+  text: "Hands found a new way in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.technology.9
+  kind: CHRONICLE
+  part: sentence
+  when: {event: technology}
+  text: "A skill was passed on in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.technology.10
+  kind: CHRONICLE
+  part: sentence
+  when: {event: technology}
+  text: "The people made a discovery in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.technology.11
+  kind: CHRONICLE
+  part: sentence
+  when: {event: technology}
+  text: "A fresh tool was shaped in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.technology.12
+  kind: CHRONICLE
+  part: sentence
+  when: {event: technology}
+  text: "Useful knowledge spread in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.awareness.1
+  kind: CHRONICLE
+  part: sentence
+  when: {event: awareness}
+  text: "In Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.awareness.2
+  kind: CHRONICLE
+  part: sentence
+  when: {event: awareness}
+  text: "Year {year} is remembered because {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.awareness.3
+  kind: CHRONICLE
+  part: sentence
+  when: {event: awareness}
+  text: "It was in Year {year} that {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.awareness.4
+  kind: CHRONICLE
+  part: sentence
+  when: {event: awareness}
+  text: "Then, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.awareness.5
+  kind: CHRONICLE
+  part: sentence
+  when: {event: awareness}
+  text: "Later, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.awareness.6
+  kind: CHRONICLE
+  part: sentence
+  when: {event: awareness}
+  text: "In the course of Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.awareness.7
+  kind: CHRONICLE
+  part: sentence
+  when: {event: awareness}
+  text: "Some saw a pattern in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.awareness.8
+  kind: CHRONICLE
+  part: sentence
+  when: {event: awareness}
+  text: "Eyes turned upward in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.awareness.9
+  kind: CHRONICLE
+  part: sentence
+  when: {event: awareness}
+  text: "A few noticed the signs in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.awareness.10
+  kind: CHRONICLE
+  part: sentence
+  when: {event: awareness}
+  text: "Understanding grew in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.awareness.11
+  kind: CHRONICLE
+  part: sentence
+  when: {event: awareness}
+  text: "The people looked for meaning in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.awareness.12
+  kind: CHRONICLE
+  part: sentence
+  when: {event: awareness}
+  text: "A quiet knowing spread in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.notable_death.1
+  kind: CHRONICLE
+  part: sentence
+  when: {event: notable_death}
+  text: "In Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.notable_death.2
+  kind: CHRONICLE
+  part: sentence
+  when: {event: notable_death}
+  text: "Year {year} is remembered because {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.notable_death.3
+  kind: CHRONICLE
+  part: sentence
+  when: {event: notable_death}
+  text: "It was in Year {year} that {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.notable_death.4
+  kind: CHRONICLE
+  part: sentence
+  when: {event: notable_death}
+  text: "Then, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.notable_death.5
+  kind: CHRONICLE
+  part: sentence
+  when: {event: notable_death}
+  text: "Later, in Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.notable_death.6
+  kind: CHRONICLE
+  part: sentence
+  when: {event: notable_death}
+  text: "In the course of Year {year}, {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.notable_death.7
+  kind: CHRONICLE
+  part: sentence
+  when: {event: notable_death}
+  text: "A notable life ended in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.notable_death.8
+  kind: CHRONICLE
+  part: sentence
+  when: {event: notable_death}
+  text: "The people mourned in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.notable_death.9
+  kind: CHRONICLE
+  part: sentence
+  when: {event: notable_death}
+  text: "A familiar voice was lost in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.notable_death.10
+  kind: CHRONICLE
+  part: sentence
+  when: {event: notable_death}
+  text: "A grave was dug in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.notable_death.11
+  kind: CHRONICLE
+  part: sentence
+  when: {event: notable_death}
+  text: "The fires were banked in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.notable_death.12
+  kind: CHRONICLE
+  part: sentence
+  when: {event: notable_death}
+  text: "One who was known passed in Year {year}: {text}."
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.1
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Not long after,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.2
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "In the same year,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.3
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Before the season turned,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.4
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "As the years went on,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.5
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Then,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.6
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Soon after,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.7
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "After a time,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.8
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "By the following year,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.9
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Later still,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.10
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Before long,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.11
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "In the years that followed,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.12
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Not many seasons later,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.13
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "By and by,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.14
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "After that,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.15
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "In time,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.16
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "When the year turned,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.17
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "As the next year came,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.18
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Once more,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.19
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Again,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.20
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Before the next thaw,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.21
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "When the rains came,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.22
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "When the snows passed,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.23
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "At the turning of the year,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.24
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "After the harvest,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.25
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Before the cold set in,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.26
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "In the wake of that,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.27
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Around that time,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.28
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "At that same season,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.29
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "In that same passage of years,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.30
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Not far into the next year,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.31
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Later in that age,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.32
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "After a quiet spell,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.33
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "When the days lengthened,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.34
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "When the nights drew in,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.35
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "As the people tell it,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.36
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "The old ones add that,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.37
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "It is also said that,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.38
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Children hear that,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.39
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "The record adds that,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.40
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "So it was that,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.41
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "And so it came that,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.42
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "From there it was that,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.43
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Then word spread that,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.44
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "It followed that,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.45
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Next came word that,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.46
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "One more thing is told:,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.47
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Another page tells us that,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.48
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "And in that time,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.49
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Still later,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.50
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Before many years had passed,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.51
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "After a span of quiet,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.52
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "When the old year ended,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.53
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "When the new year opened,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.54
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "In the middle of that age,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.55
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Toward the end of that time,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.56
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Not long before the next age,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.57
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "As the story continues,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.58
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "The years bring word that,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.59
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "After this,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.60
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Beyond that,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.61
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Further on,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.62
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "In the next chapter,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.63
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "At another turning,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.64
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Later in the telling,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.65
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "Before the tale moved on,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.66
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "When the people looked back,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.67
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "As memory holds it,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1
+- id: chron.connective.68
+  kind: CHRONICLE
+  part: connective
+  when: {role: connective}
+  text: "So the years went by that,"
+  tags: {mentionsCreator: false, thinksOfCreator: false, emotions: []}
+  joins: []
+  weight: 1

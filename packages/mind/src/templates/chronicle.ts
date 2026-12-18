@@ -1,0 +1,95 @@
+import type { Rng } from '@qh/contracts';
+
+/** One event as the chronicle prompt/template sees it. */
+export interface ChronicleEventInput {
+  type: string;
+  year: number;
+  text: string;
+}
+
+/** P-CHRONICLE / P-BIOGRAPHY payload subset the templates read. */
+export interface ChronicleTemplatePayload {
+  scopeText?: string;
+  fromYear?: number;
+  toYear?: number;
+  eventsText?: string;
+  events?: ChronicleEventInput[];
+}
+
+/**
+ * P-TEMPLATES CHRONICLE: one sentence per event, from per-type templates,
+ * joined; title "Years {from}–{to}". Every frame keeps the event text verbatim
+ * between fixed words, so every sentence of a template entry can be traced
+ * back to one event of the list.
+ */
+export const CHRONICLE_FRAMES: readonly string[] = [
+  'In Year {year}, {text}.',
+  'Year {year}: {text}.',
+  'It was in Year {year} that {text}.',
+  'Then, in Year {year}, {text}.',
+  'Later, in Year {year}, {text}.',
+  'In the course of Year {year}, {text}.',
+];
+
+/** Per-type openers (still one sentence each, still verbatim {text}). */
+export const CHRONICLE_TYPE_FRAMES: Record<string, readonly string[]> = {
+  drought: ['In Year {year} the sky gave no rain: {text}.', 'Year {year} was a dry year: {text}.'],
+  famine: ['Hunger came in Year {year}: {text}.', 'In Year {year} there was little to eat: {text}.'],
+  epidemic: ['Sickness visited in Year {year}: {text}.', 'In Year {year} the people fell ill: {text}.'],
+  split: ['A parting came in Year {year}: {text}.', 'In Year {year} the people divided: {text}.'],
+  technology: ['In Year {year} something new was learned: {text}.', 'Year {year} brought a new craft: {text}.'],
+  idol: ['In Year {year} hands made a god: {text}.', 'An idol was made in Year {year}: {text}.'],
+};
+
+/** What a temple entry's text is when its years saw no recorded event. */
+export const CHRONICLE_QUIET = 'No event of note was written down in these years.';
+/** Hard cap on events per entry (keeps the body within the 1200-char schema). */
+export const CHRONICLE_MAX_EVENTS = 9;
+
+/** Fills one frame with one event. `{text}` is the event description, verbatim without its final period. */
+export function fillChronicleFrame(frame: string, ev: ChronicleEventInput): string {
+  const text = ev.text.replace(/\.+$/, '');
+  return frame.replace('{year}', String(ev.year)).replace('{text}', text);
+}
+
+/** Every frame a sentence of a template chronicle can come from (for traceability checks). */
+export function chronicleFramesFor(type: string): readonly string[] {
+  return [...(CHRONICLE_TYPE_FRAMES[type] ?? []), ...CHRONICLE_FRAMES];
+}
+
+/**
+ * P-TEMPLATES CHRONICLE: deterministic template output { title, text }.
+ * An entry with no events says so plainly; otherwise one sentence per event.
+ */
+export function templateChronicle(
+  payload: ChronicleTemplatePayload,
+  rng?: Rng,
+): { title: string; text: string } {
+  const fromYear = payload.fromYear ?? 1;
+  const toYear = payload.toYear ?? fromYear;
+  const title = `Years ${fromYear}–${toYear}`;
+  const events = (payload.events ?? []).slice(0, CHRONICLE_MAX_EVENTS);
+  if (events.length === 0) return { title, text: CHRONICLE_QUIET };
+  const out: string[] = [];
+  let last = '';
+  for (let i = 0; i < events.length; i++) {
+    const ev = events[i]!;
+    const frames = chronicleFramesFor(ev.type);
+    const offset = rng ? Math.floor(rng.next() * frames.length) : 0;
+    let frame = frames[(i + offset) % frames.length]!;
+    if (frames.length > 1 && frame === last) frame = frames[(i + offset + 1) % frames.length]!;
+    last = frame;
+    out.push(fillChronicleFrame(frame, ev));
+  }
+  return { title, text: out.join(' ') };
+}
+
+/** True when a sentence of a template entry is exactly a frame filled with one of the events. */
+export function sentenceFromEvents(sentence: string, events: readonly ChronicleEventInput[]): boolean {
+  for (const ev of events) {
+    for (const frame of chronicleFramesFor(ev.type)) {
+      if (fillChronicleFrame(frame, ev) === sentence) return true;
+    }
+  }
+  return false;
+}

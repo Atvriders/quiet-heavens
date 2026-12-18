@@ -60,9 +60,13 @@ import { applyMindOutput } from './mind/apply.js';
 import { emptyMurmurState, whispersPlacedToday } from './murmur/state.js';
 import { murmurDaily } from './murmur/wake.js';
 import { recordPublicEvents } from './murmur/digest.js';
+import { agesDaily, ageView, emptyAgeMeta, endAge } from './ages/ages.js';
+import { chooseMessenger as chooseMessengerCore } from './ages/messenger.js';
 import { murmurPressure } from './murmur/pressure.js';
 import { expiredAt } from './mind/expire.js';
 import { deliverCreatorMessage, type CreatorMessageInput } from './creator/deliver.js';
+import { runEraYears } from './era/run.js';
+import { seasonChronicleDaily } from './chronicle/season.js';
 
 export class SimError extends Error {
   constructor(public code: string) {
@@ -78,7 +82,7 @@ export interface SimInit {
 
 const BASE_COUNTERS = [
   'human', 'animal', 'node', 'structure', 'artifact', 'people', 'settlement', 'deity', 'story', 'rule', 'prayer',
-  'thread', 'message', 'fact', 'coin', 'prophecy', 'mob', 'whisper',
+  'thread', 'message', 'fact', 'coin', 'prophecy', 'mob', 'whisper', 'chronicle',
 ];
 
 function freshRngState(): Record<string, RngState> {
@@ -113,6 +117,10 @@ export class Sim {
       murmurAwakeTick: null,
       murmur: emptyMurmurState(),
       publicLog: [],
+      age: emptyAgeMeta(),
+      eraEvents: [],
+      eraModel: null,
+      chronicle: [],
       messengerId: null,
       humans: [],
       structures: [],
@@ -257,6 +265,8 @@ export class Sim {
     tensionDaily(this.state, dayIndex);
     mergeDaily(this.state, dayIndex);
     murmurDaily(this.state, dayIndex);
+    agesDaily(this.state, dayIndex);
+    seasonChronicleDaily(this.state, dayIndex);
   }
 
   createHuman(input: HumanCreateInput): { humanId: number; events: SimEvent[] } {
@@ -348,16 +358,15 @@ export class Sim {
     const from = this.state.config.vows.addressMode;
     if (from === mode) return [];
     this.state.config.vows.addressMode = mode;
+    // C-MESSENGER: switching back to anyone ends the age (logged as a vow change).
+    if (from === 'messenger' && mode === 'anyone') endAge(this.state, 'mode');
     emit(this.state, 'vow.changed', { vow: 'addressMode', from, to: mode });
     return this.state.eventBuffer.splice(0);
   }
 
   chooseMessenger(humanId: number): SimEvent[] {
-    const h = this.state.humans.find((x) => x.id === humanId && x.alive);
-    if (!h) throw new SimError('not_allowed');
-    this.state.messengerId = humanId;
-    h.belief.messenger = { messengerId: humanId, status: 'follower' };
-    emit(this.state, 'messenger.chosen', { humanId, ageIndex: 0 });
+    const result = chooseMessengerCore(this.state, humanId);
+    if (result !== 'ok') throw new SimError(result);
     return this.state.eventBuffer.splice(0);
   }
 
@@ -402,8 +411,10 @@ export class Sim {
     return expired;
   }
 
-  runEra(_years: number, _onProgress?: (fraction: number) => void): { events: SimEvent[]; mindRequests: MindRequest[] } {
-    throw new SimError('not_implemented');
+  runEra(years: number, onProgress?: (fraction: number) => void): { events: SimEvent[]; mindRequests: MindRequest[] } {
+    if (!Number.isInteger(years) || years < 1 || years > 1000) throw new SimError('invalid_input');
+    if (this.state.eraFraction !== null) throw new SimError('era_running');
+    return runEraYears(this.state, years, onProgress);
   }
 
   /** Rebuild the weather table from scratch (used by tests and miracles). */
@@ -442,7 +453,7 @@ export class Sim {
         versions: s.versions.map((v) => ({ ...v })),
       })),
     covenant: (): CovenantRule[] => [],
-    age: (): AgeState => ({ index: 0, messengerId: this.state.messengerId, startTick: 0, endTick: null }),
+    age: (): AgeState => ageView(this.state),
     murmur: (): MurmurView => ({
       awake: this.state.murmurAwakeTick !== null,
       name: this.state.config.murmur.name,
@@ -465,7 +476,7 @@ export class Sim {
       animals: animalsFor(this.state),
       structures: this.state.structures.map(structureView),
       weather: computeWeatherNow(this.state),
-      age: { index: 0, messengerId: this.state.messengerId, startTick: 0, endTick: null },
+      age: this.views.age(),
       murmur: this.views.murmur(),
     }),
   };

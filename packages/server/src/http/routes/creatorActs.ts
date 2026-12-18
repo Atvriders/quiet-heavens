@@ -16,6 +16,9 @@ export async function registerCreatorActRoutes(app: FastifyInstance): Promise<vo
     async (req, reply) => {
       const runner = registry.get(req.params.id);
       if (!runner) return reply.status(404).send({ error: 'not_found', message: 'No such world.' });
+      if (runner.eraRunning) {
+        return reply.status(409).send({ error: 'era_running', message: 'The Creator is silent while an era runs.' });
+      }
       const body = (req.body ?? {}) as { kind?: unknown; targetId?: unknown };
       const kind = body.kind as MiracleKind;
       if (!MIRACLES.includes(kind)) {
@@ -45,6 +48,9 @@ export async function registerCreatorActRoutes(app: FastifyInstance): Promise<vo
     async (req, reply) => {
       const runner = registry.get(req.params.id);
       if (!runner) return reply.status(404).send({ error: 'not_found', message: 'No such world.' });
+      if (runner.eraRunning) {
+        return reply.status(409).send({ error: 'era_running', message: 'The Creator is silent while an era runs.' });
+      }
       const mode = (req.body as { mode?: unknown } | null)?.mode;
       if (mode !== 'anyone' && mode !== 'messenger') {
         return reply.status(400).send({ error: 'bad_mode', message: 'mode must be anyone or messenger.' });
@@ -61,6 +67,9 @@ export async function registerCreatorActRoutes(app: FastifyInstance): Promise<vo
     async (req, reply) => {
       const runner = registry.get(req.params.id);
       if (!runner) return reply.status(404).send({ error: 'not_found', message: 'No such world.' });
+      if (runner.eraRunning) {
+        return reply.status(409).send({ error: 'era_running', message: 'The Creator is silent while an era runs.' });
+      }
       const humanId = (req.body as { humanId?: unknown } | null)?.humanId;
       if (typeof humanId !== 'number') {
         return reply.status(400).send({ error: 'invalid_input', message: 'humanId is required.' });
@@ -71,7 +80,11 @@ export async function registerCreatorActRoutes(app: FastifyInstance): Promise<vo
         return runner.sim.views.age();
       } catch (err) {
         if (err instanceof SimError) {
-          return reply.status(409).send({ error: 'not_allowed', message: 'That person cannot be the messenger.' });
+          const message =
+            err.code === 'messenger_already_chosen'
+              ? 'This age already has a messenger; the choice cannot be undone.'
+              : 'That person cannot be the messenger.';
+          return reply.status(409).send({ error: err.code, message });
         }
         throw err;
       }

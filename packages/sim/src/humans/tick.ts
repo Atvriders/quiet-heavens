@@ -107,9 +107,9 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
     h.mood = round3(h.mood);
   }
 
-  // illness daily roll
-  const crowd = state.humans.filter((o) => o.alive && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 3).length;
+  // illness daily roll (the crowdedness scan only matters on the daily tick)
   if (state.tick % TICKS_PER_DAY === 0) {
+    const crowd = state.humans.filter((o) => o.alive && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 3).length;
     const rng = new Rng([...state.rng.life!] as [number, number, number, number]);
     illnessDaily(state, h, day, crowd, false, rng.next());
     state.rng.life = rng.s;

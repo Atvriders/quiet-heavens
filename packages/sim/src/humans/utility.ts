@@ -39,11 +39,32 @@ export function nearestWater(state: WorldState, x: number, y: number): [number, 
   return best;
 }
 
+// kind-filtered node lists keep state.nodes order (same tie-breaking) but skip
+// the thousands of unrelated nodes on big maps.
+const nodeKindsIndex = new WeakMap<WorldState, { arr: WorldState['nodes']; len: number; byKey: Map<string, WorldState['nodes']> }>();
+function nodesOfKinds(state: WorldState, kinds: string[]): WorldState['nodes'] {
+  let hit = nodeKindsIndex.get(state);
+  if (!hit || hit.arr !== state.nodes || hit.len !== state.nodes.length) {
+    const byKey = new Map<string, WorldState['nodes']>();
+    const kindSet = new Set<string>();
+    for (const n of state.nodes) kindSet.add(n.kind);
+    for (const k of kindSet) byKey.set(k, state.nodes.filter((n) => n.kind === k));
+    hit = { arr: state.nodes, len: state.nodes.length, byKey };
+    nodeKindsIndex.set(state, hit);
+  }
+  const key = [...kinds].sort().join('|');
+  const cached = hit.byKey.get(key);
+  if (cached) return cached;
+  const list = state.nodes.filter((n) => kinds.includes(n.kind));
+  hit.byKey.set(key, list);
+  return list;
+}
+
 export function nearestNode(state: WorldState, kinds: string[], x: number, y: number, maxDist = Infinity): { id: number; x: number; y: number; qty: number } | null {
   let best: { id: number; x: number; y: number; qty: number } | null = null;
   let bestD = maxDist;
-  for (const n of state.nodes) {
-    if (!kinds.includes(n.kind) || n.qty <= 0) continue;
+  for (const n of nodesOfKinds(state, kinds)) {
+    if (n.qty <= 0) continue;
     const d = Math.max(Math.abs(n.x - x), Math.abs(n.y - y));
     if (d < bestD) {
       bestD = d;
@@ -128,7 +149,7 @@ export function nearestShelter(state: WorldState, h: Human): TargetRef | null {
   let best: TargetRef | null = null;
   let bestD = Infinity;
   for (const s of state.structures) {
-    if (!['lean_to', 'hut'].includes(s.kind) || s.condition <= 0) continue;
+    if ((s.kind !== 'lean_to' && s.kind !== 'hut') || s.condition <= 0) continue;
     const d = Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y));
     if (d < bestD) {
       bestD = d;
@@ -227,7 +248,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     if (sh && reachable(state, h, sh) && startAction(state, h, 'WARM', sh)) return true;
   }
   // Bootstrap a shelter when the cold is a daily problem (SHELTER known).
-  if (n.warmth < 75 && h.knowledge.includes('SHELTER') && !state.structures.some((st) => ['lean_to', 'hut'].includes(st.kind))) {
+  if (n.warmth < 75 && h.knowledge.includes('SHELTER') && !state.structures.some((st) => st.kind === 'lean_to' || st.kind === 'hut')) {
     if (countItem(h, 'wood') < 4 && startAction(state, h, 'GATHER_WOOD', null)) return true;
     if (countItem(h, 'reeds') < 2 && startAction(state, h, 'GATHER_REEDS', null)) return true;
     if (startAction(state, h, 'BUILD', null)) return true;
@@ -263,8 +284,8 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   const candidates: Array<{ kind: Parameters<typeof startAction>[2]; target: TargetRef | null; score: number }> = [];
   const push = (kind: Parameters<typeof startAction>[2], target: TargetRef | null, score: number) => {
     if (!canStart(state, h, kind, target)) return;
-    if (!reachable(state, h, target)) return;
-    // A known REQUIRE window that is open and unmet makes the deed +30 (C-COVENANT).
+    // Reachability is checked lazily in the selection loop (startAction), so
+    // an idle person pays for one path search instead of one per candidate.
     candidates.push({ kind, target, score: score + requireBonus(state, h, kind) });
   };
 
@@ -309,6 +330,8 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   // In the cold, keep work close to home; in good weather the whole valley is open.
   const workRadius = n.warmth < 60 ? 10 : 30;
   const timber = nearestNode(state, ['timber'], h.homeX, h.homeY, workRadius);
+  // P7.1 C-MESSENGER: the messenger spreads the word.
+  if (state.messengerId === h.id) push('PREACH', null, workBonus + 8);
   if (timber) push('GATHER_WOOD', { kind: 'node', id: timber.id }, workBonus + 5 + (countItem(h, 'wood') < 2 ? 15 : 0));
   const stone = nearestNode(state, ['stone', 'flint'], h.homeX, h.homeY, workRadius);
   if (stone) push('GATHER_STONE', { kind: 'node', id: stone.id }, workBonus + 8);

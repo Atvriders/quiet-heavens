@@ -4,7 +4,7 @@ import { parse } from 'yaml';
 import type { Concept } from '@qh/contracts';
 import type { EcoCorpus, EcoFragment } from './types.js';
 
-const FILES = ['plan', 'react', 'scene', 'reflect', 'decide', 'reply', 'religion', 'prophecy', 'mob', 'writing', 'naming', 'retell', 'whisper', 'murmur-chat', 'grammar'] as const;
+const FILES = ['plan', 'react', 'scene', 'reflect', 'decide', 'reply', 'religion', 'prophecy', 'mob', 'writing', 'naming', 'retell', 'whisper', 'murmur-chat', 'chronicle', 'biography', 'grammar'] as const;
 
 function candidates(): string[] {
   return [
@@ -77,3 +77,12 @@ export const MURMUR_CHAT_INTENTS = [
 ] as const;
 
 export type CorpusConcept = Concept;
+
+/** P7.8 C-ECO chronicle coverage: every era event type and the connective floor. */
+export const CHRONICLE_EVENT_TYPES = [
+  'drought', 'famine', 'epidemic', 'split', 'merge', 'extinct', 'idol',
+  'cult', 'temple', 'prophet', 'settlement', 'technology', 'awareness', 'notable_death',
+] as const;
+export const CHRONICLE_MIN_FRAMES = 6;
+export const CHRONICLE_MIN_CONNECTIVES = 30;
+export const TOTAL_FRAGMENTS_MIN = 3000;

@@ -3,6 +3,7 @@ import { slotsIn } from './grammar.js';
 import {
   COVERAGE_RELATIONSHIPS, COVERAGE_TOPICS, FAITH_BANDS, MOOD_BANDS, NEED_STATES, PROFILE_GROUPS, TECH_ERAS,
   MURMUR_CHAT_INTENTS, MURMUR_MOODS, MURMUR_TACTICS, WHISPER_SITUATIONS,
+  CHRONICLE_EVENT_TYPES, CHRONICLE_MIN_FRAMES, CHRONICLE_MIN_CONNECTIVES, TOTAL_FRAGMENTS_MIN,
 } from './corpus.js';
 import { PROFILES } from './profiles.js';
 
@@ -11,6 +12,8 @@ export const SLOT_CATALOG = new Set([
   'need', 'weather', 'season', 'event', 'discovery', 'story_excerpt',
   // P6.5 Murmur whisper slots (the target's real achievement and unanswered prayer)
   'achievement', 'prayer',
+  // P7.8 chronicle frames and biography clauses
+  'year', 'text', 'people', 'role', 'lineage', 'faith', 'version',
 ]);
 
 export const MODERN_BLOCKLIST = [
@@ -169,6 +172,28 @@ export function validateCorpus(
     }
     counts.whisper = whispers.length;
     counts.murmurChat = chats.length;
+
+    // P7.8 C-ECO chronicle and biography minimums: >= 6 frames per event
+    // type, >= 30 connectives, and the total corpus floor.
+    const chronicle = fragments.filter((f) => f.kind === 'CHRONICLE');
+    const frames = chronicle.filter((f) => f.part === 'sentence');
+    for (const type of CHRONICLE_EVENT_TYPES) {
+      const have = frames.filter((f) => String(f.when.event ?? '') === type).length;
+      if (have < CHRONICLE_MIN_FRAMES) {
+        problems.push(`coverage CHRONICLE frames ${type}: ${have} < ${CHRONICLE_MIN_FRAMES}`);
+      }
+    }
+    const connectives = chronicle.filter((f) => f.part === 'connective');
+    if (connectives.length < CHRONICLE_MIN_CONNECTIVES) {
+      problems.push(`coverage CHRONICLE connectives: ${connectives.length} < ${CHRONICLE_MIN_CONNECTIVES}`);
+    }
+    counts.chronicleFrames = frames.length;
+    counts.chronicleConnectives = connectives.length;
+    counts.chronicle = chronicle.length;
+    counts.biography = fragments.filter((f) => f.kind === 'BIOGRAPHY').length;
+    if (fragments.length < TOTAL_FRAGMENTS_MIN) {
+      problems.push(`coverage total fragments: ${fragments.length} < ${TOTAL_FRAGMENTS_MIN}`);
+    }
   }
 
   return { ok: problems.length === 0, problems, counts };

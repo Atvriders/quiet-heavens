@@ -1,6 +1,7 @@
 import { canonicalStringify, decodeUtf8, encodeUtf8 } from './canonical.js';
 import type { WorldState } from './state.js';
 import { emptyMurmurState } from '../murmur/state.js';
+import { emptyAgeMeta } from '../ages/ages.js';
 
 export const SNAPSHOT_SCHEMA = 1;
 
@@ -39,6 +40,10 @@ function normalizeState(s: WorldState): WorldState {
   s.mindTagsDaily ??= {};
   s.murmur ??= emptyMurmurState();
   s.publicLog ??= [];
+  s.age ??= emptyAgeMeta();
+  s.eraEvents ??= [];
+  s.eraModel ??= null;
+  s.chronicle ??= [];
   s.messengerId ??= null;
   s.prayers ??= [];
   s.covenantTests ??= [];

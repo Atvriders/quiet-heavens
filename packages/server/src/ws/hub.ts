@@ -43,6 +43,9 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
     });
     if (runner.mind) send({ t: 'ai', status: runner.mind.status() });
 
+    const unsubscribeEra = runner.onEra((fraction, year) => {
+      send({ t: 'era', fraction, year });
+    });
     let lastDelta = 0;
     let lastStats = 0;
     let lastWeatherSent = '';
@@ -79,6 +82,11 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
         }
       }
       for (const ev of events) {
+        // P7.7: choosing a messenger changes StatsView.followers (null -> count)
+        // even while the world is paused, so push stats right away.
+        if (ev.type === 'messenger.chosen') {
+          send({ t: 'stats', stats: runner.sim.views.stats() });
+        }
         if (
           ev.type === 'speech' ||
           ev.type === 'thought' ||
@@ -87,7 +95,9 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
           ev.type === 'human.born' ||
           ev.type === 'human.died' ||
           ev.type === 'human.discovered' ||
-          ev.type === 'autopause'
+          ev.type === 'autopause' ||
+          ev.type === 'era.started' ||
+          ev.type === 'era.finished'
         ) {
           send({ t: 'event', event: ev });
         }
@@ -199,6 +209,9 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
         /* ignore malformed client messages */
       }
     });
-    socket.on('close', () => unsubscribe());
+    socket.on('close', () => {
+      unsubscribe();
+      unsubscribeEra();
+    });
   });
 }

@@ -16,6 +16,7 @@ import { incite } from '../mob/incite.js';
 import { throwStone } from '../mob/mob.js';
 import { defend } from '../mob/defend.js';
 import { writeInscription } from '../writing/inscribe.js';
+import { preach } from '../ages/preach.js';
 import { inscriptionNear, readInscription } from '../writing/read.js';
 import type { ActionKind, Discovery, ItemKind, LifeStage } from '@qh/contracts';
 import { TICKS_PER_DAY } from '@qh/contracts';
@@ -34,6 +35,32 @@ import { tryConversation } from '../social/relationships.js';
 import { biomeNameOf, pathFinderFor } from './path.js';
 
 /** Which tile an action happens at (null = where you stand). */
+// Id lookups for tiles: maps keyed by array identity + length (a push or a
+// replaced array rebuilds the index), so targetTile is O(1) on big maps.
+const nodeIndex = new WeakMap<WorldState, { arr: WorldState['nodes']; len: number; map: Map<number, WorldState['nodes'][number]> }>();
+function nodeById(state: WorldState, id: number | undefined): WorldState['nodes'][number] | undefined {
+  let hit = nodeIndex.get(state);
+  if (!hit || hit.arr !== state.nodes || hit.len !== state.nodes.length) {
+    const map = new Map<number, WorldState['nodes'][number]>();
+    for (const n of state.nodes) map.set(n.id, n);
+    hit = { arr: state.nodes, len: state.nodes.length, map };
+    nodeIndex.set(state, hit);
+  }
+  return id === undefined ? undefined : hit.map.get(id);
+}
+
+const structureIndex = new WeakMap<WorldState, { arr: WorldState['structures']; len: number; map: Map<number, WorldState['structures'][number]> }>();
+function structureById(state: WorldState, id: number | undefined): WorldState['structures'][number] | undefined {
+  let hit = structureIndex.get(state);
+  if (!hit || hit.arr !== state.structures || hit.len !== state.structures.length) {
+    const map = new Map<number, WorldState['structures'][number]>();
+    for (const s of state.structures) map.set(s.id, s);
+    hit = { arr: state.structures, len: state.structures.length, map };
+    structureIndex.set(state, hit);
+  }
+  return id === undefined ? undefined : hit.map.get(id);
+}
+
 export function targetTile(state: WorldState, t: TargetRef | null, h: Human): [number, number] | null {
   if (!t) return null;
   if (t.kind === 'human') {
@@ -41,11 +68,11 @@ export function targetTile(state: WorldState, t: TargetRef | null, h: Human): [n
     return other ? [other.x, other.y] : null;
   }
   if (t.kind === 'node') {
-    const node = state.nodes.find((n) => n.id === t.id);
+    const node = nodeById(state, t.id);
     return node ? [node.x, node.y] : [h.x, h.y];
   }
   if (t.kind === 'structure') {
-    const s = state.structures.find((o) => o.id === t.id);
+    const s = structureById(state, t.id);
     return s ? [s.x, s.y] : null;
   }
   if (t.kind === 'landmark') {
@@ -198,8 +225,25 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   CARVE: { minStage: 'adult', requires: (s, h) => hasDiscovery(h, 'CARVING') && countItem(h, 'stone_knife') > 0 && (countItem(h, 'stone') >= 4 || countItem(h, 'wood') >= 4), duration: () => 1, work: () => 24 },
   // C-ACTION: WRITE needs WRITING and stone 4 (stele) or clay 2 (tablet).
   WRITE: { minStage: 'adult', requires: (_s, h) => hasDiscovery(h, 'WRITING') && (countItem(h, 'stone') >= 4 || countItem(h, 'clay') >= 2), duration: () => 1, work: () => 18 },
-  // C-ACTION: READ requires WRITING and an inscription within 1.
-  READ: { minStage: 'child', requires: (s, h) => hasDiscovery(h, 'WRITING') && inscriptionNear(s, h, 1) !== null, duration: () => 1, work: () => 1, range: 1 },
+  // C-ACTION: READ requires WRITING and an inscription within 1 (or an
+  // inscription target to walk to, for the reading habit's 2-tile reach).
+  READ: {
+    minStage: 'child',
+    requires: (s, h, t) =>
+      hasDiscovery(h, 'WRITING') &&
+      (inscriptionNear(s, h, 1) !== null ||
+        (t?.kind === 'artifact' &&
+          s.artifacts.some(
+            (a) =>
+              a.id === t.id &&
+              (a.kind === 'tablet' || a.kind === 'stele') &&
+              typeof a.text === 'string' &&
+              a.text.length > 0,
+          ))),
+    duration: () => 1,
+    work: () => 1,
+    range: 1,
+  },
   TALK: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 2, range: 2 },
   TEACH: { minStage: 'adult', requires: (s, h) => h.knowledge.length > 0, duration: () => 1, work: () => 6, range: 2 },
   TELL_STORY: { minStage: 'adult', requires: (s) => s.stories.length > 0, duration: () => 1, work: () => 8, range: 3 },
@@ -631,7 +675,17 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       break;
     }
     case 'READ': {
-      const stone = inscriptionNear(state, h, 1);
+      const targeted =
+        target?.kind === 'artifact'
+          ? state.artifacts.find(
+              (a) =>
+                a.id === target.id &&
+                (a.kind === 'tablet' || a.kind === 'stele') &&
+                typeof a.text === 'string' &&
+                a.text.length > 0,
+            )
+          : undefined;
+      const stone = targeted ?? inscriptionNear(state, h, 1);
       if (stone) readInscription(state, h, stone);
       break;
     }
@@ -653,6 +707,11 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
     case 'OFFER': {
       const site = ritualSiteFor(state, h, 2);
       if (site) offerAt(state, h, site);
+      break;
+    }
+    case 'PREACH': {
+      // P7.1 C-MESSENGER: listeners within 6 tiles hear the message.
+      preach(state, h);
       break;
     }
     case 'PROPHESY': {

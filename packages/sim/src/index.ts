@@ -66,3 +66,35 @@ export {
   whisperSituationFor, latestAchievementFor, latestUnansweredPrayerFor, forecastHintFor, WHISPER_SITUATIONS,
 } from './murmur/target.js';
 export type { WhisperSituation } from './murmur/target.js';
+export { ageView, ageActive, endAge, agesDaily, AGE_LENGTH_DAYS, AGE_LENGTH_TICKS, emptyAgeMeta } from './ages/ages.js';
+export type { AgeMeta } from './ages/ages.js';
+export { chooseMessenger } from './ages/messenger.js';
+export type { ChooseMessengerResult } from './ages/messenger.js';
+export { followChance, rollEcoFollow, resolveFollowMessenger, followersCount, setFollowerStatus, PREACH_RADIUS, ECO_REJECT_CHANCE } from './ages/follow.js';
+export { preach } from './ages/preach.js';
+export { runEraYears } from './era/run.js';
+export type { EraRunResult } from './era/run.js';
+export { eraConvert, aggregateFor, peopleHasCreatorInscription } from './era/convert.js';
+export {
+  stepEraYear, eraSeasonExpectation, eraFoodSec, eraCrowd, eraDeathChance, eraRng, poisson, binomial,
+  totalPopulation, popOf, fertileFemales, techFoodCount, landTilesOf, kIslandOf, midAgeOf, bandOf,
+  emptyBandCounts, emptyBandAwareness, recordDroughts, checkEraAgeEnd, sortKnowledge,
+  ERA_AGE_BANDS, ERA_FERTILE_BANDS, ERA_FOOD_TECH, ERA_FOOD_WEIGHT, ERA_K_ISLAND_DIVISOR,
+  ERA_TECH_CHANCE, ERA_SPLIT_CHANCE, ERA_SPLIT_SHARE, ERA_IDOL_CHANCE, ERA_CULT_CHANCE,
+  ERA_SETTLEMENT_CHANCE, ERA_EPIDEMIC_CHANCE, ERA_PROPHET_CHANCE, ERA_DECADE_YEARS, ERA_DRIFT_YEARS,
+  ERA_MERGE_BELOW, ERA_REMATERIALIZE_MAX, ERA_FAMINE_FOODSEC, ERA_PRIEST_SHARE, ERA_IDOL_DEVSHARE,
+  ERA_TEMPLE_DEVSHARE, ERA_TEMPLE_POP,
+} from './era/model.js';
+export type {
+  EraAggregate, EraBandCounts, EraBandAwareness, EraMessenger, EraModelState, EraSeasonExpectation, EraSeasonInfo,
+} from './era/model.js';
+export { recordEraEvent } from './era/events.js';
+export type { EraEvent } from './era/events.js';
+export { seasonChronicleDaily, SEASON_DAYS, CHRONICLE_PRIORITY } from './chronicle/season.js';
+export { eraChronicleRequests, ERA_CHRONICLE_CHUNK_YEARS } from './chronicle/era.js';
+export { applyChronicle } from './chronicle/apply.js';
+export { eraEventText, chronicleEventsText } from './chronicle/text.js';
+export type { ChronicleEventView } from './chronicle/text.js';
+export { rematerialize } from './era/rematerialize.js';
+export type { RematerializeResult } from './era/rematerialize.js';
+export { applyBiography } from './era/biography.js';

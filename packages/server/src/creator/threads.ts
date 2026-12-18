@@ -1,6 +1,7 @@
 import type { MessageView, ThreadView } from '@qh/contracts';
 import { canReach, murmurPressure, requestMurmurChat, whisperHistoryFor } from '@qh/sim';
 import type { Db } from '../db/db.js';
+import { insertCreatorMessage } from '../world/durability.js';
 import type { WorldRunner } from '../world/registry.js';
 
 interface ThreadRow {
@@ -237,31 +238,16 @@ export class ThreadService {
         }
       }
     }
-    const id = this.nextId('messages', worldId);
-    const tick = runner.sim.tick;
-    this.db.tx(() => {
-      this.db
-        .prepare(
-          'INSERT INTO messages (world_id, id, thread_id, tick, author, kind, text, native, fact_id, status, delivered_tick) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, NULL)',
-        )
-        .run(worldId, id, threadId, tick, 'creator', kind, text.slice(0, 2000), factId, 'pending');
-      const seq = (
-        this.db
-          .prepare('SELECT COALESCE(MAX(seq), 0) + 1 AS seq FROM ledger WHERE world_id = ?')
-          .get(worldId) as { seq: number }
-      ).seq;
-      this.db
-        .prepare(
-          'INSERT INTO ledger (world_id, seq, tick, kind, summary, details_json) VALUES (?, ?, ?, ?, ?, ?)',
-        )
-        .run(
-          worldId,
-          seq,
-          tick,
-          kind === 'commandment' ? 'covenant.commandment' : 'creator.message',
-          text.slice(0, 120),
-          JSON.stringify({ threadId, messageId: id, toIds: participants, factId }),
-        );
+    // The message row and its Ledger row are committed before the HTTP 200
+    // (P7.6 / S16), so a crash right after the 200 can replay the delivery.
+    const id = insertCreatorMessage(this.db, {
+      worldId,
+      threadId,
+      tick: runner.sim.tick,
+      participants,
+      text,
+      kind,
+      factId,
     });
     runner.deliverCreatorMessage({
       threadId,

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type {
+  AgeState,
   AiStatus,
   AnimalView,
   HumanView,
@@ -31,6 +32,9 @@ import { PeoplesPanel } from './PeoplesPanel.js';
 import { StoryViewer } from './StoryViewer.js';
 import { PIN_GLYPH, pinStyle, pinTitle } from '../render/pins.js';
 import { MurmurPanel } from './MurmurPanel.js';
+import { MessengerPanel } from './MessengerPanel.js';
+import { FastForwardDialog } from './FastForwardDialog.js';
+import { ChronicleReader } from './ChronicleReader.js';
 import { Charts } from './Charts.js';
 import { bubbleFromEvent, pruneBubbles, type Bubble } from '../render/bubbles.js';
 
@@ -58,11 +62,15 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [translate, setTranslate] = useState(true);
   const [showThoughts, setShowThoughts] = useState(true);
   const [paused, setPaused] = useState<string | null>(null);
-  const [panel, setPanel] = useState<'voice' | 'prayers' | 'covenant' | 'ledger' | 'charts' | 'peoples' | 'stories' | 'murmur' | null>(null);
+  const [panel, setPanel] = useState<'voice' | 'prayers' | 'covenant' | 'ledger' | 'charts' | 'peoples' | 'stories' | 'murmur' | 'messenger' | 'chronicle' | null>(null);
   const [pins, setPins] = useState<PinView[]>([]);
   const [murmur, setMurmur] = useState<MurmurView | null>(null);
   const [murmurRipples, setMurmurRipples] = useState<Array<{ id: number; x: number; y: number; perceived: boolean; until: number }>>([]);
   const [voiceMurmur, setVoiceMurmur] = useState(false);
+  const [age, setAge] = useState<AgeState | null>(null);
+  const [addressMode, setAddressMode] = useState<'anyone' | 'messenger'>('anyone');
+  const [eraProgress, setEraProgress] = useState<{ fraction: number; year: number } | null>(null);
+  const [showFastForward, setShowFastForward] = useState(false);
   const [, setPinFrame] = useState(0);
   const autoPause = { birth: true, death: true, discovery: false };
 
@@ -76,8 +84,10 @@ export function WorldPage({ worldId }: { worldId: string }) {
       socket.current = ws;
       ws.subscribe((msg: WorldSocketMessage) => {
         if (msg.t === 'hello') {
-          const hello = msg as unknown as { world: WorldSummary; map: StaticMap; stats: StatsView; dyn: { animals: AnimalView[]; weather: WeatherNow; humans?: HumanView[]; structures?: StructureView[]; murmur?: MurmurView } };
+          const hello = msg as unknown as { world: WorldSummary; map: StaticMap; stats: StatsView; dyn: { animals: AnimalView[]; weather: WeatherNow; humans?: HumanView[]; structures?: StructureView[]; murmur?: MurmurView; age?: AgeState } };
           setWorld(hello.world);
+          setAddressMode(hello.world.vows?.addressMode ?? 'anyone');
+          if (hello.dyn.age) setAge(hello.dyn.age);
           setStats(hello.stats);
           setWeather(hello.dyn.weather);
           setSpeed(hello.world.speed);
@@ -109,11 +119,27 @@ export function WorldPage({ worldId }: { worldId: string }) {
           setStats((msg as unknown as { stats: StatsView }).stats);
         } else if (msg.t === 'speed') {
           setSpeed((msg as unknown as { speed: SpeedIndex }).speed);
+        } else if (msg.t === 'era') {
+          const e = msg as unknown as { fraction: number; year: number };
+          setEraProgress({ fraction: e.fraction, year: e.year });
         } else if (msg.t === 'event') {
           const ev = (msg as unknown as { event: SimEvent }).event;
           setEvents((prev) => [...prev.slice(-200), ev]);
           const bubble = bubbleFromEvent(ev, Date.now());
           if (bubble) setBubbles((prev) => [...prev.slice(-11), bubble]);
+          // P7.7: era progress is driven by WS `era` messages; refresh the summary at the end.
+          if (ev.type === 'era.started') {
+            setEraProgress({ fraction: 0, year: (ev as unknown as { fromYear?: number }).fromYear ?? 1 });
+          } else if (ev.type === 'era.finished') {
+            setEraProgress(null);
+            void api
+              .get<WorldSummary>(`/worlds/${worldId}`)
+              .then((w) => {
+                setWorld(w);
+                setSpeed(w.speed);
+              })
+              .catch(() => undefined);
+          }
           // P6.4: a whisper makes a ripple (or a dissolve) over its target.
           if (ev.type === 'whisper') {
             const w = ev as unknown as { targetId: number; perceived: boolean };
@@ -365,6 +391,20 @@ export function WorldPage({ worldId }: { worldId: string }) {
         <button type="button" className="qh-small" data-testid="open-murmur" onClick={() => setPanel('murmur')}>
           Murmur
         </button>
+        <button type="button" className="qh-small" data-testid="open-messenger" onClick={() => setPanel('messenger')}>
+          Messenger
+        </button>
+        <button type="button" className="qh-small" data-testid="open-chronicle" onClick={() => setPanel('chronicle')}>
+          Chronicle
+        </button>
+        <button
+          type="button"
+          className="qh-small"
+          data-testid="open-fast-forward"
+          onClick={() => setShowFastForward(true)}
+        >
+          Let years pass…
+        </button>
         {['rain', 'calm', 'heal', 'bless_harvest'].map((kind) => (
           <button
             key={kind}
@@ -408,10 +448,42 @@ export function WorldPage({ worldId }: { worldId: string }) {
           onClose={() => setPanel(null)}
         />
       ) : null}
+      {panel === 'messenger' ? (
+        <MessengerPanel
+          worldId={worldId}
+          humans={humans}
+          age={age}
+          addressMode={addressMode}
+          onAddressMode={setAddressMode}
+          onAge={(next) => {
+            setAge(next);
+            // Choosing a messenger flips StatsView.followers from null to the
+            // new messenger's follower count (the chosen person follows).
+            setStats((prev) => (prev && prev.followers === null && next.messengerId !== null ? { ...prev, followers: 1 } : prev));
+          }}
+          onClose={() => setPanel(null)}
+        />
+      ) : null}
+      {panel === 'chronicle' ? <ChronicleReader worldId={worldId} onClose={() => setPanel(null)} /> : null}
+      {showFastForward ? (
+        <FastForwardDialog
+          worldId={worldId}
+          progress={eraProgress}
+          onClose={() => setShowFastForward(false)}
+          onDone={(w) => {
+            setWorld(w);
+            setSpeed(w.speed);
+            setEraProgress(null);
+            setShowFastForward(false);
+          }}
+        />
+      ) : null}
       <TimeBar
         speed={speed}
         onSpeed={(s) => void setWorldSpeed(s)}
         onForecast={() => setShowForecast((v) => !v)}
+        onFastForward={() => setShowFastForward(true)}
+        eraRunning={eraProgress !== null || (world?.eraRunning ?? false)}
       />
       {showForecast ? <ForecastPanel worldId={worldId} onClose={() => setShowForecast(false)} /> : null}
     </section>
