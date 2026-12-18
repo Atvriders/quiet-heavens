@@ -337,20 +337,25 @@ export class WorldRunner {
     const db = this.host.db;
     const memories = this.host.mind?.store(this.id) ?? null;
     if (memories) {
-      for (const ev of events) {
-        if (ev.type === 'memory.write') {
-          memories.add({
-            humanId: ev.humanId,
-            tick: ev.tick,
-            kind: ev.kind,
-            text: ev.text,
-            importance: ev.importance,
-            people: ev.people,
-            tags: ev.tags,
-            core: ev.core,
-          });
+      // One transaction per batch: an era rematerializes hundreds of people
+      // (108 memory.write events), and one WAL commit per memory is slow on
+      // slower disks.
+      db.tx(() => {
+        for (const ev of events) {
+          if (ev.type === 'memory.write') {
+            memories.add({
+              humanId: ev.humanId,
+              tick: ev.tick,
+              kind: ev.kind,
+              text: ev.text,
+              importance: ev.importance,
+              people: ev.people,
+              tags: ev.tags,
+              core: ev.core,
+            });
+          }
         }
-      }
+      });
     }
     db.tx(() => {
       const st = db.prepare(

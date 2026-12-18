@@ -139,10 +139,11 @@ test.describe.serial('ages', () => {
       .poll(
         async () => {
           if (!(await dialog.isVisible().catch(() => false))) return 100;
-          const v = await page
-            .getByTestId('era-progress')
-            .getAttribute('value')
-            .catch(() => null);
+          if ((await page.getByTestId('ff-error').count()) > 0) {
+            throw new Error(`fast-forward failed: ${await page.getByTestId('ff-error').innerText()}`);
+          }
+          if ((await page.getByTestId('era-progress').count()) === 0) return 0;
+          const v = await page.getByTestId('era-progress').getAttribute('value');
           return Number(v ?? 0);
         },
         { timeout: 60_000 },
