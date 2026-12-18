@@ -1,10 +1,18 @@
-import type { RelationshipView } from '@qh/contracts';
+import { TICKS_PER_DAY, type RelationshipView } from '@qh/contracts';
 import type { WorldState, RegardState, TieState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { clamp100, round3 } from '../humans/model.js';
 import { emit } from '../core/events.js';
 import { lexOf } from '../lexicon/coin.js';
 import { renderNative } from '../lexicon/render.js';
+
+const PAIR_STRIDE = 10_000_000;
+function pairKey(from: number, to: number): number {
+  return from * PAIR_STRIDE + to;
+}
+function unorderedKey(a: number, b: number): number {
+  return a < b ? pairKey(a, b) : pairKey(b, a);
+}
 
 /**
  * O(1) regard/tie lookup: the arrays stay the source of truth (and the
@@ -13,35 +21,56 @@ import { renderNative } from '../lexicon/render.js';
  */
 interface RegardCache {
   arr: RegardState[];
-  map: Map<string, RegardState>;
+  map: Map<number, RegardState>;
   byFrom: Map<number, RegardState[]>;
+  byTo: Map<number, RegardState[]>;
 }
 const regardIndex = new WeakMap<WorldState, RegardCache>();
 function regardCacheOf(state: WorldState): RegardCache {
   const hit = regardIndex.get(state);
   if (hit && hit.arr === state.regards) return hit;
-  const map = new Map<string, RegardState>();
+  const map = new Map<number, RegardState>();
   const byFrom = new Map<number, RegardState[]>();
+  const byTo = new Map<number, RegardState[]>();
   for (const r of state.regards) {
-    map.set(`${r.from}|${r.to}`, r);
+    map.set(pairKey(r.from, r.to), r);
     const arr = byFrom.get(r.from) ?? [];
     arr.push(r);
     byFrom.set(r.from, arr);
+    const back = byTo.get(r.to) ?? [];
+    back.push(r);
+    byTo.set(r.to, back);
   }
-  const cache: RegardCache = { arr: state.regards, map, byFrom };
+  const cache: RegardCache = { arr: state.regards, map, byFrom, byTo };
   regardIndex.set(state, cache);
   return cache;
 }
 
 function addRegard(state: WorldState, cache: RegardCache, r: RegardState): void {
   state.regards.push(r);
-  cache.map.set(`${r.from}|${r.to}`, r);
+  cache.map.set(pairKey(r.from, r.to), r);
   const arr = cache.byFrom.get(r.from) ?? [];
   arr.push(r);
   cache.byFrom.set(r.from, arr);
+  const back = cache.byTo.get(r.to) ?? [];
+  back.push(r);
+  cache.byTo.set(r.to, back);
+  if (arr.length <= 6) bumpRelationshipText(state, r.from);
+  // Keep a built respect index valid in O(1); default new regards add respect 0
+  // but change the count denominator.
+  const hit = respectIndex.get(state);
+  if (hit && hit.arr === state.regards) {
+    if (r.to < hit.counts.length) {
+      hit.sums[r.to] = hit.sums[r.to]! + r.respect;
+      hit.counts[r.to] = hit.counts[r.to]! + 1;
+      hit.len = state.regards.length;
+    } else {
+      respectIndex.delete(state);
+    }
+  }
 }
 
-function regardMapOf(state: WorldState): Map<string, RegardState> {
+function regardMapOf(state: WorldState): Map<number, RegardState> {
   return regardCacheOf(state).map;
 }
 
@@ -49,32 +78,70 @@ function regardMapOf(state: WorldState): Map<string, RegardState> {
 export function regardsFrom(state: WorldState, from: number): RegardState[] {
   return regardCacheOf(state).byFrom.get(from) ?? [];
 }
+export function regardsTo(state: WorldState, to: number): RegardState[] {
+  return regardCacheOf(state).byTo.get(to) ?? [];
+}
 
 /** Adds a new regard through the cache so the indexes stay current. */
 export function addRegardFor(state: WorldState, from: number, to: number): RegardState {
   return getRegard(state, from, to);
 }
 
-const tieIndex = new WeakMap<WorldState, { arr: TieState[]; map: Map<string, TieState> }>();
-function tieMapOf(state: WorldState): Map<string, TieState> {
+const tieIndex = new WeakMap<WorldState, { arr: TieState[]; map: Map<number, TieState>; adj: Map<number, TieState[]> }>();
+function tieCacheOf(state: WorldState): { arr: TieState[]; map: Map<number, TieState>; adj: Map<number, TieState[]> } {
   const hit = tieIndex.get(state);
-  if (hit && hit.arr === state.ties) return hit.map;
-  const map = new Map<string, TieState>();
-  for (const t of state.ties) map.set(`${t.a}|${t.b}`, t);
-  tieIndex.set(state, { arr: state.ties, map });
-  return map;
+  if (hit && hit.arr === state.ties) return hit;
+  const map = new Map<number, TieState>();
+  const adj = new Map<number, TieState[]>();
+  for (const t of state.ties) {
+    map.set(pairKey(t.a, t.b), t);
+    const aa = adj.get(t.a) ?? [];
+    aa.push(t);
+    adj.set(t.a, aa);
+    const ab = adj.get(t.b) ?? [];
+    ab.push(t);
+    adj.set(t.b, ab);
+  }
+  const cache = { arr: state.ties, map, adj };
+  tieIndex.set(state, cache);
+  return cache;
+}
+function tieMapOf(state: WorldState): Map<number, TieState> {
+  return tieCacheOf(state).map;
+}
+export function tieNeighbors(state: WorldState, id: number): TieState[] {
+  return tieCacheOf(state).adj.get(id) ?? [];
 }
 
-export function getRegard(state: WorldState, from: number, to: number): RegardState {
+const textVersions = new WeakMap<WorldState, Map<number, number>>();
+export function relationshipTextVersion(state: WorldState, id: number): number {
+  return textVersions.get(state)?.get(id) ?? 0;
+}
+export function bumpRelationshipText(state: WorldState, id?: number): void {
+  let m = textVersions.get(state);
+  if (!m) {
+    m = new Map();
+    textVersions.set(state, m);
+  }
+  if (id === undefined) m.clear();
+  else m.set(id, (m.get(id) ?? 0) + 1);
+}
+
+export function getRegardRaw(state: WorldState, from: number, to: number): RegardState {
   const cache = regardCacheOf(state);
-  const key = `${from}|${to}`;
+  const key = pairKey(from, to);
   let r = cache.map.get(key);
   if (!r) {
     r = { from, to, affinity: 0, trust: 50, respect: 0 };
     addRegard(state, cache, r);
   }
-  // Callers mutate the returned record in place (respect, affinity...): treat
-  // any mutable lookup as a potential change and drop the derived respect sum.
+  return r;
+}
+export function getRegard(state: WorldState, from: number, to: number): RegardState {
+  const r = getRegardRaw(state, from, to);
+  // A caller may assign r.respect directly after this public lookup (tests,
+  // mind deltas); drop the derived mean so the next respectOf sees it. Hot
+  // internal paths use getRegardRaw to avoid pointless rebuilds.
   respectIndex.delete(state);
   return r;
 }
@@ -83,26 +150,31 @@ export function ensureTie(state: WorldState, a: number, b: number): TieState {
   const x = a < b ? a : b;
   const y = a < b ? b : a;
   const map = tieMapOf(state);
-  const key = `${x}|${y}`;
+  const key = pairKey(x, y);
   let t = map.get(key);
   if (!t) {
     t = { a: x, b: y, familiarity: 0, bond: 'none' };
     state.ties.push(t);
     map.set(key, t);
+    const cache = tieCacheOf(state);
+    const ax = cache.adj.get(x) ?? [];
+    ax.push(t);
+    cache.adj.set(x, ax);
+    const ay = cache.adj.get(y) ?? [];
+    ay.push(t);
+    cache.adj.set(y, ay);
   }
   return t;
 }
 
 /** Does a tie exist between a and b (no creation)? */
 export function tieBetween(state: WorldState, a: number, b: number): TieState | undefined {
-  const x = a < b ? a : b;
-  const y = a < b ? b : a;
-  return tieMapOf(state).get(`${x}|${y}`);
+  return tieMapOf(state).get(unorderedKey(a, b));
 }
 
 /** Does a directed regard exist from a to b (no creation)? */
 export function regardBetween(state: WorldState, from: number, to: number): RegardState | undefined {
-  return regardMapOf(state).get(`${from}|${to}`);
+  return regardMapOf(state).get(pairKey(from, to));
 }
 
 export function getTie(state: WorldState, a: number, b: number): TieState {
@@ -110,7 +182,13 @@ export function getTie(state: WorldState, a: number, b: number): TieState {
 }
 
 /** respectOf(X) = mean of others' respect toward X. */
-const respectIndex = new WeakMap<WorldState, { arr: RegardState[]; len: number; sums: Map<number, number>; counts: Map<number, number> }>();
+interface RespectCache {
+  arr: RegardState[];
+  len: number;
+  sums: Float64Array;
+  counts: Int32Array;
+}
+const respectIndex = new WeakMap<WorldState, RespectCache>();
 
 /** Respect changes are rare (prophecies, mind relationship changes): drop the cache. */
 export function invalidateRespect(state: WorldState): void {
@@ -120,18 +198,27 @@ export function invalidateRespect(state: WorldState): void {
 export function respectOf(state: WorldState, id: number): number {
   let hit = respectIndex.get(state);
   if (!hit || hit.arr !== state.regards || hit.len !== state.regards.length) {
-    const sums = new Map<number, number>();
-    const counts = new Map<number, number>();
-    for (const r of state.regards) {
-      sums.set(r.to, (sums.get(r.to) ?? 0) + r.respect);
-      counts.set(r.to, (counts.get(r.to) ?? 0) + 1);
+    // P8.3: flat typed arrays indexed by human id make a rebuild a cheap linear
+    // pass even when the cache is dropped several times per game hour.
+    let maxId = 0;
+    for (let i = 0; i < state.regards.length; i++) {
+      const t = state.regards[i]!.to;
+      if (t > maxId) maxId = t;
+    }
+    const sums = new Float64Array(maxId + 1);
+    const counts = new Int32Array(maxId + 1);
+    for (let i = 0; i < state.regards.length; i++) {
+      const r = state.regards[i]!;
+      sums[r.to] = (sums[r.to] ?? 0) + r.respect;
+      counts[r.to] = (counts[r.to] ?? 0) + 1;
     }
     hit = { arr: state.regards, len: state.regards.length, sums, counts };
     respectIndex.set(state, hit);
   }
-  const n = hit.counts.get(id) ?? 0;
+  if (id < 0 || id >= hit.counts.length) return 0;
+  const n = hit.counts[id]!;
   if (n === 0) return 0;
-  return round3((hit.sums.get(id) ?? 0) / n);
+  return round3(hit.sums[id]! / n);
 }
 
 /**
@@ -139,58 +226,148 @@ export function respectOf(state: WorldState, id: number): number {
  * apart. Bonds are created for people who come near; far pairs with no bond
  * have nothing to decay. Maps keep the walk fast on large populations.
  */
+interface PairCombo {
+  tie: TieState;
+  ra: RegardState;
+  rb: RegardState;
+}
+interface ComboStore {
+  ties: TieState[];
+  regards: RegardState[];
+  maxId: number;
+  stride: number;
+  table: Array<PairCombo | null> | null;
+  map: Map<number, PairCombo>;
+}
+const comboCache = new WeakMap<WorldState, ComboStore>();
+function comboStoreOf(state: WorldState): ComboStore {
+  const maxId = state.counters.human ?? 0;
+  let hit = comboCache.get(state);
+  if (!hit || hit.ties !== state.ties || hit.regards !== state.regards || hit.maxId !== maxId) {
+    const stride = maxId > 0 && maxId <= 2048 ? maxId + 1 : 0;
+    hit = {
+      ties: state.ties,
+      regards: state.regards,
+      maxId,
+      stride,
+      table: stride > 0 ? new Array<PairCombo | null>(stride * stride).fill(null) : null,
+      map: new Map(),
+    };
+    comboCache.set(state, hit);
+  }
+  return hit;
+}
+
 export function socialHourly(state: WorldState): void {
   const living = state.humans.filter((h) => h.alive);
-  const tieMap = tieMapOf(state);
-  const regardCache = regardCacheOf(state);
-  const regardMap = regardCache.map;
-  const tieOf = (a: number, b: number): TieState => {
-    const x = a < b ? a : b;
-    const y = a < b ? b : a;
-    const key = `${x}|${y}`;
-    let t = tieMap.get(key);
-    if (!t) {
-      t = { a: x, b: y, familiarity: 0, bond: 'none' };
-      state.ties.push(t);
-      tieMap.set(key, t);
-    }
-    return t;
-  };
-  const regardOf = (from: number, to: number): RegardState => {
-    const key = `${from}|${to}`;
-    let r = regardMap.get(key);
-    if (!r) {
-      r = { from, to, affinity: 0, trust: 50, respect: 0 };
-      addRegard(state, regardCache, r);
-    }
-    return r;
-  };
-  const midnight = state.tick % 144 === 0;
-  for (const a of living)
-    for (const b of living) {
-      if (b.id <= a.id) continue;
-      const d = Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
-      if (d <= 3) {
-        const tie = tieOf(a.id, b.id);
-        tie.familiarity = round3(Math.min(100, tie.familiarity + 1));
-        const ra = regardOf(a.id, b.id);
-        const rb = regardOf(b.id, a.id);
-        ra.affinity = round3(Math.min(100, ra.affinity + 0.5));
-        rb.affinity = round3(Math.min(100, rb.affinity + 0.5));
-        if (a.householdId !== null && a.householdId === b.householdId) {
-          a.needs.social = clamp100(a.needs.social + 0.5);
-          b.needs.social = clamp100(b.needs.social + 0.5);
-        }
-      } else if (midnight) {
-        const x = a.id < b.id ? a.id : b.id;
-        const y = a.id < b.id ? b.id : a.id;
-        const ra = regardMap.get(`${a.id}|${b.id}`);
-        const rb = regardMap.get(`${b.id}|${a.id}`);
-        if (ra) ra.affinity = round3(ra.affinity * 0.99);
-        if (rb) rb.affinity = round3(rb.affinity * 0.99);
-        if (!tieMap.has(`${x}|${y}`)) continue;
+  const midnight = state.tick % TICKS_PER_DAY === 0;
+  // Midnight: affinity decays 1%/day for pairs further than 3 tiles apart.
+  if (midnight) {
+    const byId = new Map<number, Human>();
+    for (const h of living) byId.set(h.id, h);
+    for (const r of state.regards) {
+      const a = byId.get(r.from);
+      const b = byId.get(r.to);
+      if (!a || !b) continue;
+      if (Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) > 3) {
+        r.affinity = round3(r.affinity * 0.99);
       }
     }
+  }
+  // Proximity: familiarity +1, affinity +0.5 both ways, household social +0.5.
+  const tieMap = tieMapOf(state);
+  const rc = regardCacheOf(state);
+  const rmap = rc.map;
+  const store = comboStoreOf(state);
+  const table = store.table;
+  const stride = store.stride;
+  const update = (a: Human, b: Human) => {
+    if (a.id > b.id) {
+      const tmp = a;
+      a = b;
+      b = tmp;
+    }
+    const lo = a.id;
+    const hi = b.id;
+    const tk = pairKey(lo, hi);
+    const cell = table ? lo * stride + hi : 0;
+    let combo: PairCombo | undefined = table ? (table[cell] ?? undefined) : store.map.get(tk);
+    if (!combo) {
+      let tie = tieMap.get(tk);
+      if (!tie) {
+        tie = { a: lo, b: hi, familiarity: 0, bond: 'none' };
+        state.ties.push(tie);
+        tieMap.set(tk, tie);
+      }
+      const ka = pairKey(a.id, b.id);
+      let ra = rmap.get(ka);
+      if (!ra) {
+        ra = { from: a.id, to: b.id, affinity: 0, trust: 50, respect: 0 };
+        addRegard(state, rc, ra);
+      }
+      const kb = pairKey(b.id, a.id);
+      let rb = rmap.get(kb);
+      if (!rb) {
+        rb = { from: b.id, to: a.id, affinity: 0, trust: 50, respect: 0 };
+        addRegard(state, rc, rb);
+      }
+      combo = { tie, ra, rb };
+      if (table) table[cell] = combo;
+      else store.map.set(tk, combo);
+    }
+    if (combo.tie.familiarity >= 100 && combo.ra.affinity >= 100 && combo.rb.affinity >= 100) {
+      if (a.householdId === null || a.householdId !== b.householdId || (a.needs.social >= 100 && b.needs.social >= 100)) return;
+    }
+    const fam = combo.tie.familiarity;
+    if (fam < 100) {
+      const nf = fam + 1 > 100 ? 100 : fam + 1;
+      combo.tie.familiarity = Math.round(nf * 1000) / 1000;
+    }
+    const affA = combo.ra.affinity;
+    if (affA < 100) {
+      const na = affA + 0.5 > 100 ? 100 : affA + 0.5;
+      combo.ra.affinity = Math.round(na * 1000) / 1000;
+    }
+    const affB = combo.rb.affinity;
+    if (affB < 100) {
+      const nb = affB + 0.5 > 100 ? 100 : affB + 0.5;
+      combo.rb.affinity = Math.round(nb * 1000) / 1000;
+    }
+    if (a.householdId !== null && a.householdId === b.householdId) {
+      a.needs.social = clamp100(a.needs.social + 0.5);
+      b.needs.social = clamp100(b.needs.social + 0.5);
+    }
+  };
+  const cells = new Map<number, Human[]>();
+  for (const h of living) {
+    const k = Math.floor(h.x / 3) * 4096 + Math.floor(h.y / 3);
+    const arr = cells.get(k);
+    if (arr) arr.push(h);
+    else cells.set(k, [h]);
+  }
+  for (const arr of cells.values()) {
+    // Same 3x3 cell: every pair is automatically within Chebyshev 3.
+    for (let i = 0; i < arr.length; i++) {
+      const a = arr[i]!;
+      for (let j = i + 1; j < arr.length; j++) {
+        update(a, arr[j]!);
+      }
+    }
+  }
+  const offsets: Array<[number, number]> = [[1, 0], [0, 1], [1, 1], [1, -1]];
+  for (const [k, arr] of cells) {
+    const cx = Math.floor(k / 4096);
+    const cy = k - cx * 4096;
+    for (const [dx, dy] of offsets) {
+      const other = cells.get((cx + dx) * 4096 + cy + dy);
+      if (!other) continue;
+      for (const a of arr) {
+        for (const b of other) {
+          if (Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= 3) update(a, b);
+        }
+      }
+    }
+  }
 }
 
 export interface ConversationResult {
@@ -202,17 +379,17 @@ export interface ConversationResult {
 /** Simplified Eco template conversation (C-SOCIAL): social +15, familiarity +2. */
 export function tryConversation(state: WorldState, a: Human, b: Human): ConversationResult {
   const tie = ensureTie(state, a.id, b.id);
-  const ra = getRegard(state, a.id, b.id);
+  const ra = getRegardRaw(state, a.id, b.id);
   if (ra.lastTalkTick !== undefined && state.tick - ra.lastTalkTick < 3 * 144) {
     return { spoke: false, social: 0, familiarity: 0 };
   }
   ra.lastTalkTick = state.tick;
-  getRegard(state, b.id, a.id).lastTalkTick = state.tick;
+  getRegardRaw(state, b.id, a.id).lastTalkTick = state.tick;
   tie.familiarity = round3(Math.min(100, tie.familiarity + 2));
   a.needs.social = clamp100(a.needs.social + 15);
   b.needs.social = clamp100(b.needs.social + 15);
-  const ra2 = getRegard(state, a.id, b.id);
-  const rb2 = getRegard(state, b.id, a.id);
+  const ra2 = getRegardRaw(state, a.id, b.id);
+  const rb2 = getRegardRaw(state, b.id, a.id);
   ra2.affinity = round3(Math.min(100, ra2.affinity + 2));
   rb2.affinity = round3(Math.min(100, rb2.affinity + 2));
   const english = `The river is high today, ${b.name}.`;
@@ -228,7 +405,7 @@ export function tryConversation(state: WorldState, a: Human, b: Human): Conversa
 /** Relationship rows for the inspector. */
 export function relationshipsFor(state: WorldState, h: Human): RelationshipView[] {
   return state.humans
-    .filter((o) => o.id !== h.id && (state.regards.some((r) => r.from === h.id && r.to === o.id) || o.parents.includes(h.id) || h.parents.includes(o.id) || h.partnerId === o.id))
+    .filter((o) => o.id !== h.id && (regardBetween(state, h.id, o.id) !== undefined || o.parents.includes(h.id) || h.parents.includes(o.id) || h.partnerId === o.id))
     .map((o) => {
       const ra = getRegard(state, h.id, o.id);
       const rb = getRegard(state, o.id, h.id);

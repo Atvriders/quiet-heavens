@@ -21,6 +21,8 @@ export function effectiveTemp(ctx: NeedContext): number {
   );
 }
 
+const EMOTION_DECAY = Math.pow(0.5, 1 / 144);
+
 /** C-NEEDS rates are per game hour; apply rate/6 per tick. */
 export function tickNeeds(state: WorldState, h: Human, ctx: NeedContext): void {
   const n = h.needs;
@@ -45,10 +47,14 @@ export function tickNeeds(state: WorldState, h: Human, ctx: NeedContext): void {
   if (ctx.asleep) n.social -= 0;
   else n.social -= 0.5 * k;
   n.safety += 10 * k;
-  h.emotionBias *= Math.pow(0.5, 1 / 144); // 50% per day
-  for (const key of ['satiety', 'hydration', 'energy', 'warmth', 'health', 'social', 'safety'] as const) {
-    n[key] = round3(clamp100(n[key]));
-  }
+  h.emotionBias *= EMOTION_DECAY; // 50% per day
+  n.satiety = Math.round((n.satiety < 0 ? 0 : n.satiety > 100 ? 100 : n.satiety) * 1000) / 1000;
+  n.hydration = Math.round((n.hydration < 0 ? 0 : n.hydration > 100 ? 100 : n.hydration) * 1000) / 1000;
+  n.energy = Math.round((n.energy < 0 ? 0 : n.energy > 100 ? 100 : n.energy) * 1000) / 1000;
+  n.warmth = Math.round((n.warmth < 0 ? 0 : n.warmth > 100 ? 100 : n.warmth) * 1000) / 1000;
+  n.health = Math.round((n.health < 0 ? 0 : n.health > 100 ? 100 : n.health) * 1000) / 1000;
+  n.social = Math.round((n.social < 0 ? 0 : n.social > 100 ? 100 : n.social) * 1000) / 1000;
+  n.safety = Math.round((n.safety < 0 ? 0 : n.safety > 100 ? 100 : n.safety) * 1000) / 1000;
   // Illness can start on any tick (rolled daily in life.ts) and clears on its own.
   if (h.illUntilTick !== null && state.tick >= h.illUntilTick) h.illUntilTick = null;
   void ctx.storm;
@@ -118,6 +124,84 @@ export function inShelter(state: WorldState, x: number, y: number): boolean {
 
 export function nearHotSpring(state: WorldState, x: number, y: number): boolean {
   return state.map!.landmarks.some((l) => l.kind === 'hot_spring' && Math.hypot(l.x + 0.5 - x, l.y + 0.5 - y) <= 2);
+}
+
+interface TileEnv {
+  inShelter: boolean;
+  nearFire: boolean;
+  nearHotSpring: boolean;
+}
+const emptyEnv: TileEnv = { inShelter: false, nearFire: false, nearHotSpring: false };
+const shelterEnv: TileEnv = { inShelter: true, nearFire: false, nearHotSpring: false };
+interface EnvGrid {
+  tick: number;
+  structLen: number;
+  size: number;
+  shelter: Uint8Array;
+  fire: Uint8Array;
+  spring: Uint8Array;
+}
+const envGrids = new WeakMap<WorldState, EnvGrid>();
+function envGridOf(state: WorldState): EnvGrid {
+  const size = state.map?.size ?? 1;
+  let g = envGrids.get(state);
+  if (g && g.tick === state.tick && g.structLen === state.structures.length && g.size === size) return g;
+  const n = size * size;
+  if (!g || g.size !== size) {
+    g = { tick: state.tick, structLen: state.structures.length, size, shelter: new Uint8Array(n), fire: new Uint8Array(n), spring: new Uint8Array(n) };
+    envGrids.set(state, g);
+  } else {
+    g.tick = state.tick;
+    g.structLen = state.structures.length;
+    g.shelter.fill(0);
+    g.fire.fill(0);
+    g.spring.fill(0);
+  }
+  const markCircle = (arr: Uint8Array, cx: number, cy: number, radius: number) => {
+    for (let dx = -radius; dx <= radius; dx++) {
+      const x = cx + dx;
+      if (x < 0 || x >= size) continue;
+      for (let dy = -radius; dy <= radius; dy++) {
+        const y = cy + dy;
+        if (y < 0 || y >= size) continue;
+        if (Math.hypot(cx + 0.5 - x, cy + 0.5 - y) <= radius) arr[y * size + x] = 1;
+      }
+    }
+  };
+  for (const s of state.structures) {
+    if ((s.kind === 'lean_to' || s.kind === 'hut') && s.condition > 0) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const x = s.x + dx;
+        if (x < 0 || x >= size) continue;
+        for (let dy = -1; dy <= 1; dy++) {
+          const y = s.y + dy;
+          if (y >= 0 && y < size) g.shelter[y * size + x] = 1;
+        }
+      }
+    }
+    if (s.kind === 'fire_pit' && s.litUntilTick !== null && s.litUntilTick > state.tick) markCircle(g.fire, s.x, s.y, 2);
+  }
+  for (const l of state.map?.landmarks ?? []) {
+    if (l.kind === 'echo_cave') markCircle(g.shelter, l.x, l.y, 2);
+    if (l.kind === 'hot_spring') markCircle(g.spring, l.x, l.y, 2);
+  }
+  return g;
+}
+/** P8.3: one combined environment lookup per tile per tick, pre-marked into
+ * flat grids once per tick instead of scanning structures per person. */
+export function tileEnvAt(state: WorldState, x: number, y: number): TileEnv {
+  const g = envGridOf(state);
+  const xi = Math.round(x);
+  const yi = Math.round(y);
+  if (xi < 0 || yi < 0 || xi >= g.size || yi >= g.size) return emptyEnv;
+  const i = yi * g.size + xi;
+  const sh = g.shelter[i] === 1;
+  const fi = g.fire[i] === 1;
+  const sp = g.spring[i] === 1;
+  if (!fi && !sp) return sh ? shelterEnv : emptyEnv;
+  if (fi && sp) return { inShelter: sh, nearFire: true, nearHotSpring: true };
+  if (fi) return { inShelter: sh, nearFire: true, nearHotSpring: false };
+  return { inShelter: sh, nearFire: false, nearHotSpring: true };
 }
 
 export function hasCloak(h: Human): boolean {

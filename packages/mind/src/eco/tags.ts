@@ -25,6 +25,22 @@ const PROFILE_STANCE: Record<string, number> = {
   balanced: 0,
 };
 
+const BAND_STANCE: Record<string, number> = {
+  unknowing: 0,
+  doubting: -0.6,
+  low: -0.2,
+  mid: 0.2,
+  high: 0.8,
+};
+
+/** P8.6: a person's stance toward the Creator tracks their C-FAITH faith. */
+export function faithStanceOf(view: EcoWorldView): number {
+  if (typeof view.faith === 'number' && view.faith > 0) {
+    return Math.max(-1, Math.min(1, view.faith / 50 - 1));
+  }
+  return BAND_STANCE[view.faithBand] ?? 0;
+}
+
 /** Fragment stance range × profile, jittered; C-ECO step 6. */
 export function tagsFor(
   fragments: readonly EcoFragment[],
@@ -40,7 +56,12 @@ export function tagsFor(
     const mid = ranges.length
       ? ranges.reduce((sum, r) => sum + (r[0] + r[1]) / 2, 0) / ranges.length
       : view.stance;
-    stance = mid + (PROFILE_STANCE[view.profile] ?? 0) + (rng.next() - 0.5) * 0.2 + view.stance * 0.4;
+    stance =
+      mid * 0.06 +
+      (PROFILE_STANCE[view.profile] ?? 0) * 0.05 +
+      faithStanceOf(view) * 0.84 +
+      view.stance * 0.05 +
+      (rng.next() - 0.5) * 0.06;
     stance = Math.max(-1, Math.min(1, stance));
   }
   const emotions = new Set<string>(fallbackEmotions);

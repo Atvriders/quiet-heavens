@@ -2,7 +2,7 @@ import { TICKS_PER_DAY } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { ageOf } from '../humans/model.js';
-import { getRegard } from '../social/relationships.js';
+import { getRegardRaw } from '../social/relationships.js';
 import { createMindRequest } from '../mind/triggers.js';
 
 /** C-GROUPS thresholds. */
@@ -66,7 +66,7 @@ export function pickSplitLeader(state: WorldState, peopleId: number): Human | nu
   let best: Human | null = null;
   let bestScore = -Infinity;
   for (const h of eligible) {
-    const affinity = chief ? getRegard(state, h.id, chief.id).affinity : 0;
+    const affinity = chief ? getRegardRaw(state, h.id, chief.id).affinity : 0;
     const score = -affinity + Math.abs(h.belief.faith - meanFaith);
     if (score > bestScore || (score === bestScore && best !== null && h.id < best.id)) {
       best = h;

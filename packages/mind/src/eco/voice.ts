@@ -27,7 +27,9 @@ export function voiceFor(personId: number, profile: string, voiceName: string): 
 export function applyVoice(text: string, voice: Voice, rng: Rng): string {
   let out = text.trim();
   if (voice.terse && out.length > 48 && out.includes(', ')) {
-    out = out.slice(0, out.indexOf(', '));
+    const first = out.slice(0, out.indexOf(', ')).trim();
+    // Never clip a vocative (a bare name) down to nothing.
+    if (first.split(' ').length >= 3) out = first;
   }
   if (voice.anxious && rng.next() < 0.25 && !out.endsWith('…')) out = `${out} …`;
   if (voice.sociable && rng.next() < 0.2 && !/[!?.]$/.test(out)) out = `${out}!`;

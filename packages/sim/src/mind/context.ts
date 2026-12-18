@@ -10,11 +10,12 @@ import {
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { ageOf, needsText, stageFor } from '../humans/model.js';
-import { getTie , regardsFrom } from '../social/relationships.js';
+import { regardBetween, regardsFrom, relationshipTextVersion, tieBetween } from '../social/relationships.js';
 import { lexOf } from '../lexicon/coin.js';
 import { intelligibility, sharedWords as sharedBetween } from '../lexicon/intelligibility.js';
 import { STRUCTURE_NAMES } from '../build/basic.js';
 import { weatherNow } from '../weather/now.js';
+import { forEachHumanWithin } from '../social/spatial.js';
 
 
 const TRAIT_WORD: Record<TraitName, string> = {
@@ -74,28 +75,74 @@ function humansById(state: WorldState): Map<number, Human> {
   return hit.map;
 }
 
+const relTextCache = new WeakMap<WorldState, Map<number, { version: number; text: string }>>();
 export function relationshipsText(state: WorldState, h: Human): string {
-  const entries: Array<{ name: string; label: string; score: number }> = [];
+  const version = relationshipTextVersion(state, h.id);
+  let cache = relTextCache.get(state);
+  if (!cache) {
+    cache = new Map();
+    relTextCache.set(state, cache);
+  }
+  const hit = cache.get(h.id);
+  if (hit && hit.version === version) return hit.text;
   const byId = humansById(state);
-  const seen = new Set<string>();
+  // P8.3: top-6 selection with flat lanes, skipping candidates that cannot
+  // enter the list before any name comparison. Dense villages can have 100+
+  // regards per person; only six labels are ever rendered.
+  const top: Array<{ other: Human; score: number; trust: number; kin: string }> = [];
+  const limit = 6;
+  const beats = (aScore: number, aName: string, bScore: number, bName: string) =>
+    aScore > bScore || (aScore === bScore && aName < bName);
+  const offer = (other: Human, score: number, trust: number, kin: string) => {
+    const len = top.length;
+    if (len === limit) {
+      const worst = top[limit - 1]!;
+      if (!beats(score, other.name, worst.score, worst.other.name)) return;
+    }
+    let pos = len;
+    for (let i = 0; i < len; i++) {
+      const cur = top[i]!;
+      if (beats(score, other.name, cur.score, cur.other.name)) {
+        pos = i;
+        break;
+      }
+    }
+    if (len === limit) top.pop();
+    top.splice(pos, 0, { other, score, trust, kin });
+  };
   for (const r of regardsFrom(state, h.id)) {
     const other = byId.get(r.to);
     if (!other || !other.alive) continue;
-    const tie = getTie(state, h.id, other.id);
-    const label = tie.bond !== 'none' ? tie.bond : other.partnerId === h.id ? 'partner' : 'friend';
-    entries.push({ name: other.name, label: `${label}, ${trustWord(r.trust)}`, score: r.affinity });
-    seen.add(other.name);
+    offer(other, r.affinity, r.trust, '');
   }
+  const seenKinNames = new Set<string>();
   for (const id of [h.partnerId, ...h.parents, ...h.children]) {
     if (id === null || id === undefined) continue;
     const other = byId.get(id);
-    if (!other || !other.alive || seen.has(other.name)) continue;
+    if (!other || !other.alive || seenKinNames.has(other.name)) continue;
+    if (regardBetween(state, h.id, other.id)) continue;
+    seenKinNames.add(other.name);
     const kin = other.id === h.partnerId ? 'partner' : h.parents.includes(other.id) ? 'parent' : 'child';
-    entries.push({ name: other.name, label: kin, score: 100 });
-    seen.add(other.name);
+    offer(other, 100, 0, kin);
   }
-  entries.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
-  return entries.length ? entries.slice(0, 6).map((e) => `${e.name} (${e.label})`).join('; ') : 'no one close yet';
+  if (top.length === 0) {
+    cache.set(h.id, { version, text: 'no one close yet' });
+    return 'no one close yet';
+  }
+  const parts: string[] = [];
+  for (const e of top) {
+    if (e.kin) {
+      parts.push(`${e.other.name} (${e.kin})`);
+      continue;
+    }
+    const tie = tieBetween(state, h.id, e.other.id);
+    const bond = tie?.bond ?? 'none';
+    const label = bond !== 'none' ? bond : e.other.partnerId === h.id ? 'partner' : 'friend';
+    parts.push(`${e.other.name} (${label}, ${trustWord(e.trust)})`);
+  }
+  const text = parts.join('; ');
+  cache.set(h.id, { version, text });
+  return text;
 }
 
 function moodNumber(h: Human): number {
@@ -174,14 +221,25 @@ function placeText(state: WorldState, h: Human): string {
 
 function nearbyText(state: WorldState, h: Human): string {
   const parts: string[] = [];
-  const others: Array<{ o: Human; d: number }> = [];
-  for (const o of state.humans) {
-    if (o.id === h.id || !o.alive) continue;
+  const best: Array<{ o: Human; d: number }> = [];
+  forEachHumanWithin(state, h, 6, (o) => {
     const d = Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y));
-    if (d <= 6) others.push({ o, d });
-  }
-  others.sort((a, b) => a.d - b.d || a.o.id - b.o.id);
-  for (const { o, d } of others.slice(0, 4)) {
+    if (best.length === 4) {
+      const worst = best[3]!;
+      if (d > worst.d || (d === worst.d && o.id >= worst.o.id)) return;
+    }
+    let pos = best.length;
+    for (let i = 0; i < best.length; i++) {
+      const cur = best[i]!;
+      if (d < cur.d || (d === cur.d && o.id < cur.o.id)) {
+        pos = i;
+        break;
+      }
+    }
+    if (best.length === 4) best.pop();
+    best.splice(pos, 0, { o, d });
+  });
+  for (const { o, d } of best) {
     const kin = o.id === h.partnerId ? 'partner' : h.children.includes(o.id) ? 'child' : h.parents.includes(o.id) ? 'parent' : null;
     parts.push(`${o.name}${kin ? ` (${kin})` : ''}, ${d} ${d === 1 ? 'step' : 'steps'} away`);
   }
@@ -197,24 +255,45 @@ function nearbyText(state: WorldState, h: Human): string {
  * C-LEXICON: the prompt's shared words. With a foreign neighbour whose
  * intelligibility is under 0.5, only the words both understand.
  */
+const sortedLexKeys = new WeakMap<object, string[]>();
+function sortedLexKeysOf(own: Record<string, string>): string[] {
+  let keys = sortedLexKeys.get(own);
+  if (!keys) {
+    keys = Object.keys(own).sort();
+    sortedLexKeys.set(own, keys);
+  }
+  return keys;
+}
+const sharedWordsSimple = new WeakMap<object, Array<{ concept: string; word: string }>>();
+
 export function sharedWordsFor(state: WorldState, h: Human): Array<{ concept: string; word: string }> {
   const own = lexOf(state, h);
-  const foreign = state.humans.find(
-    (o) =>
-      o.alive &&
-      o.id !== h.id &&
-      o.peopleId !== h.peopleId &&
-      Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 6,
-  );
+  let foreign: Human | undefined;
+  if (state.people.length > 1) {
+    for (let i = 0; i < state.people.length; i++) {
+      if (state.people[i]!.id === h.peopleId) continue;
+      forEachHumanWithin(state, h, 6, (o) => {
+        if ((!foreign || o.id < foreign.id) && o.peopleId !== h.peopleId) foreign = o;
+      });
+      break;
+    }
+  }
+  if (!foreign) {
+    let simple = sharedWordsSimple.get(own);
+    if (!simple) {
+      const keys = sortedLexKeysOf(own).slice(0, 40);
+      simple = keys.map((concept) => ({ concept, word: own[concept]! }));
+      sharedWordsSimple.set(own, simple);
+    }
+    return simple;
+  }
   if (foreign && intelligibility(own, lexOf(state, foreign)) < 0.5) {
     return sharedBetween(own, lexOf(state, foreign))
       .slice(0, 40)
       .map((s) => ({ concept: s.concept, word: s.a }));
   }
-  return Object.keys(own)
-    .sort()
-    .slice(0, 40)
-    .map((concept) => ({ concept, word: own[concept]! }));
+  const keys = sortedLexKeysOf(own).slice(0, 40);
+  return keys.map((concept) => ({ concept, word: own[concept]! }));
 }
 
 export function personContext(state: WorldState, h: Human): PersonContext {
@@ -256,8 +335,8 @@ export function situation(state: WorldState, h: Human): Situation {
   };
 }
 
-export function memoryQuery(state: WorldState, h: Human): string {
-  const s = situation(state, h);
+export function memoryQuery(state: WorldState, h: Human, sit?: Situation): string {
+  const s = sit ?? situation(state, h);
   return [s.calendarText.split(',')[1]?.trim() ?? '', s.weatherText, h.needs ? needsText(h.needs) : '', s.placeText]
     .filter(Boolean)
     .join(' ');

@@ -9,6 +9,8 @@ import { Rng } from '@qh/contracts';
 import { addItem } from './items.js';
 import { bestFood } from './items.js';
 import { countItem } from './items.js';
+import { regardBetween } from '../social/relationships.js';
+import { anyHumanWithin, firstHumanWithin } from '../social/spatial.js';
 
 interface Derived {
   water: Array<[number, number]>;
@@ -26,51 +28,102 @@ function derived(state: WorldState): Derived {
   return d;
 }
 
+const waterCaches = new WeakMap<WorldState, Map<string, [number, number] | null>>();
 export function nearestWater(state: WorldState, x: number, y: number): [number, number] | null {
+  let cache = waterCaches.get(state);
+  if (!cache) {
+    cache = new Map();
+    waterCaches.set(state, cache);
+  }
+  const key = `${x}:${y}`;
+  if (cache.has(key)) return cache.get(key) ?? null;
   let best: [number, number] | null = null;
   let bestD = Infinity;
-  for (const [wx, wy] of derived(state).water) {
-    const d = Math.max(Math.abs(wx - x), Math.abs(wy - y));
+  const water = derived(state).water;
+  for (let i = 0; i < water.length; i++) {
+    const w = water[i]!;
+    const dx = w[0] - x;
+    const dy = w[1] - y;
+    const d = dx < 0 ? (dy < 0 ? (-dx > -dy ? -dx : -dy) : (-dx > dy ? -dx : dy)) : (dy < 0 ? (dx > -dy ? dx : -dy) : (dx > dy ? dx : dy));
     if (d < bestD) {
       bestD = d;
-      best = [wx, wy];
+      best = w;
     }
   }
+  if (cache.size > 20000) cache.clear();
+  cache.set(key, best);
   return best;
 }
 
-// kind-filtered node lists keep state.nodes order (same tie-breaking) but skip
-// the thousands of unrelated nodes on big maps.
-const nodeKindsIndex = new WeakMap<WorldState, { arr: WorldState['nodes']; len: number; byKey: Map<string, WorldState['nodes']> }>();
-function nodesOfKinds(state: WorldState, kinds: string[]): WorldState['nodes'] {
-  let hit = nodeKindsIndex.get(state);
-  if (!hit || hit.arr !== state.nodes || hit.len !== state.nodes.length) {
-    const byKey = new Map<string, WorldState['nodes']>();
-    const kindSet = new Set<string>();
-    for (const n of state.nodes) kindSet.add(n.kind);
-    for (const k of kindSet) byKey.set(k, state.nodes.filter((n) => n.kind === k));
-    hit = { arr: state.nodes, len: state.nodes.length, byKey };
-    nodeKindsIndex.set(state, hit);
+const nodeLists = new WeakMap<WorldState, { arr: WorldState['nodes']; len: number; lists: Map<string, WorldState['nodes']> }>();
+const kindsKeys = new WeakMap<object, string>();
+function kindsKeyOf(kinds: readonly string[]): string {
+  let k = kindsKeys.get(kinds as object);
+  if (k === undefined) {
+    k = kinds.length === 1 ? kinds[0]! : kinds.join('|');
+    kindsKeys.set(kinds as object, k);
   }
-  const key = [...kinds].sort().join('|');
-  const cached = hit.byKey.get(key);
-  if (cached) return cached;
-  const list = state.nodes.filter((n) => kinds.includes(n.kind));
-  hit.byKey.set(key, list);
+  return k;
+}
+function nodesOfKinds(state: WorldState, kinds: readonly string[]): WorldState['nodes'] {
+  let hit = nodeLists.get(state);
+  if (!hit || hit.arr !== state.nodes || hit.len !== state.nodes.length) {
+    hit = { arr: state.nodes, len: state.nodes.length, lists: new Map() };
+    nodeLists.set(state, hit);
+  }
+  const key = kindsKeyOf(kinds);
+  let list = hit.lists.get(key);
+  if (!list) {
+    list = state.nodes.filter((n) => kinds.includes(n.kind));
+    hit.lists.set(key, list);
+  }
   return list;
 }
-
-export function nearestNode(state: WorldState, kinds: string[], x: number, y: number, maxDist = Infinity): { id: number; x: number; y: number; qty: number } | null {
+interface NearestHit { tick: number; node: { id: number; x: number; y: number; qty: number } | null }
+const nearestCache = new WeakMap<WorldState, { arr: WorldState['nodes']; map: Map<string, Map<number, NearestHit>> }>();
+export const FOOD_NODE_KINDS: readonly string[] = ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs'];
+const TIMBER_NODE_KINDS: readonly string[] = ['timber'];
+const STONE_NODE_KINDS: readonly string[] = ['stone', 'flint'];
+const REED_NODE_KINDS: readonly string[] = ['reeds'];
+const CLAY_NODE_KINDS: readonly string[] = ['clay'];
+export function nearestNode(state: WorldState, kinds: readonly string[], x: number, y: number, maxDist = Infinity): { id: number; x: number; y: number; qty: number } | null {
+  let cache = nearestCache.get(state);
+  if (!cache || cache.arr !== state.nodes) {
+    cache = { arr: state.nodes, map: new Map() };
+    nearestCache.set(state, cache);
+  }
+  const kindsKey = kindsKeyOf(kinds);
+  const groupKey = kindsKey + '|' + maxDist;
+  let group = cache.map.get(groupKey);
+  if (!group) {
+    group = new Map();
+    cache.map.set(groupKey, group);
+  }
+  const xi = Math.round(x);
+  const yi = Math.round(y);
+  const key = (xi + 512) * 1024 + (yi + 512);
+  const hit = group.get(key);
+  if (hit) {
+    const age = state.tick - hit.tick;
+    if (hit.node && hit.node.qty > 0 && age <= 288) return hit.node;
+    if (hit.node === null && age <= 12) return null;
+  }
+  const list = nodesOfKinds(state, kinds);
   let best: { id: number; x: number; y: number; qty: number } | null = null;
   let bestD = maxDist;
-  for (const n of nodesOfKinds(state, kinds)) {
+  for (let i = 0; i < list.length; i++) {
+    const n = list[i]!;
     if (n.qty <= 0) continue;
-    const d = Math.max(Math.abs(n.x - x), Math.abs(n.y - y));
+    const dx = n.x - xi;
+    const dy = n.y - yi;
+    const d = dx < 0 ? (dy < 0 ? (-dx > -dy ? -dx : -dy) : (-dx > dy ? -dx : dy)) : (dy < 0 ? (dx > -dy ? dx : -dy) : (dx > dy ? dx : dy));
     if (d < bestD) {
       bestD = d;
       best = n;
     }
   }
+  if (group.size > 8000) group.clear();
+  group.set(key, { tick: state.tick, node: best });
   return best;
 }
 
@@ -168,9 +221,9 @@ export function nearestShelter(state: WorldState, h: Human): TargetRef | null {
 }
 
 function conversationReady(state: WorldState, h: Human): boolean {
-  const other = state.humans.find((o) => o.id !== h.id && o.alive && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 3);
+  const other = firstHumanWithin(state, h, 3, () => true);
   if (!other) return false;
-  const ra = state.regards.find((r) => r.from === h.id && r.to === other.id);
+  const ra = regardBetween(state, h.id, other.id);
   return !ra || ra.lastTalkTick === undefined || state.tick - ra.lastTalkTick >= 3 * 144;
 }
 
@@ -180,7 +233,7 @@ export function reachable(state: WorldState, h: Human, target: TargetRef | null)
 }
 
 function companionNear(state: WorldState, h: Human, radius = 3): boolean {
-  return state.humans.some((o) => o.id !== h.id && o.alive && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= radius);
+  return anyHumanWithin(state, h, radius, () => true);
 }
 
 function planBonus(h: Human, kind: string): number {
@@ -236,9 +289,8 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   if (n.satiety < 35 || foodStock < 3) {
     if (bestFood(h) && n.satiety < 35 && startAction(state, h, 'EAT', null)) return true;
     const nf =
-      nearestNode(state, ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs'], h.homeX, h.homeY, 20) ??
-      nearestNode(state, ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs'], h.x, h.y, 30) ??
-      nearestNode(state, ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs'], h.x, h.y, 80);
+      nearestNode(state, FOOD_NODE_KINDS, h.homeX, h.homeY, 20) ??
+      nearestNode(state, FOOD_NODE_KINDS, h.x, h.y, 80);
     if (nf && startAction(state, h, 'FORAGE', { kind: 'node', id: nf.id })) return true;
   }
   if (n.warmth < 40) {
@@ -299,7 +351,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   const water = nearestWater(state, h.x, h.y);
   if (water) push('DRINK', { kind: 'tile', x: water[0], y: water[1] }, weightOf('DRINK') - 2 * Math.max(Math.abs(water[0] - h.x), Math.abs(water[1] - h.y)));
   if (bestFood(h)) push('EAT', null, weightOf('EAT'));
-  const foodNode = nearestNode(state, ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs'], h.x, h.y, Infinity);
+  const foodNode = nearestNode(state, FOOD_NODE_KINDS, h.x, h.y, Infinity);
   if (foodNode) push('FORAGE', { kind: 'node', id: foodNode.id }, weightOf('FORAGE', -2 * Math.max(Math.abs(foodNode.x - h.x), Math.abs(foodNode.y - h.y)) * 0.2));
   if (countItem(h, 'spear') > 0) {
     const herd = state.herds.find((x) => x.kind !== 'wolf' && x.size > 0);
@@ -329,15 +381,15 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   const workBonus = h.traits.diligence * 25;
   // In the cold, keep work close to home; in good weather the whole valley is open.
   const workRadius = n.warmth < 60 ? 10 : 30;
-  const timber = nearestNode(state, ['timber'], h.homeX, h.homeY, workRadius);
+  const timber = nearestNode(state, TIMBER_NODE_KINDS, h.homeX, h.homeY, workRadius);
   // P7.1 C-MESSENGER: the messenger spreads the word.
   if (state.messengerId === h.id) push('PREACH', null, workBonus + 8);
   if (timber) push('GATHER_WOOD', { kind: 'node', id: timber.id }, workBonus + 5 + (countItem(h, 'wood') < 2 ? 15 : 0));
-  const stone = nearestNode(state, ['stone', 'flint'], h.homeX, h.homeY, workRadius);
+  const stone = nearestNode(state, STONE_NODE_KINDS, h.homeX, h.homeY, workRadius);
   if (stone) push('GATHER_STONE', { kind: 'node', id: stone.id }, workBonus + 8);
-  const reeds = nearestNode(state, ['reeds'], h.homeX, h.homeY, workRadius);
+  const reeds = nearestNode(state, REED_NODE_KINDS, h.homeX, h.homeY, workRadius);
   if (reeds) push('GATHER_REEDS', { kind: 'node', id: reeds.id }, workBonus + 2);
-  const clays = nearestNode(state, ['clay'], h.x, h.y, 30);
+  const clays = nearestNode(state, CLAY_NODE_KINDS, h.x, h.y, 30);
   if (clays) push('GATHER_CLAY', { kind: 'node', id: clays.id }, workBonus + 1);
   push('CRAFT', null, workBonus + 3);
   push('BUILD', null, workBonus + (n.warmth < 50 ? 10 : 0));
@@ -359,23 +411,23 @@ function guessTarget(state: WorldState, h: Human, kind: Parameters<typeof startA
     return w ? { kind: 'tile', x: w[0], y: w[1] } : null;
   }
   if (kind === 'FORAGE') {
-    const n = nearestNode(state, ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs'], h.x, h.y, 60);
+    const n = nearestNode(state, FOOD_NODE_KINDS, h.x, h.y, 60);
     return n ? { kind: 'node', id: n.id } : null;
   }
   if (kind === 'GATHER_WOOD') {
-    const n = nearestNode(state, ['timber'], h.x, h.y, 60);
+    const n = nearestNode(state, TIMBER_NODE_KINDS, h.x, h.y, 60);
     return n ? { kind: 'node', id: n.id } : null;
   }
   if (kind === 'GATHER_STONE') {
-    const n = nearestNode(state, ['stone', 'flint'], h.x, h.y, 60);
+    const n = nearestNode(state, STONE_NODE_KINDS, h.x, h.y, 60);
     return n ? { kind: 'node', id: n.id } : null;
   }
   if (kind === 'GATHER_REEDS') {
-    const n = nearestNode(state, ['reeds'], h.x, h.y, 60);
+    const n = nearestNode(state, REED_NODE_KINDS, h.x, h.y, 60);
     return n ? { kind: 'node', id: n.id } : null;
   }
   if (kind === 'GATHER_CLAY') {
-    const n = nearestNode(state, ['clay'], h.x, h.y, 60);
+    const n = nearestNode(state, CLAY_NODE_KINDS, h.x, h.y, 60);
     return n ? { kind: 'node', id: n.id } : null;
   }
   if (kind === 'WARM' || kind === 'TEND_FIRE') {
@@ -396,7 +448,7 @@ function tryEmergency(state: WorldState, h: Human, kind: 'drink' | 'eat' | 'warm
   }
   if (kind === 'eat') {
     if (bestFood(h)) return startAction(state, h, 'EAT', null);
-    const n = nearestNode(state, ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs'], h.x, h.y, 60);
+    const n = nearestNode(state, FOOD_NODE_KINDS, h.x, h.y, 60);
     if (n) return startAction(state, h, 'FORAGE', { kind: 'node', id: n.id });
     return false;
   }
@@ -419,16 +471,26 @@ function tryEmergency(state: WorldState, h: Human, kind: 'drink' | 'eat' | 'warm
  * The neediest small child of this person, if any needs tending.
  * Checked before habits: a habit must never starve a baby.
  */
+const youngChildCache = new WeakMap<WorldState, { tick: number; arr: WorldState['humans']; len: number; young: Human[] }>();
+
 export function careTargetFor(state: WorldState, h: Human): Human | null {
   const stage = stageFor(ageOf(h, state.tick));
   if (stage === 'infant' || stage === 'child') return null;
-  const household = state.households.find((hh) => hh.id === h.householdId);
-  void household;
-  return (
-    state.humans
-      .filter((o) => o.alive && o.id !== h.id && ageOf(o, state.tick) < 3 && (o.needs.hydration < 70 || o.needs.satiety < 70))
-      .sort((a, b) => a.needs.hydration + a.needs.satiety - (b.needs.hydration + b.needs.satiety))[0] ?? null
-  );
+  void state.households.find((hh) => hh.id === h.householdId);
+  // P8.3: scan for infants once per tick, not once per idle adult.
+  let cache = youngChildCache.get(state);
+  if (!cache || cache.tick !== state.tick || cache.arr !== state.humans || cache.len !== state.humans.length) {
+    const young: Human[] = [];
+    for (const o of state.humans) {
+      if (o.alive && ageOf(o, state.tick) < 3) young.push(o);
+    }
+    cache = { tick: state.tick, arr: state.humans, len: state.humans.length, young };
+    youngChildCache.set(state, cache);
+  }
+  const needy = cache.young.filter((o) => o.id !== h.id && (o.needs.hydration < 70 || o.needs.satiety < 70));
+  if (needy.length === 0) return null;
+  needy.sort((a, b) => a.needs.hydration + a.needs.satiety - (b.needs.hydration + b.needs.satiety));
+  return needy[0] ?? null;
 }
 
 export interface CreateHumanOptions {

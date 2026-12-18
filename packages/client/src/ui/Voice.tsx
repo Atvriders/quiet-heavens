@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MessageView, ThreadView } from '@qh/contracts';
 import { api } from '../api/http.js';
+import { replyTypingDelayMs } from './typingDelay.js';
 
 /**
  * The Voice (C-API threads + C-WS chat): speak to one person, with the option
@@ -10,11 +11,13 @@ export function Voice({
   worldId,
   humanId,
   murmur = false,
+  typingDelay = true,
   onClose,
 }: {
   worldId: string;
   humanId: number | null;
   murmur?: boolean;
+  typingDelay?: boolean;
   onClose: () => void;
 }) {
   const [thread, setThread] = useState<ThreadView | null>(null);
@@ -25,6 +28,20 @@ export function Voice({
   const [busy, setBusy] = useState(false);
   // Keep the typing line up briefly even when an instant reply lands first.
   const [holdTyping, setHoldTyping] = useState(false);
+  // C-ECO pacing: hold a newly arrived human reply back for 1.2–4 s (scaled by
+  // its length) while the typing indicator shows, when typingDelay is on.
+  const [now, setNow] = useState(() => Date.now());
+  const currentThreadId = useRef<number | null>(null);
+  const knownIds = useRef<Set<number>>(new Set());
+  const revealAt = useRef<Map<number, number>>(new Map());
+  const delayNewReplies = useRef(false);
+  const lastSendAt = useRef<number | null>(null);
+  const isHumanReply = (m: MessageView): boolean =>
+    m.author.kind === 'human' && m.kind === 'reply';
+  const revealTimeFor = (text: string): number => {
+    const base = lastSendAt.current ?? Date.now();
+    return Math.max(Date.now(), base + replyTypingDelayMs(text));
+  };
 
   const load = useCallback(async () => {
     try {
@@ -35,20 +52,61 @@ export function Voice({
             ? threads.find((t) => t.participants.some((p) => p.id === humanId))
             : threads[0]) ?? null;
       setThread(mine);
-      if (mine) setMessages(await api.get<MessageView[]>(`/worlds/${worldId}/threads/${mine.id}/messages`));
+      if (!mine) {
+        setMessages([]);
+        return;
+      }
+      const list = await api.get<MessageView[]>(`/worlds/${worldId}/threads/${mine.id}/messages`);
+      const threadChanged = currentThreadId.current !== mine.id;
+      if (threadChanged) {
+        currentThreadId.current = mine.id;
+        knownIds.current = new Set();
+        revealAt.current = new Map();
+        const delayHistory = delayNewReplies.current;
+        for (const m of list) {
+          knownIds.current.add(m.id);
+          if (delayHistory && isHumanReply(m) && typingDelay) {
+            revealAt.current.set(m.id, revealTimeFor(m.text));
+            lastSendAt.current = null;
+          }
+        }
+        delayNewReplies.current = false;
+      } else {
+        delayNewReplies.current = false;
+        for (const m of list) {
+          if (knownIds.current.has(m.id)) continue;
+          knownIds.current.add(m.id);
+          if (isHumanReply(m) && typingDelay) {
+            revealAt.current.set(m.id, revealTimeFor(m.text));
+            lastSendAt.current = null;
+          }
+        }
+      }
+      setMessages(list);
     } catch (err) {
       setError((err as Error).message);
     }
-  }, [worldId, humanId, murmur]);
+  }, [worldId, humanId, murmur, typingDelay]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
+  // P8.6: if the setting arrives after the panel opened, release any reply
+  // that was held under the default-on value immediately.
+  useEffect(() => {
+    if (!typingDelay) {
+      revealAt.current.clear();
+      setNow(Date.now());
+    }
+  }, [typingDelay]);
+
   // Refresh while something is pending, so the typing line comes and goes.
+  // A pending reply polls faster so its reveal time lands close to the send
+  // time plus the configured typing delay.
   useEffect(() => {
     if (!thread) return;
-    const timer = setInterval(() => void load(), 700);
+    const timer = setInterval(() => void load(), (thread.pending ?? 0) > 0 ? 250 : 700);
     return () => clearInterval(timer);
   }, [thread, load]);
 
@@ -57,6 +115,8 @@ export function Voice({
     setBusy(true);
     setHoldTyping(true);
     setError(null);
+    delayNewReplies.current = true;
+    lastSendAt.current = Date.now();
     try {
       let target = thread;
       if (!target) {
@@ -80,6 +140,19 @@ export function Voice({
   };
 
   const pending = thread?.pending ?? 0;
+  const visibleMessages = messages.filter(
+    (m) => !(isHumanReply(m) && (revealAt.current.get(m.id) ?? 0) > now),
+  );
+  const delaying = messages.some(
+    (m) => isHumanReply(m) && (revealAt.current.get(m.id) ?? 0) > now,
+  );
+
+  useEffect(() => {
+    if (pending === 0 && !holdTyping && !delaying) return;
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 100);
+    return () => clearInterval(timer);
+  }, [pending, holdTyping, delaying]);
 
   return (
     <aside className="qh-panel qh-voice" data-testid="voice-drawer" aria-label="The Voice">
@@ -90,8 +163,8 @@ export function Voice({
         </button>
       </header>
       <div className="qh-voice-messages" data-testid="voice-messages">
-        {messages.length === 0 ? <p className="qh-hint">Nothing said yet.</p> : null}
-        {messages.map((m) => (
+        {visibleMessages.length === 0 && !delaying ? <p className="qh-hint">Nothing said yet.</p> : null}
+        {visibleMessages.map((m) => (
           <p
             key={m.id}
             data-testid="voice-message"
@@ -104,7 +177,7 @@ export function Voice({
             ) : null}
           </p>
         ))}
-        {pending > 0 || holdTyping ? (
+        {pending > 0 || holdTyping || delaying ? (
           <p className="qh-voice-typing" data-testid="voice-typing">
             {thread?.kind === 'murmur'
               ? 'the Murmur is answering…'

@@ -3,7 +3,7 @@ import { WARMUP_START, weatherDay } from '../weather/table.js';
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { canStart, startAction } from '../humans/actions.js';
-import { getRegard, getTie, ensureTie } from '../social/relationships.js';
+import { getRegardRaw, getTie, ensureTie } from '../social/relationships.js';
 import { ageOf } from '../humans/model.js';
 import { listenersFor, versionOf } from '../story/stories.js';
 import { maxDevotion, devotionTo } from '../religion/devotion.js';
@@ -16,6 +16,8 @@ import { hasReadInscription } from '../writing/read.js';
 import { canDefend, isKinOfTarget } from '../mob/defend.js';
 import { PREACH_RADIUS } from '../ages/follow.js';
 import { countItem } from '../humans/items.js';
+import { anyHumanWithin, firstHumanWithin } from '../social/spatial.js';
+import { humanById } from '../core/humansIndex.js';
 
 export interface ActionChoice {
   kind: import('@qh/contracts').ActionKind;
@@ -125,29 +127,25 @@ registerHabit({
 
 // --- ancestor prayer (C-HABITS) ---------------------------------------------
 // kin of an entombed person with respectOf >= 70, the tomb within 10 tiles.
+const ancestorTombFor = (state: WorldState, h: Human) => {
+  for (const id of [h.partnerId, ...h.parents, ...h.children]) {
+    if (id === null || id === undefined) continue;
+    const o = humanById(state, id);
+    if (!o || o.alive) continue;
+    if (respectOf(state, o.id) < ANCESTOR_RESPECT) continue;
+    const tomb = tombFor(state, o.id);
+    if (tomb !== null && Math.max(Math.abs(tomb.x - h.x), Math.abs(tomb.y - h.y)) <= 10) return tomb;
+  }
+  return null;
+};
 registerHabit({
   id: 'ancestor_prayer',
   oncePer: 'day',
-  when: (state, h) =>
-    state.humans.some((o) => {
-      if (o.alive) return false;
-      if (!(h.partnerId === o.id || h.parents.includes(o.id) || h.children.includes(o.id))) return false;
-      if (respectOf(state, o.id) < ANCESTOR_RESPECT) return false;
-      const tomb = tombFor(state, o.id);
-      return tomb !== null && Math.max(Math.abs(tomb.x - h.x), Math.abs(tomb.y - h.y)) <= 10;
-    }),
+  when: (state, h) => ancestorTombFor(state, h) !== null,
   chance: () => 0.1,
   act: (state, h) => {
-    for (const o of state.humans) {
-      if (o.alive) continue;
-      if (!(h.partnerId === o.id || h.parents.includes(o.id) || h.children.includes(o.id))) continue;
-      if (respectOf(state, o.id) < ANCESTOR_RESPECT) continue;
-      const tomb = tombFor(state, o.id);
-      if (tomb && Math.max(Math.abs(tomb.x - h.x), Math.abs(tomb.y - h.y)) <= 10) {
-        return { kind: 'PRAY', target: { kind: 'structure', id: tomb.id } };
-      }
-    }
-    return null;
+    const tomb = ancestorTombFor(state, h);
+    return tomb ? { kind: 'PRAY', target: { kind: 'structure', id: tomb.id } } : null;
   },
 });
 
@@ -201,21 +199,20 @@ registerHabit({
 });
 
 // --- grief -----------------------------------------------------------------
+const deadKinOf = (state: WorldState, h: Human): Human | null => {
+  for (const id of [h.partnerId, ...h.parents, ...h.children]) {
+    if (id === null || id === undefined) continue;
+    const o = humanById(state, id);
+    if (o && !o.alive && o.deathTick !== null && state.tick - o.deathTick <= TICKS_PER_DAY) return o;
+  }
+  return null;
+};
 registerHabit({
   id: 'grief',
-  when: (state, h) =>
-    state.humans.some(
-      (o) =>
-        !o.alive &&
-        o.deathTick !== null &&
-        state.tick - o.deathTick <= TICKS_PER_DAY &&
-        (h.partnerId === o.id || h.parents.includes(o.id) || h.children.includes(o.id)),
-    ),
+  when: (state, h) => deadKinOf(state, h) !== null,
   chance: () => 1,
   act: (state, h) => {
-    const body = state.humans.find(
-      (o) => !o.alive && o.deathTick !== null && (h.partnerId === o.id || h.parents.includes(o.id) || h.children.includes(o.id)),
-    );
+    const body = deadKinOf(state, h);
     return body ? { kind: 'BURY', target: { kind: 'tile', x: body.x, y: body.y } } : { kind: 'MOURN', target: null };
   },
 });
@@ -223,20 +220,11 @@ registerHabit({
 // --- quarrel ---------------------------------------------------------------
 registerHabit({
   id: 'quarrel',
-  when: (state, h) => {
-    if (h.mood >= 40) return false;
-    const other = state.humans.find((o) => {
-      if (o.id === h.id || !o.alive) return false;
-      if (Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) > 2) return false;
-      return getRegard(state, h.id, o.id).affinity < -20;
-    });
-    return other !== undefined;
-  },
+  when: (state, h) =>
+    h.mood < 40 && anyHumanWithin(state, h, 2, (o) => getRegardRaw(state, h.id, o.id).affinity < -20),
   chance: () => 0.05,
   act: (state, h) => {
-    const other = state.humans.find(
-      (o) => o.id !== h.id && o.alive && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 2 && getRegard(state, h.id, o.id).affinity < -20,
-    );
+    const other = firstHumanWithin(state, h, 2, (o) => getRegardRaw(state, h.id, o.id).affinity < -20);
     if (!other) return null;
     const rng = new Rng([...state.rng.utility!] as [number, number, number, number]);
     const escalate = rng.next() < 0.1 * (1 - h.traits.empathy);
@@ -263,22 +251,24 @@ registerHabit({
   id: 'teaching',
   when: (state, h) =>
     h.knowledge.length > 0 &&
-    state.humans.some(
+    (h.children.length > 0 || h.parents.some((p) => p !== null)) &&
+    anyHumanWithin(
+      state,
+      h,
+      3,
       (o) =>
-        o.id !== h.id &&
-        o.alive &&
         ageOf(o, state.tick) >= 6 &&
-        Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 3 &&
         (h.children.includes(o.id) || o.parents.some((p) => p !== null && (h.parents.includes(p) || p === h.id))) &&
         h.knowledge.some((d) => !o.knowledge.includes(d)),
     ),
   chance: () => 0.1,
   act: (state, h) => {
-    const student = state.humans.find(
+    const student = firstHumanWithin(
+      state,
+      h,
+      3,
       (o) =>
-        o.id !== h.id &&
-        o.alive &&
-        Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 3 &&
+        ageOf(o, state.tick) >= 6 &&
         (h.children.includes(o.id) || o.parents.includes(h.id) === false) &&
         h.knowledge.some((d) => !o.knowledge.includes(d)),
     );
@@ -461,7 +451,7 @@ function inciteTargetFor(state: WorldState, h: Human): Human | null {
       state.tick - p.dueTick <= 3 * TICKS_PER_DAY,
   );
   if (!failedRecently) return null;
-  const preacher = state.humans.find((o) => o.alive && o.id === state.messengerId);
+  const preacher = state.messengerId !== null ? humanById(state, state.messengerId) : undefined;
   if (!preacher || preacher.id === h.id) return null;
   if (Math.max(Math.abs(preacher.x - h.x), Math.abs(preacher.y - h.y)) > 10) return null;
   if (!priestDeities.some((id) => devotionTo(preacher, id) < 0.3)) return null;
@@ -484,13 +474,13 @@ registerHabit({
 function defenceFor(state: WorldState, h: Human): { target: Human; kin: boolean } | null {
   for (const mob of state.mobs) {
     if (!mob.active) continue;
-    const target = state.humans.find((o) => o.id === mob.targetId && o.alive);
+    const target = humanById(state, mob.targetId);
     if (!target || target.id === h.id) continue;
     if (Math.max(Math.abs(target.x - h.x), Math.abs(target.y - h.y)) > 6) continue;
     const kin = isKinOfTarget(state, h, target);
     if (!kin) {
-      const mine = getRegard(state, h.id, target.id);
-      const theirs = getRegard(state, target.id, h.id);
+      const mine = getRegardRaw(state, h.id, target.id);
+      const theirs = getRegardRaw(state, target.id, h.id);
       const tie = getTie(state, h.id, target.id);
       const friend = mine.affinity >= 50 && theirs.affinity >= 50 && tie.familiarity >= 40;
       if (!friend) continue;
@@ -514,20 +504,30 @@ registerHabit({
 });
 
 /** Check habits at a decision point. Returns the chosen action, applying the roll. */
+const activeHabitsCache = new WeakMap<WorldState, { tick: number; list: Array<{ habit: (typeof HABITS)[number]; windowStart: number | undefined }> }>();
 export function checkHabits(state: WorldState, h: Human): ActionChoice | null {
-  const minute = minuteOf(state.tick);
-  const rng = new Rng([...state.rng.utility!] as [number, number, number, number]);
-  let chosen: ActionChoice | null = null;
-  for (const habit of HABITS) {
-    let windowStart: number | undefined;
-    if (habit.window) {
-      if (!inWindow(minute, habit.window)) continue;
-      windowStart = habit.window[0];
-    } else if (habit.windows) {
-      const matched = habit.windows.find((w) => inWindow(minute, w));
-      if (!matched) continue;
-      windowStart = matched[0];
+  let active = activeHabitsCache.get(state);
+  if (!active || active.tick !== state.tick) {
+    const minute = minuteOf(state.tick);
+    const list: Array<{ habit: (typeof HABITS)[number]; windowStart: number | undefined }> = [];
+    for (const habit of HABITS) {
+      if (habit.window) {
+        if (inWindow(minute, habit.window)) list.push({ habit, windowStart: habit.window[0] });
+      } else if (habit.windows) {
+        const matched = habit.windows.find((w) => inWindow(minute, w));
+        if (matched) list.push({ habit, windowStart: matched[0] });
+      } else {
+        list.push({ habit, windowStart: undefined });
+      }
     }
+    active = { tick: state.tick, list };
+    activeHabitsCache.set(state, active);
+  }
+  let rng: Rng | null = null;
+  let chosen: ActionChoice | null = null;
+  for (const entry of active.list) {
+    const habit = entry.habit;
+    const windowStart = entry.windowStart;
     if (!habit.when(state, h)) continue;
     const p = Math.min(1, habit.chance(state, h));
     if (habit.oncePer) {
@@ -538,18 +538,22 @@ export function checkHabits(state: WorldState, h: Human): ActionChoice | null {
       if (prev && prev.key === period) {
         if (!prev.ok) continue;
       } else {
+        rng ??= new Rng([...state.rng.utility!] as [number, number, number, number]);
         const ok = rng.next() < p;
         state.habitRolls[slot] = { key: period, ok };
         if (!ok) continue;
       }
-    } else if (rng.next() >= p) continue;
+    } else {
+      rng ??= new Rng([...state.rng.utility!] as [number, number, number, number]);
+      if (rng.next() >= p) continue;
+    }
     const act = habit.act(state, h);
     if (!act) continue;
     if (!canStart(state, h, act.kind, act.target)) continue;
     chosen = act;
     break;
   }
-  state.rng.utility = rng.s;
+  if (rng) state.rng.utility = rng.s;
   return chosen;
 }
 

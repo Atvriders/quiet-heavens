@@ -5,7 +5,8 @@ import { emit } from '../core/events.js';
 import type { Human } from './model.js';
 import { clamp01, clamp100, freshBelief, freshSkills, freshTraits, round3, stageFor, ageOf, round3 as r3 } from './model.js';
 import { buildHuman } from './utility.js';
-import { getRegard, getTie, ensureTie, respectOf } from '../social/relationships.js';
+import { getRegard, ensureTie, respectOf, regardBetween, bumpRelationshipText } from '../social/relationships.js';
+import { humanById } from '../core/humansIndex.js';
 import { spoilDaily } from './items.js';
 import { coinBondWord } from '../lexicon/coin.js';
 import { learnLexiconAtTwelve, proceduralNameFor } from '../lexicon/names.js';
@@ -56,6 +57,8 @@ export function bondPair(state: WorldState, a: Human, b: Human): void {
   b.partnerId = a.id;
   const tie = ensureTie(state, a.id, b.id);
   tie.bond = 'partner';
+  bumpRelationshipText(state, a.id);
+  bumpRelationshipText(state, b.id);
   emit(state, 'human.bonded', { a: a.id, b: b.id });
   coinBondWord(state, a, b);
   // Household: the pair forms one, taking either's previous household or a new one.
@@ -126,7 +129,8 @@ export function giveBirth(state: WorldState, mother: Human): void {
     // buildHuman created its own id; put the human back with the intended id.
     state.humans.push(child);
     mother.children.push(child.id);
-    if (father) father.children.push(child.id);
+    bumpRelationshipText(state, mother.id);
+    if (father) { father.children.push(child.id); bumpRelationshipText(state, father.id); }
     const household = state.households.find((hh) => hh.id === mother.householdId);
     if (household && !household.memberIds.includes(child.id)) household.memberIds.push(child.id);
     emit(state, 'human.born', { humanId: child.id, motherId: mother.id, fatherId: father?.id ?? null });
@@ -149,6 +153,10 @@ export interface LifeOptions {
 export function lifeDaily(state: WorldState, tweaks: LifeOptions = {}): void {
   const rng = new Rng([...state.rng.life!] as [number, number, number, number]);
   const take = () => rng.next();
+  const granaries = state.structures.filter((st) => st.kind === 'granary' && st.builtTick !== null);
+  // Bond candidates need a tie with familiarity >= 50; index those ties once
+  // instead of scanning all O(n²) pairs every day.
+  let bondCandidates: Map<number, Array<{ o: Human; tie: WorldState['ties'][number] }>> | null = null;
   for (const h of [...state.humans]) {
     if (!h.alive) continue;
     const age = ageOf(h, state.tick);
@@ -160,9 +168,10 @@ export function lifeDaily(state: WorldState, tweaks: LifeOptions = {}): void {
       continue;
     }
     // C-STRUCTURES: food kept at a built granary spoils at half rate.
-    const nearGranary = state.structures.some(
-      (st) => st.kind === 'granary' && st.builtTick !== null && Math.max(Math.abs(st.x - h.x), Math.abs(st.y - h.y)) <= 3,
-    );
+    let nearGranary = false;
+    for (const st of granaries) {
+      if (Math.max(Math.abs(st.x - h.x), Math.abs(st.y - h.y)) <= 3) { nearGranary = true; break; }
+    }
     spoilDaily(state, h, nearGranary);
     // conception
     if (
@@ -175,8 +184,9 @@ export function lifeDaily(state: WorldState, tweaks: LifeOptions = {}): void {
       h.needs.health > 50 &&
       h.needs.satiety > 40
     ) {
-      const father = state.humans.find((o) => o.id === h.partnerId && o.alive);
-      const sameHousehold = father && father.householdId === h.householdId;
+      const father = humanById(state, h.partnerId);
+      if (father && !father.alive) { /* dead partner handled below as absent */ }
+      const sameHousehold = father && father.alive && father.householdId === h.householdId;
       if (father && sameHousehold && father.needs.health > 50 && father.needs.satiety > 40) {
         const pc = tweaks.conceptionChance ?? 0.006;
         if (take() < pc) conceive(state, h, father);
@@ -186,18 +196,33 @@ export function lifeDaily(state: WorldState, tweaks: LifeOptions = {}): void {
     if (h.sex === 'F' && h.pregnantUntilTick !== null && state.tick >= h.pregnantUntilTick) {
       giveBirth(state, h);
     }
-    // Eco bond rule
+    // Eco bond rule (only pairs with an existing tie of familiarity >= 50).
     if (stage === 'adult' && h.partnerId === null && h.bondsTestedDay !== null) {
-      for (const o of state.humans) {
-        if (o.id <= h.id || !o.alive) continue;
-        if (stageFor(ageOf(o, state.tick)) !== 'adult' || o.partnerId !== null) continue;
-        if (o.sex === h.sex) continue;
-        if (!kinshipAllowed(state, h, o)) continue;
-        const regard = getRegard(state, h.id, o.id);
-        const regardBack = getRegard(state, o.id, h.id);
-        const tie = getTie(state, h.id, o.id);
-        if (regard.affinity >= 60 && tie.familiarity >= 50 && regardBack.affinity >= 60) {
-          if (take() < 0.05) bondPair(state, h, o);
+      if (!bondCandidates) {
+        bondCandidates = new Map();
+        for (const t of state.ties) {
+          if (t.familiarity < 50) continue;
+          const lo = humanById(state, t.a);
+          const hi = humanById(state, t.b);
+          if (!lo || !hi || !lo.alive || !hi.alive) continue;
+          const arr = bondCandidates.get(lo.id) ?? [];
+          arr.push({ o: hi, tie: t });
+          bondCandidates.set(lo.id, arr);
+        }
+        for (const arr of bondCandidates.values()) arr.sort((a, b) => a.o.id - b.o.id);
+      }
+      const candidates = bondCandidates.get(h.id);
+      if (candidates) {
+        for (const { o, tie } of candidates) {
+          if (!o.alive) continue;
+          if (stageFor(ageOf(o, state.tick)) !== 'adult' || o.partnerId !== null) continue;
+          if (o.sex === h.sex) continue;
+          if (!kinshipAllowed(state, h, o)) continue;
+          const regard = regardBetween(state, h.id, o.id);
+          const regardBack = regardBetween(state, o.id, h.id);
+          if (regard && regardBack && regard.affinity >= 60 && tie.familiarity >= 50 && regardBack.affinity >= 60) {
+            if (take() < 0.05) bondPair(state, h, o);
+          }
         }
       }
     }
@@ -216,6 +241,7 @@ export function lifeDaily(state: WorldState, tweaks: LifeOptions = {}): void {
 export function kill(state: WorldState, h: Human, cause: import('@qh/contracts').DeathCause): void {
   if (!h.alive) return;
   h.alive = false;
+  bumpRelationshipText(state);
   h.deathTick = state.tick;
   h.deathCause = cause;
   h.action = null;

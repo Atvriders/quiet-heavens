@@ -3,7 +3,7 @@ import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { ageOf } from '../humans/model.js';
 import { createMindRequest } from '../mind/triggers.js';
-import { getRegard } from '../social/relationships.js';
+import { getRegardRaw } from '../social/relationships.js';
 import { findSplitSite } from './siteSearch.js';
 import { foundPeople } from './peoples.js';
 
@@ -25,7 +25,7 @@ export function askFollowers(state: WorldState, leader: Human, peopleId: number)
       leader.partnerId === a.id
         ? 20
         : 0;
-    const follow = getRegard(state, a.id, leader.id).affinity + kin > (chief ? getRegard(state, a.id, chief.id).affinity : 0);
+    const follow = getRegardRaw(state, a.id, leader.id).affinity + kin > (chief ? getRegardRaw(state, a.id, chief.id).affinity : 0);
     createMindRequest(
       state,
       'DECIDE',

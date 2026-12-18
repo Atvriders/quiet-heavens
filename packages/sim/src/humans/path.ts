@@ -3,130 +3,293 @@ export interface PathResult {
   cost: number;
 }
 
-interface CacheEntry {
-  key: string;
-  result: PathResult | null;
-}
-
-/** 8-direction A* with C-WORLDGEN move costs; fords close above the flood level. */
-export class PathFinder {
-  private cache: CacheEntry[] = [];
-
-  constructor(
-    private size: number,
-    private biome: Uint8Array,
-    private riverLevel: () => number,
-    private rafTiles: Set<string>,
-    private blocked: Set<string>,
-  ) {}
-
-  /** Flood state is part of the cache key, so a change invalidates every entry. */
-  private cacheKey(from: [number, number], to: [number, number]): string {
-    return `${from[0]},${from[1]}>${to[0]},${to[1]}|${this.riverLevel() > 0.85 ? 'f' : 'd'}|${this.rafTiles.size}`;
-  }
-
-  find(from: [number, number], to: [number, number]): PathResult | null {
-    const key = this.cacheKey(from, to);
-    const hit = this.cache.find((c) => c.key === key);
-    if (hit) return hit.result;
-    const result = this.compute(from, to);
-    this.cache.push({ key, result });
-    if (this.cache.length > 400) this.cache.shift();
-    return result;
-  }
-
-  clear(): void {
-    this.cache = [];
-  }
-
-  passable(x: number, y: number): boolean {
-    if (x < 0 || y < 0 || x >= this.size || y >= this.size) return false;
-    const name = BIOME_NAMES[this.biome[y * this.size + x]!];
-    if (!name) return false;
-    if (name === 'ocean' || name === 'shallows' || name === 'lake') return false;
-    if (name === 'river') return this.rafTiles.has(`${x},${y}`);
-    if (name === 'ford') return this.riverLevel() <= 0.85;
-    if (this.blocked.has(`${x},${y}`)) return false;
-    return true;
-  }
-
-  cost(x: number, y: number): number {
-    const name = BIOME_NAMES[this.biome[y * this.size + x]!]!;
-    if (name === 'ford') return 2;
-    const base = BIOME_MOVE_COST[name] ?? 1;
-    return base ?? 1;
-  }
-
-  private compute(from: [number, number], to: [number, number]): PathResult | null {
-    if (!this.passable(to[0], to[1])) return null;
-    const size = this.size;
-    const start = from[1] * size + from[0];
-    const goal = to[1] * size + to[0];
-    const open: Array<{ i: number; f: number }> = [{ i: start, f: 0 }];
-    const g = new Map<number, number>([[start, 0]]);
-    const came = new Map<number, number>();
-    const closed = new Set<number>();
-    const h = (i: number) => {
-      const x = i % size;
-      const y = Math.floor(i / size);
-      return Math.max(Math.abs(x - to[0]), Math.abs(y - to[1]));
-    };
-    let guard = 0;
-    while (open.length > 0 && guard++ < size * size * 4) {
-      open.sort((a, b) => a.f - b.f);
-      const cur = open.shift()!.i;
-      if (cur === goal) {
-        const tiles: Array<[number, number]> = [];
-        let node = goal;
-        while (node !== start) {
-          tiles.push([node % size, Math.floor(node / size)]);
-          node = came.get(node)!;
-        }
-        tiles.reverse();
-        return { tiles, cost: g.get(goal) ?? 0 };
-      }
-      if (closed.has(cur)) continue;
-      closed.add(cur);
-      const cx = cur % size;
-      const cy = Math.floor(cur / size);
-      for (let dy = -1; dy <= 1; dy++)
-        for (let dx = -1; dx <= 1; dx++) {
-          if (dx === 0 && dy === 0) continue;
-          const nx = cx + dx;
-          const ny = cy + dy;
-          if (!this.passable(nx, ny)) continue;
-          const ni = ny * size + nx;
-          if (closed.has(ni)) continue;
-          const stepCost = this.cost(nx, ny) * (dx !== 0 && dy !== 0 ? Math.SQRT2 : 1);
-          const tentative = (g.get(cur) ?? 0) + stepCost;
-          if (tentative < (g.get(ni) ?? Infinity)) {
-            g.set(ni, tentative);
-            came.set(ni, cur);
-            open.push({ i: ni, f: tentative + h(ni) });
-          }
-        }
-    }
-    return null;
-  }
-}
-
 const BIOME_NAMES = ['ocean', 'shallows', 'beach', 'grass', 'forest', 'dense_forest', 'scrub', 'desert', 'hills', 'mountain', 'peak', 'river', 'ford', 'lake', 'marsh'] as const;
 const BIOME_MOVE_COST: Record<string, number | null> = {
   ocean: null, shallows: null, beach: 1.2, grass: 1, forest: 1.4, dense_forest: 1.8, scrub: 1.2,
   desert: 1.5, hills: 1.6, mountain: 2.5, peak: 4, river: null, ford: 2, lake: null, marsh: 2.2,
 };
 
+/** 8-direction A* with C-WORLDGEN move costs; fords close above the flood level. */
+export class PathFinder {
+  private cache = new Map<number, PathResult | null>();
+  private size: number;
+  /** 0 blocked (water/lake), 1 land, 2 ford, 3 river (only with a raft) */
+  private base: Uint8Array;
+  private costGrid: Float32Array;
+  private diagGrid: Float32Array;
+  private rafMask: Uint8Array;
+  private rafCount = 0;
+  private passDry: Uint8Array | null = null;
+  private passFlood: Uint8Array | null = null;
+  private passForRaf = -1;
+  private heapN: Int32Array;
+  private heapF: Float32Array;
+  private blockedMask: Uint8Array;
+  // Reusable A* workspaces with a generation stamp (no per-call clearing).
+  private g: Float32Array;
+  private came: Int32Array;
+  private seenGen: Uint32Array;
+  private closedGen: Uint32Array;
+  private gen = 0;
+
+  constructor(
+    size: number,
+    biome: Uint8Array,
+    private riverLevel: () => number,
+    rafTiles: Set<string>,
+    blocked: Set<string>,
+  ) {
+    this.size = size;
+    const n = size * size;
+    this.base = new Uint8Array(n);
+    this.costGrid = new Float32Array(n);
+    this.diagGrid = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const name = BIOME_NAMES[biome[i]!] ?? 'ocean';
+      let kind = 1;
+      if (name === 'ocean' || name === 'shallows' || name === 'lake' || name === 'river') {
+        kind = name === 'river' ? 3 : 0;
+      } else if (name === 'ford') {
+        kind = 2;
+      }
+      this.base[i] = kind;
+      const c = BIOME_MOVE_COST[name] ?? 1;
+      this.costGrid[i] = c;
+      this.diagGrid[i] = c * Math.SQRT2;
+    }
+    this.rafMask = new Uint8Array(n);
+    this.blockedMask = new Uint8Array(n);
+    const mark = (set: Set<string>, mask: Uint8Array) => {
+      for (const key of set) {
+        const comma = key.indexOf(',');
+        if (comma < 0) continue;
+        const x = Number(key.slice(0, comma));
+        const y = Number(key.slice(comma + 1));
+        if (Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < size && y < size) {
+          mask[y * size + x] = 1;
+        }
+      }
+    };
+    mark(rafTiles, this.rafMask);
+    for (let i = 0; i < n; i++) if (this.rafMask[i]) this.rafCount += 1;
+    mark(blocked, this.blockedMask);
+    this.g = new Float32Array(n);
+    this.came = new Int32Array(n);
+    this.seenGen = new Uint32Array(n);
+    this.closedGen = new Uint32Array(n);
+    this.heapN = new Int32Array(Math.max(64, n * 2));
+    this.heapF = new Float32Array(Math.max(64, n * 2));
+  }
+
+  private cacheKey(from: [number, number], to: [number, number]): number {
+    const n = this.size * this.size;
+    const a = from[1] * this.size + from[0];
+    const b = to[1] * this.size + to[0];
+    return (a * n + b) * 4096 + (this.riverLevel() > 0.85 ? 1 : 0) + (this.rafCount > 2040 ? 4094 : this.rafCount * 2);
+  }
+
+  find(from: [number, number], to: [number, number]): PathResult | null {
+    const key = this.cacheKey(from, to);
+    if (this.cache.has(key)) return this.cache.get(key) ?? null;
+    // Walking is reversible and costs are symmetric; reuse the opposite route.
+    const reverseKey = this.cacheKey(to, from);
+    if (this.cache.has(reverseKey)) {
+      const back = this.cache.get(reverseKey) ?? null;
+      const result = back
+        ? { tiles: back.tiles.slice().reverse(), cost: back.cost }
+        : null;
+      this.cache.set(key, result);
+      return result;
+    }
+    const result = this.compute(from, to);
+    if (this.cache.size >= 20000) {
+      const oldest = this.cache.keys().next().value as number | undefined;
+      if (oldest !== undefined) this.cache.delete(oldest);
+    }
+    this.cache.set(key, result);
+    return result;
+  }
+
+  clear(): void {
+    this.cache.clear();
+  }
+
+  passable(x: number, y: number): boolean {
+    if (x < 0 || y < 0 || x >= this.size || y >= this.size) return false;
+    const i = y * this.size + x;
+    const kind = this.base[i]!;
+    if (kind === 0) return false;
+    if (kind === 3) return this.rafMask[i] === 1;
+    if (kind === 2) return this.riverLevel() <= 0.85;
+    return this.blockedMask[i] !== 1;
+  }
+
+  cost(x: number, y: number): number {
+    return this.costGrid[y * this.size + x] ?? 1;
+  }
+
+  private passGridFor(flood: boolean): Uint8Array {
+    if (this.passForRaf !== this.rafCount) {
+      this.passDry = null;
+      this.passFlood = null;
+      this.passForRaf = this.rafCount;
+    }
+    if (!flood) {
+      if (!this.passDry) {
+        const n = this.base.length;
+        const out = new Uint8Array(n);
+        for (let i = 0; i < n; i++) {
+          const k = this.base[i]!;
+          out[i] = k === 1 ? (this.blockedMask[i] === 1 ? 0 : 1) : k === 2 ? 1 : k === 3 ? (this.rafMask[i] === 1 ? 1 : 0) : 0;
+        }
+        this.passDry = out;
+      }
+      return this.passDry;
+    }
+    if (!this.passFlood) {
+      const n = this.base.length;
+      const out = new Uint8Array(n);
+      for (let i = 0; i < n; i++) {
+        const k = this.base[i]!;
+        out[i] = k === 1 ? (this.blockedMask[i] === 1 ? 0 : 1) : k === 3 ? (this.rafMask[i] === 1 ? 1 : 0) : 0;
+      }
+      this.passFlood = out;
+    }
+    return this.passFlood;
+  }
+
+  private compute(from: [number, number], to: [number, number]): PathResult | null {
+    const size = this.size;
+    const tx = to[0];
+    const ty = to[1];
+    if (!this.passable(tx, ty)) return null;
+    if (from[0] < 0 || from[1] < 0 || from[0] >= size || from[1] >= size) return null;
+    const start = from[1] * size + from[0];
+    const goal = ty * size + tx;
+    if (start === goal) return { tiles: [], cost: 0 };
+    const gen = ++this.gen || (this.gen = 1);
+    const g = this.g;
+    const came = this.came;
+    const seen = this.seenGen;
+    const closed = this.closedGen;
+    const flood = this.riverLevel() <= 0.85;
+    const pass = this.passGridFor(flood);
+    const costGrid = this.costGrid;
+    const diagGrid = this.diagGrid;
+
+    let heapN = this.heapN;
+    let heapF = this.heapF;
+    let heapLen = 0;
+    const growHeap = () => {
+      const nn = new Int32Array(heapN.length * 2);
+      nn.set(heapN);
+      const nf = new Float32Array(heapF.length * 2);
+      nf.set(heapF);
+      heapN = nn;
+      heapF = nf;
+      this.heapN = nn;
+      this.heapF = nf;
+    };
+    const push = (node: number, f: number) => {
+      if (heapLen >= heapN.length) growHeap();
+      let i = heapLen++;
+      heapN[i] = node;
+      heapF[i] = f;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (heapF[p]! <= f) break;
+        heapN[i] = heapN[p]!;
+        heapF[i] = heapF[p]!;
+        i = p;
+      }
+      heapN[i] = node;
+      heapF[i] = f;
+    };
+    const pop = (): number => {
+      const top = heapN[0]!;
+      heapLen--;
+      if (heapLen > 0) {
+        const lastN = heapN[heapLen]!;
+        const lastF = heapF[heapLen]!;
+        let i = 0;
+        for (;;) {
+          const l = i * 2 + 1;
+          if (l >= heapLen) break;
+          const r = l + 1;
+          const m = r < heapLen && heapF[r]! < heapF[l]! ? r : l;
+          if (heapF[m]! >= lastF) break;
+          heapN[i] = heapN[m]!;
+          heapF[i] = heapF[m]!;
+          i = m;
+        }
+        heapN[i] = lastN;
+        heapF[i] = lastF;
+      }
+      return top;
+    };
+    seen[start] = gen;
+    g[start] = 0;
+    came[start] = -1;
+    const SQ = Math.SQRT2;
+    const fx = from[0] > tx ? from[0] - tx : tx - from[0];
+    const fy = from[1] > ty ? from[1] - ty : ty - from[1];
+    push(start, fx > fy ? fy * SQ + (fx - fy) : fx * SQ + (fy - fx));
+
+    while (heapLen > 0) {
+      const cur = pop();
+      if (closed[cur] === gen) continue;
+      if (cur === goal) {
+        const tiles: Array<[number, number]> = [];
+        let node = goal;
+        while (node !== start) {
+          const x = node % size;
+          tiles.push([x, (node - x) / size]);
+          node = came[node]!;
+        }
+        tiles.reverse();
+        return { tiles, cost: g[goal]! };
+      }
+      closed[cur] = gen;
+      const cx = cur % size;
+      const cy = (cur - cx) / size;
+      const curG = g[cur]!;
+      for (let dy = -1; dy <= 1; dy++) {
+        const ny = cy + dy;
+        if (ny < 0 || ny >= size) continue;
+        for (let dx = -1; dx <= 1; dx++) {
+          if (dx === 0 && dy === 0) continue;
+          const nx = cx + dx;
+          if (nx < 0 || nx >= size) continue;
+          const ni = ny * size + nx;
+          if (pass[ni] === 0 || closed[ni] === gen) continue;
+          const step = dx !== 0 && dy !== 0 ? diagGrid[ni]! : costGrid[ni]!;
+          const tentative = curG + step;
+          if (seen[ni] !== gen || tentative < g[ni]!) {
+            seen[ni] = gen;
+            g[ni] = tentative;
+            came[ni] = cur;
+            const ddx = nx > tx ? nx - tx : tx - nx;
+            const ddy = ny > ty ? ny - ty : ty - ny;
+            const h = ddx > ddy ? ddy * SQ + (ddx - ddy) : ddx * SQ + (ddy - ddx);
+            push(ni, tentative + h);
+          }
+        }
+      }
+    }
+    return null;
+  }
+}
+
 export function biomeNameOf(index: number): import('@qh/contracts').Biome {
   return (BIOME_NAMES[index] ?? 'ocean') as import('@qh/contracts').Biome;
 }
 
-const finders = new Map<string, PathFinder>();
+const finders = new WeakMap<object, PathFinder>();
 
-/** One finder per world layout, so path results stay warm between callers. */
+/** One finder per world (and map layout), so path results stay warm between callers. */
 export function pathFinderFor(state: { map?: { size: number; seed: number; biome: number[] } | null; structures: Array<{ kind: string; x: number; y: number; builtTick: number | null }>; weatherCursor: { riverLevel: number } | null }): PathFinder {
   const map = state.map!;
-  const key = `${map.size}:${map.seed}`;
-  let f = finders.get(key);
+  let f = finders.get(state as object);
   if (!f) {
     f = new PathFinder(
       map.size,
@@ -135,7 +298,7 @@ export function pathFinderFor(state: { map?: { size: number; seed: number; biome
       new Set(state.structures.filter((s) => s.kind === 'raft' && s.builtTick !== null).map((s) => `${s.x},${s.y}`)),
       new Set(state.structures.filter((s) => ['hut', 'shrine', 'tomb'].includes(s.kind) && s.builtTick !== null).map((s) => `${s.x},${s.y}`)),
     );
-    finders.set(key, f);
+    finders.set(state as object, f);
   }
   return f;
 }

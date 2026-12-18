@@ -21,6 +21,8 @@ import { inscriptionNear, readInscription } from '../writing/read.js';
 import type { ActionKind, Discovery, ItemKind, LifeStage } from '@qh/contracts';
 import { TICKS_PER_DAY } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
+import { nodesWithinRadius } from '../core/nodesIndex.js';
+import { humanById } from '../core/humansIndex.js';
 import { emit } from '../core/events.js';
 import { gateCovenant } from '../covenant/checker.js';
 import { createMindRequest } from '../mind/triggers.js';
@@ -64,7 +66,8 @@ function structureById(state: WorldState, id: number | undefined): WorldState['s
 export function targetTile(state: WorldState, t: TargetRef | null, h: Human): [number, number] | null {
   if (!t) return null;
   if (t.kind === 'human') {
-    const other = state.humans.find((o) => o.id === t.id);
+    if (t.id === undefined) return null;
+    const other = humanById(state, t.id);
     return other ? [other.x, other.y] : null;
   }
   if (t.kind === 'node') {
@@ -374,9 +377,25 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
     h.action = null;
     return null;
   }
-  const rawDest = targetTile(state, a.target, h);
-  const dest = rawDest ? nearestPassable(state, rawDest, rule.range ?? 0) : null;
+  let rawDest: [number, number] | null;
+  if (a.target && a.target.kind !== 'human' && typeof a.data?.destX === 'number' && typeof a.data?.destY === 'number') {
+    rawDest = [a.data.destX as number, a.data.destY as number];
+  } else {
+    rawDest = targetTile(state, a.target, h);
+    if (rawDest && a.target && a.target.kind !== 'human') {
+      (a.data ??= {}).destX = rawDest[0];
+      (a.data ??= {}).destY = rawDest[1];
+    }
+  }
   const range = rule.range ?? 0;
+  let dest: [number, number] | null = null;
+  if (rawDest) {
+    if (Math.max(Math.abs(rawDest[0] - h.x), Math.abs(rawDest[1] - h.y)) <= range && pathFinderFor(state).passable(rawDest[0], rawDest[1])) {
+      dest = rawDest;
+    } else {
+      dest = nearestPassable(state, rawDest, range);
+    }
+  }
   if (rawDest && !dest && Math.max(Math.abs(rawDest[0] - h.x), Math.abs(rawDest[1] - h.y)) > range) {
     h.action = null;
     return { kind: a.kind, target: a.target, completed: false };
@@ -468,7 +487,7 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
 }
 
 function adjacentNodes(state: WorldState, h: Human, kinds: string[]): Array<{ id: number; kind: string; x: number; y: number; qty: number }> {
-  return nodesOf(state, kinds).filter((n) => Math.max(Math.abs(n.x - h.x), Math.abs(n.y - h.y)) <= 1);
+  return nodesWithinRadius(state, h.x, h.y, 1, kinds);
 }
 
 function oneOf<T>(arr: T[], r: number): T | undefined {

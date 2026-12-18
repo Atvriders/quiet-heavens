@@ -61,6 +61,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [ai, setAi] = useState<AiStatus | null>(null);
   const [translate, setTranslate] = useState(true);
   const [showThoughts, setShowThoughts] = useState(true);
+  const [typingDelay, setTypingDelay] = useState(true);
   const [paused, setPaused] = useState<string | null>(null);
   const [panel, setPanel] = useState<'voice' | 'prayers' | 'covenant' | 'ledger' | 'charts' | 'peoples' | 'stories' | 'murmur' | 'messenger' | 'chronicle' | null>(null);
   const [pins, setPins] = useState<PinView[]>([]);
@@ -172,6 +173,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
         if (cancelled) return;
         setTranslate(v.ui.translate);
         setShowThoughts(v.ui.showThoughts);
+        setTypingDelay(v.ai.eco.typingDelay);
       })
       .catch(() => undefined);
     return () => {
@@ -452,6 +454,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
           worldId={worldId}
           humanId={selected ?? humans[0]?.id ?? null}
           murmur={voiceMurmur}
+          typingDelay={typingDelay}
           onClose={() => setPanel(null)}
         />
       ) : null}

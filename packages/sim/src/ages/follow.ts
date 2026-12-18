@@ -2,7 +2,7 @@ import { Rng } from '@qh/contracts';
 import { emit } from '../core/events.js';
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
-import { getRegard } from '../social/relationships.js';
+import { getRegardRaw } from '../social/relationships.js';
 import { maxDevotion } from '../religion/devotion.js';
 
 /** C-MESSENGER: listeners within 6 tiles hear a PREACH. */
@@ -18,7 +18,7 @@ export const ECO_REJECT_CHANCE = 0.3;
 export function followChance(state: WorldState, listener: Human, messenger: Human): number {
   const trust = listener.belief.trustInVoice;
   const faith = listener.belief.faith / 100;
-  const affinity = getRegard(state, listener.id, messenger.id).affinity / 100;
+  const affinity = getRegardRaw(state, listener.id, messenger.id).affinity / 100;
   const devotion = maxDevotion(listener)?.devotion ?? 0;
   return Math.max(0, Math.min(1, 0.15 + 0.3 * trust + 0.2 * faith + 0.2 * affinity - 0.2 * devotion));
 }

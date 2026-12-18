@@ -4,14 +4,14 @@ import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import type { Human } from './model.js';
 import { ageOf, clamp100, round3, stageFor } from './model.js';
-import { tickNeeds, checkDeath, moodOf, inShelter, nearFire, nearHotSpring, hasCloak, isAsleep, effectiveTemp } from './needs.js';
+import { tickNeeds, checkDeath, moodOf, tileEnvAt, hasCloak, isAsleep, effectiveTemp, type NeedContext } from './needs.js';
 import { tickAction, isWaterTile, startAction, canStart } from './actions.js';
-import { careTargetFor, decide, isNightTick, nearestNode, nearestWater } from './utility.js';
+import { careTargetFor, decide, isNightTick, nearestNode, nearestWater, FOOD_NODE_KINDS } from './utility.js';
 import { checkHabits } from './habits.js';
 import { lifeDaily, kill, careTick } from './life.js';
 import { pathFinderFor } from './path.js';
 import { weatherDay } from '../weather/table.js';
-import { tileTempC } from '../weather/now.js';
+
 import { socialHourly } from '../social/relationships.js';
 import { observeHourly, dailyTriggers, tryDiscover } from '../tech/discoveries.js';
 import { structureDecayDaily } from '../build/basic.js';
@@ -43,32 +43,62 @@ function walk(state: WorldState, h: Human, dest: [number, number]): boolean {
   return true;
 }
 
+const dayCache = new WeakMap<WorldState, { tick: number; day: ReturnType<typeof weatherDay> }>();
 function dayOf(state: WorldState) {
+  const hit = dayCache.get(state);
+  if (hit && hit.tick === state.tick) return hit.day;
   const dayIndex = Math.floor(state.tick / TICKS_PER_DAY);
-  return weatherDay(state, dayIndex);
+  const day = weatherDay(state, dayIndex);
+  dayCache.set(state, { tick: state.tick, day });
+  return day;
 }
+interface TempCache { tick: number; mean: number; meadowElev: number; size: number; phase: number; }
+const tempCaches = new WeakMap<WorldState, TempCache>();
+function tempAt(state: WorldState, x: number, y: number): number {
+  let cache = tempCaches.get(state);
+  if (!cache || cache.tick !== state.tick) {
+    const cal = calendarAt(state.tick);
+    const day = weatherDay(state, cal.dayIndex);
+    const map = state.map;
+    const size = map?.size ?? 1;
+    const meadowElev = map ? (map.elevation[map.meadow[1] * size + map.meadow[0]] ?? 0.3) : 0.3;
+    const phase = Math.cos(((cal.minuteOfDay - 900) / 1440) * 2 * Math.PI) * 4.5;
+    cache = { tick: state.tick, mean: (day.tMinC + day.tMaxC) / 2, meadowElev, size, phase };
+    tempCaches.set(state, cache);
+  }
+  const map = state.map;
+  const idx = Math.round(y) * cache.size + Math.round(x);
+  const elev = map ? (map.elevation[idx] ?? 0) : 0;
+  const atTile = cache.mean - 10 * Math.max(0, elev - cache.meadowElev) - 4 * cache.meadowElev;
+  return Math.round((atTile + cache.phase) * 10) / 10;
+}
+const sharedNeedCtx: NeedContext = {
+  tempC: 0, inShelter: false, nearFire: false, nearHotSpring: false, hasCloak: false, asleep: false, isNight: false, storm: false,
+};
 
 /** One tick of one human (ascending-id iteration is the caller's job). */
+const EMPTY_EVENTS: SimEvent[] = [];
+
 export function humanTick(state: WorldState, h: Human): SimEvent[] {
-  if (!h.alive) return [];
+  if (!h.alive) return EMPTY_EVENTS;
   const day = dayOf(state);
   const dayIndex = Math.floor(state.tick / TICKS_PER_DAY);
-  const tempC = tileTempC(state, h.x, h.y, state.tick);
+  const tempC = tempAt(state, h.x, h.y);
   const night = isNightTick(state.tick);
-  const ctx = {
-    tempC,
-    inShelter: inShelter(state, h.x, h.y),
-    nearFire: nearFire(state, h.x, h.y),
-    nearHotSpring: nearHotSpring(state, h.x, h.y),
-    hasCloak: hasCloak(h),
-    asleep: isAsleep(h),
-    isNight: night,
-    storm: day.sky === 'storm',
-  };
+  const env = tileEnvAt(state, h.x, h.y);
+  const ctx = sharedNeedCtx;
+  ctx.tempC = tempC;
+  ctx.inShelter = env.inShelter;
+  ctx.nearFire = env.nearFire;
+  ctx.nearHotSpring = env.nearHotSpring;
+  ctx.hasCloak = hasCloak(h);
+  ctx.asleep = isAsleep(h);
+  ctx.isNight = night;
+  ctx.storm = day.sky === 'storm';
   if (ctx.storm) h.needs.safety = clamp100(h.needs.safety - 0.4);
   if (tempC < 0) h.needs.safety = clamp100(h.needs.safety - 0.1);
   tickNeeds(state, h, ctx);
-  careTick(state, h);
+  if (state.tick - h.birthTick < 6 * 120 * TICKS_PER_DAY) careTick(state, h);
 
   // Last-resort survival before anything else: thirst outranks habits and work.
   if (!h.action && h.needs.hydration < 30) {
@@ -80,7 +110,7 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
   }
   if (!h.action && h.needs.satiety < 20) {
     if (!startAction(state, h, 'EAT', null)) {
-      const nf = nearestNode(state, ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs'], h.x, h.y, 60);
+      const nf = nearestNode(state, FOOD_NODE_KINDS, h.x, h.y, 60);
       if (nf) startAction(state, h, 'FORAGE', { kind: 'node', id: nf.id });
     }
   }
@@ -100,7 +130,8 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
   }
   if (h.action) tickAction(state, h, (hh, to) => walk(state, hh, to));
   // C-AWARE: the two quiet chances — the dry riverbed and the peak.
-  trySummitSighting(state, h);
+  const peak = state.map?.peak;
+  if (peak && h.x === peak[0] && h.y === peak[1]) trySummitSighting(state, h);
   if (state.tick % 6 === 0) tryRiverbedSighting(state, h);
   h.mood = moodOf(h);
   if (h.action?.kind === 'SLEEP') {
@@ -129,7 +160,7 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
   void ageOf;
   void stageFor;
   void isWaterTile;
-  return [];
+  return EMPTY_EVENTS;
 }
 
 /** Hourly: social drift, observation, vision. */
@@ -140,7 +171,7 @@ export function humansHourly(state: WorldState): void {
   for (const h of state.humans) {
     if (!h.alive) continue;
     observeHourly(state, h);
-    if (night && !inShelter(state, h.x, h.y) && (h.needs.warmth < 40 || day.sky === 'rain' || day.sky === 'storm')) {
+    if (night && !tileEnvAt(state, h.x, h.y).inShelter && (h.needs.warmth < 40 || day.sky === 'rain' || day.sky === 'storm')) {
       tryDiscover(state, h, 'night', {});
     }
   }

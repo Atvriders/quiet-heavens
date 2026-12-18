@@ -1,7 +1,9 @@
-import { TICKS_PER_DAY } from '@qh/contracts';
+import { Rng, TICKS_PER_DAY } from '@qh/contracts';
 import { emit } from '../core/events.js';
 import type { PeopleState, SettlementState, WorldState } from '../core/state.js';
 import { forkPeopleLexicon } from '../lexicon/fork.js';
+import { copyWithDrift } from '../lexicon/drift.js';
+import { ensurePhonology } from '../lexicon/phonology.js';
 import { createMindRequest } from '../mind/triggers.js';
 
 /** C-GROUPS settlements. */
@@ -87,7 +89,15 @@ export function mergeDaily(state: WorldState, _dayIndex: number): void {
       if (!best || d < best.d || (d === best.d && o.id < best.id)) best = { id: o.id, d };
     }
     if (!best) continue;
-    for (const h of state.humans) if (h.peopleId === p.id) h.peopleId = best.id;
+    const targetPhon = ensurePhonology(state, best.id);
+    for (const h of state.humans) {
+      if (h.peopleId !== p.id) continue;
+      h.peopleId = best.id;
+      if (Object.keys(h.lexicon).length > 0) {
+        const rng = Rng.fromSeed(state.worldSeed >>> 0, `lexicon|merge|${best.id}|${h.id}`);
+        h.lexicon = copyWithDrift(targetPhon, h.lexicon, rng);
+      }
+    }
     state.people = state.people.filter((x) => x.id !== p.id);
     state.settlements = state.settlements.filter((s) => s.peopleId !== p.id);
     delete state.tension[p.id];
@@ -117,7 +127,14 @@ export function foundPeople(
   state.people.push(people);
   for (const hid of opts.memberIds) {
     const h = state.humans.find((x) => x.id === hid);
-    if (h) h.peopleId = people.id;
+    if (!h) continue;
+    h.peopleId = people.id;
+    // P8.3: members' personal words drift into the daughter phonology on split
+    // so every person's lexicon stays writable in their people's inventory.
+    if (Object.keys(h.lexicon).length > 0) {
+      const rng = Rng.fromSeed(state.worldSeed >>> 0, `lexicon|split|${people.id}|${h.id}`);
+      h.lexicon = copyWithDrift(phonology, h.lexicon, rng);
+    }
   }
   emit(state, 'people.founded', {
     peopleId: people.id,

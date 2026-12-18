@@ -3,7 +3,7 @@ import { emit } from '../core/events.js';
 import type { ProphecyState, WorldState } from '../core/state.js';
 import { clamp100 } from '../humans/model.js';
 import type { Human } from '../humans/model.js';
-import { getRegard , invalidateRespect } from '../social/relationships.js';
+import { getRegardRaw , invalidateRespect } from '../social/relationships.js';
 import { ensureWeatherThrough, weatherDay } from '../weather/table.js';
 import { addDevotion } from './devotion.js';
 
@@ -90,13 +90,13 @@ function applyOutcome(state: WorldState, p: ProphecyState): void {
       if (typeof p.deityId === 'number') addDevotion(state, w, p.deityId, 0.1);
       else if (p.deityId === 'creator') addDayAttention(state, w, 1);
       if (claimant) {
-        const r = getRegard(state, w.id, claimant.id);
+        const r = getRegardRaw(state, w.id, claimant.id);
         r.respect = clamp100(r.respect + 10);
         invalidateRespect(state);
       }
     } else if (p.fulfilled === false) {
       if (claimant) {
-        const r = getRegard(state, w.id, claimant.id);
+        const r = getRegardRaw(state, w.id, claimant.id);
         r.respect = clamp100(r.respect - 15);
         invalidateRespect(state);
       }

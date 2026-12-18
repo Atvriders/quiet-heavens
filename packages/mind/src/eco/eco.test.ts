@@ -205,6 +205,25 @@ describe('P3.8 engine output', () => {
     expect(sociable.length).toBeGreaterThan(quiet.length * 0.9);
   });
 
+  it('echoes the entity the Creator message actually names', () => {
+    const req = request(
+      'REPLY',
+      { id: 'w_test:reply-entity', persons: [BASE_PERSON] },
+      {
+        creatorMessage: 'Do you know who made the river?',
+        entities: ['Birch', 'the Violet Tree'],
+        entityPeople: ['Birch'],
+        entityLandmarks: ['the Violet Tree'],
+        otherNames: ['Birch'],
+      },
+    );
+    const view = extractFeatures(req, [], 1);
+    expect(view.creatorEntities).toContain('river');
+    const output = engine.complete(req, [], view) as { reply: string };
+    expect(output.reply.toLowerCase()).toContain('river');
+    expect(output.reply.toLowerCase()).not.toContain('birch, and i have heard');
+  });
+
   it('drives stance from faith for lines about the voice', () => {
     const run = (faithBand: string) => {
       const req = request('CONVERSE_SCENE', { id: `w_test:faith:${faithBand}` });

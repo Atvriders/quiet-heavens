@@ -197,7 +197,9 @@ function say(state: WorldState, speaker: Human, toNames: readonly (string | null
   const names = [speaker.name, ...toIds.map((id) => state.humans.find((h) => h.id === id)?.name ?? '')];
   emit(state, 'speech', { speakerId: speaker.id, toIds, english: text, native: renderNative(text, lexOf(state, speaker), names) });
   speaker.recentMoments = [...speaker.recentMoments, `You said: "${text}"`].slice(-8);
-  speaker.recentLines = [...speaker.recentLines, text].slice(-200);
+  // C-ECO: 30 game days is ~400 lines per person in a six-person world; keep
+  // enough history that the composer never repeats their line inside 30 days.
+  speaker.recentLines = [...speaker.recentLines, text].slice(-600);
   for (const id of toIds) {
     const other = state.humans.find((h) => h.id === id);
     if (other) other.recentMoments = [...other.recentMoments, `${speaker.name} said: "${text}"`].slice(-8);
@@ -486,6 +488,7 @@ function applyDecide(state: WorldState, h: Human, payload: Record<string, unknow
 }
 
 function applyReply(state: WorldState, h: Human, payload: Record<string, unknown>, out: ReplyOutput): void {
+  h.recentLines = [...h.recentLines, out.reply].slice(-600);
   emit(state, 'creator.reply', {
     threadId: typeof payload.threadId === 'number' ? payload.threadId : 0,
     messageId: typeof payload.messageId === 'number' ? payload.messageId : 0,

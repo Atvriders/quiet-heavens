@@ -113,10 +113,12 @@ export function deliverCreatorMessage(
           : silentDays >= 30
             ? 'after_silence'
             : 'repeat';
-    const entities = [
-      ...state.humans.filter((x) => x.alive && x.id !== h.id).map((x) => x.name),
-      ...(state.map?.landmarks ?? []).map((l) => l.displayName),
-    ].slice(0, 12);
+    const entityPeople = state.humans
+      .filter((x) => x.alive && x.id !== h.id)
+      .map((x) => x.name)
+      .slice(0, 12);
+    const entityLandmarks = (state.map?.landmarks ?? []).map((l) => l.displayName).slice(0, 12);
+    const entities = [...entityPeople, ...entityLandmarks].slice(0, 12);
     createMindRequest(
       state,
       'REPLY',
@@ -133,6 +135,8 @@ export function deliverCreatorMessage(
         silentDays,
         unansweredPrayers,
         entities,
+        entityPeople,
+        entityLandmarks,
       },
       { priority: 0 },
     );

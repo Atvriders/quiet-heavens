@@ -14,6 +14,13 @@ const KEY_LABEL: Record<string, string> = {
 };
 const TIERS = ['smart', 'fast', 'bulk'] as const;
 
+function splitList(text: string): string[] {
+  return text
+    .split(/[\s,]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 export function SettingsPage() {
   const [view, setView] = useState<SettingsView | null>(null);
   const [preset, setPreset] = useState<PresetId>('rich');
@@ -25,6 +32,9 @@ export function SettingsPage() {
   const [maxActive, setMaxActive] = useState('18');
   const [everyoneFocal, setEveryoneFocal] = useState(true);
   const [typingDelay, setTypingDelay] = useState(true);
+  const [trustProxy, setTrustProxy] = useState(false);
+  const [trustedProxies, setTrustedProxies] = useState('');
+  const [allowedOrigins, setAllowedOrigins] = useState('');
   const [tests, setTests] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -43,6 +53,9 @@ export function SettingsPage() {
         setMaxActive(String(v.ai.budget.maxActive));
         setEveryoneFocal(v.ai.eco.everyoneFocal);
         setTypingDelay(v.ai.eco.typingDelay);
+        setTrustProxy(v.network.trustProxy);
+        setTrustedProxies(v.network.trustedProxies.join(', '));
+        setAllowedOrigins(v.network.allowedOrigins.join(', '));
       })
       .catch((err: ApiError) => setError(err.message));
   }, []);
@@ -64,6 +77,11 @@ export function SettingsPage() {
             maxFocal: Number(maxFocal),
             maxActive: Number(maxActive),
           },
+        },
+        network: {
+          trustProxy,
+          trustedProxies: splitList(trustedProxies),
+          allowedOrigins: splitList(allowedOrigins),
         },
       };
       let next = await api.put<SettingsView>('/settings', body);
@@ -229,6 +247,44 @@ export function SettingsPage() {
           />{' '}
           Typing delay before a reply
         </label>
+
+        <h2>Network</h2>
+        <p className="qh-hint">
+          Behind a reverse proxy or tunnel, trust the proxy and allow the public origin you open the game from.
+        </p>
+        <label className="qh-check">
+          <input
+            type="checkbox"
+            data-testid="net-trust-proxy"
+            checked={trustProxy}
+            onChange={(e) => setTrustProxy(e.target.checked)}
+          />{' '}
+          Trust proxy (forwarded HTTPS and client address)
+        </label>
+        <div className="qh-row">
+          <div className="qh-field">
+            <label htmlFor="trusted-proxies">Trusted proxy addresses</label>
+            <input
+              id="trusted-proxies"
+              data-testid="net-trusted-proxies"
+              type="text"
+              placeholder="203.0.113.10"
+              value={trustedProxies}
+              onChange={(e) => setTrustedProxies(e.target.value)}
+            />
+          </div>
+          <div className="qh-field">
+            <label htmlFor="allowed-origins">Allowed origins</label>
+            <input
+              id="allowed-origins"
+              data-testid="net-allowed-origins"
+              type="text"
+              placeholder="https://your-domain.example"
+              value={allowedOrigins}
+              onChange={(e) => setAllowedOrigins(e.target.value)}
+            />
+          </div>
+        </div>
 
         <h2>Test connection</h2>
         <div className="qh-row">

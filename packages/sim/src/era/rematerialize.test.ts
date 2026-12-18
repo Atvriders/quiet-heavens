@@ -48,9 +48,13 @@ function spawn(sim: Sim, n: number): number[] {
   return ids;
 }
 
-const optionsCache = new Map<number, Map<string, string[]>>();
+const optionsCache = new Map<string, Map<string, string[]>>();
+function phonKey(peopleId: number, phon: { consonants: string[]; vowels: string[] }): string {
+  return `${peopleId}|${phon.consonants.join(',')}|${phon.vowels.join(',')}`;
+}
 function optionsFor(peopleId: number, phon: { consonants: string[]; vowels: string[] }): Map<string, string[]> {
-  let byFirst = optionsCache.get(peopleId);
+  const cacheKey = phonKey(peopleId, phon);
+  let byFirst = optionsCache.get(cacheKey);
   if (byFirst) return byFirst;
   byFirst = new Map();
   const add = (syl: string): void => {
@@ -69,14 +73,14 @@ function optionsFor(peopleId: number, phon: { consonants: string[]; vowels: stri
     add(v);
     for (const c of phon.consonants) add(v + c);
   }
-  optionsCache.set(peopleId, byFirst);
+  optionsCache.set(cacheKey, byFirst);
   return byFirst;
 }
 
 const wordCache = new Map<string, boolean>();
 /** One word parse reaches the end within ≤ 3 syllables, using only the people's phonology. */
 function parses(peopleId: number, phon: { consonants: string[]; vowels: string[] }, word: string): boolean {
-  const key = `${peopleId}:${word}`;
+  const key = `${phonKey(peopleId, phon)}|${word}`;
   const hit = wordCache.get(key);
   if (hit !== undefined) return hit;
   const byFirst = optionsFor(peopleId, phon);

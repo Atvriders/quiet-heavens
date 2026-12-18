@@ -5,7 +5,8 @@ import { profileGroup, profileOf } from './profiles.js';
 import { expandGrammar, fillSlots } from './grammar.js';
 import { matches, scoreFragment, select } from './select.js';
 import { applyVoice, clipWords, stageLimit, voiceFor } from './voice.js';
-import { tagsFor } from './tags.js';
+import { faithStanceOf, tagsFor } from './tags.js';
+import { richLine } from './variety.js';
 import { ecoFallback } from '../providers/Eco.js';
 import type { ChronicleTemplatePayload } from '../templates/chronicle.js';
 import type { BiographyTemplatePayload } from '../templates/biography.js';
@@ -121,13 +122,50 @@ export class EcoEngine {
     return null;
   }
 
+  /** Pick a fragment for conditions/tags only; rich lines supply fresh text. */
+  private chooseFragment(
+    kind: MindRequest['kind'],
+    part: EcoFragment['part'],
+    view: EcoWorldView,
+    rng: Rng,
+    extra: Record<string, string> = {},
+  ): EcoFragment | null {
+    const feat = featuresOf(view, extra);
+    const candidates = this.corpus.fragments.filter(
+      (f) => f.kind === kind && f.part === part && matches(f.when, feat),
+    );
+    if (candidates.length === 0) return null;
+    return select(candidates, (f) => scoreFragment(f, feat, view.recentFragments) ?? 0, rng) ?? null;
+  }
+
   private render(fragment: EcoFragment, view: EcoWorldView, rng: Rng): string | null {
     const expanded = expandGrammar(fragment.text, this.corpus.grammar, rng);
     const filled = fillSlots(expanded, view.slots);
     if (filled === null) return null;
     const voice = voiceFor(view.personId, view.profile, view.voiceName);
     const voiced = applyVoice(filled, voice, rng);
-    return clipWords(voiced.trim(), stageLimit(view.stage));
+    return clipWords(voiced.trim(), stageLimit(view.stage)).slice(0, 160);
+  }
+
+  /** P8.6: fresh live-slot-grounded line for a scene/turn, never repeated by
+   * the speakers' recent lines. The chosen corpus fragment still supplies tags. */
+  private renderRich(
+    part: 'opener' | 'beat' | 'response' | 'closer' | 'turn',
+    view: EcoWorldView,
+    rng: Rng,
+    topic?: string,
+  ): string {
+    const voice = voiceFor(view.personId, view.profile, view.voiceName);
+    const used = new Set(view.recentLines);
+    let last = '';
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const raw = richLine(part, view, rng, { topic, terse: voice.terse });
+      const voiced = applyVoice(raw, voice, rng);
+      const text = clipWords(voiced.trim(), stageLimit(view.stage)).slice(0, 160);
+      last = text;
+      if (text && !used.has(text)) return text;
+    }
+    return last || `${view.slots.other ?? view.personName}: ${view.season}.`;
   }
 
   private textOr(kind: MindRequest['kind'], part: EcoFragment['part'], view: EcoWorldView, rng: Rng, fallback: string, extra: Record<string, string> = {}): { text: string; fragment: EcoFragment | null } {
@@ -194,27 +232,59 @@ export class EcoEngine {
       stance: number;
     }> = [];
     const fragments: EcoFragment[] = [];
-    const push = (speaker: PersonContext, part: EcoFragment['part'], extra: Record<string, string>, fallback: string) => {
-      const chosen = this.choose('CONVERSE_SCENE', part, this.viewFor(view, speaker), rng, extra);
-      const text = chosen?.text ?? fallback;
-      if (chosen) fragments.push(chosen.fragment);
-      const stanceRange = chosen?.fragment.tags.stance;
+    const participantBeliefs = Array.isArray(req.payload.participantBeliefs)
+      ? (req.payload.participantBeliefs as Array<{
+          name?: string;
+          faith?: number;
+          heardVoice?: boolean;
+          stance?: number;
+        }>)
+      : [];
+    const push = (speaker: PersonContext, part: EcoFragment['part'], extra: Record<string, string>) => {
+      const speakerView = this.viewFor(view, speaker);
+      const otherPerson = people.find((p) => p.id !== speaker.id);
+      speakerView.slots = {
+        ...speakerView.slots,
+        name: speaker.name,
+        ...(otherPerson ? { other: otherPerson.name } : {}),
+      };
+      const belief = participantBeliefs.find((b) => b.name === speaker.name);
+      if (belief) {
+        const faith = typeof belief.faith === 'number' ? belief.faith : 0;
+        speakerView.faith = faith;
+        speakerView.faithBand = !belief.heardVoice
+          ? 'unknowing'
+          : faith < 20
+            ? 'doubting'
+            : faith < 45
+              ? 'low'
+              : faith < 70
+                ? 'mid'
+                : 'high';
+        if (typeof belief.stance === 'number') speakerView.stance = belief.stance;
+      }
+      const chosen = this.chooseFragment('CONVERSE_SCENE', part, speakerView, rng, extra);
+      const richPart: 'opener' | 'beat' | 'response' | 'closer' =
+        part === 'opener' || part === 'beat' || part === 'response' || part === 'closer' ? part : 'beat';
+      const text = this.renderRich(richPart, speakerView, rng, part === 'opener' ? view.hotTopics[0] : undefined);
+      if (chosen) fragments.push(chosen);
+      const stance = chosen ? tagsFor([chosen], speakerView, rng).stanceToCreator : 0;
       lines.push({
         speaker: speaker.name,
         text,
         gesture: rng.next() < 0.2 ? 'nods' : null,
-        mentionsCreator: chosen?.fragment.tags.mentionsCreator === true,
-        stance: stanceRange ? (stanceRange[0] + stanceRange[1]) / 2 : 0,
+        mentionsCreator: chosen?.tags.mentionsCreator === true,
+        stance,
       });
     };
-    push(a, 'opener', { relationship, mood: view.moodBand }, `${a.name}.`);
+    push(a, 'opener', { relationship, mood: view.moodBand });
     const topics = topicsAvailable(view, rng);
     const beats = topics.slice(0, rng.next() < 0.5 ? 1 : 2);
     for (const topic of beats) {
-      push(rng.next() < 0.5 ? a : b, 'beat', { topic, stanceBand: band }, 'The river is high today.');
-      push(rng.next() < 0.5 ? b : a, 'response', { stanceBand: band, topic }, 'It is.');
+      push(rng.next() < 0.5 ? a : b, 'beat', { topic, stanceBand: band });
+      push(rng.next() < 0.5 ? b : a, 'response', { stanceBand: band, topic });
     }
-    push(a, 'closer', {}, 'We should go.');
+    push(a, 'closer', {});
     const outcomes = people.map((p) => {
       const mem = this.choose('CONVERSE_SCENE', 'memory', this.viewFor(view, p), rng, { topic: beats[0] ?? 'weather' });
       return {
@@ -234,13 +304,13 @@ export class EcoEngine {
 
   private turn(req: MindRequest, view: EcoWorldView, rng: Rng): unknown {
     const transcript = Array.isArray(req.payload.transcript) ? (req.payload.transcript as unknown[]) : [];
-    const beat = this.choose('CONVERSE_SCENE', 'beat', view, rng, {
+    const beat = this.chooseFragment('CONVERSE_SCENE', 'beat', view, rng, {
       topic: topicsAvailable(view, rng)[0] ?? 'weather',
       stanceBand: STANCE_BAND(view.stance),
     });
-    const fragments = beat ? [beat.fragment] : [];
+    const fragments = beat ? [beat] : [];
     return {
-      says: beat?.text ?? 'I hear you.',
+      says: beat ? this.renderRich('turn', view, rng) : 'I hear you.',
       gesture: null,
       thought: this.textOr('PLAN', 'thought', view, rng, 'They mean well.').text,
       endConversation: transcript.length >= 3,
@@ -344,8 +414,7 @@ export class EcoEngine {
    * P4.9 adds intent, entity echo and contact state; the corpus already splits
    * by stance band and by whether the voice is new.
    */
-  private reply(req: MindRequest, view: EcoWorldView, rng: Rng): unknown {
-    const payload = req.payload ?? {};
+  private reply(_req: MindRequest, view: EcoWorldView, rng: Rng): unknown {
     const opener = this.textOr('REPLY', 'opener', view, rng, '', {});
     const core = this.textOr('REPLY', 'core', view, rng, 'I hear you.', {});
     const follow = this.textOr('REPLY', 'followup', view, rng, '', {});
@@ -355,13 +424,67 @@ export class EcoEngine {
     const warm = view.stance > 0.2;
     const cold = view.stance < -0.2;
     const emotions = cold ? ['doubt'] : warm ? ['awe'] : ['hope'];
-    // C-ECO echo: a named person, place or thing is named back.
-    const entities = Array.isArray(payload.entities) ? (payload.entities as string[]) : [];
-    const echo =
-      entities.length > 0 && !entities.some((e) => core.text.toLowerCase().includes(e.toLowerCase()))
-        ? ` You speak of ${entities[0]}, and I have heard that name.`
-        : '';
-    const text = [opener.text, core.text].filter(Boolean).join(' ') + echo + (follow.text ? ` ${follow.text}` : '');
+    // C-ECO echo: every named person, place, or thing in the Creator's message
+    // is named back; unrelated known names are never substituted for it.
+    const entities = view.creatorEntities;
+    let base = [opener.text, core.text].filter(Boolean).join(' ');
+    const missing = entities.filter((e) => !base.toLowerCase().includes(e.toLowerCase()));
+    const echo = missing.length
+      ? ` You speak of ${missing.slice(0, 3).join(' and ')}, and I have heard ${missing.length === 1 ? 'that name' : 'those names'}.`
+      : '';
+    // C-ECO grounding: a REPLY always touches a live slot (a name, place,
+    // event, need or Creator-message noun).
+    const slots = view.slots;
+    const groundOrder: Array<[string, string]> = [
+      ['other', ' I remember {v}.'],
+      ['name', ' I remember {v}.'],
+      ['place', ' I stand by {v}.'],
+      ['creator_noun', ' I think of the {v}.'],
+      ['landmark', ' I remember {v}.'],
+      ['need', ' I feel {v}.'],
+      ['child', ' I think of {v}.'],
+      ['partner', ' I think of {v}.'],
+      ['event', ' I remember {v}.'],
+    ];
+    const groundValues = groundOrder
+      .map(([key]) => slots[key])
+      .filter((v): v is string => typeof v === 'string' && v.trim().length >= 2);
+    const coreWithEcho = `${base}${echo}`;
+    let groundClause = '';
+    if (!groundValues.some((v) => coreWithEcho.toLowerCase().includes(v.toLowerCase()))) {
+      const entry = groundOrder.find(([key]) => {
+        const v = slots[key];
+        return typeof v === 'string' && v.trim().length >= 2;
+      });
+      if (entry) groundClause = entry[1].replace('{v}', slots[entry[0]]!);
+    }
+    const reserved = echo.length + groundClause.length;
+    const maxBase = Math.max(0, 300 - reserved);
+    if (base.length > maxBase) base = base.slice(0, maxBase).trimEnd();
+    let text = `${base}${echo}${groundClause}`.slice(0, 300);
+    if (follow.text) {
+      const room = 300 - text.length - 1;
+      if (room > 0) text += ` ${follow.text.slice(0, room)}`;
+    }
+    // C-ECO repetition: never send the Creator the same reply twice. Add a
+    // fresh live-slot clause if the corpus produced a duplicate line.
+    const normalize = (s: string): string => s.toLowerCase().replace(/\s+/g, ' ').trim();
+    const recent = new Set(view.recentLines.map(normalize));
+    if (recent.has(normalize(text))) {
+      const extras: string[] = [];
+      const v = (key: string): string => (typeof slots[key] === 'string' ? String(slots[key]).trim() : '');
+      if (v('need')) extras.push(` I feel ${v('need')}.`);
+      if (v('place')) extras.push(` I stand near ${v('place')}.`, ` I remember ${v('place')}.`);
+      if (v('landmark')) extras.push(` I think of ${v('landmark')}.`);
+      if (v('creator_noun')) extras.push(` I think of the ${v('creator_noun')}.`);
+      if (v('event')) extras.push(` I remember ${v('event')}.`);
+      if (v('other')) extras.push(` I remember ${v('other')}.`);
+      if (v('name')) extras.push(` I am ${v('name')}.`);
+      if (extras.length > 0) {
+        const extra = rng.pick(extras);
+        text = `${text.slice(0, Math.max(0, 300 - extra.length)).trimEnd()}${extra}`.slice(0, 300);
+      }
+    }
     return {
       reply: text.slice(0, 300),
       thought: thought.text.slice(0, 240),
@@ -372,7 +495,16 @@ export class EcoEngine {
       coin: [],
       tags: {
         mentionsCreator: true,
-        stanceToCreator: Math.max(-1, Math.min(1, view.stance + (warm ? 0.1 : 0))),
+        stanceToCreator: Math.max(
+          -1,
+          Math.min(
+            1,
+            faithStanceOf(view) * 0.92 +
+              view.stance * 0.05 +
+              (warm ? 0.02 : 0) +
+              (rng.next() - 0.5) * 0.04,
+          ),
+        ),
         thinksOfCreator: true,
         signature: 'none',
         emotions,

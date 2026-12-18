@@ -1,7 +1,42 @@
-import { TICKS_PER_DAY } from '@qh/contracts';
+import { CONCEPT_KEYWORDS, TICKS_PER_DAY } from '@qh/contracts';
 import type { MemoryItem, MindRequest, PersonContext } from '@qh/contracts';
 import type { EcoWorldView } from './types.js';
 import { profileOf } from './profiles.js';
+import { entitiesIn } from './nlu/entities.js';
+import { words as messageWords } from './nlu/normalize.js';
+
+/** Content concepts that can be named as entities in a Creator message. */
+const ENTITY_CONCEPTS = [
+  'WATER', 'FOOD', 'FIRE', 'SUN', 'MOON', 'STAR', 'SKY', 'RAIN', 'WIND', 'COLD', 'HOT',
+  'NIGHT', 'DAY', 'RIVER', 'TREE', 'STONE', 'EARTH', 'MOUNTAIN', 'SEA', 'ANIMAL', 'DEER',
+  'GOAT', 'WOLF', 'FISH', 'BIRD', 'FRUIT', 'BERRY', 'GRAIN', 'MEAT', 'MOTHER', 'FATHER',
+  'CHILD', 'BROTHER', 'SISTER', 'MAN', 'WOMAN', 'FRIEND', 'ENEMY', 'HOUSE', 'PATH', 'HAND',
+  'EYE', 'HEART', 'NAME', 'VOICE', 'MAKER', 'SPIRIT', 'GIFT', 'PROMISE', 'DREAM', 'SIGN',
+  'MARK', 'GOD',
+] as const;
+const CONCEPT_ENTITY_MAP = new Map<string, string>();
+for (const concept of ENTITY_CONCEPTS) {
+  for (const kw of CONCEPT_KEYWORDS[concept]) {
+    if (!kw.includes('-') && !kw.includes(' ')) CONCEPT_ENTITY_MAP.set(kw, kw);
+  }
+}
+CONCEPT_ENTITY_MAP.set('children', 'child');
+
+function creatorEntitiesOf(req: MindRequest, message: string): string[] {
+  if (!message.trim()) return [];
+  const people = Array.isArray(req.payload.entityPeople)
+    ? (req.payload.entityPeople as unknown[]).filter((s): s is string => typeof s === 'string')
+    : [];
+  const landmarks = Array.isArray(req.payload.entityLandmarks)
+    ? (req.payload.entityLandmarks as unknown[]).filter((s): s is string => typeof s === 'string')
+    : [];
+  const found = entitiesIn(message, { people, landmarks });
+  for (const raw of messageWords(message)) {
+    const hit = CONCEPT_ENTITY_MAP.get(raw) ?? CONCEPT_ENTITY_MAP.get(raw.replace(/s$/, ''));
+    if (hit && !found.includes(hit)) found.push(hit);
+  }
+  return found.slice(0, 3);
+}
 
 const NEED_WORDS = ['hungry', 'thirsty', 'tired', 'cold', 'lonely', 'afraid'] as const;
 
@@ -237,6 +272,10 @@ export function extractFeatures(
   if (person) {
     slots.name = person.name;
     if (other) slots.other = other.name;
+    if (!slots.other && Array.isArray(req.payload.otherNames)) {
+      const name = req.payload.otherNames.find((n): n is string => typeof n === 'string');
+      if (name) slots.other = name;
+    }
     if (typeof req.payload.targetName === 'string' && req.payload.targetName) slots.other = req.payload.targetName;
     if (typeof req.payload.defenderName === 'string' && req.payload.defenderName) slots.other = req.payload.defenderName;
     slots.place = placeText.replace(/^the /, '');
@@ -274,6 +313,7 @@ export function extractFeatures(
     peopleId,
     profile: profileOf(person),
     faithBand: faithBandOf(belief),
+    faith: typeof belief.faith === 'number' ? belief.faith : 0,
     stance: typeof belief.stance === 'number' ? belief.stance : 0,
     awareness: typeof belief.awareness === 'number' ? belief.awareness : 0,
     need: person ? needOf(person) : 'content',
@@ -288,6 +328,7 @@ export function extractFeatures(
     intent: intentOf(creatorMessage),
     contact: typeof req.payload.contact === 'string' ? req.payload.contact : 'first',
     creatorMessage,
+    creatorEntities: creatorEntitiesOf(req, creatorMessage),
     slots,
     recentFragments: Array.isArray(req.payload.recentFragments) ? (req.payload.recentFragments as string[]) : [],
     recentLines: Array.isArray(req.payload.recentLines) ? (req.payload.recentLines as string[]) : [],

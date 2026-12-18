@@ -4,6 +4,7 @@ import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import type { Human } from '../humans/model.js';
 import { round3 } from '../humans/model.js';
+import { firstHumanWithin } from '../social/spatial.js';
 
 export type TriggerKind =
   | 'flint'
@@ -167,13 +168,11 @@ export function tryTeach(state: WorldState, teacher: Human, student: Human): Dis
 /** Observation: watching a knowledgeable person act within 3 tiles transfers at p 0.02/hour. */
 export function observeHourly(state: WorldState, watcher: Human): Discovery | null {
   if (watcher.action === null) return null;
-  const teacher = state.humans.find(
-    (o) =>
-      o.id !== watcher.id &&
-      o.alive &&
-      o.action !== null &&
-      Math.max(Math.abs(o.x - watcher.x), Math.abs(o.y - watcher.y)) <= 3 &&
-      o.knowledge.some((d) => !watcher.knowledge.includes(d)),
+  const teacher = firstHumanWithin(
+    state,
+    watcher,
+    3,
+    (o) => o.action !== null && o.knowledge.some((d) => !watcher.knowledge.includes(d)),
   );
   if (!teacher) return null;
   const rng = new Rng([...state.rng.discovery!] as [number, number, number, number]);

@@ -37,6 +37,8 @@ export interface EcoWorldView {
   peopleId: number;
   profile: string;
   faithBand: string;
+  /** numeric C-FAITH faith 0..100 (P8.6 consistency) */
+  faith: number;
   stance: number;
   awareness: number;
   need: string;
@@ -51,6 +53,8 @@ export interface EcoWorldView {
   intent: string;
   contact: string;
   creatorMessage: string;
+  /** P8.6: living names, landmarks and concept nouns the Creator message names */
+  creatorEntities: string[];
   slots: Record<string, string>;
   recentFragments: string[];
   /** lines these people have already said; never repeat one verbatim */

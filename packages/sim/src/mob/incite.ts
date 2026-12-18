@@ -4,7 +4,7 @@ import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { ageOf } from '../humans/model.js';
 import { createMindRequest } from '../mind/triggers.js';
-import { getRegard } from '../social/relationships.js';
+import { getRegardRaw } from '../social/relationships.js';
 import { formMobFromPending } from './mob.js';
 
 /** C-MOB: adolescents and adults within this many tiles of the inciter are asked. */
@@ -19,7 +19,7 @@ function dayOf(tick: number): number {
  * recent emotions or devotion to P's deity > 0.5); p 0.6 when it holds, else 0.
  */
 export function ecoJoinChance(state: WorldState, joiner: Human, inciter: Human, target: Human): number {
-  const aff = getRegard(state, joiner.id, inciter.id).affinity - getRegard(state, joiner.id, target.id).affinity;
+  const aff = getRegardRaw(state, joiner.id, inciter.id).affinity - getRegardRaw(state, joiner.id, target.id).affinity;
   if (aff <= 20) return 0;
   const angry = (state.mindTagsDaily[`${dayOf(state.tick)}:${joiner.id}`]?.emotions.anger ?? 0) > 0;
   const inciterDeity = inciter.belief.devotions.find((d) => d.devotion > 0.5);

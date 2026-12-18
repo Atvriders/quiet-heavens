@@ -4,24 +4,28 @@ import {
   type Lod,
   type MindKind,
   type MindRequest,
+  type PersonContext,
   type Priority,
   type SimEvent,
+  type Situation,
   type Tier,
 } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { ageOf, stageFor } from '../humans/model.js';
 import { kinshipAllowed } from '../humans/life.js';
-import { ensureTie, getRegard } from '../social/relationships.js';
+import { ensureTie, getRegardRaw, regardBetween, regardsTo, tieBetween, tieNeighbors } from '../social/relationships.js';
+import { humanById } from '../core/humansIndex.js';
 import { dayEndTick } from './expire.js';
 import { effectiveLod, intervalMultiplier, recomputeLod } from './lod.js';
-import { salienceFor } from './salience.js';
+import { SALIENCE, salienceFor } from './salience.js';
 import { emitMemoryWrite } from './memoryEvents.js';
 import { memoryQuery, personContext, situation } from './context.js';
 import { coinWord } from '../lexicon/coin.js';
 import { takeIntrusiveWhisper } from '../murmur/inject.js';
 import { murmurPlanDue, murmurPlanPayload } from '../murmur/plan.js';
 import { takeProxyIdea } from '../murmur/proxy.js';
+import { forEachPairWithin } from '../social/spatial.js';
 
 const BASE_DAYS: Record<Lod, number> = { FOCAL: 1, ACTIVE: 2, BACKGROUND: 4 };
 
@@ -62,6 +66,40 @@ function expiryFor(kind: MindKind, createdAt: number, payload: Record<string, un
   }
 }
 
+interface RequestContext {
+  person: PersonContext;
+  situation: Situation;
+  query: string;
+}
+interface RequestContextCache {
+  tick: number;
+  byHuman: Map<number, RequestContext>;
+}
+const requestContexts = new WeakMap<WorldState, RequestContextCache>();
+/**
+ * P8.3: several triggers can ask for the same person's prompt context in one
+ * tick (a crowded conversation trigger fires several scenes). Build each
+ * person's PersonContext/Situation once per tick instead of once per request.
+ */
+function requestContextFor(state: WorldState, h: Human): RequestContext {
+  let cache = requestContexts.get(state);
+  if (!cache || cache.tick !== state.tick) {
+    cache = { tick: state.tick, byHuman: new Map() };
+    requestContexts.set(state, cache);
+  }
+  let hit = cache.byHuman.get(h.id);
+  if (!hit) {
+    const sit = situation(state, h);
+    hit = {
+      person: personContext(state, h),
+      situation: sit,
+      query: memoryQuery(state, h, sit),
+    };
+    cache.byHuman.set(h.id, hit);
+  }
+  return hit;
+}
+
 /** The one place MindRequests are born (C-MIND); the id is `${worldId}:${seq}`. */
 export function createMindRequest(
   state: WorldState,
@@ -77,6 +115,13 @@ export function createMindRequest(
   const enriched: Record<string, unknown> = {
     ...payload,
     recentLines: people.flatMap((p) => p.recentLines),
+    // P8.6: scene speakers need their own faith for consistent tags.
+    participantBeliefs: people.map((p) => ({
+      name: p.name,
+      faith: p.belief.faith,
+      heardVoice: p.belief.heardVoice,
+      stance: p.belief.stance,
+    })),
   };
   if (first) {
     // C-MURMUR: a perceived whisper rides on the person's next request.
@@ -91,6 +136,8 @@ export function createMindRequest(
       conception: first.belief.conception,
     };
   }
+  const contexts = people.map((p) => requestContextFor(state, p));
+  const firstCtx = first ? contexts[0] : undefined;
   const req: MindRequest = {
     id,
     worldId: state.worldId,
@@ -100,15 +147,18 @@ export function createMindRequest(
     createdTick: state.tick,
     expiresTick: expiryFor(kind, state.tick, enriched),
     subjects: people.map((p) => p.id),
-    persons: people.map((p) => personContext(state, p)),
-    situation: first ? situation(state, first) : null,
+    persons: contexts.map((c) => c.person),
+    situation: firstCtx ? firstCtx.situation : null,
     payload: enriched,
-    memoryQuery: first ? memoryQuery(state, first) : '',
+    memoryQuery: firstCtx ? firstCtx.query : '',
   };
   state.mindRequests.push(req);
   state.newMindRequests.push(req);
   // P6.3: the proxy idea hint is consumed by the next PLAN or REACT (personContext read it).
-  if (first && (kind === 'PLAN' || kind === 'REACT')) takeProxyIdea(first);
+  if (first && (kind === 'PLAN' || kind === 'REACT')) {
+    takeProxyIdea(first);
+    requestContexts.get(state)?.byHuman.delete(first.id);
+  }
   return req;
 }
 
@@ -162,8 +212,20 @@ function reflectTriggers(state: WorldState): void {
   }
 }
 
-function conversationCooldown(state: WorldState): number {
-  return Math.round(36 * intervalMultiplier(state));
+/**
+ * C-SOCIAL pair cooldown by LOD (times C-LOD pacing m): FOCAL pair 6 game
+ * hours, ACTIVE 1 day, any BACKGROUND participant 3 days.
+ */
+function conversationCooldownFor(state: WorldState, a: Human, b: Human, m: number): number {
+  const la = effectiveLod(state, a);
+  const lb = effectiveLod(state, b);
+  const base =
+    la === 'BACKGROUND' || lb === 'BACKGROUND'
+      ? 3 * TICKS_PER_DAY
+      : la === 'ACTIVE' || lb === 'ACTIVE'
+        ? TICKS_PER_DAY
+        : 36;
+  return Math.round(base * m);
 }
 
 /** P5.9: what this person has on their mind today (idol, temple, prophecy, mob, inscription, split, messenger). */
@@ -192,66 +254,114 @@ function hotTopicsFor(state: WorldState, h: Human): string[] {
  */
 function conversationTriggers(state: WorldState): void {
   const living = state.humans.filter((h) => h.alive && isAdultish(h, state.tick));
-  const cooldown = conversationCooldown(state);
+  const m = intervalMultiplier(state);
   // pairs already waiting for a scene: a set keeps the dense-village walk fast
-  const pending = new Set<string>();
+  const pending = new Set<number>();
+  // P8.3: one active conversation per person at a time. In a dense crowd
+  // (warmth around fires, night camps) O(k²) pair combinations would otherwise
+  // spawn hundreds of scenes for a single person in one trigger.
+  const busy = new Set<number>();
   for (const r of state.mindRequests) {
-    if ((r.kind === 'CONVERSE_SCENE' || r.kind === 'CONVERSE_TURN') && r.subjects.length >= 2) {
+    if (r.kind !== 'CONVERSE_SCENE' && r.kind !== 'CONVERSE_TURN') continue;
+    for (const id of r.subjects) busy.add(id);
+    if (r.subjects.length >= 2) {
       const x = r.subjects[0]!;
       const y = r.subjects[1]!;
-      pending.add(x < y ? `${x}|${y}` : `${y}|${x}`);
+      pending.add(x < y ? x * 10_000_000 + y : y * 10_000_000 + x);
     }
   }
-  for (let i = 0; i < living.length; i++) {
-    for (let j = i + 1; j < living.length; j++) {
-      const a = living[i]!;
-      const b = living[j]!;
-      if (Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) > 2) continue;
-      if (a.action?.kind === 'SLEEP' || b.action?.kind === 'SLEEP') continue;
-      const ra = getRegard(state, a.id, b.id);
-      const rb = getRegard(state, b.id, a.id);
-      const last = Math.max(ra.lastTalkTick ?? -Infinity, rb.lastTalkTick ?? -Infinity);
-      if (state.tick - last < cooldown) continue;
-      const pairKey = a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`;
-      if (pending.has(pairKey)) continue;
-      pending.add(pairKey);
-      ra.lastTalkTick = state.tick;
-      rb.lastTalkTick = state.tick;
-      ensureTie(state, a.id, b.id);
-      const followed = state.focus.followedId;
-      if (followed === a.id || followed === b.id) {
-        const speaker = followed === a.id ? a : b;
-        const other = speaker === a ? b : a;
-        createMindRequest(state, 'CONVERSE_TURN', [speaker], {
-          otherNames: [other.name],
-          transcript: [],
-        }, { priority: 2 });
-      } else {
-        const hotTopics = [...new Set([...hotTopicsFor(state, a), ...hotTopicsFor(state, b)])];
-        createMindRequest(state, 'CONVERSE_SCENE', [a, b], hotTopics.length > 0 ? { hotTopics } : {});
-      }
+  forEachPairWithin(state, living, 2, (a0, b0) => {
+    const a = a0.id <= b0.id ? a0 : b0;
+    const b = a0.id <= b0.id ? b0 : a0;
+    if (busy.has(a.id) || busy.has(b.id)) return;
+    if (a.action?.kind === 'SLEEP' || b.action?.kind === 'SLEEP') return;
+    if (a.action?.kind === 'FLEE' || b.action?.kind === 'FLEE') return;
+    const ra = getRegardRaw(state, a.id, b.id);
+    const rb = getRegardRaw(state, b.id, a.id);
+    const last = Math.max(ra.lastTalkTick ?? -Infinity, rb.lastTalkTick ?? -Infinity);
+    if (state.tick - last < conversationCooldownFor(state, a, b, m)) return;
+    const pairKey = a.id < b.id ? a.id * 10_000_000 + b.id : b.id * 10_000_000 + a.id;
+    if (pending.has(pairKey)) return;
+    pending.add(pairKey);
+    busy.add(a.id);
+    busy.add(b.id);
+    ra.lastTalkTick = state.tick;
+    rb.lastTalkTick = state.tick;
+    ensureTie(state, a.id, b.id);
+    const followed = state.focus.followedId;
+    if (followed === a.id || followed === b.id) {
+      const speaker = followed === a.id ? a : b;
+      const other = speaker === a ? b : a;
+      createMindRequest(state, 'CONVERSE_TURN', [speaker], {
+        otherNames: [other.name],
+        transcript: [],
+      }, { priority: 2 });
+    } else {
+      const hotTopics = [...new Set([...hotTopicsFor(state, a), ...hotTopicsFor(state, b)])];
+      createMindRequest(state, 'CONVERSE_SCENE', [a, b], hotTopics.length > 0 ? { hotTopics } : {});
     }
-  }
+  });
 }
 
 /** One REACT per person per tick, at the highest salience the tick offered. */
+const SALIENCE_EVENT_TYPES = new Set([
+  'human.died', 'human.born', 'human.discovered', 'whisper', 'miracle', 'revelation.verified',
+  'signature.sighted', 'prophecy.claimed', 'prophecy.resolved', 'preaching.heard', 'people.founded',
+  'mob.incited', 'covenant.violated', 'human.bonded', 'artifact.made', 'inscription.made', 'structure.built',
+]);
 function reactionTriggers(state: WorldState, events: readonly SimEvent[]): void {
   if (events.length === 0) return;
   const best = new Map<number, { salience: number; text: string; people: number[] }>();
+  const record = (h: Human, hit: { salience: number; text: string; people: number[] } | null) => {
+    if (!hit) return;
+    if (hit.salience >= 8) state.lastBigSalienceTick[h.id] = state.tick;
+    const prev = best.get(h.id);
+    if (!prev || hit.salience > prev.salience) {
+      best.set(h.id, { salience: hit.salience, text: hit.text, people: hit.people });
+    }
+  };
   for (const ev of events) {
+    if (!SALIENCE_EVENT_TYPES.has(ev.type)) continue;
+    if (ev.type === 'human.discovered') {
+      // Only the discoverer and people who know them can react; avoid an
+      // O(humans) salience scan per discovery.
+      const subject = ev.humanId;
+      const subjectHuman = humanById(state, subject);
+      const seen = new Set<number>();
+      if (subjectHuman && subjectHuman.alive) {
+        seen.add(subject);
+        record(subjectHuman, {
+          salience: SALIENCE.ownDiscovery,
+          text: `You learned ${ev.discovery}.`,
+          people: [],
+        });
+      }
+      if (subjectHuman) {
+        const text = `${subjectHuman.name} learned ${ev.discovery}.`;
+        for (const r of regardsTo(state, subject)) {
+          if (seen.has(r.from)) continue;
+          seen.add(r.from);
+          const h = humanById(state, r.from);
+          if (h && h.alive) record(h, { salience: SALIENCE.anothersDiscovery, text, people: [subject] });
+        }
+        for (const t of tieNeighbors(state, subject)) {
+          if (t.familiarity <= 0) continue;
+          const other = t.a === subject ? t.b : t.a;
+          if (seen.has(other)) continue;
+          seen.add(other);
+          const h = humanById(state, other);
+          if (h && h.alive) record(h, { salience: SALIENCE.anothersDiscovery, text, people: [subject] });
+        }
+      }
+      continue;
+    }
     for (const h of state.humans) {
       if (!h.alive) continue;
-      const hit = salienceFor(state, h, ev);
-      if (!hit) continue;
-      if (hit.salience >= 8) state.lastBigSalienceTick[h.id] = state.tick;
-      const prev = best.get(h.id);
-      if (!prev || hit.salience > prev.salience) {
-        best.set(h.id, { salience: hit.salience, text: hit.text, people: hit.people });
-      }
+      record(h, salienceFor(state, h, ev));
     }
   }
   for (const [humanId, hit] of [...best.entries()].sort((x, y) => x[0] - y[0])) {
-    const h = state.humans.find((o) => o.id === humanId);
+    const h = humanById(state, humanId);
     if (!h) continue;
     const lod = effectiveLod(state, h);
     const wantsReact =
@@ -277,8 +387,8 @@ function reactionTriggers(state: WorldState, events: readonly SimEvent[]): void 
   // procedural name she already gave it).
   for (const ev of events) {
     if (ev.type !== 'human.born') continue;
-    const mother = state.humans.find((h) => h.id === ev.motherId && h.alive);
-    const child = state.humans.find((h) => h.id === ev.humanId);
+    const mother = humanById(state, ev.motherId);
+    const child = humanById(state, ev.humanId);
     if (!mother || !child) continue;
     const lod = effectiveLod(state, mother);
     if (lod === 'BACKGROUND') continue;
@@ -306,10 +416,10 @@ function bondTriggers(state: WorldState): void {
       if (stageFor(ageOf(o, state.tick)) !== 'adult') continue;
       if (o.sex === h.sex) continue;
       if (!kinshipAllowed(state, h, o)) continue;
-      const regard = getRegard(state, h.id, o.id);
-      const regardBack = getRegard(state, o.id, h.id);
-      const tie = ensureTie(state, h.id, o.id);
-      if (regard.affinity < 60 || regardBack.affinity < 60 || tie.familiarity < 50) continue;
+      const regard = regardBetween(state, h.id, o.id);
+      const regardBack = regardBetween(state, o.id, h.id);
+      const tie = tieBetween(state, h.id, o.id);
+      if (!regard || !regardBack || !tie || regard.affinity < 60 || regardBack.affinity < 60 || tie.familiarity < 50) continue;
       if (state.mindRequests.some((r) => r.kind === 'DECIDE' && r.payload.decision === 'bond' && r.subjects.includes(h.id))) continue;
       createMindRequest(state, 'DECIDE', [h], {
         decision: 'bond',

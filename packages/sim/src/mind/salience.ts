@@ -3,6 +3,7 @@ import { tieBetween, regardBetween } from '../social/relationships.js';
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { kinOf } from '../humans/life.js';
+import { humanById } from '../core/humansIndex.js';
 
 /** C-SALIENCE, including the rows whose events arrive in later phases. */
 export const SALIENCE = {
@@ -40,20 +41,20 @@ export interface SalienceHit {
 }
 
 function nameOf(state: WorldState, id: number): string {
-  return state.humans.find((h) => h.id === id)?.name ?? 'someone';
+  return humanById(state, id)?.name ?? 'someone';
 }
 
 function kin(state: WorldState, a: Human, bId: number): boolean {
-  const b = state.humans.find((h) => h.id === bId);
+  const b = humanById(state, bId);
   if (!b) return false;
   return kinOf(state, a, b) !== 'none';
 }
 
 function knows(state: WorldState, a: Human, bId: number): boolean {
   if (a.id === bId) return true;
+  if (regardBetween(state, a.id, bId) !== undefined) return true;
   const tie = tieBetween(state, a.id, bId);
-  if (tie && tie.familiarity > 0) return true;
-  return regardBetween(state, a.id, bId) !== undefined;
+  return tie !== undefined && tie.familiarity > 0;
 }
 
 /**
@@ -75,8 +76,8 @@ export function salienceFor(state: WorldState, h: Human, ev: SimEvent): Salience
     }
     case 'human.born': {
       if (!h.alive) return null;
-      const mother = state.humans.find((o) => o.id === ev.motherId);
-      const child = state.humans.find((o) => o.id === ev.humanId);
+      const mother = humanById(state, ev.motherId);
+      const child = humanById(state, ev.humanId);
       if (!child) return null;
       if (h.householdId !== null && h.householdId === mother?.householdId) {
         return { salience: SALIENCE.householdBirth, text: `A child, ${child.name}, was born to us.`, people: [child.id] };
