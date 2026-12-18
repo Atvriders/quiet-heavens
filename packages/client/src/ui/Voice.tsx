@@ -127,6 +127,7 @@ export function Voice({
         data-testid="voice-text"
         rows={2}
         placeholder="Speak, and it will be heard."
+        aria-label="Speak to them"
       />
       <button type="button" onClick={() => void send()} disabled={busy} data-testid="voice-send">
         Send

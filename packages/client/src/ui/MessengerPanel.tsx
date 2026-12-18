@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { AgeState, HumanView } from '@qh/contracts';
 import { api, ApiError } from '../api/http.js';
+import { useFocusTrap } from './focusTrap.js';
 
 /**
  * P7.1/P7.7 messenger mode: switch the address mode and choose one living
@@ -134,33 +135,63 @@ export function MessengerPanel({
         </p>
       ) : null}
       {pending ? (
-        <div className="qh-modal" role="dialog" aria-modal="true" aria-label="Confirm messenger" data-testid="messenger-confirm">
-          <div className="qh-panel">
-            <h2>Select {pending.name} as messenger?</h2>
-            <p className="qh-sub">Cannot be undone. Only {pending.name} will hear you in this age.</p>
-            <div className="qh-row">
-              <button
-                type="button"
-                className="qh-small"
-                data-testid="messenger-confirm-yes"
-                disabled={busy}
-                onClick={() => void confirmSelection()}
-              >
-                Select {pending.name} as messenger? · cannot be undone
-              </button>
-              <button
-                type="button"
-                className="qh-small"
-                data-testid="messenger-confirm-no"
-                disabled={busy}
-                onClick={() => setPendingId(null)}
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmMessengerDialog
+          name={pending.name}
+          busy={busy}
+          onConfirm={() => void confirmSelection()}
+          onCancel={() => setPendingId(null)}
+        />
       ) : null}
     </section>
+  );
+}
+
+function ConfirmMessengerDialog({
+  name,
+  busy,
+  onConfirm,
+  onCancel,
+}: {
+  name: string;
+  busy: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useFocusTrap(ref, onCancel);
+  return (
+    <div
+      ref={ref}
+      className="qh-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Confirm messenger"
+      data-testid="messenger-confirm"
+    >
+      <div className="qh-panel">
+        <h2>Select {name} as messenger?</h2>
+        <p className="qh-sub">Cannot be undone. Only {name} will hear you in this age.</p>
+        <div className="qh-row">
+          <button
+            type="button"
+            className="qh-small"
+            data-testid="messenger-confirm-yes"
+            disabled={busy}
+            onClick={onConfirm}
+          >
+            Select {name} as messenger? · cannot be undone
+          </button>
+          <button
+            type="button"
+            className="qh-small"
+            data-testid="messenger-confirm-no"
+            disabled={busy}
+            onClick={onCancel}
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { WorldSummary } from '@qh/contracts';
 import { api, ApiError } from '../api/http.js';
+import { useFocusTrap } from './focusTrap.js';
 
 /**
  * P7.7 "Let years pass…": fast-forward 1–1000 years. Progress comes from the
@@ -20,6 +21,10 @@ export function FastForwardDialog({
   const [years, setYears] = useState(50);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useFocusTrap(dialogRef, () => {
+    if (!running) onClose();
+  });
   const valid = Number.isInteger(years) && years >= 1 && years <= 1000;
 
   async function start() {
@@ -39,7 +44,7 @@ export function FastForwardDialog({
   const pct = Math.round(Math.max(0, Math.min(1, progress?.fraction ?? (running ? 0 : 0))) * 100);
 
   return (
-    <div className="qh-modal" role="dialog" aria-modal="true" aria-label="Let years pass" data-testid="fast-forward-dialog">
+    <div ref={dialogRef} className="qh-modal" role="dialog" aria-modal="true" aria-label="Let years pass" data-testid="fast-forward-dialog">
       <section className="qh-panel">
         <header className="qh-panel-head">
           <h2>Let years pass…</h2>

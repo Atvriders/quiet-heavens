@@ -30,6 +30,8 @@ test('setup, login, settings, and no key ever reaches the browser', async ({ pag
   const setupAxe = await new AxeBuilder({ page }).analyze();
   const setupContrast = setupAxe.violations.filter((v) => v.id === 'color-contrast');
   expect(setupContrast, JSON.stringify(setupContrast, null, 2)).toEqual([]);
+  const setupSevere = setupAxe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+  expect(setupSevere, JSON.stringify(setupSevere, null, 2)).toEqual([]);
 
   // 2. Read the code, enter it with the passphrase, choose Eco, finish.
   await page.getByLabel('Setup code (see the container log)').fill(setupCode());

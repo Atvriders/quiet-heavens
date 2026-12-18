@@ -129,7 +129,7 @@ export function NewWorldWizard() {
       </div>
       {sigilKind === 'custom' ? (
         <div>
-          <div className="qh-grid" role="grid" aria-label="Custom sigil grid" data-testid="sigil-grid">
+          <div className="qh-grid" role="group" aria-label="Custom sigil grid" data-testid="sigil-grid">
             {Array.from({ length: 5 }, (_, r) =>
               Array.from({ length: 5 }, (_, c) => {
                 const on = cells.some(([a, b]) => a === c && b === r);
@@ -137,8 +137,8 @@ export function NewWorldWizard() {
                   <button
                     type="button"
                     key={`${c},${r}`}
-                    role="gridcell"
-                    aria-selected={on}
+                    aria-label={`Cell ${c + 1}, ${r + 1}`}
+                    aria-pressed={on}
                     className={on ? 'on' : ''}
                     onClick={() => toggleCell(c, r)}
                     data-testid={`cell-${c}-${r}`}

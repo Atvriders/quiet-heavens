@@ -71,6 +71,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [addressMode, setAddressMode] = useState<'anyone' | 'messenger'>('anyone');
   const [eraProgress, setEraProgress] = useState<{ fraction: number; year: number } | null>(null);
   const [showFastForward, setShowFastForward] = useState(false);
+  const [meadow, setMeadow] = useState<[number, number] | null>(null);
   const [, setPinFrame] = useState(0);
   const autoPause = { birth: true, death: true, discovery: false };
 
@@ -91,6 +92,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
           setStats(hello.stats);
           setWeather(hello.dyn.weather);
           setSpeed(hello.world.speed);
+          setMeadow(hello.map.meadow);
           s.setMap(hello.map);
           s.setWeather(hello.dyn.weather);
           s.setAnimals(hello.dyn.animals);
@@ -332,6 +334,16 @@ export function WorldPage({ worldId }: { worldId: string }) {
           onCreated={(id) => {
             setCreateAt(null);
             setSelected(id);
+            // Refresh right away: a paused world emits no further WS delta, so
+            // the new person must appear without waiting for the next event.
+            void api
+              .get<HumanView[]>(`/worlds/${worldId}/humans`)
+              .then((list) => {
+                humansRef.current = list;
+                setHumans(list);
+                stage.current?.setHumans(list);
+              })
+              .catch(() => undefined);
           }}
         />
       ) : null}
@@ -339,6 +351,18 @@ export function WorldPage({ worldId }: { worldId: string }) {
         {humans.filter((h) => h.alive).length} people · click one to watch, click empty ground to shape a new person
       </p>
       <div className="qh-view-toggles">
+        <button
+          type="button"
+          className="qh-small"
+          data-testid="open-shape-person"
+          disabled={!meadow && humans.length === 0}
+          onClick={() => {
+            const spot = meadow ?? (humans[0] ? ([humans[0].x, humans[0].y] as [number, number]) : null);
+            if (spot) setCreateAt(spot);
+          }}
+        >
+          Shape a person
+        </button>
         <button
           type="button"
           className="qh-small"

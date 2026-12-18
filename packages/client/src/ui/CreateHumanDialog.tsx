@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { HumanCreateInput, Sex, TraitName } from '@qh/contracts';
 import { api } from '../api/http.js';
+import { useFocusTrap } from './focusTrap.js';
 
 const TRAITS: TraitName[] = ['curiosity', 'diligence', 'sociability', 'empathy', 'anxiety', 'pride', 'courage'];
 
@@ -31,6 +32,8 @@ export function CreateHumanDialog({
   const [traits, setTraits] = useState<Record<string, number>>(Object.fromEntries(TRAITS.map((t) => [t, 50])));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useFocusTrap(dialogRef, onClose);
 
   async function submit() {
     setBusy(true);
@@ -49,7 +52,7 @@ export function CreateHumanDialog({
   }
 
   return (
-    <div className="qh-modal" role="dialog" aria-modal="true" aria-label="Create a person">
+    <div ref={dialogRef} className="qh-modal" role="dialog" aria-modal="true" aria-label="Create a person">
       <div className="qh-modal-body">
         <h2>Shape a person</h2>
         <p className="qh-sub">At tile {tile[0]}, {tile[1]}</p>
