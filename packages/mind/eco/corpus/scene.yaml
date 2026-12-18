@@ -2422,7 +2422,7 @@
   when:
     topic: recent_event
     stanceBand: warm
-  text: "{event}, and nobody speaks of it. We will get through it together. #softener#"
+  text: "This stays with me tonight: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2435,7 +2435,7 @@
   when:
     topic: recent_event
     stanceBand: warm
-  text: "I keep thinking of {event}. You are not alone in this. #softener#"
+  text: "I will remember this day: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2448,7 +2448,7 @@
   when:
     topic: recent_event
     stanceBand: warm
-  text: "{event} changed the day for me. I am glad you said so. #softener#"
+  text: "The talk returns to this: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2461,7 +2461,7 @@
   when:
     topic: recent_event
     stanceBand: warm
-  text: "Did you hear of {event}? We will get through it together. #softener#"
+  text: "My thoughts rest on this: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2474,7 +2474,7 @@
   when:
     topic: recent_event
     stanceBand: warm
-  text: "Since {event} I sleep badly. You are not alone in this. #softener#"
+  text: "I have this to tell today: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2487,7 +2487,7 @@
   when:
     topic: recent_event
     stanceBand: warm
-  text: "{event} is still with me. I am glad you said so. #softener#"
+  text: "The day holds this memory: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2500,7 +2500,7 @@
   when:
     topic: recent_event
     stanceBand: neutral
-  text: "{event}, and nobody speaks of it. #softener#"
+  text: "My mind will not let go: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2513,7 +2513,7 @@
   when:
     topic: recent_event
     stanceBand: neutral
-  text: "I keep thinking of {event}. #softener#"
+  text: "This is the talk of the day: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2526,7 +2526,7 @@
   when:
     topic: recent_event
     stanceBand: neutral
-  text: "{event} changed the day for me. #softener#"
+  text: "I turn this over in my mind: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2539,7 +2539,7 @@
   when:
     topic: recent_event
     stanceBand: neutral
-  text: "Did you hear of {event}? #softener#"
+  text: "The story has come back: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2552,7 +2552,7 @@
   when:
     topic: recent_event
     stanceBand: neutral
-  text: "Since {event} I sleep badly. #softener#"
+  text: "My thoughts keep circling this: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2565,7 +2565,7 @@
   when:
     topic: recent_event
     stanceBand: neutral
-  text: "{event} is still with me. #softener#"
+  text: "I carry this into the evening: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2578,7 +2578,7 @@
   when:
     topic: recent_event
     stanceBand: cold
-  text: "{event}, and nobody speaks of it. We should keep to our own work. #softener#"
+  text: "This is what I heard today: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2591,7 +2591,7 @@
   when:
     topic: recent_event
     stanceBand: cold
-  text: "I keep thinking of {event}. It does not matter to me. #softener#"
+  text: "The day has left me this: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2604,7 +2604,7 @@
   when:
     topic: recent_event
     stanceBand: cold
-  text: "{event} changed the day for me. Say what you mean and go. #softener#"
+  text: "I hold this memory close: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2617,7 +2617,7 @@
   when:
     topic: recent_event
     stanceBand: cold
-  text: "Did you hear of {event}? We should keep to our own work. #softener#"
+  text: "This is the thing I remember: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2630,7 +2630,7 @@
   when:
     topic: recent_event
     stanceBand: cold
-  text: "Since {event} I sleep badly. It does not matter to me. #softener#"
+  text: "I keep this close today: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2643,7 +2643,7 @@
   when:
     topic: recent_event
     stanceBand: cold
-  text: "{event} is still with me. Say what you mean and go. #softener#"
+  text: "The day brought me this: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3412,7 +3412,7 @@
   when:
     topic: story
     stanceBand: warm
-  text: "Tell me again of {event}. We will get through it together. #softener#"
+  text: "My mind returns to this: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3425,7 +3425,7 @@
   when:
     topic: story
     stanceBand: warm
-  text: "The story of {event} is growing. You are not alone in this. #softener#"
+  text: "I still carry this with me: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3438,7 +3438,7 @@
   when:
     topic: story
     stanceBand: warm
-  text: "I heard a new telling of {event}. I am glad you said so. #softener#"
+  text: "This stays with me tonight: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3451,7 +3451,7 @@
   when:
     topic: story
     stanceBand: warm
-  text: "The words of {event} change each time. We will get through it together. #softener#"
+  text: "I will remember this day: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3464,7 +3464,7 @@
   when:
     topic: story
     stanceBand: warm
-  text: "They sing of {event} at night. You are not alone in this. #softener#"
+  text: "The talk returns to this: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3477,7 +3477,7 @@
   when:
     topic: story
     stanceBand: warm
-  text: "Every telling of {event} is a little different. I am glad you said so. #softener#"
+  text: "My thoughts rest on this: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3490,7 +3490,7 @@
   when:
     topic: story
     stanceBand: neutral
-  text: "Tell me again of {event}. #softener#"
+  text: "I have this to tell today: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3503,7 +3503,7 @@
   when:
     topic: story
     stanceBand: neutral
-  text: "The story of {event} is growing. #softener#"
+  text: "The day holds this memory: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3516,7 +3516,7 @@
   when:
     topic: story
     stanceBand: neutral
-  text: "I heard a new telling of {event}. #softener#"
+  text: "My mind will not let go: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3529,7 +3529,7 @@
   when:
     topic: story
     stanceBand: neutral
-  text: "The words of {event} change each time. #softener#"
+  text: "This is the talk of the day: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3542,7 +3542,7 @@
   when:
     topic: story
     stanceBand: neutral
-  text: "They sing of {event} at night. #softener#"
+  text: "I turn this over in my mind: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3555,7 +3555,7 @@
   when:
     topic: story
     stanceBand: neutral
-  text: "Every telling of {event} is a little different. #softener#"
+  text: "The story has come back: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3568,7 +3568,7 @@
   when:
     topic: story
     stanceBand: cold
-  text: "Tell me again of {event}. We should keep to our own work. #softener#"
+  text: "My thoughts keep circling this: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3581,7 +3581,7 @@
   when:
     topic: story
     stanceBand: cold
-  text: "The story of {event} is growing. It does not matter to me. #softener#"
+  text: "I carry this into the evening: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3594,7 +3594,7 @@
   when:
     topic: story
     stanceBand: cold
-  text: "I heard a new telling of {event}. Say what you mean and go. #softener#"
+  text: "This is what I heard today: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3607,7 +3607,7 @@
   when:
     topic: story
     stanceBand: cold
-  text: "The words of {event} change each time. We should keep to our own work. #softener#"
+  text: "The day has left me this: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3620,7 +3620,7 @@
   when:
     topic: story
     stanceBand: cold
-  text: "They sing of {event} at night. It does not matter to me. #softener#"
+  text: "I hold this memory close: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -3633,7 +3633,7 @@
   when:
     topic: story
     stanceBand: cold
-  text: "Every telling of {event} is a little different. Say what you mean and go. #softener#"
+  text: "This is the thing I remember: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -4725,7 +4725,7 @@
   when:
     profile: curious_proud
     stanceBand: warm
-  text: "{other}, You talk too much. I will look. Stay, {other}. #softener#"
+  text: "{other}, you talk too much. I will look. Stay, {other}. #softener#"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -4764,7 +4764,7 @@
   when:
     profile: curious_proud
     stanceBand: neutral
-  text: "{other}, You talk too much. I will look. #softener#"
+  text: "{other}, you talk too much. I will look. #softener#"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -4803,7 +4803,7 @@
   when:
     profile: curious_proud
     stanceBand: cold
-  text: "{other}, You talk too much. I will look. Leave it. #softener#"
+  text: "{other}, you talk too much. I will look. Leave it. #softener#"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -5791,7 +5791,7 @@
   when:
     profile: quiet
     stanceBand: neutral
-  text: "{other}, Mm. #softener#"
+  text: "{other}, I am listening. #softener#"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -5804,7 +5804,7 @@
   when:
     profile: quiet
     stanceBand: neutral
-  text: "{other}, Perhaps. #softener#"
+  text: "{other}, I am thinking. #softener#"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -6218,7 +6218,7 @@
   part: memory
   when:
     topic: shared_need
-  text: Heard more about {event}.
+  text: "I keep this close today: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -6244,7 +6244,7 @@
   part: memory
   when:
     topic: food
-  text: Heard more about {event}.
+  text: "The day brought me this: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -6270,7 +6270,7 @@
   part: memory
   when:
     topic: weather
-  text: Heard more about {event}.
+  text: "My mind returns to this: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -6296,7 +6296,7 @@
   part: memory
   when:
     topic: season
-  text: Heard more about {event}.
+  text: "I still carry this with me: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -6322,7 +6322,7 @@
   part: memory
   when:
     topic: place
-  text: Heard more about {event}.
+  text: "This stays with me tonight: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -6348,7 +6348,7 @@
   part: memory
   when:
     topic: recent_event
-  text: Heard more about {event}.
+  text: "I will remember this day: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -6374,7 +6374,7 @@
   part: memory
   when:
     topic: voice
-  text: Heard more about {event}.
+  text: "The talk returns to this: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -6400,7 +6400,7 @@
   part: memory
   when:
     topic: child
-  text: Heard more about {event}.
+  text: "My thoughts rest on this: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -6426,7 +6426,7 @@
   part: memory
   when:
     topic: work
-  text: Heard more about {event}.
+  text: "I have this to tell today: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -6452,7 +6452,7 @@
   part: memory
   when:
     topic: story
-  text: Heard more about {event}.
+  text: "The day holds this memory: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -6478,7 +6478,7 @@
   part: memory
   when:
     topic: idol
-  text: Heard more about {event}.
+  text: "My mind will not let go: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -6504,7 +6504,7 @@
   part: memory
   when:
     topic: messenger
-  text: Heard more about {event}.
+  text: "This is the talk of the day: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -6530,7 +6530,7 @@
   part: memory
   when:
     topic: grief
-  text: Heard more about {event}.
+  text: "I turn this over in my mind: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -6556,7 +6556,7 @@
   part: memory
   when:
     topic: gossip
-  text: Heard more about {event}.
+  text: "The story has come back: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false

@@ -62,3 +62,24 @@ export interface MindResult {
   error?: 'invalid' | 'refusal' | 'error' | 'timeout' | 'budget' | 'expired';
   memoriesWritten: number[];     // MemoryItem ids written by the mind package
 }
+
+// ext: r2 — shared C-ECO conversation contact state (mind, sim deliver).
+export type ContactState = 'first' | 'repeat' | 'after_silence' | 'after_unanswered';
+
+export interface ThreadStateInput {
+  /** how many Creator messages this person received before this one */
+  priorMessages?: number;
+  /** game days since the voice last spoke to them */
+  silentDays?: number;
+  /** open prayers this person left unanswered for at least a day */
+  unansweredPrayers?: number;
+}
+
+export const SILENCE_DAYS = 30;
+
+export function contactState(input: ThreadStateInput): ContactState {
+  if ((input.priorMessages ?? 0) === 0) return 'first';
+  if ((input.unansweredPrayers ?? 0) > 0) return 'after_unanswered';
+  if ((input.silentDays ?? 0) >= SILENCE_DAYS) return 'after_silence';
+  return 'repeat';
+}

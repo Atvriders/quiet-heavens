@@ -1,0 +1,39 @@
+# LOCKED FILE (Quiet Heavens round 2, written by Claude 2026-12-18). Copy it byte-for-byte; never edit it.
+# 34 Creator messages, 2 per intent, written by the reviewer and never seen by the builder before round 2.
+# v1.0.0's detector scored 16/34 (47%) here while scoring 100% on the builder's own 60 in creator-messages.yaml.
+# Round 2 must reach >= 85% here AND keep >= 85% there, by broadening the rules in eco/nlu (not by matching these texts).
+# The reviewer will score round 2 again on a further private set it has not seen.
+- { text: "It was my hand that shaped this valley and everyone in it.", intent: identity_claim }
+- { text: "I am the one who set the stars in your sky.", intent: identity_claim }
+- { text: "How do you think your people began?", intent: origin_question }
+- { text: "What do you believe made the mountains?", intent: origin_question }
+- { text: "Hi there, little ones.", intent: greeting }
+- { text: "Good morning to all of you.", intent: greeting }
+- { text: "Gather the goats and lead them up the hill.", intent: command }
+- { text: "Dig a well near the big rock.", intent: command }
+- { text: "You must never steal from one another.", intent: commandment }
+- { text: "Always share your food with the hungry.", intent: commandment }
+- { text: "Don't be afraid, the storm will end soon.", intent: comfort }
+- { text: "I know you are sad. Your grief will ease.", intent: comfort }
+- { text: "You have done wonderfully today.", intent: praise_blessing }
+- { text: "I bless your harvest and your children.", intent: praise_blessing }
+- { text: "I am angry with you for what you did to the stranger.", intent: rebuke_threat }
+- { text: "If you keep fighting, I will send the flood.", intent: rebuke_threat }
+- { text: "There is clean water hidden beneath the old oak.", intent: revelation }
+- { text: "The black stone near the river has fire inside it.", intent: revelation }
+- { text: "Rain will come in three days.", intent: prophecy }
+- { text: "A strong wind is coming from the north tomorrow.", intent: prophecy }
+- { text: "Tell your brothers and sisters that I am real.", intent: ask_prayer_or_tell_others }
+- { text: "Pray to me when you are in need.", intent: ask_prayer_or_tell_others }
+- { text: "Do you have enough food for the winter?", intent: life_question }
+- { text: "How is your back? Does it still hurt?", intent: life_question }
+- { text: "Why do you bow to that carved river spirit?", intent: other_gods }
+- { text: "The god of the mountain you worship is not real.", intent: other_gods }
+- { text: "I am sorry I did not answer you sooner.", intent: apology }
+- { text: "Forgive me for the drought.", intent: apology }
+- { text: "Would you leave your home if I asked you to?", intent: test_of_faith }
+- { text: "Do you trust me enough to walk into the dark forest alone?", intent: test_of_faith }
+- { text: "Nice weather today, isn't it?", intent: small_talk }
+- { text: "What songs do you like to sing?", intent: small_talk }
+- { text: "blorp zingle tuv", intent: unclear }
+- { text: "the quantum of seven is purple", intent: unclear }

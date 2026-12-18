@@ -2,6 +2,25 @@
 
 All notable releases of Quiet Heavens are recorded here.
 
+## Unreleased (1.1.0)
+
+Round-2 fixes toward the next release:
+
+- Eco speaks only written corpus fragments with recorded provenance
+  (`parts: [{ fragmentId, text, slots }]`); generated word chains removed.
+- 408 reply openers and follow-ups rewritten as whole natural sentences;
+  entity echo and grounding clauses are corpus fragments; 1,568 new scene
+  fragments; written voice rules and broadened intent understanding
+  (held-out fixtures 34/34).
+- First contact is `first` even when the person holds other stories; shared
+  `contactState()` in contracts; open prayers, silence and repeat states
+  delivered correctly; first reply never says "again".
+- Readable and reachable controls: header Log out contrast, parchment world
+  links, wrapping creator/miracle toolbar at laptop widths.
+- Report corrections: GHCR package public, v1.0.0 quality and intent caveats
+  recorded; C-ECO-R2 variety/repetition measured honestly and recorded as
+  Known failures after three corpus-growth rounds.
+
 ## 1.0.0
 
 Released as the annotated tag `v1.0.0` (image `ghcr.io/atvriders/quiet-heavens:1.0.0`).

@@ -4,7 +4,7 @@ import { parse } from 'yaml';
 import type { Concept } from '@qh/contracts';
 import type { EcoCorpus, EcoFragment } from './types.js';
 
-const FILES = ['plan', 'react', 'scene', 'reflect', 'decide', 'reply', 'religion', 'prophecy', 'mob', 'writing', 'naming', 'retell', 'whisper', 'murmur-chat', 'chronicle', 'biography', 'grammar'] as const;
+const FILES = ['plan', 'react', 'scene', 'scene-r2', 'reflect', 'decide', 'reply', 'religion', 'prophecy', 'mob', 'writing', 'naming', 'retell', 'whisper', 'murmur-chat', 'chronicle', 'chronicle-event', 'biography', 'grammar'] as const;
 
 function candidates(): string[] {
   return [

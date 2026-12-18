@@ -17,6 +17,12 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:3160',
     trace: 'retain-on-failure',
   },
+  // P9.7: the locked readability spec also calls apiSession; keep the one
+  // pristine-setup test first so setup.spec.ts still exercises /setup.
+  projects: [
+    { name: 'setup', testMatch: /setup\.spec\.ts$/ },
+    { name: 'features', testIgnore: /setup\.spec\.ts$/, dependencies: ['setup'] },
+  ],
   webServer: {
     command: 'npm run build && node --disable-warning=ExperimentalWarning packages/server/dist/main.js',
     url: 'http://127.0.0.1:3160/api/health',

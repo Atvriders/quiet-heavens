@@ -1,3 +1,4 @@
+import { contactState } from '@qh/contracts';
 import type { StoryState, WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
@@ -15,9 +16,10 @@ export interface CreatorMessageInput {
   factId: number | null;
 }
 
-/** The last few things the voice said, newest last (P-REPLY priorContacts). */
-function priorContactsOf(state: WorldState, h: Human): string[] {
+/** The last few things the voice said before this message, newest last (P-REPLY priorContacts). */
+function priorContactsOf(state: WorldState, h: Human, currentMessageId: number): string[] {
   const held = state.stories.filter((s) =>
+    s.messageId !== undefined && s.messageId !== currentMessageId &&
     s.versions.some((v) => v.holderId === h.id),
   );
   return held.slice(-6).map((s) => s.originalText);
@@ -85,7 +87,7 @@ export function deliverCreatorMessage(
   if (recipients.length === 0) return;
   originStory(state, m, recipients);
   for (const h of recipients) {
-    const priorContacts = priorContactsOf(state, h);
+    const priorContacts = priorContactsOf(state, h, m.messageId);
     h.belief.heardVoice = true;
     h.belief.firstHeardTick ??= state.tick;
     h.belief.trustInVoice = Math.min(1, h.belief.trustInVoice + 0.05);
@@ -98,21 +100,21 @@ export function deliverCreatorMessage(
     });
     if (m.factId !== null) h.belief.pendingFacts.push({ factId: m.factId, toldTick: state.tick });
     const otherNames = recipients.filter((o) => o.id !== h.id).map((o) => o.name);
-    // C-ECO conversation state and entities for the Eco reply.
-    const heldStories = state.stories.filter((st) => st.versions.some((v) => v.holderId === h.id));
-    const lastStory = heldStories.at(-1);
+    // C-ECO conversation state and entities for the Eco reply. The story for
+    // this message is already in state.stories, so count only prior Creator
+    // messages and measure silence from the prior contact, not this one.
+    const priorStories = state.stories.filter(
+      (st) =>
+        st.messageId !== undefined && st.messageId !== m.messageId &&
+        st.versions.some((v) => v.holderId === h.id),
+    );
+    const lastStory = priorStories.at(-1);
+    const priorMessages = priorStories.length;
     const silentDays = lastStory ? Math.floor((state.tick - lastStory.originTick) / 144) : 0;
     const unansweredPrayers = state.prayers.filter(
       (p) => p.humanId === h.id && p.status === 'open' && Math.floor((state.tick - p.tick) / 144) >= 1,
     ).length;
-    const contact =
-      heldStories.length === 0
-        ? 'first'
-        : unansweredPrayers > 0
-          ? 'after_unanswered'
-          : silentDays >= 30
-            ? 'after_silence'
-            : 'repeat';
+    const contact = contactState({ priorMessages, silentDays, unansweredPrayers });
     const entityPeople = state.humans
       .filter((x) => x.alive && x.id !== h.id)
       .map((x) => x.name)
@@ -131,7 +133,7 @@ export function deliverCreatorMessage(
         priorContacts,
         verification: null,
         contact,
-        priorMessages: heldStories.length,
+        priorMessages,
         silentDays,
         unansweredPrayers,
         entities,

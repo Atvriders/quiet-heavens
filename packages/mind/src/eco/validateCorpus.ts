@@ -12,6 +12,8 @@ export const SLOT_CATALOG = new Set([
   'need', 'weather', 'season', 'event', 'discovery', 'story_excerpt',
   // P6.5 Murmur whisper slots (the target's real achievement and unanswered prayer)
   'achievement', 'prayer',
+  // P9.3 REPLY echo: entities named in the Creator's message
+  'entities',
   // P7.8 chronicle frames and biography clauses
   'year', 'text', 'people', 'role', 'lineage', 'faith', 'version',
 ]);

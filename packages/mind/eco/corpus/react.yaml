@@ -2742,7 +2742,7 @@
   when:
     eventClass: story
     profileGroup: warm
-  text: The story of {event} grows with every telling. We should be together tonight.
+  text: "I keep this close today: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2784,7 +2784,7 @@
   when:
     eventClass: story
     profileGroup: proud
-  text: The story of {event} grows with every telling. I will not be surprised again.
+  text: "The day brought me this: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2826,7 +2826,7 @@
   when:
     eventClass: story
     profileGroup: anxious
-  text: The story of {event} grows with every telling. I fear what comes after.
+  text: "My mind returns to this: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false
@@ -2868,7 +2868,7 @@
   when:
     eventClass: story
     profileGroup: steady
-  text: The story of {event} grows with every telling. We go on.
+  text: "I still carry this with me: {event}"
   tags:
     mentionsCreator: false
     thinksOfCreator: false

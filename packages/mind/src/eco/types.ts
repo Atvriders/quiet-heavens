@@ -1,7 +1,7 @@
 import type { MindKind } from '@qh/contracts';
 
 export type EcoPart =
-  | 'opener' | 'core' | 'followup' | 'line' | 'thought' | 'prayer' | 'memory'
+  | 'opener' | 'core' | 'followup' | 'echo' | 'ground' | 'line' | 'thought' | 'prayer' | 'memory'
   | 'insight' | 'whisper' | 'sentence' | 'reason' | 'closer' | 'response' | 'beat'
   | 'connective' | 'role' | 'lineage' | 'faith' | 'version' | 'conception';
 
@@ -22,6 +22,15 @@ export interface EcoFragment {
   tags: EcoTags;
   joins: string[];
   weight: number;
+  /** round-2 authoring batch marker (e.g. "r2") */
+  added?: string;
+}
+
+/** round-2 provenance: one rendered corpus fragment used in a displayed unit. */
+export interface EcoPartRecord {
+  fragmentId: string;
+  text: string;
+  slots: Record<string, string>;
 }
 
 export interface EcoCorpus {

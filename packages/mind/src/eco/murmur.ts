@@ -1,5 +1,5 @@
 import type { Rng } from '@qh/contracts';
-import type { EcoFragment } from './types.js';
+import type { EcoFragment, EcoPartRecord } from './types.js';
 import { intentOf } from './features.js';
 
 /**
@@ -37,12 +37,12 @@ export function fillWhisperSlots(text: string, target: WhisperTargetInfo): strin
  * achievement when there is one; "silence" whispers name their real unanswered
  * prayer when there is one.
  */
-export function buildWhisper(
+export function buildWhisperPart(
   fragments: readonly EcoFragment[],
   tactic: string,
   target: WhisperTargetInfo,
   rng: Rng,
-): string | null {
+): { text: string; parts: EcoPartRecord[] } | null {
   const situation = target.situation ?? 'calm';
   const all = fragments.filter((f) => f.kind === 'MURMUR_PLAN' && f.part === 'whisper' && f.when.tactic === tactic);
   let pool = all.filter((f) => f.when.situation === situation);
@@ -56,10 +56,26 @@ export function buildWhisper(
     if (withFact.length > 0) pool = withFact;
   }
   const eligible = pool
-    .map((f) => fillWhisperSlots(f.text, target))
-    .filter((t): t is string => t !== null);
+    .map((f) => ({ f, text: fillWhisperSlots(f.text, target) }))
+    .filter((x): x is { f: EcoFragment; text: string } => x.text !== null);
   if (eligible.length === 0) return null;
-  return rng.pick(eligible);
+  const picked = rng.pick(eligible);
+  const slots: Record<string, string> = { name: target.name };
+  if (picked.f.text.includes('{achievement}') && target.latestAchievement) slots.achievement = target.latestAchievement;
+  if (picked.f.text.includes('{prayer}') && target.unansweredPrayer) slots.prayer = target.unansweredPrayer;
+  for (const m of picked.f.text.matchAll(/\{([a-z_]+)\}/g)) {
+    if (slots[m[1]!] === undefined) slots[m[1]!] = '';
+  }
+  return { text: picked.text, parts: [{ fragmentId: picked.f.id, text: picked.text, slots }] };
+}
+
+export function buildWhisper(
+  fragments: readonly EcoFragment[],
+  tactic: string,
+  target: WhisperTargetInfo,
+  rng: Rng,
+): string | null {
+  return buildWhisperPart(fragments, tactic, target, rng)?.text ?? null;
 }
 
 export const MURMUR_STATES = ['cold', 'amused', 'curious', 'defiant', 'weary'] as const;

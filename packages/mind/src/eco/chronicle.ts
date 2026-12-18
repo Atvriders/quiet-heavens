@@ -9,7 +9,7 @@ import {
   type ChronicleTemplatePayload,
 } from '../templates/chronicle.js';
 import type { BiographyTemplateOut, BiographyTemplatePayload } from '../templates/biography.js';
-import type { EcoFragment } from './types.js';
+import type { EcoFragment, EcoPartRecord } from './types.js';
 
 /**
  * P7.8 Eco chronicle and biography prose from the corpus (C-ECO).
@@ -24,15 +24,30 @@ function lowerFirst(s: string): string {
 }
 
 /** Corpus sentence frames for one event type (template frames as fallback). */
-export function ecoChronicleFrames(fragments: readonly EcoFragment[], type: string): string[] {
+function ecoChronicleFrameItems(
+  fragments: readonly EcoFragment[],
+  type: string,
+): Array<{ fragment: EcoFragment | null; text: string }> {
   const own = fragments
     .filter((f) => f.kind === 'CHRONICLE' && f.part === 'sentence' && String(f.when.event ?? '') === type)
-    .map((f) => f.text);
-  return own.length > 0 ? own : [...chronicleFramesFor(type)];
+    .map((fragment) => ({ fragment, text: fragment.text }));
+  return own.length > 0 ? own : chronicleFramesFor(type).map((text) => ({ fragment: null, text }));
+}
+
+export function ecoChronicleFrames(fragments: readonly EcoFragment[], type: string): string[] {
+  return ecoChronicleFrameItems(fragments, type).map((item) => item.text);
+}
+
+function ecoChronicleConnectiveItems(
+  fragments: readonly EcoFragment[],
+): Array<{ fragment: EcoFragment | null; text: string }> {
+  return fragments
+    .filter((f) => f.kind === 'CHRONICLE' && f.part === 'connective')
+    .map((fragment) => ({ fragment, text: fragment.text }));
 }
 
 export function ecoChronicleConnectives(fragments: readonly EcoFragment[]): string[] {
-  return fragments.filter((f) => f.kind === 'CHRONICLE' && f.part === 'connective').map((f) => f.text);
+  return ecoChronicleConnectiveItems(fragments).map((item) => item.text);
 }
 
 export function fillEcoChronicleFrame(frame: string, ev: ChronicleEventInput): string {
@@ -65,45 +80,74 @@ export function ecoChronicle(
   payload: ChronicleTemplatePayload,
   rng: Rng,
   fragments: readonly EcoFragment[],
-): { title: string; text: string } {
+): { title: string; text: string; textParts: EcoPartRecord[] } {
   const fromYear = payload.fromYear ?? 1;
   const toYear = payload.toYear ?? fromYear;
   const title = `Years ${fromYear}–${toYear}`;
   const events = (payload.events ?? []).slice(0, CHRONICLE_MAX_EVENTS);
-  if (events.length === 0) return { title, text: CHRONICLE_QUIET };
-  const connectives = ecoChronicleConnectives(fragments);
+  if (events.length === 0) {
+    const quiet = fragments.find((f) => f.kind === 'CHRONICLE' && f.part === 'sentence' && f.text === CHRONICLE_QUIET);
+    return {
+      title,
+      text: CHRONICLE_QUIET,
+      textParts: quiet ? [{ fragmentId: quiet.id, text: CHRONICLE_QUIET, slots: {} }] : [],
+    };
+  }
+  const connectiveItems = ecoChronicleConnectiveItems(fragments);
   const usedFrames = new Set<string>();
   const usedConnectives = new Set<string>();
   const sentences: string[] = [];
+  const sentenceParts: EcoPartRecord[][] = [];
   for (let i = 0; i < events.length; i++) {
     const ev = events[i]!;
-    let frames = ecoChronicleFrames(fragments, ev.type).filter((f) => !usedFrames.has(f));
-    if (frames.length === 0) frames = CHRONICLE_FRAMES.filter((f) => !usedFrames.has(f));
-    if (frames.length === 0) frames = ecoChronicleFrames(fragments, ev.type);
-    const frame = frames[Math.floor(rng.next() * frames.length)]!;
-    usedFrames.add(frame);
-    const filled = fillChronicleFrame(frame, ev);
+    let frameItems = ecoChronicleFrameItems(fragments, ev.type).filter((f) => !usedFrames.has(f.text));
+    if (frameItems.length === 0) {
+      const remaining = CHRONICLE_FRAMES.filter((f) => !usedFrames.has(f));
+      frameItems = remaining.map((text) => ({ fragment: null, text }));
+    }
+    if (frameItems.length === 0) frameItems = ecoChronicleFrameItems(fragments, ev.type);
+    const frameItem = frameItems[Math.floor(rng.next() * frameItems.length)]!;
+    usedFrames.add(frameItem.text);
+    const filled = fillChronicleFrame(frameItem.text, ev);
+    const frameSlots: Record<string, string> = {};
+    if (frameItem.text.includes('{year}')) frameSlots.year = String(ev.year);
+    if (frameItem.text.includes('{text}')) frameSlots.text = ev.text.replace(/\.+$/, '');
+    const framePart = (shown: string): EcoPartRecord[] =>
+      frameItem.fragment ? [{ fragmentId: frameItem.fragment.id, text: shown, slots: frameSlots }] : [];
     if (i === 0) {
       sentences.push(filled);
+      sentenceParts.push(framePart(filled));
       continue;
     }
-    let pool = connectives.filter((c) => !usedConnectives.has(c));
-    if (pool.length === 0) pool = connectives;
-    const connective = pool.length > 0 ? pool[Math.floor(rng.next() * pool.length)]! : '';
+    let pool = connectiveItems.filter((c) => !usedConnectives.has(c.text));
+    if (pool.length === 0) pool = connectiveItems;
+    const connectiveItem = pool.length > 0 ? pool[Math.floor(rng.next() * pool.length)]! : null;
+    const connective = connectiveItem?.text ?? '';
     if (connective) usedConnectives.add(connective);
-    sentences.push(connective ? `${connective} ${lowerFirst(filled)}` : filled);
+    const shownFrame = connective ? lowerFirst(filled) : filled;
+    sentences.push(connective ? `${connective} ${shownFrame}` : filled);
+    const parts: EcoPartRecord[] = [];
+    if (connective && connectiveItem?.fragment) {
+      parts.push({ fragmentId: connectiveItem.fragment.id, text: connective, slots: {} });
+    }
+    parts.push(...framePart(shownFrame));
+    sentenceParts.push(parts);
   }
+  let kept = sentences.length;
   let text = sentences.join(' ');
   if (text.length > 1200) {
     let acc = '';
+    kept = 0;
     for (const s of sentences) {
       const next = acc ? `${acc} ${s}` : s;
       if (next.length > 1200) break;
       acc = next;
+      kept += 1;
     }
-    text = acc || sentences[0]!.slice(0, 1200);
+    text = kept > 0 ? acc : sentences[0]!.slice(0, 1200);
   }
-  return { title, text };
+  const textParts = sentenceParts.slice(0, kept).flat();
+  return { title, text, textParts };
 }
 
 function fillBio(text: string, slots: Record<string, string>): string {

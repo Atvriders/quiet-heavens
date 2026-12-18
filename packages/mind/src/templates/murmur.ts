@@ -1,6 +1,6 @@
 import type { Rng } from '@qh/contracts';
-import type { EcoFragment } from '../eco/types.js';
-import { buildWhisper, murmurChatReply, type WhisperTargetInfo } from '../eco/murmur.js';
+import type { EcoFragment, EcoPartRecord } from '../eco/types.js';
+import { buildWhisperPart, murmurChatReply, type WhisperTargetInfo } from '../eco/murmur.js';
 
 /**
  * P6.2: the Eco MURMUR_PLAN rule (C-MURMUR) — target the lowest-faith person
@@ -76,7 +76,7 @@ export interface EcoMurmurPlanInput {
 
 export interface EcoMurmurPlanOut {
   assessment: string;
-  whispers: Array<{ target: string; text: string; tactic: MurmurTactic; rationale: string }>;
+  whispers: Array<{ target: string; text: string; tactic: MurmurTactic; rationale: string; parts?: EcoPartRecord[] }>;
   notes: string;
 }
 
@@ -103,13 +103,14 @@ export function ecoMurmurPlan(
   for (let i = 0; i < count; i++) {
     const tactic = TACTIC_ORDER[i % TACTIC_ORDER.length]!;
     // P6.5: the corpus builds whispers from the target's real recent events.
-    const fromCorpus = fragments && fragments.length > 0 ? buildWhisper(fragments, tactic, target, rng) : null;
+    const fromCorpus = fragments && fragments.length > 0 ? buildWhisperPart(fragments, tactic, target, rng) : null;
     if (fromCorpus) {
       whispers.push({
         target: target.name,
-        text: fromCorpus,
+        text: fromCorpus.text,
         tactic,
         rationale: `the least faithful of those who know the Creator (${Math.round(target.faith)})`,
+        parts: fromCorpus.parts,
       });
       continue;
     }

@@ -67,6 +67,10 @@ button {
 }
 button:hover { background: var(--qh-indigo-2); }
 button.secondary { background: transparent; color: var(--qh-ink); border-color: #8d7a55; }
+/* P9.7: header controls sit on the dark firmament, not parchment. */
+.qh-firmament button.secondary { color: var(--qh-parchment); border-color: var(--qh-gold); }
+/* P9.7: links inside parchment panels need the dark sepia ink. */
+.qh-panel a { color: var(--qh-sepia); text-decoration: underline; }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .qh-error { color: #8c2f1d; background: #f5d9d2; border: 1px solid #c4553a; border-radius: 8px; padding: 9px 12px; margin-bottom: 14px; }
@@ -154,7 +158,8 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   border-bottom: 1px solid rgba(200, 162, 74, 0.25);
 }
 .qh-ai-mode { color: var(--qh-faith); }
-.qh-view-toggles { display: flex; gap: 8px; padding: 6px 20px 0; }
+.qh-view-toggles { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 20px 0; max-width: 100%; }
+.qh-creator-bar { overflow-x: auto; }
 .qh-thoughts li, .qh-memories li { font-size: 13px; color: var(--qh-parchment-2); }
 .qh-card-tiers { display: block; font-size: 11px; opacity: 0.75; }
 .qh-check { display: block; margin: 4px 0; }
