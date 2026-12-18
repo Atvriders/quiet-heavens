@@ -92,6 +92,10 @@ export interface Human {
   inventory: InventorySlot[];
   /** the last day this person looked for the riverbed pattern (C-AWARE) */
   lastRiverbedRollDay?: number;
+  /** P6.1: tick a kin died (C-MURMUR perception strain) */
+  kinDeathTick?: number;
+  /** P6.3: proxy prophecy idea hint, consumed by the next PLAN or REACT */
+  proxyIdea?: string;
   /** where a carried thing came from (C-COVENANT EAT_FROM) */
   itemSources: Record<string, string>;
   /** rules this person is keeping right now; the deed is excluded until then */

@@ -9,6 +9,8 @@ import {
   type SimEvent,
 } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
+import { placeWhispers, queueMurmurPlan, type MurmurPlanInput } from '../murmur/state.js';
+import { applyMurmurChat } from '../murmur/chat.js';
 import { emit } from '../core/events.js';
 import type { Human, PlanStep, TargetRef } from '../humans/model.js';
 import { clamp01, clamp100, NAME_RE } from '../humans/model.js';
@@ -614,6 +616,17 @@ export function applyMindOutput(state: WorldState, result: MindResult): SimEvent
       break;
     case 'COMPILE':
       applyCompile(state, req.payload, out as unknown as CompileOutput);
+      break;
+    case 'MURMUR_PLAN':
+      // P6.1: queue the plan and place what today's budget allows.
+      queueMurmurPlan(state, out as unknown as MurmurPlanInput);
+      state.murmur.lastPlanTick = state.tick;
+      state.murmur.planCount += 1;
+      placeWhispers(state);
+      break;
+    case 'MURMUR_CHAT':
+      // P6.4: the Murmur answers the Creator in its own thread.
+      applyMurmurChat(state, req.payload, out as unknown as { reply: string; mood: string });
       break;
     default:
       break;

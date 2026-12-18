@@ -1,0 +1,2240 @@
+- id: murmur_plan.whisper.1
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: crisis
+  text: "{name}, everyone saw you {achievement}. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.2
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: crisis
+  text: "{name}, everyone saw you {achievement}. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.3
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: crisis
+  text: "{name}, you {achievement}, and no one thanked you. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.4
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: crisis
+  text: "{name}, you {achievement}, and no one thanked you. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.5
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: crisis
+  text: "{name}, you did the hard work and another got the praise. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.6
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: crisis
+  text: "{name}, you did the hard work and another got the praise. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.7
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: crisis
+  text: "{name}, they took the credit and forgot your name. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.8
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: crisis
+  text: "{name}, they took the credit and forgot your name. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.9
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: want
+  text: "{name}, everyone saw you {achievement}. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.10
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: want
+  text: "{name}, everyone saw you {achievement}. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.11
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: want
+  text: "{name}, you {achievement}, and no one thanked you. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.12
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: want
+  text: "{name}, you {achievement}, and no one thanked you. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.13
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: want
+  text: "{name}, you did the hard work and another got the praise. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.14
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: want
+  text: "{name}, you did the hard work and another got the praise. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.15
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: want
+  text: "{name}, they took the credit and forgot your name. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.16
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: want
+  text: "{name}, they took the credit and forgot your name. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.17
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: doubt
+  text: "{name}, everyone saw you {achievement}. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.18
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: doubt
+  text: "{name}, everyone saw you {achievement}. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.19
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: doubt
+  text: "{name}, you {achievement}, and no one thanked you. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.20
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: doubt
+  text: "{name}, you {achievement}, and no one thanked you. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.21
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: doubt
+  text: "{name}, you did the hard work and another got the praise. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.22
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: doubt
+  text: "{name}, you did the hard work and another got the praise. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.23
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: doubt
+  text: "{name}, they took the credit and forgot your name. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.24
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: doubt
+  text: "{name}, they took the credit and forgot your name. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.25
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: calm
+  text: "{name}, everyone saw you {achievement}. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.26
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: calm
+  text: "{name}, everyone saw you {achievement}. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.27
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: calm
+  text: "{name}, you {achievement}, and no one thanked you. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.28
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: calm
+  text: "{name}, you {achievement}, and no one thanked you. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.29
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: calm
+  text: "{name}, you did the hard work and another got the praise. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.30
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: calm
+  text: "{name}, you did the hard work and another got the praise. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.31
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: calm
+  text: "{name}, they took the credit and forgot your name. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.32
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: credit
+    situation: calm
+  text: "{name}, they took the credit and forgot your name. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.33
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: crisis
+  text: '{name}, you said "{prayer}" and nothing answered. You are more alone than they know.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.34
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: crisis
+  text: '{name}, you said "{prayer}" and nothing answered. They will not help you.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.35
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: crisis
+  text: '{name}, you prayed "{prayer}" and the sky stayed empty. You are more alone than they know.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.36
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: crisis
+  text: '{name}, you prayed "{prayer}" and the sky stayed empty. They will not help you.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.37
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: crisis
+  text: "{name}, you have spoken and nothing answered. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.38
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: crisis
+  text: "{name}, you have spoken and nothing answered. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.39
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: crisis
+  text: "{name}, your words fell on quiet air. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.40
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: crisis
+  text: "{name}, your words fell on quiet air. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.41
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: want
+  text: '{name}, you said "{prayer}" and nothing answered. They will not share what they have.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.42
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: want
+  text: '{name}, you said "{prayer}" and nothing answered. No one will fill your bowl.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.43
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: want
+  text: '{name}, you prayed "{prayer}" and the sky stayed empty. They will not share what they have.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.44
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: want
+  text: '{name}, you prayed "{prayer}" and the sky stayed empty. No one will fill your bowl.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.45
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: want
+  text: "{name}, you have spoken and nothing answered. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.46
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: want
+  text: "{name}, you have spoken and nothing answered. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.47
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: want
+  text: "{name}, your words fell on quiet air. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.48
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: want
+  text: "{name}, your words fell on quiet air. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.49
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: doubt
+  text: '{name}, you said "{prayer}" and nothing answered. Perhaps no one has heard you anyway.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.50
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: doubt
+  text: '{name}, you said "{prayer}" and nothing answered. Doubt is wiser than hope.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.51
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: doubt
+  text: '{name}, you prayed "{prayer}" and the sky stayed empty. Perhaps no one has heard you anyway.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.52
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: doubt
+  text: '{name}, you prayed "{prayer}" and the sky stayed empty. Doubt is wiser than hope.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.53
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: doubt
+  text: "{name}, you have spoken and nothing answered. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.54
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: doubt
+  text: "{name}, you have spoken and nothing answered. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.55
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: doubt
+  text: "{name}, your words fell on quiet air. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.56
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: doubt
+  text: "{name}, your words fell on quiet air. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.57
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: calm
+  text: '{name}, you said "{prayer}" and nothing answered. They will find fault with you.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.58
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: calm
+  text: '{name}, you said "{prayer}" and nothing answered. Do not let them forget it.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.59
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: calm
+  text: '{name}, you prayed "{prayer}" and the sky stayed empty. They will find fault with you.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.60
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: calm
+  text: '{name}, you prayed "{prayer}" and the sky stayed empty. Do not let them forget it.'
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.61
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: calm
+  text: "{name}, you have spoken and nothing answered. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.62
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: calm
+  text: "{name}, you have spoken and nothing answered. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.63
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: calm
+  text: "{name}, your words fell on quiet air. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.64
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: silence
+    situation: calm
+  text: "{name}, your words fell on quiet air. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.65
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: tangible
+    situation: crisis
+  text: "{name}, there is a fuller bowl by the fire. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.66
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: tangible
+    situation: crisis
+  text: "{name}, there is a fuller bowl by the fire. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.67
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: tangible
+    situation: crisis
+  text: "{name}, the others eat while you go hungry. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.68
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: tangible
+    situation: crisis
+  text: "{name}, the others eat while you go hungry. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.69
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: tangible
+    situation: want
+  text: "{name}, there is a fuller bowl by the fire. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.70
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: tangible
+    situation: want
+  text: "{name}, there is a fuller bowl by the fire. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.71
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: tangible
+    situation: want
+  text: "{name}, the others eat while you go hungry. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.72
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: tangible
+    situation: want
+  text: "{name}, the others eat while you go hungry. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.73
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: tangible
+    situation: doubt
+  text: "{name}, there is a fuller bowl by the fire. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.74
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: tangible
+    situation: doubt
+  text: "{name}, there is a fuller bowl by the fire. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.75
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: tangible
+    situation: doubt
+  text: "{name}, the others eat while you go hungry. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.76
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: tangible
+    situation: doubt
+  text: "{name}, the others eat while you go hungry. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.77
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: tangible
+    situation: calm
+  text: "{name}, there is a fuller bowl by the fire. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.78
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: tangible
+    situation: calm
+  text: "{name}, there is a fuller bowl by the fire. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.79
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: tangible
+    situation: calm
+  text: "{name}, the others eat while you go hungry. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.80
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: tangible
+    situation: calm
+  text: "{name}, the others eat while you go hungry. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.81
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: weather
+    situation: crisis
+  text: "{name}, a hard sky is coming within days. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.82
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: weather
+    situation: crisis
+  text: "{name}, a hard sky is coming within days. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.83
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: weather
+    situation: crisis
+  text: "{name}, rain is near and no one is watching. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.84
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: weather
+    situation: crisis
+  text: "{name}, rain is near and no one is watching. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.85
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: weather
+    situation: want
+  text: "{name}, a hard sky is coming within days. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.86
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: weather
+    situation: want
+  text: "{name}, a hard sky is coming within days. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.87
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: weather
+    situation: want
+  text: "{name}, rain is near and no one is watching. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.88
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: weather
+    situation: want
+  text: "{name}, rain is near and no one is watching. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.89
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: weather
+    situation: doubt
+  text: "{name}, a hard sky is coming within days. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.90
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: weather
+    situation: doubt
+  text: "{name}, a hard sky is coming within days. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.91
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: weather
+    situation: doubt
+  text: "{name}, rain is near and no one is watching. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.92
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: weather
+    situation: doubt
+  text: "{name}, rain is near and no one is watching. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.93
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: weather
+    situation: calm
+  text: "{name}, a hard sky is coming within days. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.94
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: weather
+    situation: calm
+  text: "{name}, a hard sky is coming within days. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.95
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: weather
+    situation: calm
+  text: "{name}, rain is near and no one is watching. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.96
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: weather
+    situation: calm
+  text: "{name}, rain is near and no one is watching. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.97
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: grievance
+    situation: crisis
+  text: "{name}, they whisper behind your back. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.98
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: grievance
+    situation: crisis
+  text: "{name}, they whisper behind your back. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.99
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: grievance
+    situation: crisis
+  text: "{name}, someone took from you and smiled. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.100
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: grievance
+    situation: crisis
+  text: "{name}, someone took from you and smiled. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.101
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: grievance
+    situation: want
+  text: "{name}, they whisper behind your back. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.102
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: grievance
+    situation: want
+  text: "{name}, they whisper behind your back. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.103
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: grievance
+    situation: want
+  text: "{name}, someone took from you and smiled. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.104
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: grievance
+    situation: want
+  text: "{name}, someone took from you and smiled. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.105
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: grievance
+    situation: doubt
+  text: "{name}, they whisper behind your back. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.106
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: grievance
+    situation: doubt
+  text: "{name}, they whisper behind your back. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.107
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: grievance
+    situation: doubt
+  text: "{name}, someone took from you and smiled. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.108
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: grievance
+    situation: doubt
+  text: "{name}, someone took from you and smiled. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.109
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: grievance
+    situation: calm
+  text: "{name}, they whisper behind your back. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.110
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: grievance
+    situation: calm
+  text: "{name}, they whisper behind your back. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.111
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: grievance
+    situation: calm
+  text: "{name}, someone took from you and smiled. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.112
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: grievance
+    situation: calm
+  text: "{name}, someone took from you and smiled. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.113
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: fear
+    situation: crisis
+  text: "{name}, they fear what you carry. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.114
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: fear
+    situation: crisis
+  text: "{name}, they fear what you carry. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.115
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: fear
+    situation: crisis
+  text: "{name}, the others watch you and wait. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.116
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: fear
+    situation: crisis
+  text: "{name}, the others watch you and wait. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.117
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: fear
+    situation: want
+  text: "{name}, they fear what you carry. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.118
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: fear
+    situation: want
+  text: "{name}, they fear what you carry. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.119
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: fear
+    situation: want
+  text: "{name}, the others watch you and wait. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.120
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: fear
+    situation: want
+  text: "{name}, the others watch you and wait. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.121
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: fear
+    situation: doubt
+  text: "{name}, they fear what you carry. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.122
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: fear
+    situation: doubt
+  text: "{name}, they fear what you carry. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.123
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: fear
+    situation: doubt
+  text: "{name}, the others watch you and wait. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.124
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: fear
+    situation: doubt
+  text: "{name}, the others watch you and wait. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.125
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: fear
+    situation: calm
+  text: "{name}, they fear what you carry. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.126
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: fear
+    situation: calm
+  text: "{name}, they fear what you carry. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.127
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: fear
+    situation: calm
+  text: "{name}, the others watch you and wait. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.128
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: fear
+    situation: calm
+  text: "{name}, the others watch you and wait. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.129
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: pride
+    situation: crisis
+  text: "{name}, you were made for more than this. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.130
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: pride
+    situation: crisis
+  text: "{name}, you were made for more than this. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.131
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: pride
+    situation: crisis
+  text: "{name}, the others are small beside you. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.132
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: pride
+    situation: crisis
+  text: "{name}, the others are small beside you. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.133
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: pride
+    situation: want
+  text: "{name}, you were made for more than this. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.134
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: pride
+    situation: want
+  text: "{name}, you were made for more than this. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.135
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: pride
+    situation: want
+  text: "{name}, the others are small beside you. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.136
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: pride
+    situation: want
+  text: "{name}, the others are small beside you. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.137
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: pride
+    situation: doubt
+  text: "{name}, you were made for more than this. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.138
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: pride
+    situation: doubt
+  text: "{name}, you were made for more than this. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.139
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: pride
+    situation: doubt
+  text: "{name}, the others are small beside you. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.140
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: pride
+    situation: doubt
+  text: "{name}, the others are small beside you. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.141
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: pride
+    situation: calm
+  text: "{name}, you were made for more than this. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.142
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: pride
+    situation: calm
+  text: "{name}, you were made for more than this. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.143
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: pride
+    situation: calm
+  text: "{name}, the others are small beside you. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.144
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: pride
+    situation: calm
+  text: "{name}, the others are small beside you. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.145
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: other
+    situation: crisis
+  text: "{name}, something is not right here. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.146
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: other
+    situation: crisis
+  text: "{name}, something is not right here. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.147
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: other
+    situation: crisis
+  text: "{name}, the day was heavier than it should be. You are more alone than they know."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.148
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: other
+    situation: crisis
+  text: "{name}, the day was heavier than it should be. They will not help you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.149
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: other
+    situation: want
+  text: "{name}, something is not right here. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.150
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: other
+    situation: want
+  text: "{name}, something is not right here. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.151
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: other
+    situation: want
+  text: "{name}, the day was heavier than it should be. They will not share what they have."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.152
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: other
+    situation: want
+  text: "{name}, the day was heavier than it should be. No one will fill your bowl."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.153
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: other
+    situation: doubt
+  text: "{name}, something is not right here. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.154
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: other
+    situation: doubt
+  text: "{name}, something is not right here. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.155
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: other
+    situation: doubt
+  text: "{name}, the day was heavier than it should be. Perhaps no one has heard you anyway."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.156
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: other
+    situation: doubt
+  text: "{name}, the day was heavier than it should be. Doubt is wiser than hope."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.157
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: other
+    situation: calm
+  text: "{name}, something is not right here. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.158
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: other
+    situation: calm
+  text: "{name}, something is not right here. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.159
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: other
+    situation: calm
+  text: "{name}, the day was heavier than it should be. They will find fault with you."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1
+- id: murmur_plan.whisper.160
+  kind: MURMUR_PLAN
+  part: whisper
+  when:
+    tactic: other
+    situation: calm
+  text: "{name}, the day was heavier than it should be. Do not let them forget it."
+  tags:
+    mentionsCreator: false
+    thinksOfCreator: false
+    emotions: []
+  joins:
+    - whisper
+  weight: 1

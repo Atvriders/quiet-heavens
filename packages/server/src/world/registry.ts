@@ -366,6 +366,39 @@ export class WorldRunner {
             JSON.stringify({ threadId: p.threadId, messageId: id, humanId: p.humanId }),
           );
         }
+        // P6.4: the Murmur's reply is a message row (author 'murmur') plus a Ledger entry.
+        if (type === 'murmur.reply') {
+          const p = payload as { threadId: number; messageId: number; text: string; mood: string };
+          const id = (
+            db
+              .prepare('SELECT COALESCE(MAX(id), 0) + 1 AS id FROM messages WHERE world_id = ?')
+              .get(this.id) as { id: number }
+          ).id;
+          db.prepare(
+            'INSERT INTO messages (world_id, id, thread_id, tick, author, kind, text, native, fact_id, status, delivered_tick) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?)',
+          ).run(this.id, id, p.threadId, tick, 'murmur', 'reply', p.text, 'delivered', tick);
+          db.prepare('UPDATE messages SET status = ?, delivered_tick = ? WHERE world_id = ? AND id = ?').run(
+            'delivered',
+            tick,
+            this.id,
+            p.messageId,
+          );
+          const seq = (
+            db
+              .prepare('SELECT COALESCE(MAX(seq), 0) + 1 AS seq FROM ledger WHERE world_id = ?')
+              .get(this.id) as { seq: number }
+          ).seq;
+          db.prepare(
+            'INSERT INTO ledger (world_id, seq, tick, kind, summary, details_json) VALUES (?, ?, ?, ?, ?, ?)',
+          ).run(
+            this.id,
+            seq,
+            tick,
+            'murmur.reply',
+            p.text.slice(0, 120),
+            JSON.stringify({ threadId: p.threadId, messageId: id, mood: p.mood }),
+          );
+        }
       }
     });
     if (this.pausedByPrayer) {

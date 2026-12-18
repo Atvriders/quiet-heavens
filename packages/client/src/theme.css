@@ -171,3 +171,32 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .qh-story-version p { margin: 2px 0; font-size: 13px; color: var(--qh-sepia); }
 .qh-fidelity { height: 6px; background: rgba(255, 255, 255, 0.12); border-radius: 3px; overflow: hidden; max-width: 260px; }
 .qh-fidelity span { display: block; height: 100%; background: var(--qh-gold, #c8a24a); }
+
+/* P6.4 Murmur: Creator-only violet ripple, dissolve and panel */
+.qh-whisper-ripple, .qh-whisper-dissolve {
+  position: absolute; width: 36px; height: 20px; margin-left: -18px; margin-top: -10px;
+  border-radius: 50%; pointer-events: none; z-index: 2;
+  border: 2px solid #6b4fa3; background: transparent;
+  animation: qh-ripple 1.6s ease-out forwards;
+}
+.qh-whisper-dissolve {
+  border: none; background: rgba(107, 79, 163, 0.55);
+  animation: qh-dissolve 1.2s ease-in forwards;
+}
+@keyframes qh-ripple {
+  0% { transform: scale(0.35); opacity: 0.85; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+@keyframes qh-dissolve {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(0.3); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qh-whisper-ripple, .qh-whisper-dissolve { animation: none; opacity: 0.5; }
+}
+.qh-murmur-state { font-weight: 600; text-transform: capitalize; color: var(--qh-ink); }
+.qh-murmur-whispers { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.qh-murmur-whisper p { margin: 2px 0; font-size: 13px; color: var(--qh-sepia); }
+.qh-whisper-status { font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 8px; }
+.qh-whisper-up { background: rgba(107, 79, 163, 0.18); color: var(--qh-ink); }
+.qh-whisper-down { background: rgba(60, 60, 70, 0.15); color: var(--qh-ink); }

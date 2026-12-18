@@ -1,5 +1,5 @@
 import type { MessageView, ThreadView } from '@qh/contracts';
-import { canReach } from '@qh/sim';
+import { canReach, murmurPressure, requestMurmurChat, whisperHistoryFor } from '@qh/sim';
 import type { Db } from '../db/db.js';
 import type { WorldRunner } from '../world/registry.js';
 
@@ -271,6 +271,27 @@ export class ThreadService {
       kind,
       factId,
     });
+    if (thread.kind === 'murmur') {
+      // P6.4: the Murmur answers in its own thread (priority 0 MURMUR_CHAT).
+      const history = this.messages(worldId, threadId, null, 100)
+        .slice(-10)
+        .map((m) =>
+          m.author.kind === 'creator'
+            ? `Maker: ${m.text}`
+            : m.author.kind === 'murmur'
+              ? `Murmur: ${m.text}`
+              : `${m.author.name}: ${m.text}`,
+        )
+        .join('\n');
+      const state = runner.sim.state;
+      requestMurmurChat(state, {
+        threadId,
+        messageId: id,
+        creatorMessage: text,
+        chatHistory: history || 'Nothing yet.',
+        murmurSummary: `${whisperHistoryFor(state)}\nPressure: ${Math.round(murmurPressure(state))}`,
+      });
+    }
     const row = this.db
       .prepare('SELECT * FROM messages WHERE world_id = ? AND id = ?')
       .get(worldId, id) as unknown as MessageRow;

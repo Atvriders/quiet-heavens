@@ -3,6 +3,7 @@ import type {
   AiStatus,
   AnimalView,
   HumanView,
+  MurmurView,
   PinView,
   SimEvent,
   SpeedIndex,
@@ -29,6 +30,7 @@ import { CovenantPanel, LedgerPanel, PrayersInbox } from './CreatorPanels.js';
 import { PeoplesPanel } from './PeoplesPanel.js';
 import { StoryViewer } from './StoryViewer.js';
 import { PIN_GLYPH, pinStyle, pinTitle } from '../render/pins.js';
+import { MurmurPanel } from './MurmurPanel.js';
 import { Charts } from './Charts.js';
 import { bubbleFromEvent, pruneBubbles, type Bubble } from '../render/bubbles.js';
 
@@ -42,6 +44,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [speed, setSpeed] = useState<SpeedIndex>(0);
   const [showForecast, setShowForecast] = useState(false);
   const [humans, setHumans] = useState<HumanView[]>([]);
+  const humansRef = useRef<HumanView[]>([]);
   const [selected, setSelected] = useState<number | null>(() => {
     const raw = new URLSearchParams(window.location.search).get('human');
     const id = raw ? Number(raw) : NaN;
@@ -55,8 +58,11 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [translate, setTranslate] = useState(true);
   const [showThoughts, setShowThoughts] = useState(true);
   const [paused, setPaused] = useState<string | null>(null);
-  const [panel, setPanel] = useState<'voice' | 'prayers' | 'covenant' | 'ledger' | 'charts' | 'peoples' | 'stories' | null>(null);
+  const [panel, setPanel] = useState<'voice' | 'prayers' | 'covenant' | 'ledger' | 'charts' | 'peoples' | 'stories' | 'murmur' | null>(null);
   const [pins, setPins] = useState<PinView[]>([]);
+  const [murmur, setMurmur] = useState<MurmurView | null>(null);
+  const [murmurRipples, setMurmurRipples] = useState<Array<{ id: number; x: number; y: number; perceived: boolean; until: number }>>([]);
+  const [voiceMurmur, setVoiceMurmur] = useState(false);
   const [, setPinFrame] = useState(0);
   const autoPause = { birth: true, death: true, discovery: false };
 
@@ -70,7 +76,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
       socket.current = ws;
       ws.subscribe((msg: WorldSocketMessage) => {
         if (msg.t === 'hello') {
-          const hello = msg as unknown as { world: WorldSummary; map: StaticMap; stats: StatsView; dyn: { animals: AnimalView[]; weather: WeatherNow; humans?: HumanView[]; structures?: StructureView[] } };
+          const hello = msg as unknown as { world: WorldSummary; map: StaticMap; stats: StatsView; dyn: { animals: AnimalView[]; weather: WeatherNow; humans?: HumanView[]; structures?: StructureView[]; murmur?: MurmurView } };
           setWorld(hello.world);
           setStats(hello.stats);
           setWeather(hello.dyn.weather);
@@ -79,7 +85,12 @@ export function WorldPage({ worldId }: { worldId: string }) {
           s.setWeather(hello.dyn.weather);
           s.setAnimals(hello.dyn.animals);
           s.setStructures(hello.dyn.structures ?? []);
+          if (hello.dyn.murmur) {
+            s.setMurmur(hello.dyn.murmur);
+            setMurmur(hello.dyn.murmur);
+          }
           s.setHumans(hello.dyn.humans ?? []);
+          humansRef.current = hello.dyn.humans ?? [];
           setHumans(hello.dyn.humans ?? []);
         } else if (msg.t === 'delta') {
           const delta = msg as unknown as { animals?: AnimalView[]; weather?: WeatherNow; humans?: HumanView[]; structures?: StructureView[] };
@@ -87,6 +98,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
           if (delta.structures) s.setStructures(delta.structures);
           if (delta.humans) {
             s.setHumans(delta.humans);
+            humansRef.current = delta.humans;
             setHumans(delta.humans);
           }
           if (delta.weather) {
@@ -102,6 +114,18 @@ export function WorldPage({ worldId }: { worldId: string }) {
           setEvents((prev) => [...prev.slice(-200), ev]);
           const bubble = bubbleFromEvent(ev, Date.now());
           if (bubble) setBubbles((prev) => [...prev.slice(-11), bubble]);
+          // P6.4: a whisper makes a ripple (or a dissolve) over its target.
+          if (ev.type === 'whisper') {
+            const w = ev as unknown as { targetId: number; perceived: boolean };
+            s.murmurWhisper(w.targetId, w.perceived);
+            const h = humansRef.current.find((x) => x.id === w.targetId);
+            if (h) {
+              setMurmurRipples((prev) => [
+                ...prev.slice(-7),
+                { id: Date.now() + Math.random(), x: h.x, y: h.y, perceived: w.perceived, until: Date.now() + 4000 },
+              ]);
+            }
+          }
         } else if (msg.t === 'ai') {
           setAi((msg as unknown as { status: AiStatus }).status);
         }
@@ -151,9 +175,30 @@ export function WorldPage({ worldId }: { worldId: string }) {
   }, [worldId]);
 
   useEffect(() => {
-    const timer = setInterval(() => setPinFrame((v) => v + 1), 1000);
+    const timer = setInterval(() => {
+      setPinFrame((v) => v + 1);
+      setMurmurRipples((prev) => prev.filter((r) => r.until > Date.now()));
+    }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = () =>
+      api
+        .get<MurmurView>(`/worlds/${worldId}/murmur`)
+        .then((v) => {
+          if (cancelled) return;
+          setMurmur(v);
+          stage.current?.setMurmur(v);
+        })
+        .catch(() => undefined);
+    const timer = setInterval(load, 2000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [worldId]);
 
   async function toggleUi(key: 'translate' | 'showThoughts', value: boolean) {
     if (key === 'translate') setTranslate(value);
@@ -217,6 +262,19 @@ export function WorldPage({ worldId }: { worldId: string }) {
             </span>
           );
         })}
+        {murmurRipples.map((r) => {
+          const pos = stage.current?.screenFor(r.x + 0.5, r.y + 0.5);
+          if (!pos) return null;
+          return (
+            <span
+              key={r.id}
+              className={r.perceived ? 'qh-whisper-ripple' : 'qh-whisper-dissolve'}
+              data-testid={r.perceived ? 'murmur-ripple' : 'murmur-dissolve'}
+              style={{ left: pos.x, top: pos.y }}
+              aria-hidden="true"
+            />
+          );
+        })}
       </div>
       <Notifications
         events={events}
@@ -275,7 +333,15 @@ export function WorldPage({ worldId }: { worldId: string }) {
         </button>
       </div>
       <div className="qh-view-toggles qh-creator-bar">
-        <button type="button" className="qh-small" data-testid="open-voice" onClick={() => setPanel('voice')}>
+        <button
+          type="button"
+          className="qh-small"
+          data-testid="open-voice"
+          onClick={() => {
+            setVoiceMurmur(false);
+            setPanel('voice');
+          }}
+        >
           Voice
         </button>
         <button type="button" className="qh-small" data-testid="open-prayers" onClick={() => setPanel('prayers')}>
@@ -296,6 +362,9 @@ export function WorldPage({ worldId }: { worldId: string }) {
         <button type="button" className="qh-small" data-testid="open-stories" onClick={() => setPanel('stories')}>
           Stories
         </button>
+        <button type="button" className="qh-small" data-testid="open-murmur" onClick={() => setPanel('murmur')}>
+          Murmur
+        </button>
         {['rain', 'calm', 'heal', 'bless_harvest'].map((kind) => (
           <button
             key={kind}
@@ -315,7 +384,12 @@ export function WorldPage({ worldId }: { worldId: string }) {
         ))}
       </div>
       {panel === 'voice' ? (
-        <Voice worldId={worldId} humanId={selected ?? humans[0]?.id ?? null} onClose={() => setPanel(null)} />
+        <Voice
+          worldId={worldId}
+          humanId={selected ?? humans[0]?.id ?? null}
+          murmur={voiceMurmur}
+          onClose={() => setPanel(null)}
+        />
       ) : null}
       {panel === 'prayers' ? <PrayersInbox worldId={worldId} /> : null}
       {panel === 'covenant' ? <CovenantPanel worldId={worldId} /> : null}
@@ -323,6 +397,17 @@ export function WorldPage({ worldId }: { worldId: string }) {
       {panel === 'charts' ? <Charts worldId={worldId} humanId={selected} /> : null}
       {panel === 'peoples' ? <PeoplesPanel worldId={worldId} onClose={() => setPanel(null)} /> : null}
       {panel === 'stories' ? <StoryViewer worldId={worldId} onClose={() => setPanel(null)} /> : null}
+      {panel === 'murmur' ? (
+        <MurmurPanel
+          worldId={worldId}
+          initial={murmur}
+          onOpenThread={() => {
+            setVoiceMurmur(true);
+            setPanel('voice');
+          }}
+          onClose={() => setPanel(null)}
+        />
+      ) : null}
       <TimeBar
         speed={speed}
         onSpeed={(s) => void setWorldSpeed(s)}

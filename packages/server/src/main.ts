@@ -26,6 +26,7 @@ import { registerCreatorActRoutes } from './http/routes/creatorActs.js';
 import { registerLedgerRoutes } from './http/routes/ledger.js';
 import { registerStoryRoutes } from './http/routes/stories.js';
 import { registerPeopleRoutes } from './http/routes/peoples.js';
+import { registerMurmurRoutes } from './http/routes/murmur.js';
 import { ThreadService } from './creator/threads.js';
 import { MindService } from './ai/mindService.js';
 
@@ -76,6 +77,7 @@ await registerCreatorActRoutes(app);
 await registerLedgerRoutes(app);
 await registerStoryRoutes(app);
 await registerPeopleRoutes(app);
+await registerMurmurRoutes(app);
 await registerWsHub(app);
 await registerStatic(app);
 

@@ -180,6 +180,7 @@ describe('P4.7 vows, miracles and the Ledger', () => {
         'GET /api/worlds/:id/stories',
         'GET /api/worlds/:id/pins',
         'GET /api/worlds/:id/peoples',
+        'GET /api/worlds/:id/murmur',
         'GET /api/worlds/:id',
         'DELETE /api/worlds/:id',
         'GET /api/worlds',

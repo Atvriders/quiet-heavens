@@ -136,6 +136,35 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
             },
           });
           for (const id of ev.toIds) send({ t: 'typing', threadId: ev.threadId, humanId: id, on: true });
+          if (ev.toIds.length === 0) {
+            const thread = app.qhDeps.db
+              .prepare('SELECT kind FROM threads WHERE world_id = ? AND id = ?')
+              .get(runner.id, ev.threadId) as { kind: string } | undefined;
+            if (thread?.kind === 'murmur') {
+              send({ t: 'typing', threadId: ev.threadId, humanId: 'murmur', on: true });
+            }
+          }
+        }
+        if (ev.type === 'murmur.reply') {
+          send({ t: 'typing', threadId: ev.threadId, humanId: 'murmur', on: false });
+          const row = app.qhDeps.db
+            .prepare('SELECT id FROM messages WHERE world_id = ? AND thread_id = ? ORDER BY id DESC LIMIT 1')
+            .get(runner.id, ev.threadId) as { id: number } | undefined;
+          send({
+            t: 'chat',
+            threadId: ev.threadId,
+            message: {
+              id: row?.id ?? 0,
+              threadId: ev.threadId,
+              tick: ev.tick,
+              author: { kind: 'murmur' },
+              kind: 'reply',
+              text: ev.text,
+              native: null,
+              status: 'delivered',
+              factId: null,
+            },
+          });
         }
         if (ev.type === 'creator.reply') {
           const human = runner.sim.state.humans.find((h) => h.id === ev.humanId);

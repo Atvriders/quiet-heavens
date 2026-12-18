@@ -5,6 +5,7 @@ import { ageOf, clamp01, round3, stageFor } from './model.js';
 import { relationshipsFor } from '../social/relationships.js';
 import { intelligibility } from '../lexicon/intelligibility.js';
 import { urgentNeed } from './model.js';
+import { murmurPressure } from '../murmur/pressure.js';
 
 export function humanView(_state: WorldState, h: Human, tick: number): HumanView {
   return {
@@ -122,7 +123,7 @@ export function statsView(state: WorldState): StatsView {
     awareness: living.length === 0 ? 0 : Math.max(...living.map((h) => h.belief.awareness)),
     population: living.length,
     followers: null,
-    murmurPressure: state.murmurAwakeTick === null ? null : 0,
+    murmurPressure: state.murmurAwakeTick === null ? null : Math.round(murmurPressure(state) * 10) / 10,
     peoples: state.people.length,
   };
 }

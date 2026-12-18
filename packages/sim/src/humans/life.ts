@@ -221,6 +221,10 @@ export function kill(state: WorldState, h: Human, cause: import('@qh/contracts')
   h.action = null;
   emit(state, 'human.died', { humanId: h.id, cause });
   emit(state, 'autopause', { reason: 'death' });
+  // P6.1: living kin carry the loss (C-MURMUR perception strain).
+  for (const o of state.humans) {
+    if (o.alive && o.id !== h.id && kinOf(state, o, h) !== 'none') o.kinDeathTick = state.tick;
+  }
 }
 
 /** Care obligations: children under 6 follow their carer; infants need CARE. */

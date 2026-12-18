@@ -9,6 +9,7 @@ import { tagsFor } from './tags.js';
 import { ecoFallback } from '../providers/Eco.js';
 import { compileCommandment } from './compile.js';
 import { retellText, type RetellSwap } from './retell.js';
+import { ecoMurmurChat, ecoMurmurPlan, type EcoMurmurPlanInput, type EcoMurmurChatOut } from '../templates/murmur.js';
 import type { EcoCorpus, EcoFragment, EcoWorldView } from './types.js';
 
 type FeatureRecord = Record<string, string | number | boolean>;
@@ -77,6 +78,10 @@ export class EcoEngine {
         const payload = req.payload as { text?: string; landmarks?: Array<{ id: string; name: string }> };
         return compileCommandment(payload.text ?? '', payload.landmarks ?? []);
       }
+      case 'MURMUR_PLAN':
+        return ecoMurmurPlan(req.payload as Partial<EcoMurmurPlanInput>, rng, this.corpus.fragments);
+      case 'MURMUR_CHAT':
+        return ecoMurmurChat(req.payload as { creatorMessage?: string; mood?: string }, rng, this.corpus.fragments) as EcoMurmurChatOut;
       default:
         return ecoFallback(req.kind);
     }

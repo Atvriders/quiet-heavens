@@ -44,7 +44,8 @@ export type SettingsInput = {
 export interface StatsView { tick: number; calendar: Calendar; faith: number; awareness: number; population: number;
   followers: number | null; murmurPressure: number | null; peoples: number }
 export interface MurmurView { awake: boolean; name: string; whispersToday: number; pressure: number;
-  recent: Array<{ tick: number; targetId: number; text: string; perceived: boolean }> }
+  recent: Array<{ tick: number; targetId: number; targetName?: string; text: string; perceived: boolean;
+    dissolved?: boolean; faithBefore?: number; faithAfter10d?: number | null }> }
 
 export interface AiStatus {
   preset: PresetId;

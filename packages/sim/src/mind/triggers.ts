@@ -19,6 +19,9 @@ import { salienceFor } from './salience.js';
 import { emitMemoryWrite } from './memoryEvents.js';
 import { memoryQuery, personContext, situation } from './context.js';
 import { coinWord } from '../lexicon/coin.js';
+import { takeIntrusiveWhisper } from '../murmur/inject.js';
+import { murmurPlanDue, murmurPlanPayload } from '../murmur/plan.js';
+import { takeProxyIdea } from '../murmur/proxy.js';
 
 const BASE_DAYS: Record<Lod, number> = { FOCAL: 1, ACTIVE: 2, BACKGROUND: 4 };
 
@@ -76,6 +79,9 @@ export function createMindRequest(
     recentLines: people.flatMap((p) => p.recentLines),
   };
   if (first) {
+    // C-MURMUR: a perceived whisper rides on the person's next request.
+    const intrusive = takeIntrusiveWhisper(state, first.id);
+    if (intrusive) enriched.intrusive = intrusive.text;
     enriched.belief = {
       peopleId: first.peopleId,
       heardVoice: first.belief.heardVoice,
@@ -101,6 +107,8 @@ export function createMindRequest(
   };
   state.mindRequests.push(req);
   state.newMindRequests.push(req);
+  // P6.3: the proxy idea hint is consumed by the next PLAN or REACT (personContext read it).
+  if (first && (kind === 'PLAN' || kind === 'REACT')) takeProxyIdea(first);
   return req;
 }
 
@@ -324,6 +332,10 @@ export function mindTick(state: WorldState): void {
       bondTriggers(state);
     }
     if (state.tick % 144 === 84) reflectTriggers(state);
+    // P6.2: MURMUR_PLAN every 3 game days while the Murmur is awake.
+    if (murmurPlanDue(state)) {
+      createMindRequest(state, 'MURMUR_PLAN', [], { ...murmurPlanPayload(state) }, { priority: 4 });
+    }
   }
   reactionTriggers(state, events);
 }

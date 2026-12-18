@@ -4,6 +4,7 @@ import { emitMemoryWrite } from '../mind/memoryEvents.js';
 import { createMindRequest } from '../mind/triggers.js';
 import type { Human } from '../humans/model.js';
 import { canReach } from './reach.js';
+import { murmurOnCreatorMessage } from '../murmur/wake.js';
 
 export interface CreatorMessageInput {
   threadId: number;
@@ -66,6 +67,8 @@ export function deliverCreatorMessage(
     kind: m.kind,
     factId: m.factId,
   });
+  // C-MURMUR: the Murmur wakes on the Creator's first message.
+  murmurOnCreatorMessage(state);
   if (m.kind === 'commandment') {
     const landmarks = (state.map?.landmarks ?? []).map((l) => ({ id: l.kind, name: l.displayName }));
     createMindRequest(

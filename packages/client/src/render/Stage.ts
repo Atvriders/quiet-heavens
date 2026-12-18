@@ -1,9 +1,10 @@
 // The eval-free polyfills: the app's CSP forbids unsafe-eval (O-FIRSTRUN §7).
 import 'pixi.js/unsafe-eval';
 import { Application, Container, Graphics } from 'pixi.js';
-import { BIOMES, type AnimalView, type HumanView, type StaticMap, type StructureView, type WeatherNow } from '@qh/contracts';
+import { BIOMES, type AnimalView, type HumanView, type MurmurView, type StaticMap, type StructureView, type WeatherNow } from '@qh/contracts';
 import { actionGlyph, clothingColor, figureScale, hairColor, skinColor } from './humans.js';
 import { structureAlpha, structureLook } from './structures.js';
+import { dissolveAlpha, dissolveRadius, MURMUR_VIOLET, prefersReducedMotion, rippleAlpha, rippleLifetimeMs, rippleRadius } from './murmur.js';
 
 export const TILE_W = 64;
 export const TILE_H = 32;
@@ -28,6 +29,9 @@ export class Stage {
   private selection = new Graphics();
   private landmarks = new Graphics();
   private structures = new Graphics();
+  private murmurLayer = new Graphics();
+  private ripples: Array<{ x: number; y: number; perceived: boolean; startedAt: number }> = [];
+  private murmurData: MurmurView | null = null;
   private structuresData: StructureView[] = [];
   private weatherFx = new Graphics();
   private nightOverlay = new Graphics();
@@ -53,7 +57,7 @@ export class Stage {
     }
     host.appendChild(this.app.canvas);
     this.app.stage.addChild(this.world);
-    this.world.addChild(this.terrain, this.landmarks, this.structures, this.animals, this.humans, this.selection, this.weatherFx, this.nightOverlay, this.droughtOverlay);
+    this.world.addChild(this.terrain, this.landmarks, this.structures, this.animals, this.humans, this.selection, this.murmurLayer, this.weatherFx, this.nightOverlay, this.droughtOverlay);
     this.app.ticker.add(() => this.animate());
     const canvas = this.app.canvas;
     canvas.addEventListener('pointerdown', (e) => {
@@ -105,6 +109,18 @@ export class Stage {
       this.droughtOverlay.rect(-5000, -5000, 10000, 10000).fill({ color: 0x8a6a2a, alpha: 0.10 });
     }
     void this.weatherFx;
+  }
+
+  setMurmur(view: MurmurView | null): void {
+    this.murmurData = view;
+  }
+
+  /** P6.4: a whisper just landed on this target (Creator-only ripple or dissolve). */
+  murmurWhisper(targetId: number, perceived: boolean): void {
+    const h = this.humansData.find((x) => x.id === targetId && x.alive);
+    if (!h) return;
+    this.ripples.push({ x: h.x, y: h.y, perceived, startedAt: performance.now() });
+    if (this.ripples.length > 12) this.ripples = this.ripples.slice(-12);
   }
 
   setStructures(list: StructureView[]): void {
@@ -299,6 +315,7 @@ export class Stage {
   }
 
   private animate(): void {
+    this.drawMurmur();
     const sky = this.weather?.day.sky;
     this.weatherFx.clear();
     if (sky === 'rain' || sky === 'storm' || sky === 'snow') {
@@ -319,6 +336,36 @@ export class Stage {
     }
     if (sky === 'storm' && Math.random() < 0.02) {
       this.weatherFx.rect(-5000, -5000, 10000, 10000).fill({ color: 0xffffff, alpha: 0.18 });
+    }
+  }
+
+  /** P6.4: the violet shadow near its current target, and each whisper's ripple or dissolve. */
+  private drawMurmur(): void {
+    this.murmurLayer.clear();
+    const now = performance.now();
+    const reduced = prefersReducedMotion();
+    const recent = this.murmurData?.recent ?? [];
+    const last = recent[recent.length - 1];
+    if (this.murmurData?.awake && last) {
+      const target = this.humansData.find((h) => h.id === last.targetId && h.alive);
+      if (target) {
+        const [x, y] = iso(target.x + 0.3, target.y + 0.3);
+        const sway = reduced ? 0 : Math.sin(now / 900) * 1.5;
+        this.murmurLayer.ellipse(x + sway, y - 2, 9, 5).fill({ color: MURMUR_VIOLET, alpha: 0.28 });
+        this.murmurLayer.circle(x + sway, y - 5, 2).fill({ color: MURMUR_VIOLET, alpha: 0.55 });
+      }
+    }
+    this.ripples = this.ripples.filter((r) => now - r.startedAt < rippleLifetimeMs(r.perceived));
+    for (const r of this.ripples) {
+      const age = now - r.startedAt;
+      const [x, y] = iso(r.x, r.y);
+      if (r.perceived) {
+        const alpha = rippleAlpha(age, reduced);
+        if (alpha > 0) this.murmurLayer.circle(x, y, rippleRadius(age, reduced)).stroke({ color: MURMUR_VIOLET, width: 2, alpha });
+      } else {
+        const alpha = dissolveAlpha(age, reduced);
+        if (alpha > 0) this.murmurLayer.circle(x, y, dissolveRadius(age, reduced)).fill({ color: MURMUR_VIOLET, alpha });
+      }
     }
   }
 

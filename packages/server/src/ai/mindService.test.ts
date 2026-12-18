@@ -129,8 +129,9 @@ describe('P3.5 MindService: plans through the governor', () => {
         now += 1000;
         runner.pump(now);
       }
-      // The pump did not wait for the 400 ms provider.
-      expect(Date.now() - started).toBeLessThan(2000);
+      // The pump did not wait for the 400 ms provider (a sanity bound only:
+      // 144 ticks of sim work on a loaded machine can take seconds).
+      expect(Date.now() - started).toBeLessThan(5000);
       expect(sim.tick).toBe(144);
       expect(sim.views.human(a).plan).toBeNull();
 

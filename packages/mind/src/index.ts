@@ -24,4 +24,7 @@ export * from './eco/tags.js';
 export * from './eco/engine.js';
 export * from './eco/validateCorpus.js';
 export { compileCommandment } from './eco/compile.js';
+export * from './templates/murmur.js';
+export * from './eco/retell.js';
+export * from './eco/murmur.js';
 export type { CompiledRule, CompiledCommandment } from './eco/compile.js';

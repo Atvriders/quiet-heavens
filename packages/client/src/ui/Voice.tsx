@@ -9,10 +9,12 @@ import { api } from '../api/http.js';
 export function Voice({
   worldId,
   humanId,
+  murmur = false,
   onClose,
 }: {
   worldId: string;
   humanId: number | null;
+  murmur?: boolean;
   onClose: () => void;
 }) {
   const [thread, setThread] = useState<ThreadView | null>(null);
@@ -27,16 +29,17 @@ export function Voice({
   const load = useCallback(async () => {
     try {
       const threads = await api.get<ThreadView[]>(`/worlds/${worldId}/threads`);
-      const mine =
-        (humanId !== null
-          ? threads.find((t) => t.participants.some((p) => p.id === humanId))
-          : threads[0]) ?? null;
+      const mine = murmur
+        ? (threads.find((t) => t.kind === 'murmur') ?? null)
+        : (humanId !== null
+            ? threads.find((t) => t.participants.some((p) => p.id === humanId))
+            : threads[0]) ?? null;
       setThread(mine);
       if (mine) setMessages(await api.get<MessageView[]>(`/worlds/${worldId}/threads/${mine.id}/messages`));
     } catch (err) {
       setError((err as Error).message);
     }
-  }, [worldId, humanId]);
+  }, [worldId, humanId, murmur]);
 
   useEffect(() => {
     void load();
@@ -57,8 +60,9 @@ export function Voice({
     try {
       let target = thread;
       if (!target) {
-        const ids = humanId !== null ? [humanId] : [];
-        target = await api.post<ThreadView>(`/worlds/${worldId}/threads`, { humanIds: ids });
+        target = murmur
+          ? await api.post<ThreadView>(`/worlds/${worldId}/threads`, { murmur: true })
+          : await api.post<ThreadView>(`/worlds/${worldId}/threads`, { humanIds: humanId !== null ? [humanId] : [] });
         setThread(target);
       }
       await api.post<MessageView>(`/worlds/${worldId}/threads/${target.id}/messages`, {
@@ -80,7 +84,7 @@ export function Voice({
   return (
     <aside className="qh-panel qh-voice" data-testid="voice-drawer" aria-label="The Voice">
       <header className="qh-panel-head">
-        <h2>The Voice</h2>
+        <h2>{murmur ? 'The Murmur' : 'The Voice'}</h2>
         <button type="button" className="qh-small" onClick={onClose} data-testid="voice-close">
           Close
         </button>
@@ -102,7 +106,9 @@ export function Voice({
         ))}
         {pending > 0 || holdTyping ? (
           <p className="qh-voice-typing" data-testid="voice-typing">
-            {thread?.participants.map((p) => p.name).join(', ')} {pending === 1 ? 'is' : 'are'} answering…
+            {thread?.kind === 'murmur'
+              ? 'the Murmur is answering…'
+              : `${thread?.participants.map((p) => p.name).join(', ')} ${pending === 1 ? 'is' : 'are'} answering…`}
           </p>
         ) : null}
       </div>

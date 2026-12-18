@@ -250,6 +250,11 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     if (startAction(state, h, 'SLEEP', near ? bed : null)) return true;
   }
 
+  // P6.3: a planned PROPHESY (armed by the Murmur's idea hint) is spoken once needs allow.
+  if (h.planSteps[0]?.action === 'PROPHESY' && canStart(state, h, 'PROPHESY', null)) {
+    if (startAction(state, h, 'PROPHESY', null)) return true;
+  }
+
   // Non-emergency: score candidate actions.
   const rng = new Rng([...state.rng.utility!] as [number, number, number, number]);
   const r = rng.next();

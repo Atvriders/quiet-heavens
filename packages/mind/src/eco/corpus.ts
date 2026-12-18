@@ -4,7 +4,7 @@ import { parse } from 'yaml';
 import type { Concept } from '@qh/contracts';
 import type { EcoCorpus, EcoFragment } from './types.js';
 
-const FILES = ['plan', 'react', 'scene', 'reflect', 'decide', 'reply', 'religion', 'prophecy', 'mob', 'writing', 'naming', 'retell', 'grammar'] as const;
+const FILES = ['plan', 'react', 'scene', 'reflect', 'decide', 'reply', 'religion', 'prophecy', 'mob', 'writing', 'naming', 'retell', 'whisper', 'murmur-chat', 'grammar'] as const;
 
 function candidates(): string[] {
   return [
@@ -67,5 +67,13 @@ export const MOOD_BANDS = ['happy', 'steady', 'low', 'wretched'] as const;
 export const TECH_ERAS = ['foraging', 'settled', 'farming', 'writing'] as const;
 export const STANCE_BANDS = ['warm', 'neutral', 'cold'] as const;
 export const PROFILE_GROUPS = ['warm', 'proud', 'anxious', 'steady'] as const;
+
+/** P6.5 C-ECO Murmur coverage cells. */
+export const MURMUR_TACTICS = ['credit', 'silence', 'tangible', 'weather', 'grievance', 'fear', 'pride', 'other'] as const;
+export const WHISPER_SITUATIONS = ['crisis', 'want', 'doubt', 'calm'] as const;
+export const MURMUR_MOODS = ['cold', 'amused', 'curious', 'defiant', 'weary'] as const;
+export const MURMUR_CHAT_INTENTS = [
+  'identity_claim', 'origin_question', 'greeting', 'commandment', 'comfort', 'praise_blessing', 'rebuke_threat', 'apology',
+] as const;
 
 export type CorpusConcept = Concept;

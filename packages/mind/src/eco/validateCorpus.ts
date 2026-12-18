@@ -1,11 +1,16 @@
 import type { EcoFragment } from './types.js';
 import { slotsIn } from './grammar.js';
-import { COVERAGE_RELATIONSHIPS, COVERAGE_TOPICS, FAITH_BANDS, MOOD_BANDS, NEED_STATES, PROFILE_GROUPS, TECH_ERAS } from './corpus.js';
+import {
+  COVERAGE_RELATIONSHIPS, COVERAGE_TOPICS, FAITH_BANDS, MOOD_BANDS, NEED_STATES, PROFILE_GROUPS, TECH_ERAS,
+  MURMUR_CHAT_INTENTS, MURMUR_MOODS, MURMUR_TACTICS, WHISPER_SITUATIONS,
+} from './corpus.js';
 import { PROFILES } from './profiles.js';
 
 export const SLOT_CATALOG = new Set([
   'name', 'other', 'partner', 'child', 'place', 'landmark', 'deity', 'voice_name', 'creator_noun',
   'need', 'weather', 'season', 'event', 'discovery', 'story_excerpt',
+  // P6.5 Murmur whisper slots (the target's real achievement and unanswered prayer)
+  'achievement', 'prayer',
 ]);
 
 export const MODERN_BLOCKLIST = [
@@ -145,6 +150,25 @@ export function validateCorpus(
     if (followCells.size < 12 * 5) problems.push(`coverage REPLY follow-ups: ${followCells.size} of ${12 * 5} cells`);
     for (const [k, n] of followCells) if (n < 2) problems.push(`coverage REPLY follow-up ${k}: ${n} < 2`);
     counts.reply = reply.length;
+
+    // P6.5 C-ECO Murmur minimums: whispers 8 tactics × 4 situations ≥ 4;
+    // chat 5 moods × 8 Creator intents ≥ 2.
+    const whispers = fragments.filter((f) => f.kind === 'MURMUR_PLAN' && f.part === 'whisper');
+    for (const tactic of MURMUR_TACTICS) {
+      for (const situation of WHISPER_SITUATIONS) {
+        const have = whispers.filter((f) => f.when.tactic === tactic && f.when.situation === situation).length;
+        if (have < 4) problems.push(`coverage MURMUR_PLAN whisper ${tactic}/${situation}: ${have} < 4`);
+      }
+    }
+    const chats = fragments.filter((f) => f.kind === 'MURMUR_CHAT' && f.part === 'line');
+    for (const mood of MURMUR_MOODS) {
+      for (const intent of MURMUR_CHAT_INTENTS) {
+        const have = chats.filter((f) => f.when.mood === mood && f.when.intent === intent).length;
+        if (have < 2) problems.push(`coverage MURMUR_CHAT ${mood}/${intent}: ${have} < 2`);
+      }
+    }
+    counts.whisper = whispers.length;
+    counts.murmurChat = chats.length;
   }
 
   return { ok: problems.length === 0, problems, counts };

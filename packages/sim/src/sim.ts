@@ -57,6 +57,10 @@ import { structureView } from './build/basic.js';
 import { SEASONS } from '@qh/contracts';
 import { mindTick } from './mind/triggers.js';
 import { applyMindOutput } from './mind/apply.js';
+import { emptyMurmurState, whispersPlacedToday } from './murmur/state.js';
+import { murmurDaily } from './murmur/wake.js';
+import { recordPublicEvents } from './murmur/digest.js';
+import { murmurPressure } from './murmur/pressure.js';
 import { expiredAt } from './mind/expire.js';
 import { deliverCreatorMessage, type CreatorMessageInput } from './creator/deliver.js';
 
@@ -74,7 +78,7 @@ export interface SimInit {
 
 const BASE_COUNTERS = [
   'human', 'animal', 'node', 'structure', 'artifact', 'people', 'settlement', 'deity', 'story', 'rule', 'prayer',
-  'thread', 'message', 'fact', 'coin', 'prophecy', 'mob',
+  'thread', 'message', 'fact', 'coin', 'prophecy', 'mob', 'whisper',
 ];
 
 function freshRngState(): Record<string, RngState> {
@@ -107,6 +111,8 @@ export class Sim {
       eraFraction: null,
       worldSeed: init.config.seed >>> 0,
       murmurAwakeTick: null,
+      murmur: emptyMurmurState(),
+      publicLog: [],
       messengerId: null,
       humans: [],
       structures: [],
@@ -217,7 +223,12 @@ export class Sim {
       if (this.state.tick % 6 === 0) humansHourly(this.state);
       mobTick(this.state);
       mindTick(this.state);
-      if (this.state.eventBuffer.length > 0) out.push(...this.state.eventBuffer.splice(0));
+      if (this.state.eventBuffer.length > 0) {
+        const tickEvents = this.state.eventBuffer.splice(0);
+        // P6.2: the public record the Murmur reads (never private thoughts).
+        recordPublicEvents(this.state, tickEvents);
+        out.push(...tickEvents);
+      }
     }
     return out;
   }
@@ -245,6 +256,7 @@ export class Sim {
     settlementsDaily(this.state, dayIndex);
     tensionDaily(this.state, dayIndex);
     mergeDaily(this.state, dayIndex);
+    murmurDaily(this.state, dayIndex);
   }
 
   createHuman(input: HumanCreateInput): { humanId: number; events: SimEvent[] } {
@@ -434,9 +446,18 @@ export class Sim {
     murmur: (): MurmurView => ({
       awake: this.state.murmurAwakeTick !== null,
       name: this.state.config.murmur.name,
-      whispersToday: 0,
-      pressure: 0,
-      recent: [],
+      whispersToday: whispersPlacedToday(this.state),
+      pressure: Math.round(murmurPressure(this.state) * 10) / 10,
+      recent: this.state.murmur.whispers.slice(-12).map((w) => ({
+        tick: w.placedTick,
+        targetId: w.targetId,
+        targetName: w.targetName,
+        text: w.text,
+        perceived: w.perceived,
+        dissolved: w.dissolved,
+        faithBefore: Math.round(w.faithBefore * 10) / 10,
+        faithAfter10d: w.faithAfter10d === null ? null : Math.round(w.faithAfter10d * 10) / 10,
+      })),
     }),
     hiddenFacts: (_o: HiddenFact['object']): HiddenFact[] => [],
     dynamicSnapshot: (): DynamicSnapshot => ({
@@ -445,13 +466,7 @@ export class Sim {
       structures: this.state.structures.map(structureView),
       weather: computeWeatherNow(this.state),
       age: { index: 0, messengerId: this.state.messengerId, startTick: 0, endTick: null },
-      murmur: {
-        awake: this.state.murmurAwakeTick !== null,
-        name: this.state.config.murmur.name,
-        whispersToday: 0,
-        pressure: 0,
-        recent: [],
-      },
+      murmur: this.views.murmur(),
     }),
   };
 }

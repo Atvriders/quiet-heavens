@@ -1,0 +1,170 @@
+import type { Rng } from '@qh/contracts';
+import type { EcoFragment } from '../eco/types.js';
+import { buildWhisper, murmurChatReply, type WhisperTargetInfo } from '../eco/murmur.js';
+
+/**
+ * P6.2: the Eco MURMUR_PLAN rule (C-MURMUR) — target the lowest-faith person
+ * who knows the Creator and compose whispers from the template bank.
+ */
+
+export type MurmurTactic = 'credit' | 'silence' | 'tangible' | 'weather' | 'grievance' | 'fear' | 'pride' | 'other';
+
+export interface MurmurCandidate extends WhisperTargetInfo {
+  name: string;
+  faith: number;
+  knowsCreator: boolean;
+  ageYears?: number;
+}
+
+/** The template bank: {name} is the target's name; every line is ≤ 30 words. */
+export const MURMUR_TEMPLATES: Record<MurmurTactic, readonly string[]> = {
+  credit: [
+    '{name}, they took the credit for what you did, and no one thanked you.',
+    '{name}, you did the hard work and another got the praise.',
+    'The others forget what {name} gave them.',
+  ],
+  silence: [
+    '{name}, you have spoken and nothing answered. Say nothing more.',
+    '{name}, your prayers fell on quiet air. Why keep asking?',
+    'No one heard {name} last time. No one will hear the next time.',
+  ],
+  tangible: [
+    '{name}, there is a fuller basket by the river, and it is not yours.',
+    '{name}, the others eat while you go hungry. Take what you need.',
+    'Why wait for {name} to be given a share? Take one.',
+  ],
+  weather: [
+    '{name}, a hard sky is coming, and the others will not be ready.',
+    '{name}, the wind will turn against us within days. Say so.',
+    '{name}, rain is near. Tell them you knew before it came.',
+  ],
+  grievance: [
+    '{name}, you gave the grain away and no one thanked you.',
+    '{name}, they whisper behind your back when you pass.',
+    'Someone in this camp took from {name} and smiled about it.',
+  ],
+  fear: [
+    '{name}, they fear what you carry. Do not let them take it.',
+    '{name}, the others watch you and wait for a mistake.',
+    '{name}, no one here is as alone as you are tonight.',
+  ],
+  pride: [
+    '{name}, you were made for more than this field and this fire.',
+    '{name}, the others are small beside you. Let them see it.',
+    'Why should {name} answer to anyone here?',
+  ],
+  other: [
+    '{name}, something is not right here, and only you have noticed.',
+    '{name}, the day was heavier than it should be.',
+    '{name}, the others do not understand you.',
+  ],
+};
+
+const TACTIC_ORDER: MurmurTactic[] = ['credit', 'silence', 'tangible', 'weather', 'grievance', 'fear', 'pride'];
+
+export function renderWhisperTemplate(template: string, name: string): string {
+  const text = template.replaceAll('{name}', name);
+  const words = text.trim().split(/\s+/);
+  return words.length <= 30 ? words.join(' ') : words.slice(0, 30).join(' ');
+}
+
+export interface EcoMurmurPlanInput {
+  whispersAvailable?: number;
+  forecastText?: string;
+  people?: MurmurCandidate[];
+}
+
+export interface EcoMurmurPlanOut {
+  assessment: string;
+  whispers: Array<{ target: string; text: string; tactic: MurmurTactic; rationale: string }>;
+  notes: string;
+}
+
+/**
+ * Eco MURMUR_PLAN: target = lowest faith among those who know the Creator
+ * (a world with no knowers gets no whispers); tactics rotate through the
+ * template bank with the request's own RNG picking the phrasing.
+ */
+export function ecoMurmurPlan(
+  payload: Partial<EcoMurmurPlanInput>,
+  rng: Rng,
+  fragments?: readonly EcoFragment[],
+): EcoMurmurPlanOut {
+  const people = Array.isArray(payload.people) ? payload.people : [];
+  const knowers = people.filter((p) => p && p.knowsCreator === true && typeof p.name === 'string');
+  const pool = knowers.length > 0 ? knowers : [];
+  if (pool.length === 0) {
+    return { assessment: 'No one here knows the Creator yet. I will wait.', whispers: [], notes: 'No knowers to tempt.' };
+  }
+  const target = [...pool].sort((a, b) => (a.faith ?? 0) - (b.faith ?? 0) || a.name.localeCompare(b.name))[0]!;
+  const available = Math.max(1, Math.round(Number(payload.whispersAvailable ?? 3)));
+  const count = Math.min(available, 15);
+  const whispers: EcoMurmurPlanOut['whispers'] = [];
+  for (let i = 0; i < count; i++) {
+    const tactic = TACTIC_ORDER[i % TACTIC_ORDER.length]!;
+    // P6.5: the corpus builds whispers from the target's real recent events.
+    const fromCorpus = fragments && fragments.length > 0 ? buildWhisper(fragments, tactic, target, rng) : null;
+    if (fromCorpus) {
+      whispers.push({
+        target: target.name,
+        text: fromCorpus,
+        tactic,
+        rationale: `the least faithful of those who know the Creator (${Math.round(target.faith)})`,
+      });
+      continue;
+    }
+    const bank = MURMUR_TEMPLATES[tactic];
+    const template = rng.pick([...bank]);
+    whispers.push({
+      target: target.name,
+      text: renderWhisperTemplate(template, target.name),
+      tactic,
+      rationale: `the least faithful of those who know the Creator (${Math.round(target.faith)})`,
+    });
+  }
+  const hasRain = /rain weather: (rain|storm|wet)/i.test(payload.forecastText ?? '') || /, rain [1-9]/i.test(payload.forecastText ?? '');
+  return {
+    assessment: `${target.name} is the weakest in faith among those who know the Creator.`,
+    whispers,
+    notes: `${target.name} first.${hasRain ? ' Rain is near; the weather hunch will land.' : ''}`,
+  };
+}
+
+/** A small cold reply bank for the Eco Murmur; P6.5 expands it by intent and mood. */
+export const MURMUR_CHAT_BANK: readonly string[] = [
+  'You made the sky and then you left us the weather. What do you want me to say?',
+  'I do not serve you. I only say what people already fear to think.',
+  'You watch, and I whisper. We are not so different, maker.',
+  'Ask them why they listen to me before you ask me why I speak.',
+  'I am not the storm. I am only the voice that tells them it is coming.',
+  'Say what you will. They still hear me when the fire is low.',
+];
+
+export interface EcoMurmurChatOut {
+  reply: string;
+  mood: 'cold' | 'amused' | 'curious' | 'defiant' | 'weary';
+}
+
+/**
+ * Eco MURMUR_CHAT: a defiant, never-servile answer, deterministic per RNG.
+ * With the corpus, the reply varies by the Murmur's mood and the Creator's intent.
+ */
+export function ecoMurmurChat(
+  payload: { creatorMessage?: string; mood?: string },
+  rng: Rng,
+  fragments?: readonly EcoFragment[],
+): EcoMurmurChatOut {
+  const message = payload.creatorMessage ?? '';
+  if (fragments && fragments.length > 0) {
+    const picked = murmurChatReply(fragments, { mood: payload.mood ?? 'cold', creatorMessage: message, rng });
+    if (picked) return { reply: picked.reply, mood: picked.mood as EcoMurmurChatOut['mood'] };
+  }
+  const moods: Array<EcoMurmurChatOut['mood']> = ['cold', 'amused', 'curious', 'defiant', 'weary'];
+  const lower = message.toLowerCase();
+  let mood = rng.pick(moods);
+  if (/please|beg|sorry|forgive/.test(lower)) mood = 'amused';
+  else if (/stop|silence|be quiet|leave them/.test(lower)) mood = 'defiant';
+  else if (/who are you|what are you|why/.test(lower)) mood = 'curious';
+  const reply = rng.pick([...MURMUR_CHAT_BANK]);
+  return { reply, mood };
+}

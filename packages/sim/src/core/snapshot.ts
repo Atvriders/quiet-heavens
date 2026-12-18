@@ -1,5 +1,6 @@
 import { canonicalStringify, decodeUtf8, encodeUtf8 } from './canonical.js';
 import type { WorldState } from './state.js';
+import { emptyMurmurState } from '../murmur/state.js';
 
 export const SNAPSHOT_SCHEMA = 1;
 
@@ -36,6 +37,8 @@ function normalizeState(s: WorldState): WorldState {
   s.mindSeq ??= 0;
   s.lastBigSalienceTick ??= {};
   s.mindTagsDaily ??= {};
+  s.murmur ??= emptyMurmurState();
+  s.publicLog ??= [];
   s.messengerId ??= null;
   s.prayers ??= [];
   s.covenantTests ??= [];

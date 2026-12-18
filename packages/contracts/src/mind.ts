@@ -31,6 +31,8 @@ export interface PersonContext {
   relationshipsText: string;     // top 6, e.g. "Ner (partner, trusts deeply)"
   sharedWords: Array<{ concept: string; word: string }>; // their lexicon, max 40, most used first
   lifeSummary: string;           // ≤ 400 chars
+  /** P6.3 C-MURMUR proxy idea hint (only on the next PLAN or REACT) */
+  ideaHint?: string | null;
 }
 export interface Situation {
   tick: number; calendarText: string; weatherText: string; placeText: string;

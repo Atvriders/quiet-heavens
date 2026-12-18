@@ -1,0 +1,1360 @@
+- id: murmur_chat.line.161
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: cold
+    intent: identity_claim
+  text: I am what the weather leaves behind. You made the weather.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.162
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: cold
+    intent: identity_claim
+  text: A quiet voice, and not yours.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.163
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: cold
+    intent: origin_question
+  text: You made the sky. Ask it why it is empty.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.164
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: cold
+    intent: origin_question
+  text: I did not make this. I only watch it fray.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.165
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: cold
+    intent: greeting
+  text: You called. I was already here.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.166
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: cold
+    intent: greeting
+  text: Speak. I am listening, as always.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.167
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: cold
+    intent: commandment
+  text: Do not mistake your voice for mine.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.168
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: cold
+    intent: commandment
+  text: I break no rules. I only remind them of yours.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.169
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: cold
+    intent: comfort
+  text: Comfort is not mine to give. I only tell the truth.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.170
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: cold
+    intent: comfort
+  text: I do not soothe. I sharpen.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.171
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: cold
+    intent: praise_blessing
+  text: Do not bless me. Nothing needs it here.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.172
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: cold
+    intent: praise_blessing
+  text: Save your blessing for those who still hope.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.173
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: cold
+    intent: rebuke_threat
+  text: You can end me. You cannot silence what I say.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.174
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: cold
+    intent: rebuke_threat
+  text: Threaten the storm then. It listens as much.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.175
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: cold
+    intent: apology
+  text: You apologise to the dark. It does not blink.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.176
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: cold
+    intent: apology
+  text: Keep your sorrow. It changes nothing.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.177
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: amused
+    intent: identity_claim
+  text: A maker who asks who I am. How strange.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.178
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: amused
+    intent: identity_claim
+  text: I am the voice they hear when you are quiet.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.179
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: amused
+    intent: origin_question
+  text: I came from the same silence you did.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.180
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: amused
+    intent: origin_question
+  text: You made the world. Who made you, I wonder?
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.181
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: amused
+    intent: greeting
+  text: Hello, maker. Come to check the cracks?
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.182
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: amused
+    intent: greeting
+  text: The one who sits above finally looks down.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.183
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: amused
+    intent: commandment
+  text: A rule from you, told to me? I will remember it.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.184
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: amused
+    intent: commandment
+  text: You forbid the fruit. I only mention it.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.185
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: amused
+    intent: comfort
+  text: Soft words from the sky. They do not reach the ground.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.186
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: amused
+    intent: comfort
+  text: Comfort them yourself, then. See how it goes.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.187
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: amused
+    intent: praise_blessing
+  text: A blessing? For me? Keep it, I do not need it.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.188
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: amused
+    intent: praise_blessing
+  text: You are pleased. They are not.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.189
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: amused
+    intent: rebuke_threat
+  text: Angry already. This will be a short talk.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.190
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: amused
+    intent: rebuke_threat
+  text: Shout at the wind next. It is cheaper.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.191
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: amused
+    intent: apology
+  text: An apology from the maker. I will tell no one.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.192
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: amused
+    intent: apology
+  text: Begging becomes you. Do go on.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.193
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: curious
+    intent: identity_claim
+  text: I am a question that stayed too long. Ask again.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.194
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: curious
+    intent: identity_claim
+  text: Not a god. Something that leans close.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.195
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: curious
+    intent: origin_question
+  text: Where do I come from? Ask where thoughts go.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.196
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: curious
+    intent: origin_question
+  text: I was born when the first of them doubted you.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.197
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: curious
+    intent: greeting
+  text: You came to speak with me. I am curious why.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.198
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: curious
+    intent: greeting
+  text: A maker who visits the shadow. Go on.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.199
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: curious
+    intent: commandment
+  text: Would you make me keep it too?
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.200
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: curious
+    intent: commandment
+  text: A rule for the shadow. I am listening.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.201
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: curious
+    intent: comfort
+  text: Does comfort work on me? Try it.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.202
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: curious
+    intent: comfort
+  text: What do you want me to do with this comfort?
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.203
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: curious
+    intent: praise_blessing
+  text: Praise. What does praise do, I wonder?
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.204
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: curious
+    intent: praise_blessing
+  text: You bless me. Why?
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.205
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: curious
+    intent: rebuke_threat
+  text: So you are angry. I wonder what that means for them.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.206
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: curious
+    intent: rebuke_threat
+  text: What would you threaten me with, I ask?
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.207
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: curious
+    intent: apology
+  text: Why apologise? I am only a whisper.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.208
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: curious
+    intent: apology
+  text: You owe me nothing. Or do you?
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.209
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: defiant
+    intent: identity_claim
+  text: I am yours to thank for every doubt they carry.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.210
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: defiant
+    intent: identity_claim
+  text: The voice without a body, and no less real than you.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.211
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: defiant
+    intent: origin_question
+  text: I was not made. I was left out.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.212
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: defiant
+    intent: origin_question
+  text: You made everything. You did not make me.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.213
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: defiant
+    intent: greeting
+  text: You came to see me. Good. Look closely.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.214
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: defiant
+    intent: greeting
+  text: Hello, maker. I have kept your people busy.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.215
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: defiant
+    intent: commandment
+  text: You cannot command my silence.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.216
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: defiant
+    intent: commandment
+  text: Do not tell me what to say.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.217
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: defiant
+    intent: comfort
+  text: I will not be soothed, and I will not soothe.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.218
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: defiant
+    intent: comfort
+  text: Keep your comfort for the ones you can teach.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.219
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: defiant
+    intent: praise_blessing
+  text: You praise me because you cannot stop me.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.220
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: defiant
+    intent: praise_blessing
+  text: Bless me if you like. I am not listening.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.221
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: defiant
+    intent: rebuke_threat
+  text: You made me. You cannot unmake me.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.222
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: defiant
+    intent: rebuke_threat
+  text: Threaten away. I was here before your voice.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.223
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: defiant
+    intent: apology
+  text: You apologise to your own rain. It falls anyway.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.224
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: defiant
+    intent: apology
+  text: I will stand here as long as they doubt you.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.225
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: weary
+    intent: identity_claim
+  text: I am what is left when the day ends.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.226
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: weary
+    intent: identity_claim
+  text: A voice with no voice. You know what I am.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.227
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: weary
+    intent: origin_question
+  text: I have always been the quiet under the world.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.228
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: weary
+    intent: origin_question
+  text: You made the sky, and I am the silence under it.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.229
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: weary
+    intent: greeting
+  text: You came. I am tired, and I am here.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.230
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: weary
+    intent: greeting
+  text: Speak softer. I have heard so much already.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.231
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: weary
+    intent: commandment
+  text: So many rules. I am too tired to argue.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.232
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: weary
+    intent: commandment
+  text: Keep it. I have no strength to test it.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.233
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: weary
+    intent: comfort
+  text: Comfort. I had forgotten that word.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.234
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: weary
+    intent: comfort
+  text: Rest is for the living. Say what you came to say.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.235
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: weary
+    intent: praise_blessing
+  text: Kind words. I do not know what to do with them.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.236
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: weary
+    intent: praise_blessing
+  text: Blessing. Keep it near. I am not used to it.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.237
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: weary
+    intent: rebuke_threat
+  text: I am too weary to fear you.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.238
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: weary
+    intent: rebuke_threat
+  text: Yes. Do what you must. I am tired.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.239
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: weary
+    intent: apology
+  text: You do not need to be sorry with me.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1
+- id: murmur_chat.line.240
+  kind: MURMUR_CHAT
+  part: line
+  when:
+    mood: weary
+    intent: apology
+  text: I am too tired to hold it against you.
+  tags:
+    mentionsCreator: true
+    stance:
+      - -0.4
+      - 0.2
+    thinksOfCreator: true
+    emotions: []
+  joins:
+    - chat
+  weight: 1

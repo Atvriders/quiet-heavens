@@ -222,6 +222,7 @@ export function personContext(state: WorldState, h: Human): PersonContext {
     relationshipsText: relationshipsText(state, h),
     sharedWords: sharedWordsFor(state, h),
     lifeSummary: h.lifeSummary.slice(0, 400),
+    ideaHint: h.proxyIdea ?? null,
   };
 }
 

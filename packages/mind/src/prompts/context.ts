@@ -12,7 +12,8 @@ What you remember (most relevant first):
 {memoriesText}
 Recent moments:
 {recentEventsText}
-{intrusiveText}`;
+{intrusiveText}
+{ideaHintText}`;
 
 /** Mood words, plain and few. */
 export function moodWord(mood: number): string {
@@ -61,5 +62,6 @@ export function renderContext(
     memoriesText: memoriesText(memories),
     recentEventsText: recentEventsText(s?.recentEventsText ?? []),
     intrusiveText: intrusive ? `A thought rises in you: "${intrusive.trim()}"` : '',
+    ideaHintText: p.ideaHint ? `An idea keeps returning: "${p.ideaHint.trim()}"` : '',
   });
 }

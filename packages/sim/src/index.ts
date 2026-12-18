@@ -39,3 +39,30 @@ export type { MiracleKind } from './creator/miracles.js';
 export { createDeity, nearRiver, mapFlawToIdol, carveIdol } from './religion/deities.js';
 export { foundPeople } from './groups/peoples.js';
 export { writeInscription } from './writing/inscribe.js';
+export {
+  emptyMurmurState, queueMurmurPlan, placeWhispers, placeWhisper, whispersPlacedToday, limitWhisperWords, tacticOf,
+} from './murmur/state.js';
+export type { MurmurState, WhisperState, QueuedWhisper, WhisperTactic, MurmurPlanInput } from './murmur/state.js';
+export { wakeMurmur, murmurDaily, murmurOnCreatorMessage, MURMUR_WAKE_DAY } from './murmur/wake.js';
+export { perceptionChance, rollPerception, kinDeathWithin10Days } from './murmur/perceive.js';
+export { takeIntrusiveWhisper, pendingIntrusiveWhisper } from './murmur/inject.js';
+export { murmurPressure, PRESSURE_WINDOW_DAYS } from './murmur/pressure.js';
+export {
+  recordPublicEvents, forecastTextFor, peopleDigestFor, publicEventsText, whisperHistoryFor,
+  murmurCandidates, recentPublicEvents, PUBLIC_LOG_LIMIT, FORECAST_DAYS,
+} from './murmur/digest.js';
+export type { PublicEvent } from './murmur/digest.js';
+export { murmurPlanPayload, murmurPlanDue, MURMUR_PLAN_EVERY_DAYS } from './murmur/plan.js';
+export type { MurmurPlanRequestPayload } from './murmur/plan.js';
+export { outcomesDaily, OUTCOME_DAYS } from './murmur/outcomes.js';
+export { spreadOverDays, scheduleWhispers } from './murmur/schedule.js';
+export {
+  isProxyEligible, maybeAttachProxyIdea, takeProxyIdea, PROXY_IDEA_HINT, PROXY_PRIDE_MIN, PROXY_INFLUENCE_MIN,
+  PROXY_ROLES,
+} from './murmur/proxy.js';
+export { requestMurmurChat, applyMurmurChat } from './murmur/chat.js';
+export type { MurmurChatInput } from './murmur/chat.js';
+export {
+  whisperSituationFor, latestAchievementFor, latestUnansweredPrayerFor, forecastHintFor, WHISPER_SITUATIONS,
+} from './murmur/target.js';
+export type { WhisperSituation } from './murmur/target.js';

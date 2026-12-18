@@ -49,6 +49,16 @@ export interface MurmurPlanPayload {
   murmurName?: string;
   forecastText?: string;
   peopleDigest?: string;
+  /** P6.2 structured candidates for the Eco rule */
+  people?: Array<{
+    name: string; faith: number; knowsCreator: boolean; ageYears: number;
+    situation?: 'crisis' | 'want' | 'doubt' | 'calm';
+    latestAchievement?: string | null;
+    unansweredPrayer?: string | null;
+  }>;
+  forecastHint?: string | null;
+  mood?: string;
+  publicEvents?: string;
   whisperHistory?: string;
   murmurNotes?: string;
   whispersAvailable?: number;

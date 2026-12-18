@@ -177,6 +177,10 @@ export interface WorldState {
   /** last tick at which the person saw an event of salience >= 8 (C-LOD) */
   lastBigSalienceTick: Record<number, number>;
   mindTagsDaily: Record<string, MindTagDay>;
+  /** P6: the Murmur (C-MURMUR) */
+  murmur: import('../murmur/state.js').MurmurState;
+  /** P6.2: the public event record the Murmur's digest reads */
+  publicLog: import('../murmur/digest.js').PublicEvent[];
 }
 
 export type EngineState = WorldState;

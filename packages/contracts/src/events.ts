@@ -21,6 +21,7 @@ export type SimEvent =
   | E<'covenant.compiled', { messageId: number; ruleIds: number[] }>
   | E<'covenant.violated', { ruleId: number; humanId: number; knowing: boolean }>
   | E<'murmur.awake', Record<string, never>>
+  | E<'murmur.reply', { threadId: number; messageId: number; text: string; mood: string }>
   | E<'whisper', { targetId: number; text: string; perceived: boolean }>
   | E<'structure.built', { structureId: number; kind: string; x: number; y: number }>
   | E<'artifact.made', { artifactId: number; kind: 'idol' | 'figure' | 'tablet' | 'stele'; makerId: number }>
@@ -52,7 +53,7 @@ type E<T extends string, P> = { seq: number; tick: number; type: T } & P;
 
 /** The Ledger is the subset with these types (plus server-side rows). */
 export const LEDGER_EVENT_TYPES = [
-  'creator.message', 'creator.reply', 'covenant.compiled', 'miracle', 'vow.changed', 'messenger.chosen', 'era.started',
+  'creator.message', 'creator.reply', 'murmur.reply', 'covenant.compiled', 'miracle', 'vow.changed', 'messenger.chosen', 'era.started',
   'era.finished',
 ] as const;
 
