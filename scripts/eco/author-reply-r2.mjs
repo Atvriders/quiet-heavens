@@ -243,7 +243,7 @@ function replyFragment(id, part, text, when = {}, extraTags = tags) {
 const echoes = [
   'You speak of {entities}.', 'I have heard of {entities}.', 'You named {entities} to me.',
   'I will remember {entities}.', 'The words {entities} stay with me.', 'You brought up {entities} today.',
-  'I know the name {entities}.', 'My thoughts turn to {entities}.', 'You talked about {entities}.',
+  'I will keep {entities} in mind.', 'My thoughts turn to {entities}.', 'You talked about {entities}.',
   'The people know {entities}.', 'I heard {entities} in your voice.', 'You pointed me toward {entities}.',
   'I see {entities} in my mind.', 'You spoke plainly of {entities}.',
 ].map((text, i) => replyFragment(`reply.echo.${i + 1}`, 'echo', text, {}));

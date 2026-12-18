@@ -12654,7 +12654,7 @@
   kind: REPLY
   part: echo
   when: {}
-  text: I know the name {entities}.
+  text: I will keep {entities} in mind.
   tags:
     mentionsCreator: true
     thinksOfCreator: true
