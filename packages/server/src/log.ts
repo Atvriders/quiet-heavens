@@ -2,7 +2,7 @@
 
 const SECRET_PATTERNS: Array<[RegExp, string]> = [
   [/sk-ant-[A-Za-z0-9_-]{8,}/g, 'sk-ant-***'],
-  [/\bsk-[A-Za-z0-9]{8,}/g, 'sk-***'],
+  [/\bsk-[A-Za-z0-9_-]{8,}/g, 'sk-***'],
   [/\bgh[pousr]_[A-Za-z0-9]{8,}/g, 'gh*_***'],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '-----PRIVATE KEY REDACTED-----'],
 ];

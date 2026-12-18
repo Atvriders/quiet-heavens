@@ -1,6 +1,26 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { getSession, SESSION_COOKIE } from '../auth/sessions.js';
+import { redact } from '../log.js';
 import type { AppDeps } from './app.js';
+
+const PAID_PROVIDERS = ['anthropic', 'deepseek', 'openai-compatible'] as const;
+
+/** Redact both key-shaped tokens and the exact stored provider keys from text. */
+export function redactSecretsForApp(app: FastifyInstance, text: string): string {
+  let out = redact(text);
+  try {
+    const store = app.qhStore;
+    if (store) {
+      for (const provider of PAID_PROVIDERS) {
+        const key = store.getKey(provider);
+        if (key && key.length >= 4) out = out.split(key).join('[redacted]');
+      }
+    }
+  } catch {
+    /* an error path must never fail because scrubbing could not read the store */
+  }
+  return out;
+}
 
 export const SECURITY_HEADERS = {
   'content-security-policy':
@@ -12,6 +32,10 @@ export const SECURITY_HEADERS = {
 export function installSecurityHeaders(app: FastifyInstance): void {
   app.addHook('onSend', async (_req, reply, payload) => {
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) reply.header(k, v);
+    // P8.1: no error response body may carry a provider key.
+    if (reply.statusCode >= 400 && typeof payload === 'string') {
+      return redactSecretsForApp(app, payload);
+    }
     return payload;
   });
 }

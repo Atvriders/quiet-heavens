@@ -9,9 +9,24 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
   await app.register(websocket);
   const deps = app.qhDeps;
   const registry = app.qhWorlds;
+  const store = app.qhStore;
 
-  app.get('/ws', { websocket: true }, (socket, req) => {
-    const store = app.qhStore;
+  app.get(
+    '/ws',
+    {
+      websocket: true,
+      // P8.1: origin and session are checked before the upgrade, so a
+      // cross-origin or cookie-less client is refused at the HTTP layer.
+      preValidation: async (req, reply) => {
+        if (!originAllowed(req, { allowedOrigins: store.get().network.allowedOrigins })) {
+          return reply.code(403).send({ error: 'bad_origin', message: 'Cross-origin request refused.' });
+        }
+        if (!sessionFromRequest(deps, req)) {
+          return reply.code(401).send({ error: 'unauthorized', message: 'Sign in first.' });
+        }
+      },
+    },
+    (socket, req) => {
     if (!originAllowed(req, { allowedOrigins: store.get().network.allowedOrigins })) {
       socket.send(JSON.stringify({ t: 'error', code: 'bad_origin', message: 'Cross-origin request refused.' }));
       socket.close();
@@ -213,5 +228,6 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
       unsubscribe();
       unsubscribeEra();
     });
-  });
+    },
+  );
 }

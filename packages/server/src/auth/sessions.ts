@@ -34,7 +34,10 @@ export function getSession(db: Db, cookieValue: string, now: number = Date.now()
     | { id: string; created_at: string; expires_at: string }
     | undefined;
   if (!row) return null;
-  if (Date.parse(row.expires_at) <= now) {
+  const created = Date.parse(row.created_at);
+  // P8.1: a session may never outlive 30 days from creation, even if a row's
+  // expires_at were tampered with.
+  if (!Number.isFinite(created) || created + SESSION_TTL_MS <= now || Date.parse(row.expires_at) <= now) {
     db.prepare('DELETE FROM sessions WHERE id = ?').run(row.id);
     return null;
   }

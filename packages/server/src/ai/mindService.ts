@@ -6,6 +6,7 @@ import {
   makeAdapters,
   renderRequest,
   retrieve,
+  scrub,
   toProviderJsonSchema,
   validateWithRepair,
   type Adapters,
@@ -378,7 +379,18 @@ export class MindService {
       );
       return { ok: true, model: res.model, latencyMs: clock() - started };
     } catch (err) {
-      return { ok: false, model: route.model, latencyMs: clock() - started, error: (err as Error).message.slice(0, 200) };
+      let key: string | null = null;
+      try {
+        key = this.deps.decryptKey(route.provider);
+      } catch {
+        key = null;
+      }
+      return {
+        ok: false,
+        model: route.model,
+        latencyMs: clock() - started,
+        error: scrub((err as Error).message, key).slice(0, 200),
+      };
     }
   }
 

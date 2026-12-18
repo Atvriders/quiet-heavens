@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { requireOrigin } from '../../auth/origin.js';
 import { buildWorldFile, encodeWorldFile, exportFileName } from '../../export/export.js';
 import { WorldFileError } from '../../export/import.js';
-import { requireSession } from '../security.js';
+import { redactSecretsForApp, requireSession } from '../security.js';
 
 const IMPORT_BODY_LIMIT = 64 * 1024 * 1024;
 
@@ -59,7 +59,7 @@ export async function registerExportRoutes(app: FastifyInstance): Promise<void> 
         return reply.status(201).send(runner.summary());
       } catch (err) {
         if (err instanceof WorldFileError) {
-          return reply.status(400).send({ error: 'bad_world_file', message: err.message });
+          return reply.status(400).send({ error: 'bad_world_file', message: redactSecretsForApp(app, err.message) });
         }
         throw err;
       }

@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { SettingsInput } from '@qh/contracts';
 import { requireOrigin } from '../../auth/origin.js';
-import { requireSession } from '../security.js';
+import { redactSecretsForApp, requireSession } from '../security.js';
 
 export async function registerSettingsRoutes(app: FastifyInstance): Promise<void> {
   const deps = app.qhDeps;
@@ -43,7 +43,11 @@ export async function registerSettingsRoutes(app: FastifyInstance): Promise<void
         return reply.status(503).send({ error: 'unavailable', message: 'AI service not ready.' });
       }
       const result = await app.qhMind.testProvider(tier);
-      if (!result.ok) return reply.status(502).send({ error: 'provider_error', message: result.error ?? 'failed' });
+      if (!result.ok) {
+        return reply
+          .status(502)
+          .send({ error: 'provider_error', message: redactSecretsForApp(app, result.error ?? 'failed') });
+      }
       return result;
     },
   );

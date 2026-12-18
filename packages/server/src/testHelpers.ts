@@ -62,9 +62,9 @@ export async function makeTestApp(
   const secretKey = loadOrCreateSecretKey(dir);
   const logLines: string[] = [];
   const log: Logger = {
-    info: (m) => logLines.push(m),
-    warn: (m) => logLines.push(m),
-    error: (m) => logLines.push(m),
+    info: (m, f) => logLines.push(f ? `${m} ${JSON.stringify(f)}` : m),
+    warn: (m, f) => logLines.push(f ? `${m} ${JSON.stringify(f)}` : m),
+    error: (m, f) => logLines.push(f ? `${m} ${JSON.stringify(f)}` : m),
   };
   const code = ensureSetupCode(db, dir, log) ?? '';
   const host: RunnerHost = opts.runnerHost ?? { db, now: opts.now ?? Date.now };

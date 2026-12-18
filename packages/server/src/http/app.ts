@@ -9,7 +9,7 @@ import { WorldRegistry } from '../world/registry.js';
 import type { MindService } from '../ai/mindService.js';
 import type { ThreadService } from '../creator/threads.js';
 import { registerHealth } from './health.js';
-import { installSecurityHeaders } from './security.js';
+import { installSecurityHeaders, redactSecretsForApp } from './security.js';
 
 export interface AppDeps {
   db: Db;
@@ -35,9 +35,10 @@ export function createApp(deps: AppDeps): FastifyInstance {
   app.register(cookie);
   registerHealth(app, { features: deps.features, startedAtMs: deps.now ? deps.now() : Date.now() });
   app.setErrorHandler((err: Error, _req, reply) => {
-    log.error('request failed', { error: err.message });
+    const message = redactSecretsForApp(app, err.message);
+    log.error('request failed', { error: message });
     const status = (err as { statusCode?: number }).statusCode ?? 500;
-    reply.status(status).send({ error: 'internal', message: err.message });
+    reply.status(status).send({ error: 'internal', message });
   });
   return app;
 }
