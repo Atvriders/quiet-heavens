@@ -15,12 +15,17 @@ export interface WhisperTargetInfo {
   unansweredPrayer?: string | null;
 }
 
+/** C-ECO-R3 §6b: slot values in speech are lowercase common words (FARMING → farming). */
+function lowerSlotValue(value: string): string {
+  return value.replace(/\b[A-Z]{2,}[A-Z0-9_]*\b/g, (w) => w.toLowerCase());
+}
+
 /** Fills {name}, {achievement}, {prayer}; null when a needed fact is missing. */
 export function fillWhisperSlots(text: string, target: WhisperTargetInfo): string | null {
   let out = text.replaceAll('{name}', target.name);
   if (out.includes('{achievement}')) {
     if (!target.latestAchievement) return null;
-    out = out.replaceAll('{achievement}', target.latestAchievement);
+    out = out.replaceAll('{achievement}', lowerSlotValue(target.latestAchievement));
   }
   if (out.includes('{prayer}')) {
     if (!target.unansweredPrayer) return null;
@@ -61,7 +66,9 @@ export function buildWhisperPart(
   if (eligible.length === 0) return null;
   const picked = rng.pick(eligible);
   const slots: Record<string, string> = { name: target.name };
-  if (picked.f.text.includes('{achievement}') && target.latestAchievement) slots.achievement = target.latestAchievement;
+  if (picked.f.text.includes('{achievement}') && target.latestAchievement) {
+    slots.achievement = lowerSlotValue(target.latestAchievement);
+  }
   if (picked.f.text.includes('{prayer}') && target.unansweredPrayer) slots.prayer = target.unansweredPrayer;
   for (const m of picked.f.text.matchAll(/\{([a-z_]+)\}/g)) {
     if (slots[m[1]!] === undefined) slots[m[1]!] = '';

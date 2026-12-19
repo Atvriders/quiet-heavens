@@ -43,6 +43,8 @@ function featuresOf(view: EcoWorldView, extra: Record<string, string> = {}): Fea
     contact: view.contact,
     stanceBand: STANCE_BAND(view.stance),
     awareness: view.awareness,
+    // C-ECO-R3 §5: a fragment with when.situation matches only that situation.
+    situation: view.situation ?? '',
     ...extra,
   };
 }
@@ -164,7 +166,12 @@ export class EcoEngine {
     return out;
   }
 
-  private renderFragment(fragment: EcoFragment, view: EcoWorldView, rng: Rng): Chosen | null {
+  private renderFragment(
+    fragment: EcoFragment,
+    view: EcoWorldView,
+    rng: Rng,
+    opts: { noClip?: boolean } = {},
+  ): Chosen | null {
     const slots = this.slotsFor(fragment, view);
     if (!slots) return null;
     const expanded = expandGrammar(fragment.text, this.corpus.grammar, rng);
@@ -173,8 +180,13 @@ export class EcoEngine {
     const deduped = fixDoubledArticles(filled.trim());
     let text = fragment.kind === 'NAME' ? deduped : capitalizeSentences(deduped);
     const voice = voiceFor(view.personId, view.profile, view.voiceName);
-    text = applyVoice(text, voice, rng);
-    text = clipWords(text.trim(), stageLimit(view.stage)).slice(0, 160);
+    const allowExclaim =
+      fragment.part === 'opener' ||
+      fragment.part === 'closer' ||
+      (fragment.tags.emotions ?? []).some((e) => e === 'joy' || e === 'hope');
+    text = applyVoice(text, voice, rng, { names: Object.values(slots), allowExclaim });
+    // C-ECO-R3 §4: a reply is never clipped; its parts are dropped whole to fit.
+    text = opts.noClip ? text.trim() : clipWords(text.trim(), stageLimit(view.stage)).slice(0, 160);
     if (!text) return null;
     return { fragment, text, parts: [{ fragmentId: fragment.id, text, slots }] };
   }
@@ -290,14 +302,15 @@ export class EcoEngine {
         parts: chosen?.parts ?? [],
       });
     };
-    push(a, 'opener', { relationship, mood: view.moodBand });
+    // C-ECO-R3 §5b: people often just start or stop — opener p 0.6, closer p 0.5.
+    if (rng.next() < 0.6) push(a, 'opener', { relationship, mood: view.moodBand });
     const topics = topicsAvailable(view, rng);
     const beats = topics.slice(0, rng.next() < 0.5 ? 1 : 2);
     for (const topic of beats) {
       push(rng.next() < 0.5 ? a : b, 'beat', { topic, stanceBand: band });
       push(rng.next() < 0.5 ? b : a, 'response', { stanceBand: band, topic });
     }
-    push(a, 'closer', {});
+    if (rng.next() < 0.5) push(a, 'closer', {});
     const outcomes = people.map((p) => {
       const mem = this.choose('CONVERSE_SCENE', 'memory', this.viewFor(view, p), rng, { topic: beats[0] ?? 'weather' });
       return {
@@ -449,26 +462,11 @@ export class EcoEngine {
     view: EcoWorldView,
     rng: Rng,
     extra: Record<string, string> = {},
-    requireGround = false,
   ): Chosen | null {
     const feat = featuresOf(view, extra);
-    const own = view.personName.toLowerCase();
-    const ownMemory = new RegExp(
-      `\\bI remember ${view.personName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`,
-      'i',
+    const pool = this.corpus.fragments.filter(
+      (f) => f.kind === 'REPLY' && f.part === part && matches(f.when, feat) && this.slotsFor(f, view) !== null,
     );
-    const pool = this.corpus.fragments.filter((f) => {
-      if (f.kind !== 'REPLY' || f.part !== part || !matches(f.when, feat)) return false;
-      const slots = this.slotsFor(f, view);
-      if (!slots) return false;
-      if (requireGround) {
-        if (Object.prototype.hasOwnProperty.call(slots, 'name')) return false;
-        const values = Object.values(slots).map((v) => v.trim());
-        if (!values.some((v) => v.length >= 2)) return false;
-        if (values.some((v) => v.toLowerCase() === own)) return false;
-      }
-      return true;
-    });
     if (pool.length === 0) return null;
     const used = new Set(view.recentLines);
     for (let attempt = 0; attempt < 24; attempt++) {
@@ -478,100 +476,73 @@ export class EcoEngine {
         rng,
       );
       if (!picked) return null;
-      const rendered = this.renderFragment(picked, view, rng);
-      if (rendered && !used.has(rendered.text) && !(requireGround && ownMemory.test(rendered.text))) {
-        return rendered;
-      }
+      const rendered = this.renderFragment(picked, view, rng, { noClip: true });
+      if (rendered && !used.has(rendered.text)) return rendered;
     }
     const picked = select(pool, () => 1, rng);
-    return picked ? this.renderFragment(picked, view, rng) : null;
+    return picked ? this.renderFragment(picked, view, rng, { noClip: true }) : null;
   }
 
   /**
-   * P-REPLY: the voice has just spoken, and this is what the person sends back.
-   * P9.3 joins whole written fragments: opener, core, entity echo, grounding
-   * clause and follow-up are all corpus parts with provenance, never literal
-   * sentences added in code.
+   * C-ECO-R3 §4 reply composer: a core (intent × contact) plus at most one of
+   * situation / echo / follow-up (in priority order) and an optional opener.
+   * At most 3 sentences and 200 characters; optional parts are dropped whole
+   * until it fits — the text is never clipped. No memory/event/story slots.
    */
   private reply(_req: MindRequest, view: EcoWorldView, rng: Rng): unknown {
-    const slots = view.slots;
-    const groundKeys = ['place', 'need', 'event', 'creator_noun', 'other', 'landmark', 'child', 'partner'];
-    const groundValues: string[] = [];
-    for (const key of groundKeys) {
-      const raw = slots[key];
-      if (typeof raw !== 'string') continue;
-      const value = raw.trim();
-      if (value.length < 2 || value.toLowerCase() === view.personName.toLowerCase()) continue;
-      if (!groundValues.includes(value)) groundValues.push(value);
-    }
-    const isGrounded = (text: string): boolean => {
-      const lower = text.toLowerCase();
-      return groundValues.some((value) => lower.includes(value.toLowerCase()));
-    };
     const normalize = (s: string): string => s.toLowerCase().replace(/\s+/g, ' ').trim();
     const recent = new Set(view.recentLines.map(normalize));
-    const entities = view.creatorEntities.filter((e) => typeof e === 'string' && e.trim().length > 0);
-    const order: Array<EcoFragment['part']> = ['opener', 'core', 'echo', 'ground', 'followup'];
+    const slots = { ...view.slots };
+    delete slots.event;
+    delete slots.story_excerpt;
+    const baseView: EcoWorldView = { ...view, slots };
+    const sentenceCount = (text: string): number =>
+      text.split(/(?<=[.!?…])\s+/).filter((s) => s.trim().length > 0).length;
+    const fits = (text: string): boolean => text.length <= 200 && sentenceCount(text) <= 3;
     let replyText = '';
     let replyParts: EcoPartRecord[] = [];
-    for (let attempt = 0; attempt < 6; attempt++) {
-      const opener = this.chooseReplyPart('opener', view, rng);
-      if (!opener) break;
-      const chosen = new Map<EcoFragment['part'], Chosen>();
-      chosen.set('opener', opener);
-      let len = opener.text.length;
-      const tryAdd = (part: EcoFragment['part'], item: Chosen | null): boolean => {
-        if (!item) return false;
-        const next = len + (len > 0 ? 1 : 0) + item.text.length;
-        if (next > 300) return false;
-        chosen.set(part, item);
-        len = next;
-        return true;
-      };
-      const missing = entities.filter((e) => !opener.text.toLowerCase().includes(e.toLowerCase()));
-      if (missing.length > 0) {
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const opener = rng.next() < 0.35 ? this.chooseReplyPart('opener', baseView, rng) : null;
+      const core = this.chooseReplyPart('core', baseView, rng);
+      if (!core) continue;
+      let extra: Chosen | null = null;
+      if (baseView.situation && rng.next() < 0.5) {
+        extra = this.chooseReplyPart('situation', baseView, rng);
+      } else if (baseView.creatorEntities.length > 0) {
+        const entities = baseView.creatorEntities.slice(0, 3);
         const echoView: EcoWorldView = {
-          ...view,
-          slots: { ...view.slots, entities: missing.slice(0, 3).join(' and ') },
+          ...baseView,
+          slots: { ...baseView.slots, entities: entities.join(' and ') },
         };
-        tryAdd('echo', this.chooseReplyPart('echo', echoView, rng));
+        extra = this.chooseReplyPart('echo', echoView, rng);
+      } else if (rng.next() < 0.4) {
+        extra = this.chooseReplyPart('followup', baseView, rng);
       }
-      const core = this.chooseReplyPart('core', view, rng);
-      tryAdd('core', core);
-      const follow = this.chooseReplyPart('followup', view, rng);
-      tryAdd('followup', follow);
-      const current = order.map((p) => chosen.get(p)?.text).filter(Boolean).join(' ');
-      if (!isGrounded(current)) {
-        const ground = this.chooseReplyPart('ground', view, rng, {}, true);
-        if (ground && !tryAdd('ground', ground)) {
-          chosen.delete('followup');
-          chosen.delete('core');
-          len = order.map((p) => chosen.get(p)?.text).filter(Boolean).join(' ').length;
-          tryAdd('ground', ground);
-          if (core) tryAdd('core', core);
-          if (follow) tryAdd('followup', follow);
-        }
+      let ordered: Chosen[] = [opener, core, extra].filter((x): x is Chosen => x !== null);
+      let text = ordered.map((item) => item.text).join(' ');
+      if (!fits(text)) {
+        ordered = ordered.filter((item) => item !== extra);
+        text = ordered.map((item) => item.text).join(' ');
       }
-      const ordered = order
-        .map((part) => chosen.get(part))
-        .filter((item): item is Chosen => Boolean(item));
-      const text = ordered.map((item) => item.text).join(' ');
-      const parts = ordered.flatMap((item) => item.parts);
-      if (!recent.has(normalize(text)) || attempt === 5) {
-        replyText = text;
-        replyParts = parts;
-        break;
+      if (!fits(text)) {
+        ordered = ordered.filter((item) => item !== opener);
+        text = ordered.map((item) => item.text).join(' ');
       }
+      if (!fits(text)) continue;
+      if (recent.has(normalize(text)) && attempt < 9) continue;
+      replyText = text;
+      replyParts = ordered.flatMap((item) => item.parts);
+      break;
     }
     if (!replyText) {
-      const only = this.chooseAny('REPLY', 'opener', view, rng);
+      const only = this.chooseAny('REPLY', 'core', baseView, rng) ?? this.chooseAny('REPLY', 'opener', baseView, rng);
       replyText = only?.text ?? '';
       replyParts = only?.parts ?? [];
     }
-    const thought = this.chooseReplyPart('thought', view, rng) ?? this.chooseAny('REPLY', 'thought', view, rng);
-    const memory = this.chooseReplyPart('memory', view, rng) ?? this.chooseAny('REPLY', 'memory', view, rng);
-    const conception =
-      this.chooseReplyPart('insight', view, rng) ?? this.chooseAny('REPLY', 'insight', view, rng);
+    const thought = this.choose('PLAN', 'thought', view, rng);
+    // C-ECO-R3 §3 removed the REPLY memory/thought/insight corpus parts. The
+    // reply's own hand-written words are the core memory of the answer.
+    const memoryText = replyText || 'The voice spoke to me.';
     const warm = view.stance > 0.2;
     const cold = view.stance < -0.2;
     const emotions = cold ? ['doubt'] : warm ? ['awe'] : ['hope'];
@@ -580,8 +551,8 @@ export class EcoEngine {
       parts: replyParts,
       thought: (thought?.text ?? '').slice(0, 240),
       thoughtParts: thought?.parts ?? [],
-      memory: { text: (memory?.text ?? '').slice(0, 280), importance: 7, parts: memory?.parts ?? [] },
-      conception: (conception?.text ?? '').slice(0, 200),
+      memory: { text: memoryText.slice(0, 280), importance: 7, parts: [] },
+      conception: conceptionFor(view),
       willDo: null,
       tellOthers: warm ? true : rng.next() < 0.5,
       coin: [],

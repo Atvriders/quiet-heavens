@@ -1,21 +1,23 @@
 #!/usr/bin/env node
-// P8.6 C-ECO "feels equal" quality gate.
+// C-ECO quality report (round 3: C-ECO-R3 §8).
 //
 // Runs a 30-game-day Eco world (seed 1, 6 founders, Medium) in-process with the
 // real Sim and EcoEngine (the same request → features → engine → apply loop the
 // server uses), plus real Creator messages so REPLY metrics have data. It prints
-// every C-ECO metric and 30 sample lines:
-//   - repetition (no per-person repeats; <5% repeated anywhere)
-//   - variety (distinct-2 over all spoken lines >= 0.6)
-//   - grounding (>=70% conversation lines, >=90% REPLYs)
-//   - understanding (60 labelled messages >=85% intent; every reply to a main
-//     entity mentions it)
-//   - consistency (Spearman stance vs faith >= 0.5)
+// every C-ECO metric and sample lines:
+//   - repetition (measured and reported, NOT gated: C-ECO-R3 §8)
+//   - variety (distinct-2, measured and reported, NOT gated)
+//   - grounding (measured and reported, NOT gated)
+//   - understanding (60 labelled messages >=85% intent is gated; main-entity
+//     mentions reported, NOT gated — C-ECO-R3 §4 echoes names only)
+//   - consistency (Spearman stance vs faith >= 0.5, gated)
 //   - pacing (real browser + Voice panel: 1.2–4 s with typing indicator when
-//     eco.typingDelay is on; off quickly when disabled)
+//     eco.typingDelay is on; off quickly when disabled, gated)
 //
-// Requires `npm run build` and a Playwright Chromium install. Exit 0 only when
-// every metric passes. Use --markdown <file> to write the evidence report.
+// The round-3 gate is structural: `npm run eco:check` (check-lines C1–C9,
+// H0–H8 and provenance) plus the locked held-out understanding ≥ 85% test and a
+// person reading the 40 samples. Requires `npm run build` and Playwright
+// Chromium. Use --markdown <file> to write the evidence report.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -212,6 +214,14 @@ function runWorld() {
 
   let nextMessageId = 1;
   while (sim.tick < RUN_TICKS) {
+    // The player follows Ash for two days: pairs with Ash become CONVERSE_TURN
+    // (the one-person reply to the player) instead of a two-person scene, so the
+    // dump and samples include real turn lines.
+    if (sim.tick === 12 * DAY) {
+      const ash = sim.state.humans.find((h) => h.id === founderIds.Ash && h.alive);
+      if (ash) sim.setFocus(ash.id, null, []);
+    }
+    if (sim.tick === 14 * DAY) sim.setFocus(null, null, []);
     if (sim.tick % 6 === 0) {
       for (const result of pendingResults.splice(0)) {
         processEvents(sim.applyMindResult(result));
@@ -538,42 +548,43 @@ function runWorld() {
 
   const finalAlive = sim.state.humans.filter((h) => h.alive);
   const metrics = {
+    // C-ECO-R3 §8: repetition, variety and grounding are measured and reported,
+    // never pass/fail gates (no `pass` field here; `allPass` only checks gated metrics).
     repetition: {
+      reported: true,
       spoken_lines: totalSpoken,
       per_person_repeats: repeatInstancesPerPerson,
       people_with_repeats: peopleWithRepeats,
       repeated_anywhere: repeatedInstances,
       repeated_anywhere_pct: round(repeatedPct * 100, 2),
-      pass_no_person_repeats: repeatInstancesPerPerson === 0,
-      pass_anywhere_under_5pct: repeatedPct < 0.05,
-      pass: repeatInstancesPerPerson === 0 && repeatedPct < 0.05,
+      target_no_person_repeats: repeatInstancesPerPerson === 0,
+      target_anywhere_under_5pct: repeatedPct < 0.05,
     },
     variety: {
+      reported: true,
       bigrams: bigrams.length,
       unique_bigrams: new Set(bigrams).size,
       distinct_2: round(distinct2, 3),
-      pass: distinct2 >= 0.6,
     },
     grounding: {
+      reported: true,
       conversation_lines: convTotal,
       conversation_grounded_pct: pct(convGrounded, convTotal),
       reply_lines: replyTotal,
       reply_grounded_pct: pct(replyGrounded, replyTotal),
-      pass: convTotal > 0 && replyTotal > 0 && convGrounded / convTotal >= 0.7 && replyGrounded / replyTotal >= 0.9,
     },
     understanding: {
       fixtures: fixtures.length,
       intent_matches: fixtures.length - misses.length,
       intent_accuracy_pct: pct(fixtures.length - misses.length, fixtures.length),
       intent_misses: misses,
+      entity_reported: true,
       entity_replies_checked: entityRepliesChecked,
       entity_replies_mentioned: entityRepliesMentioned,
       entity_mention_pct: pct(entityRepliesMentioned, entityRepliesChecked),
       entity_misses: entityMisses.slice(0, 5),
-      pass:
-        intentAccuracy >= 0.85 &&
-        entityRepliesChecked > 0 &&
-        entityRepliesMentioned === entityRepliesChecked,
+      // Gated: intent accuracy >= 85% (the locked held-out set is the other half).
+      pass: intentAccuracy >= 0.85,
     },
     consistency: {
       spearman_observations: round(consistencyObs, 3),
@@ -911,21 +922,23 @@ async function measurePacing() {
 function markdownReport(result) {
   const m = result.metrics;
   const lines = [];
-  lines.push('# P8.6 — Eco quality gate (C-ECO "feels equal")');
+  lines.push('# Eco quality report (C-ECO metrics; C-ECO-R3 §8)');
   lines.push('');
   lines.push(`World: seed ${result.world.seed}, size ${result.world.size}, ${result.world.days} game days, ${result.world.founders} founders (${result.world.alive_at_end} alive at end), ${result.world.requests} mind requests, ${result.world.spoken_lines} spoken lines, invalid outputs ${result.world.invalid_outputs}, fallbacks ${result.world.fallback_outputs}.`);
   lines.push('');
   lines.push('## Metrics');
   lines.push('');
+  lines.push('Variety, repetition and grounding are measured and reported, not pass/fail gates (C-ECO-R3 §8).');
+  lines.push('');
   lines.push('| Metric | Value | Threshold | Result |');
   lines.push('| --- | --- | --- | --- |');
-  lines.push(`| Repetition — per person | ${m.repetition.per_person_repeats} repeats (${m.repetition.people_with_repeats} people) | 0 | ${m.repetition.pass_no_person_repeats ? 'PASS' : 'FAIL'} |`);
-  lines.push(`| Repetition — anywhere | ${m.repetition.repeated_anywhere_pct}% (${m.repetition.repeated_anywhere}/${m.repetition.spoken_lines}) | < 5% | ${m.repetition.pass_anywhere_under_5pct ? 'PASS' : 'FAIL'} |`);
-  lines.push(`| Variety — distinct-2 | ${m.variety.distinct_2} (${m.variety.unique_bigrams}/${m.variety.bigrams} bigrams) | ≥ 0.6 | ${m.variety.pass ? 'PASS' : 'FAIL'} |`);
-  lines.push(`| Grounding — conversation lines | ${m.grounding.conversation_grounded_pct}% (${m.grounding.conversation_lines} lines) | ≥ 70% | ${m.grounding.pass ? 'PASS' : 'FAIL'} |`);
-  lines.push(`| Grounding — REPLYs | ${m.grounding.reply_grounded_pct}% (${m.grounding.reply_lines} replies) | ≥ 90% | ${m.grounding.pass ? 'PASS' : 'FAIL'} |`);
+  lines.push(`| Repetition — per person | ${m.repetition.per_person_repeats} repeats (${m.repetition.people_with_repeats} people) | reported (old target 0) | reported |`);
+  lines.push(`| Repetition — anywhere | ${m.repetition.repeated_anywhere_pct}% (${m.repetition.repeated_anywhere}/${m.repetition.spoken_lines}) | reported (old target < 5%) | reported |`);
+  lines.push(`| Variety — distinct-2 | ${m.variety.distinct_2} (${m.variety.unique_bigrams}/${m.variety.bigrams} bigrams) | reported (old target ≥ 0.6) | reported |`);
+  lines.push(`| Grounding — conversation lines | ${m.grounding.conversation_grounded_pct}% (${m.grounding.conversation_lines} lines) | reported (old target ≥ 70%) | reported |`);
+  lines.push(`| Grounding — REPLYs | ${m.grounding.reply_grounded_pct}% (${m.grounding.reply_lines} replies) | reported (old target ≥ 90%) | reported |`);
   lines.push(`| Understanding — intent fixtures | ${m.understanding.intent_accuracy_pct}% (${m.understanding.intent_matches}/${m.understanding.fixtures}) | ≥ 85% | ${m.understanding.pass ? 'PASS' : 'FAIL'} |`);
-  lines.push(`| Understanding — main entity mentioned | ${m.understanding.entity_mention_pct}% (${m.understanding.entity_replies_mentioned}/${m.understanding.entity_replies_checked}) | 100% | ${m.understanding.pass ? 'PASS' : 'FAIL'} |`);
+  lines.push(`| Understanding — main entity mentioned | ${m.understanding.entity_mention_pct}% (${m.understanding.entity_replies_mentioned}/${m.understanding.entity_replies_checked}) | reported (names-only echo, §4) | reported |`);
   lines.push(`| Consistency — Spearman (REPLY + talk) | ${m.consistency.spearman_observations} (${m.consistency.observations} observations) | ≥ 0.5 | ${m.consistency.pass ? 'PASS' : 'FAIL'} |`);
   if (m.pacing) {
     lines.push(`| Pacing — typingDelay on | ${m.pacing.typing_delay_on_ms} ms (reply ${m.pacing.reply_chars} chars; expected ~${m.pacing.expected_delay_ms} ms; typing indicator ${m.pacing.typing_indicator_seen}) | 1.2–4 s + indicator | ${m.pacing.pass_on_in_range && m.pacing.pass_typing_indicator ? 'PASS' : 'FAIL'} |`);
@@ -979,7 +992,9 @@ async function main() {
   const pacing = skipPacing ? null : await measurePacing();
   if (pacing) world.metrics.pacing = pacing;
   const metrics = world.metrics;
-  const allPass = Object.values(metrics).every((m) => m && m.pass === true);
+  // Only gated metrics carry `pass`; reported-only metrics (repetition, variety,
+  // grounding, entity mention) never decide overall (C-ECO-R3 §8).
+  const allPass = Object.values(metrics).every((m) => m && (m.pass === undefined || m.pass === true));
   const result = {
     overall: allPass ? 'PASS' : 'FAIL',
     world: world.world,
@@ -997,9 +1012,9 @@ async function main() {
     writeFileSync(abs, markdownReport(result));
   }
   console.log(JSON.stringify(result, null, 2));
-  // --dump-lines is the provenance gate used by `npm run eco:check`; C-ECO
-  // numbers are printed and saved honestly in the report, but a measured metric
-  // failure is recorded there rather than stopping check-lines from running.
+  // --dump-lines is the provenance gate used by `npm run eco:check`; reported
+  // C-ECO numbers are printed and saved honestly in the report, and a reported
+  // value never stops check-lines from running (C-ECO-R3 §8).
   if (!allPass && !dumpLinesPath) process.exitCode = 1;
 }
 

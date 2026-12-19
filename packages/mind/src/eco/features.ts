@@ -1,40 +1,24 @@
-import { CONCEPT_KEYWORDS, TICKS_PER_DAY } from '@qh/contracts';
+import { TICKS_PER_DAY } from '@qh/contracts';
 import type { MemoryItem, MindRequest, PersonContext } from '@qh/contracts';
 import type { EcoWorldView } from './types.js';
 import { profileOf } from './profiles.js';
 import { entitiesIn } from './nlu/entities.js';
-import { words as messageWords } from './nlu/normalize.js';
 
-/** Content concepts that can be named as entities in a Creator message. */
-const ENTITY_CONCEPTS = [
-  'WATER', 'FOOD', 'FIRE', 'SUN', 'MOON', 'STAR', 'SKY', 'RAIN', 'WIND', 'COLD', 'HOT',
-  'NIGHT', 'DAY', 'RIVER', 'TREE', 'STONE', 'EARTH', 'MOUNTAIN', 'SEA', 'ANIMAL', 'DEER',
-  'GOAT', 'WOLF', 'FISH', 'BIRD', 'FRUIT', 'BERRY', 'GRAIN', 'MEAT', 'MOTHER', 'FATHER',
-  'CHILD', 'BROTHER', 'SISTER', 'MAN', 'WOMAN', 'FRIEND', 'ENEMY', 'HOUSE', 'PATH', 'HAND',
-  'EYE', 'HEART', 'NAME', 'VOICE', 'MAKER', 'SPIRIT', 'GIFT', 'PROMISE', 'DREAM', 'SIGN',
-  'MARK', 'GOD',
-] as const;
-const CONCEPT_ENTITY_MAP = new Map<string, string>();
-for (const concept of ENTITY_CONCEPTS) {
-  for (const kw of CONCEPT_KEYWORDS[concept]) {
-    if (!kw.includes('-') && !kw.includes(' ')) CONCEPT_ENTITY_MAP.set(kw, kw);
-  }
-}
-CONCEPT_ENTITY_MAP.set('children', 'child');
-
+/**
+ * C-ECO-R3 §4: echo entities are NAMES only — people, landmarks, places and
+ * deities the Creator's message names. Concept keywords ("sun", "moon",
+ * "made", …) are never echoed.
+ */
 function creatorEntitiesOf(req: MindRequest, message: string): string[] {
   if (!message.trim()) return [];
-  const people = Array.isArray(req.payload.entityPeople)
-    ? (req.payload.entityPeople as unknown[]).filter((s): s is string => typeof s === 'string')
-    : [];
-  const landmarks = Array.isArray(req.payload.entityLandmarks)
-    ? (req.payload.entityLandmarks as unknown[]).filter((s): s is string => typeof s === 'string')
-    : [];
-  const found = entitiesIn(message, { people, landmarks });
-  for (const raw of messageWords(message)) {
-    const hit = CONCEPT_ENTITY_MAP.get(raw) ?? CONCEPT_ENTITY_MAP.get(raw.replace(/s$/, ''));
-    if (hit && !found.includes(hit)) found.push(hit);
-  }
+  const names = (key: string): string[] =>
+    Array.isArray(req.payload[key])
+      ? (req.payload[key] as unknown[]).filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+      : [];
+  const people = names('entityPeople');
+  const landmarks = [...names('entityLandmarks'), ...names('entityPlaces')];
+  const deities = names('entityDeities');
+  const found = entitiesIn(message, { people, landmarks: [...landmarks, ...deities] });
   return found.slice(0, 3);
 }
 
@@ -419,6 +403,7 @@ export function extractFeatures(
     voiceName: voiceNameFor(peopleName, peopleId),
     exampleWords: Array.isArray(req.payload.exampleWords) ? (req.payload.exampleWords as string[]) : [],
     hotTopics: hotTopicsOf(req, person, memories),
+    situation: typeof req.payload.situation === 'string' && req.payload.situation ? req.payload.situation : undefined,
   };
   // the voice name is per people, never global
   if (slots.voice_name !== undefined) slots.voice_name = view.voiceName;

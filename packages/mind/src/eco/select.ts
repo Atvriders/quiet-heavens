@@ -20,11 +20,11 @@ export function specificity(when: EcoFragment['when']): number {
   return Math.pow(1.5, Math.max(0, conditions - 1));
 }
 
-/** ×0.1 if this person used it in the last 30 days, ×0.3 if their people did. */
+/** C-ECO-R3 §5b: ×0.1 if this person OR anyone of their people used it in the last 30 days. */
 export function freshness(fragment: EcoFragment, recentFragments: readonly string[]): number {
   const recent = new Set(recentFragments);
   if (recent.has(`p:${fragment.id}`)) return 0.1;
-  if (recent.has(`people:${fragment.id}`)) return 0.3;
+  if (recent.has(`people:${fragment.id}`)) return 0.1;
   return 1;
 }
 

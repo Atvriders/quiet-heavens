@@ -120,6 +120,9 @@ export function deliverCreatorMessage(
       .map((x) => x.name)
       .slice(0, 12);
     const entityLandmarks = (state.map?.landmarks ?? []).map((l) => l.displayName).slice(0, 12);
+    // C-ECO-R3 §4: echo names places and deities too, never concept keywords.
+    const entityPlaces = [...new Set(state.settlements.map((s) => s.name))].slice(0, 12);
+    const entityDeities = state.deities.map((d) => d.name).slice(0, 12);
     const entities = [...entityPeople, ...entityLandmarks].slice(0, 12);
     createMindRequest(
       state,
@@ -139,6 +142,8 @@ export function deliverCreatorMessage(
         entities,
         entityPeople,
         entityLandmarks,
+        entityPlaces,
+        entityDeities,
       },
       { priority: 0 },
     );

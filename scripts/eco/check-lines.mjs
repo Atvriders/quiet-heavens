@@ -1,4 +1,4 @@
-// LOCKED FILE (Quiet Heavens round 2, written by Claude 2026-12-18). Copy it into the repo byte-for-byte.
+// LOCKED FILE (Quiet Heavens round 3, written by Claude 2026-12-19; round 2 version 2026-12-18). Copy it into the repo byte-for-byte.
 // Changing it needs a CONTRACT_CHANGE_REQUESTS.md entry first (START_HERE §1 rule 4); never edit it to get green.
 //
 // Why it exists: in v1.0.0 the Eco engine replaced every conversation line with word chains built from word lists
@@ -13,6 +13,10 @@
 //      lowercase, no run-on "us You", no doubled spaces, no space before punctuation, no "the the".
 //   3. Corpus hygiene: the same checks on every corpus text, at least 2 written words per spoken fragment, at most
 //      two #rule# per fragment and never two in a row, no nested rules, unique ids.
+//   4. Round 3 (the corpus itself): in the kinds Claude rewrote by hand (conversation, replies, prayers, the Murmur), no
+//      sentence in more than 2 fragments (C6), no 4-word ending in more than 4 (C7), no reply that claims a personal
+//      event without a `situation` condition (C8), and only round-3 written fragments (C9). Round 2 shipped 1,428 scene
+//      fragments built from 682 sentences and 12 stock tails used 29 times each; C6/C7 make that fail.
 //
 // CLI:   node scripts/eco/check-lines.mjs --corpus packages/mind/eco/corpus [--lines <dump.jsonl>] [--require K1,K2]
 // Dump:  one JSON object per displayed unit, written by `node scripts/eco/quality.mjs --dump-lines <file>`:
@@ -72,6 +76,10 @@ export function hygiene(text) {
   if (/\s[,.;:!?](?!\S)/.test(text.replace(/ …/g, ''))) bad.push('H5 space before punctuation');
   if (/\b(the|a|an|of|to|and|in|on|at|by)\s+\1\b/i.test(text)) bad.push('H6 doubled word ("the the")');
   if (/[.!?]\s*…|…\s*[!.]|[.!?][!.]/.test(text)) bad.push('H7 stacked end punctuation (". …", "…!", ".!")');
+  if (/[,;:]\s+(The|A|An|It|There|This|That|We|They|He|She|My|Our|Your|Their|His|Her|Its|Keep|Go|Come|Let|Make|Take|Give|Bring|Leave|Stay|Sit|Look|Listen|Wait|Walk)\b/.test(text)
+      || /\b[a-z]+\s+(The|A|An|It|There|This|That|We|They|He|She|My|Our|Your|Their|His|Her|Its)\b(?!\s+[A-Z])/.test(text)) {
+    bad.push('H8 capital in mid-sentence ("Maybe, Keep…", "I recall The day…")');
+  }
   return bad;
 }
 
@@ -100,6 +108,45 @@ export function checkCorpus(corpus) {
     if (/#[a-z0-9_]+#[\s,;:]*#[a-z0-9_]+#/.test(t)) out.push({ rule: 'C3 two #rule# in a row', id: f.id, text: t });
     for (const r of rules) if (!corpus.grammar[r[1]]) out.push({ rule: 'C5 unknown #rule#', id: f.id, text: t });
   }
+  out.push(...checkRound3(corpus));
+  return out;
+}
+
+/** Kinds and parts Claude rewrote by hand in round 3; C6–C9 apply to these. */
+export const ROUND3_REWRITTEN = new Set([
+  'CONVERSE_SCENE/opener', 'CONVERSE_SCENE/beat', 'CONVERSE_SCENE/response', 'CONVERSE_SCENE/closer', 'CONVERSE_TURN/line',
+  'REPLY/core', 'REPLY/opener', 'REPLY/followup', 'REPLY/echo', 'REPLY/situation',
+  'PLAN/prayer', 'MURMUR_PLAN/whisper', 'MURMUR_CHAT/line',
+]);
+const PERSONAL_CLAIM = /\b(my|our) (door|house|home|hut|roof)\b[^.!?]*\b(marked|burn(ed|t|ing)?)\b|\b(marked|burned) (my|our) (door|house|home|hut|roof)\b|\bexiles?\b|\bin exile\b|\bthe tally\b|\bwhen the stones flew\b|\b(I|we) fled\b|\bhunt(s|ed|ing)? (for )?me\b|\bas (a|their) servants?\b|\bwe serve them\b|\bthis haven\b/i;
+const sentenceKey = (s) => s.toLowerCase().replace(/\{[a-z_:A-Z]+\}/g, '{}').replace(/#[a-z0-9_]+#/g, '#').replace(/[^a-z{}#' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** Round-3 corpus rules over the hand-rewritten kinds (C6–C9). */
+export function checkRound3(corpus) {
+  const out = [];
+  const bySentence = new Map();
+  const byEnding = new Map();
+  for (const f of corpus.fragments.values()) {
+    if (!ROUND3_REWRITTEN.has(`${f.kind}/${f.part}`)) continue;
+    if (f.added !== 'r3') out.push({ rule: 'C9 not a round-3 written fragment (old generated lines must be removed)', id: f.id, text: f.text });
+    if (f.kind === 'REPLY' && PERSONAL_CLAIM.test(f.text) && !(f.when && f.when.situation)) {
+      out.push({ rule: 'C8 reply claims a personal event without a situation condition', id: f.id, text: f.text });
+    }
+    for (const sent of f.text.split(/(?<=[.!?…])\s+/)) {
+      const k = sentenceKey(sent);
+      if (k.split(' ').length < 3) continue;
+      if (!bySentence.has(k)) bySentence.set(k, []);
+      bySentence.get(k).push(f.id);
+    }
+    const w = sentenceKey(f.text).split(' ');
+    if (w.length >= 6) {
+      const e = w.slice(-4).join(' ');
+      if (!byEnding.has(e)) byEnding.set(e, []);
+      byEnding.get(e).push(f.id);
+    }
+  }
+  for (const [k, ids] of bySentence) if (ids.length > 2) out.push({ rule: 'C6 sentence in more than 2 fragments', id: ids.slice(0, 5).join(','), text: k, count: ids.length });
+  for (const [k, ids] of byEnding) if (ids.length > 4) out.push({ rule: 'C7 4-word ending in more than 4 fragments', id: ids.slice(0, 5).join(','), text: k, count: ids.length });
   return out;
 }
 

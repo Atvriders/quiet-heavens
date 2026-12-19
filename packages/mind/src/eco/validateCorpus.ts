@@ -2,7 +2,7 @@ import type { EcoFragment } from './types.js';
 import { slotsIn } from './grammar.js';
 import {
   COVERAGE_RELATIONSHIPS, COVERAGE_TOPICS, FAITH_BANDS, MOOD_BANDS, NEED_STATES, PROFILE_GROUPS, TECH_ERAS,
-  MURMUR_CHAT_INTENTS, MURMUR_MOODS, MURMUR_TACTICS, WHISPER_SITUATIONS,
+  MURMUR_CHAT_INTENTS, MURMUR_MOODS, MURMUR_TACTICS, WHISPER_SITUATIONS, REPLY_SITUATIONS,
   CHRONICLE_EVENT_TYPES, CHRONICLE_MIN_FRAMES, CHRONICLE_MIN_CONNECTIVES, TOTAL_FRAGMENTS_MIN,
 } from './corpus.js';
 import { PROFILES } from './profiles.js';
@@ -20,7 +20,7 @@ export const SLOT_CATALOG = new Set([
 
 export const MODERN_BLOCKLIST = [
   'money', 'city', 'cities', 'book', 'books', 'machine', 'machines', 'science', 'phone', 'computer',
-  'engine', 'school', 'letter', 'letters', 'nation', 'army', 'king', 'queen', 'sword', 'iron', 'steel',
+  'engine', 'school', 'letter', 'letters', 'nation', 'army', 'sword', 'iron', 'steel',
   'coin', 'coins', 'wheel', 'clock', 'church', 'priesthood', 'hospital', 'doctor', 'police',
   'president', 'government', 'democracy', 'god damn', 'christ', 'jesus', 'bible', 'quran', 'torah',
 ];
@@ -126,20 +126,32 @@ export function validateCorpus(
   }
 
   if (opts.phase === 'full') {
-    // C-ECO REPLY minimums: openers 17 intents x 12 profiles >= 2, cores
-    // 17 intents x 4 contact states >= 4, follow-ups 12 profiles x 5 faith
-    // bands >= 2.
+    // C-ECO-R3 §3 REPLY minimums: openers keyed by profile only (12 profiles x
+    // >= 6), a situation part (8 situations x >= 4), cores 17 intents x 4
+    // contact states >= 4, follow-ups 12 profiles x 5 faith bands >= 2.
     const reply = fragments.filter((f) => f.kind === 'REPLY');
+    for (const removed of ['ground', 'thought', 'memory', 'insight']) {
+      if (reply.some((f) => f.part === removed)) problems.push(`REPLY part "${removed}" is no longer used (C-ECO-R3 §3)`);
+    }
     const openers = reply.filter((f) => f.part === 'opener');
     const cores = reply.filter((f) => f.part === 'core');
     const follows = reply.filter((f) => f.part === 'followup');
-    const openCells = new Map<string, number>();
+    const situations = reply.filter((f) => f.part === 'situation');
+    const openByProfile = new Map<string, number>();
     for (const f of openers) {
-      const k = `${f.when.intent}/${f.when.profile}`;
-      openCells.set(k, (openCells.get(k) ?? 0) + 1);
+      const k = String(f.when.profile ?? '');
+      openByProfile.set(k, (openByProfile.get(k) ?? 0) + 1);
     }
-    if (openCells.size < 17 * 12) problems.push(`coverage REPLY openers: ${openCells.size} of ${17 * 12} cells`);
-    for (const [k, n] of openCells) if (n < 2) problems.push(`coverage REPLY opener ${k}: ${n} < 2`);
+    if (openByProfile.size < PROFILES.length) problems.push(`coverage REPLY openers: ${openByProfile.size} of ${PROFILES.length} profiles`);
+    for (const profile of PROFILES) {
+      const n = openByProfile.get(profile) ?? 0;
+      if (n < 6) problems.push(`coverage REPLY opener ${profile}: ${n} < 6`);
+    }
+    for (const situation of REPLY_SITUATIONS) {
+      const n = situations.filter((f) => f.when.situation === situation).length;
+      if (n < 4) problems.push(`coverage REPLY situation ${situation}: ${n} < 4`);
+    }
+    counts.replySituations = situations.length;
     const coreCells = new Map<string, number>();
     for (const f of cores) {
       const k = `${f.when.intent}/${f.when.contact}`;

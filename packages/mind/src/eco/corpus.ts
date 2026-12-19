@@ -1,10 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import type { Concept } from '@qh/contracts';
 import type { EcoCorpus, EcoFragment } from './types.js';
-
-const FILES = ['plan', 'react', 'scene', 'scene-r2', 'reflect', 'decide', 'reply', 'religion', 'prophecy', 'mob', 'writing', 'naming', 'retell', 'whisper', 'murmur-chat', 'chronicle', 'chronicle-event', 'biography', 'grammar'] as const;
 
 function candidates(): string[] {
   return [
@@ -20,29 +18,41 @@ export function corpusDir(): string {
 
 let cached: EcoCorpus | null = null;
 
-/** Loads and lightly checks the committed YAML corpus (C-ECO). */
-export function loadCorpus(): EcoCorpus {
-  if (cached) return cached;
-  const dir = corpusDir();
+/**
+ * Loads and lightly checks the committed YAML corpus (C-ECO-R3 §1 "Loading").
+ * Reads every *.yaml in the folder, grammar first; there is no fixed file list.
+ */
+export function loadCorpusFrom(dir: string): EcoCorpus {
   const fragments: EcoFragment[] = [];
   let grammar: Record<string, string[]> = {};
-  for (const name of FILES) {
-    const text = readFileSync(`${dir}${name}.yaml`, 'utf8');
+  const names = readdirSync(dir)
+    .filter((n) => n.endsWith('.yaml'))
+    .sort();
+  const ordered = ['grammar.yaml', ...names.filter((n) => n !== 'grammar.yaml')];
+  for (const file of ordered) {
+    if (!names.includes(file)) continue;
+    const text = readFileSync(`${dir}/${file}`, 'utf8');
     const parsed = parse(text) as unknown;
-    if (name === 'grammar') {
-      grammar = parsed as Record<string, string[]>;
+    if (file === 'grammar.yaml') {
+      grammar = (parsed ?? {}) as Record<string, string[]>;
       continue;
     }
-    if (!Array.isArray(parsed)) throw new Error(`corpus ${name}.yaml is not a list`);
+    if (!Array.isArray(parsed)) throw new Error(`corpus ${file} is not a list`);
     for (const raw of parsed) {
       const f = raw as EcoFragment;
       if (!f || typeof f.id !== 'string' || typeof f.text !== 'string' || !f.kind || !f.part) {
-        throw new Error(`bad fragment in ${name}.yaml: ${JSON.stringify(raw).slice(0, 80)}`);
+        throw new Error(`bad fragment in ${file}: ${JSON.stringify(raw).slice(0, 80)}`);
       }
       fragments.push({ ...f, when: f.when ?? {}, tags: f.tags ?? {}, joins: f.joins ?? [], weight: f.weight ?? 1 });
     }
   }
-  cached = { fragments, grammar };
+  return { fragments, grammar };
+}
+
+/** Loads and lightly checks the committed YAML corpus (C-ECO). */
+export function loadCorpus(): EcoCorpus {
+  if (cached) return cached;
+  cached = loadCorpusFrom(corpusDir());
   return cached;
 }
 
@@ -62,6 +72,8 @@ export const COVERAGE_RELATIONSHIPS = [
 ] as const;
 
 export const NEED_STATES = ['hungry', 'thirsty', 'tired', 'cold', 'lonely', 'afraid'] as const;
+/** C-ECO-R3 §5 SPEAKER situations (REPLY/situation fragments). */
+export const REPLY_SITUATIONS = ['marked', 'burned', 'exiled', 'persecuted', 'haven', 'witnessed_sign', 'servant', 'hunted'] as const;
 export const FAITH_BANDS = ['unknowing', 'doubting', 'low', 'mid', 'high'] as const;
 export const MOOD_BANDS = ['happy', 'steady', 'low', 'wretched'] as const;
 export const TECH_ERAS = ['foraging', 'settled', 'farming', 'writing'] as const;

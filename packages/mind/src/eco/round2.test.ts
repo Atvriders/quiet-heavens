@@ -135,8 +135,9 @@ describe('P10.7 round-2 corpus and prompt wiring', () => {
     }
   });
 
-  it('has round-2 REPLY cores for intents a persecuted or exiled person would answer', () => {
-    const cores = corpus.fragments.filter((f) => f.kind === 'REPLY' && f.part === 'core' && f.added === 'r2');
+  it('has REPLY cores for intents a persecuted or exiled person would answer', () => {
+    // C-ECO-R3 §1 replaces every REPLY fragment with the hand-written r3 ones.
+    const cores = corpus.fragments.filter((f) => f.kind === 'REPLY' && f.part === 'core' && f.added === 'r3');
     for (const intent of [
       'comfort', 'rebuke_threat', 'test_of_faith', 'commandment', 'command',
       'praise_blessing', 'revelation', 'life_question', 'ask_prayer_or_tell_others', 'identity_claim',

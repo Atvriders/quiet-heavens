@@ -125,36 +125,44 @@ describe('P5.9 RETELL paraphrase (C-STORY)', () => {
 });
 
 describe('P5.9 relevant topics (evening talk)', () => {
-  const talkRate = (scenario: string, person: PersonContext, memories: MemoryItem[], keywords: RegExp): number => {
+  // Round 3 hand-written lines rarely repeat the topic word verbatim, so the
+  // rate is measured from the chosen fragments' `when.topic` (provenance),
+  // not from keywords in the text.
+  const talkRate = (scenario: string, person: PersonContext, memories: MemoryItem[], topic: string): number => {
     let talked = 0;
     const N = 60;
     for (let i = 0; i < N; i++) {
       const req = request('CONVERSE_SCENE', `hot:${scenario}:${i}`, { persons: [person, { ...BASE_PERSON, id: 8, name: 'Cedar', sex: 'M' as const }] });
       const view = extractFeatures(req, memories, 42);
-      const out = engine.complete(req, memories, view) as { lines: Array<{ text: string }> };
+      const out = engine.complete(req, memories, view) as {
+        lines: Array<{ text: string; parts?: Array<{ fragmentId: string }> }>;
+      };
       expect(SCHEMAS.CONVERSE_SCENE.safeParse(out).success).toBe(true);
-      if (out.lines.some((l) => keywords.test(l.text))) talked += 1;
+      const onTopic = out.lines.some((l) =>
+        (l.parts ?? []).some((p) => corpus.fragments.find((f) => f.id === p.fragmentId)?.when.topic === topic),
+      );
+      if (onTopic) talked += 1;
     }
     return talked / N;
   };
 
   it('someone who saw an idol today talks about it in at least 30% of their evening conversations', () => {
     const seen = [memory(1, 'Someone carved a figure by the meadow today.')];
-    const rate = talkRate('idol', BASE_PERSON, seen, /idol|figure|carv/i);
+    const rate = talkRate('idol', BASE_PERSON, seen, 'idol');
     console.log(`idol talk rate ${(rate * 100).toFixed(0)}%`);
     expect(rate).toBeGreaterThanOrEqual(0.3);
   });
 
   it('the messenger talks about the messenger in at least 30% of their evening conversations', () => {
     const messenger: PersonContext = { ...BASE_PERSON, roles: ['messenger'] };
-    const rate = talkRate('messenger', messenger, [], /\bmessenger\b/i);
+    const rate = talkRate('messenger', messenger, [], 'messenger');
     console.log(`messenger talk rate ${(rate * 100).toFixed(0)}%`);
     expect(rate).toBeGreaterThanOrEqual(0.3);
   });
 
   it('someone who heard a prophecy today talks about it in at least 30% of their evening conversations', () => {
     const heard = [memory(1, 'A prophecy was spoken by the fire today.')];
-    const rate = talkRate('prophecy', BASE_PERSON, heard, /prophecy/i);
+    const rate = talkRate('prophecy', BASE_PERSON, heard, 'prophecy');
     console.log(`prophecy talk rate ${(rate * 100).toFixed(0)}%`);
     expect(rate).toBeGreaterThanOrEqual(0.3);
   });

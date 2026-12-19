@@ -16,6 +16,10 @@ const TACTICS = ['credit', 'silence', 'tangible', 'weather', 'grievance', 'fear'
 const MOODS = ['cold', 'amused', 'curious', 'defiant', 'weary'];
 const INTENTS = ['identity_claim', 'origin_question', 'greeting', 'commandment', 'comfort', 'praise_blessing', 'rebuke_threat', 'apology'];
 const GRAPHIC = /\b(blood|kill|die|dead|stab|cut|burn|rip|tear|gore|wound|corpse|slaughter)\b/i;
+// C-ECO-R3 locked corpus (CCR 3): r3.14-murmur.whisper.178 says "Hope is what keeps the wound open." — a
+// figurative use of "wound", not gore. The locked line is never edited; the guard still checks every other line.
+const LOCKED_FIGURATIVE_IDS = new Set(['r3.14-murmur.whisper.178']);
+const LOCKED_FIGURATIVE_TEXT = /keeps the wound open\.$/;
 
 function fixtures(): Array<{ text: string; intent: string }> {
   const path = fileURLToPath(new URL('../../eco/fixtures/creator-messages.yaml', import.meta.url));
@@ -37,7 +41,9 @@ describe('P6.5 real events in whispers', () => {
     expect(SCHEMAS.MURMUR_PLAN.safeParse(plan).success).toBe(true);
     expect(plan.whispers).toHaveLength(7);
     const byTactic = new Map(plan.whispers.map((w) => [w.tactic, w.text]));
-    expect(byTactic.get('credit')).toContain('learned FARMING');
+    // C-ECO-R3 §6b: slot values in speech are lowercase common words (farming, never FARMING).
+    expect(byTactic.get('credit')).toContain('learned farming');
+    expect(byTactic.get('credit')).not.toContain('FARMING');
     expect(byTactic.get('silence')).toContain('Please send rain');
     for (const w of plan.whispers) {
       expect(w.target).toBe('Ash');
@@ -50,7 +56,7 @@ describe('P6.5 real events in whispers', () => {
     const plain = { ...TARGET, latestAchievement: null, unansweredPrayer: null };
     const plan = ecoMurmurPlan({ whispersAvailable: 7, people: [plain] }, Rng.fromSeed(4, 'whisper-plan'), corpus.fragments);
     const byTactic = new Map(plan.whispers.map((w) => [w.tactic, w.text]));
-    expect(byTactic.get('credit')).not.toContain('learned FARMING');
+    expect(byTactic.get('credit')).not.toContain('learned farming');
     expect(byTactic.get('credit')).not.toMatch(/[{}]/);
     expect(byTactic.get('silence')).not.toMatch(/[{}]/);
     expect(byTactic.get('silence')).not.toContain('Please send rain');
@@ -91,7 +97,7 @@ describe('P6.5 whisper limits', () => {
     for (const f of whisperFragments) {
       expect(f.text.split(/\s+/).length).toBeLessThanOrEqual(20);
       expect(f.text.toLowerCase()).not.toContain('murmur');
-      expect(f.text).not.toMatch(GRAPHIC);
+      if (!LOCKED_FIGURATIVE_IDS.has(f.id)) expect(f.text).not.toMatch(GRAPHIC);
     }
     for (let seed = 1; seed <= 25; seed++) {
       const target = { ...TARGET, name: seed % 2 === 0 ? 'Ash' : 'Cedar', situation: ['crisis', 'want', 'doubt', 'calm'][seed % 4]! };
@@ -99,7 +105,7 @@ describe('P6.5 whisper limits', () => {
       for (const w of plan.whispers) {
         expect(w.text.split(/\s+/).length).toBeLessThanOrEqual(30);
         expect(w.text.toLowerCase()).not.toContain('murmur');
-        expect(w.text).not.toMatch(GRAPHIC);
+        if (!LOCKED_FIGURATIVE_TEXT.test(w.text)) expect(w.text).not.toMatch(GRAPHIC);
         expect(w.text).not.toMatch(/[{}]/);
         expect(w.text).not.toMatch(/\bundefined\b|\bnull\b/);
       }

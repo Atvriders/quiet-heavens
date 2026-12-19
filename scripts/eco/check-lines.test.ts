@@ -1,11 +1,11 @@
-// LOCKED FILE (Quiet Heavens round 2, written by Claude 2026-12-18). Copy it into the repo byte-for-byte.
+// LOCKED FILE (Quiet Heavens round 3, written by Claude 2026-12-19; round 2 version 2026-12-18). Copy it into the repo byte-for-byte.
 // Proves scripts/eco/check-lines.mjs can pass and can fail (START_HERE §1 rule 2), and gates the real corpus.
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { checkCorpus, checkRecords, derives, hygiene, loadCorpus, TICS } from './check-lines.mjs';
+import { checkCorpus, checkRecords, checkRound3, derives, hygiene, loadCorpus, TICS } from './check-lines.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CORPUS_DIR = path.join(ROOT, 'packages/mind/eco/corpus');
@@ -40,9 +40,7 @@ const slotValue = (n: string): string => SLOTS[n] ?? (n.startsWith('native:') ? 
 const slotsOf = (f: Fragment): Record<string, string> =>
   Object.fromEntries([...f.text.matchAll(/\{([a-z_]+(?::[A-Z_]+)?)\}/g)].map((m) => [m[1]!, slotValue(m[1]!)]));
 
-const FUNCTION_WORDS = new Set(['The', 'A', 'An', 'It', 'There', 'This', 'That', 'We', 'You', 'They', 'He', 'She', 'My',
-  'Our', 'Your', 'Their', 'His', 'Her', 'Its']);
-
+const NAMES = new Set(['Ash', 'Dune', 'Lin', 'Kai', 'Sky-that-speaks']);
 /** What a correct round-2 engine does: one #rule# choice, slot fill, capitalised sentence starts, voice, clip. */
 function render(f: Fragment, r: () => number): string {
   const pick = <T,>(xs: T[]): T => xs[Math.floor(r() * xs.length)]!;
@@ -55,7 +53,9 @@ function render(f: Fragment, r: () => number): string {
   }
   if (r() < 0.15 && t.split(' ').length > 3) {
     const [w0, ...rest] = t.split(' ');
-    const lead = FUNCTION_WORDS.has(w0!) ? w0!.toLowerCase() : w0!;
+    const bare = w0!.replace(/[^A-Za-z']/g, '');
+    const isName = NAMES.has(bare) || bare === 'I';
+    const lead = isName ? w0! : `${w0!.charAt(0).toLowerCase()}${w0!.slice(1)}`;
     const tic = pick(TICS);
     t = [`${tic[0]!.toUpperCase()}${tic.slice(1)},`, lead, ...rest].join(' ');
   }
@@ -175,8 +175,50 @@ describe('check-lines: it fails what v1.0.0 shipped', () => {
   });
 });
 
+describe('check-lines round 3: what v1.1.0 shipped fails', () => {
+  test('mid-sentence capitals fail (H8), names and proper nouns pass', () => {
+    const h8 = 'H8 capital in mid-sentence ("Maybe, Keep…", "I recall The day…")';
+    expect(hygiene('Maybe, Keep the fire alive tonight.')).toContain(h8);
+    expect(hygiene('Birch, The spring will not wait, Birch.')).toContain(h8);
+    expect(hygiene('I still recall The day passed quietly by the grass.')).toContain(h8);
+    expect(hygiene('Well, Dune, come and sit.')).toEqual([]);
+    expect(hygiene('We walked as far as The Violet Tree.')).toEqual([]);
+  });
+
+  test('reused sentences, stock endings, ungated claims and old generated lines fail (C6–C9)', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'qh-check-lines-r3-'));
+    try {
+      writeFileSync(path.join(dir, 'grammar.yaml'), 'softener:\n  - I could be wrong.\n');
+      const frag = (id: string, part: string, text: string, extra = '') =>
+        `- { id: ${id}, kind: CONVERSE_SCENE, part: ${part}, when: { topic: food, stanceBand: cold }, text: "${text}", added: r3${extra} }`;
+      writeFileSync(path.join(dir, 'scene.yaml'), [
+        frag('a', 'beat', '{other}, the house is quiet since the burial. I am glad of that.'),
+        frag('b', 'beat', 'The fish are small this year. I am glad of that.'),
+        frag('c', 'beat', 'My knees ache in the cold. I am glad of that.'),
+        frag('d', 'beat', 'One more ending for the pile, and then we can bear it.'),
+        frag('e', 'beat', 'Another line that ends the same way, and we can bear it.'),
+        frag('f', 'beat', 'A third line that ends the same way, and we can bear it.'),
+        frag('g', 'beat', 'A fourth line that ends the same way, and we can bear it.'),
+        frag('h', 'beat', 'A fifth line that ends the same way, and we can bear it.'),
+        '- { id: old1, kind: CONVERSE_SCENE, part: closer, when: {}, text: "Until the evening, then." }',
+        '- { id: r1, kind: REPLY, part: core, when: { intent: comfort, contact: first }, text: "My door is marked, yet your comfort reaches me.", added: r3 }',
+        '- { id: r2, kind: REPLY, part: situation, when: { situation: marked }, text: "My door is marked, yet your comfort reaches me.", added: r3 }',
+      ].join('\n'));
+      const rules = (checkRound3(loadCorpus(dir) as Corpus) as Violation[]).map((v) => v.rule);
+      expect(rules).toEqual(expect.arrayContaining([
+        'C6 sentence in more than 2 fragments', 'C7 4-word ending in more than 4 fragments',
+        'C8 reply claims a personal event without a situation condition',
+        'C9 not a round-3 written fragment (old generated lines must be removed)',
+      ]));
+      expect(rules.filter((r) => r.startsWith('C8'))).toHaveLength(1); // the gated copy (r2) passes
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe('check-lines: the shipped corpus', () => {
-  test('passes every corpus rule (v1.0.0 failed this with 408 glued REPLY openers)', () => {
+  test('passes every corpus rule (v1.0.0 failed with 408 glued REPLY openers; v1.1.0 with C6–C9)', () => {
     const violations = checkCorpus(corpus) as Array<Violation & { id?: string; text?: string }>;
     expect(violations.slice(0, 10)).toEqual([]);
   });

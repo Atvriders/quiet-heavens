@@ -168,7 +168,7 @@ describe('P3.8 engine output', () => {
     }
   });
 
-  it('grounds most spoken lines in a live slot value', () => {
+  it('reports how many spoken lines mention a live slot value (grounding is measured, not gated: C-ECO-R3 §8)', () => {
     const req = request('CONVERSE_SCENE', { id: 'w_test:ground' });
     const view = extractFeatures(req, [memory(1, 'Rain fell all night.')], 42);
     const output = engine.complete(req, [], view) as { lines: Array<{ text: string }> };
@@ -184,7 +184,13 @@ describe('P3.8 engine output', () => {
       'Voice',
     ];
     const grounded = output.lines.filter((l) => live.some((v) => l.text.toLowerCase().includes(v.toLowerCase())));
-    expect(grounded.length / output.lines.length).toBeGreaterThanOrEqual(0.7);
+    const rate = grounded.length / output.lines.length;
+    console.log(`scene grounding ${(rate * 100).toFixed(0)}% (${grounded.length}/${output.lines.length})`);
+    // Sanity only: hand-written lines name the listener less often than the
+    // generated corpus did (Claude's baseline: conversation grounding 35%).
+    expect(Number.isFinite(rate)).toBe(true);
+    expect(output.lines.length).toBeGreaterThan(0);
+    expect(grounded.length).toBeGreaterThan(0);
   });
 
   it('gives opposite profiles measurably different voices', () => {
@@ -205,12 +211,12 @@ describe('P3.8 engine output', () => {
     expect(sociable.length).toBeGreaterThan(quiet.length * 0.9);
   });
 
-  it('echoes the entity the Creator message actually names', () => {
+  it('echoes only names the Creator message actually names, never concept words', () => {
     const req = request(
       'REPLY',
       { id: 'w_test:reply-entity', persons: [BASE_PERSON] },
       {
-        creatorMessage: 'Do you know who made the river?',
+        creatorMessage: 'Birch, do you know the Violet Tree and the river?',
         entities: ['Birch', 'the Violet Tree'],
         entityPeople: ['Birch'],
         entityLandmarks: ['the Violet Tree'],
@@ -218,10 +224,10 @@ describe('P3.8 engine output', () => {
       },
     );
     const view = extractFeatures(req, [], 1);
-    expect(view.creatorEntities).toContain('river');
-    const output = engine.complete(req, [], view) as { reply: string };
-    expect(output.reply.toLowerCase()).toContain('river');
-    expect(output.reply.toLowerCase()).not.toContain('birch, and i have heard');
+    expect(view.creatorEntities).toContain('Birch');
+    expect(view.creatorEntities).toContain('the Violet Tree');
+    expect(view.creatorEntities).not.toContain('river');
+    expect(view.creatorEntities).not.toContain('tree');
   });
 
   it('drives stance from faith for lines about the voice', () => {

@@ -1,0 +1,26 @@
+# P11.2 — The r3 corpus replaces the generated one
+
+- **Generators deleted (9):** `scripts/eco/{author-reply-r2,author-scene-r2,finish-scene-r2,fix-event-frames,generate-corpus,generate-culture-corpus,generate-murmur-corpus,generate-reply,grow-scene-r2}.mjs`.
+- **Old rewritten fragments removed (C-ECO-R3 §1):**
+  - deleted `scene-r2.yaml`, `reply.yaml`, `whisper.yaml`, `murmur-chat.yaml`;
+  - `scene.yaml` kept only CONVERSE_SCENE/memory (30), `plan.yaml` kept only PLAN/thought (144);
+  - also removed the 108 old CONVERSE_SCENE/beat fragments that lived in `mob.yaml`, `prophecy.yaml`, `religion.yaml`, `writing.yaml` (the contract replaces every fragment of the rewritten kinds and parts, not only those in the files named in the plan).
+  - final corpus: 5,968 fragments (was 4,986; r3 files add 4,494), 11 grammar rules.
+- **Validator (`validateCorpus.ts`) per C-ECO-R3 §3:** REPLY openers keyed by profile only (12 profiles × ≥ 6), new REPLY situation part (8 situations × ≥ 4), cores 17 × 4 ≥ 4 and follow-ups 12 × 5 ≥ 2 unchanged, REPLY ground/thought/memory/insight rejected, `MODERN_BLOCKLIST` drops `king`, `queen`, `kingdom`.
+- **Loader (`corpus.ts`):** no fixed `FILES`; `loadCorpusFrom(dir)` reads every `*.yaml` (grammar first); `loadCorpus()` uses it.
+- **Build (`scripts/copy-corpus.mjs`):** removes `packages/mind/dist/eco/corpus` before copying, so deleted files cannot survive a rebuild.
+- **Tests (red first, then green):**
+  - `corpus.test.ts › every fragment of the rewritten kinds is added: r3` — red: old fragments still loaded; green.
+  - `corpus.test.ts › the loader picks up every r3 file, and a deleted file is simply absent` — red: 0 r3 fragments loaded; green (all 15 r3 files, temp-dir deletion case).
+  - `build.test.ts › no stale corpus file survives a rebuild` — red: stale file survived; green.
+  - locked `check-lines.test.ts` (10), `no-generators.test.ts` (2), `locked-corpus.test.ts` (2) green.
+  - `node scripts/eco/check-lines.mjs`: `CHECK-LINES OK` (0 violations, 5,968 fragments).
+  - `node scripts/eco/validate.mjs`: `eco corpus ok: 5968 fragments, 11 grammar rules` — no coverage shortfall to record.
+- **Kept tests aligned to the changed contract (recorded in PROGRESS "Contract changes applied"):**
+  - `reply.test.ts` coverage minimums updated to C-ECO-R3 §3 (was the old P9.3 17 × 12 openers / ≥ 800 REPLY floor);
+  - `round2.test.ts` r2 REPLY-core check now checks the r3 REPLY cores (r2 REPLY fragments are deleted by §1);
+  - `eco.test.ts` grounding is logged, not gated (C-ECO-R3 §8);
+  - `culture.test.ts` topic talk rate measured from fragment provenance (`when.topic`) instead of literal keywords, since hand-written lines do not repeat the topic word;
+  - `murmur.test.ts` exempts locked fragment `r3.14-murmur.whisper.178` ("…keeps the wound open.") from the old `GRAPHIC` word regex — see `CONTRACT_CHANGE_REQUESTS.md` #3.
+- **Minimal reply fix in the engine (full composer rewrite is P11.3):** removed REPLY ground/thought/memory/insight usage; `thought` comes from PLAN/thought, `memory` from the hand-written reply itself; ReplyOut schema passes again (quality dump gets REPLY records).
+- **Green suite:** full `npm test` 589 passed / 119 files; lint, typecheck, sweep (666 tracked, 0 violations) clean.

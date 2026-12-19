@@ -21,6 +21,7 @@ import { effectiveLod, intervalMultiplier, recomputeLod } from './lod.js';
 import { SALIENCE, salienceFor } from './salience.js';
 import { emitMemoryWrite } from './memoryEvents.js';
 import { memoryQuery, personContext, situation } from './context.js';
+import { speakerSituation } from './situation.js';
 import { coinWord } from '../lexicon/coin.js';
 import { takeIntrusiveWhisper } from '../murmur/inject.js';
 import { murmurPlanDue, murmurPlanPayload } from '../murmur/plan.js';
@@ -135,6 +136,9 @@ export function createMindRequest(
       awareness: first.belief.awareness,
       conception: first.belief.conception,
     };
+    // C-ECO-R3 §5: the speaker's most recent situation rides on the request.
+    const speakerSit = speakerSituation(state, first);
+    if (speakerSit) enriched.situation = speakerSit;
   }
   const contexts = people.map((p) => requestContextFor(state, p));
   const firstCtx = first ? contexts[0] : undefined;

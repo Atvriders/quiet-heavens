@@ -1,7 +1,7 @@
 import type { MindKind } from '@qh/contracts';
 
 export type EcoPart =
-  | 'opener' | 'core' | 'followup' | 'echo' | 'ground' | 'line' | 'thought' | 'prayer' | 'memory'
+  | 'opener' | 'core' | 'followup' | 'echo' | 'ground' | 'situation' | 'line' | 'thought' | 'prayer' | 'memory'
   | 'insight' | 'whisper' | 'sentence' | 'reason' | 'closer' | 'response' | 'beat'
   | 'connective' | 'role' | 'lineage' | 'faith' | 'version' | 'conception';
 
@@ -74,4 +74,6 @@ export interface EcoWorldView {
   exampleWords: string[];
   /** P5.9: topics this person has on their mind today (idol, messenger, prophecy, …) */
   hotTopics: string[];
+  /** ext: r3 C-ECO-R3 §5: the speaker's most recent situation (marked, burned, exiled, …) or absent */
+  situation?: string;
 }
