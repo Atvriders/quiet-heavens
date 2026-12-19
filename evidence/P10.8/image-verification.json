@@ -1,0 +1,65 @@
+{
+  "registry": "https://ghcr.io",
+  "repository": "atvriders/quiet-heavens",
+  "tag": "1.1.0",
+  "checks": [
+    {
+      "request": "anonymous token",
+      "status": 200,
+      "token_type": null,
+      "expires_in": null
+    },
+    {
+      "request": "manifest 1.1.0 (anonymous bearer)",
+      "status": 200,
+      "content_type": "application/vnd.oci.image.index.v1+json",
+      "digest": "sha256:e1edba643927f914566d31fbee967fbb05e812874680c46d5782a864d5a8bd7d",
+      "mediaType": "application/vnd.oci.image.index.v1+json"
+    },
+    {
+      "request": "tags list",
+      "status": 200,
+      "has_1_1_0": true,
+      "has_latest": true
+    }
+  ],
+  "platforms": [
+    {
+      "platform": "linux/amd64",
+      "manifest_digest": "sha256:7edda3b117c0f1f4dfbad2167d99d67b2f20a34bfc3878b9cb728dac5eca9864",
+      "config_digest": "sha256:9af4bd2afe31a47c6c2f675f83ff8ec75804ad4b4fe91903c51921594031a6a0",
+      "architecture": "amd64",
+      "os": "linux",
+      "labels": {
+        "org.opencontainers.image.created": "2026-12-18T23:53:44.582Z",
+        "org.opencontainers.image.description": "A self-hosted browser god-game. The player is an unseen maker who can reach their people only by text.",
+        "org.opencontainers.image.licenses": "MIT",
+        "org.opencontainers.image.revision": "3d15ba6c262f43c3acb5e21fbe5cc176993ea1a1",
+        "org.opencontainers.image.source": "https://github.com/Atvriders/quiet-heavens",
+        "org.opencontainers.image.title": "quiet-heavens",
+        "org.opencontainers.image.url": "https://github.com/Atvriders/quiet-heavens",
+        "org.opencontainers.image.version": "1.1.0"
+      }
+    },
+    {
+      "platform": "linux/arm64",
+      "manifest_digest": "sha256:eb22f4cc8af172ff6079f47795739169d7e0a2799e4cbc75c52ebb6e24dce9d4",
+      "config_digest": "sha256:cc621c8631cbeb37a53c706a961fa088590cd12c70dde06476fa733577e60970",
+      "architecture": "arm64",
+      "os": "linux",
+      "labels": {
+        "org.opencontainers.image.created": "2026-12-18T23:53:44.582Z",
+        "org.opencontainers.image.description": "A self-hosted browser god-game. The player is an unseen maker who can reach their people only by text.",
+        "org.opencontainers.image.licenses": "MIT",
+        "org.opencontainers.image.revision": "3d15ba6c262f43c3acb5e21fbe5cc176993ea1a1",
+        "org.opencontainers.image.source": "https://github.com/Atvriders/quiet-heavens",
+        "org.opencontainers.image.title": "quiet-heavens",
+        "org.opencontainers.image.url": "https://github.com/Atvriders/quiet-heavens",
+        "org.opencontainers.image.version": "1.1.0"
+      }
+    }
+  ],
+  "index_digest": "sha256:e1edba643927f914566d31fbee967fbb05e812874680c46d5782a864d5a8bd7d",
+  "index_media_type": "application/vnd.oci.image.index.v1+json",
+  "index_annotations": null
+}
