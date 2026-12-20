@@ -4,6 +4,8 @@ import { ageOf, type Human } from '../humans/model.js';
 import { createMindRequest } from '../mind/triggers.js';
 import { receiveStory } from '../story/stories.js';
 import { PREACH_RADIUS, followChance, rollEcoFollow, setFollowerStatus } from './follow.js';
+import { requestDenouncementsForPreach } from '../story/canon.js';
+import { maybeRequestHuntDecisions } from '../groups/kingdom.js';
 
 const DEFAULT_MESSAGE = 'The voice speaks through me.';
 
@@ -52,6 +54,10 @@ export function preach(state: WorldState, speaker: Human): void {
   }
   emit(state, 'preaching.heard', { messengerId: speaker.id, listenerIds: listeners.map((l) => l.id) });
   (state.preachingLog ??= []).push({ speakerId: speaker.id, listenerIds: listeners.map((l) => l.id), tick: state.tick });
+  // ext: r3 C-CANON 3: a closed people's elders decide about the new messenger.
+  requestDenouncementsForPreach(state, speaker, listeners);
+  // ext: r3 C-KINGDOM 5: preaching against a king's claim near his settlement.
+  maybeRequestHuntDecisions(state, speaker);
   for (const l of listeners) {
     if (l.lod === 'FOCAL' || l.lod === 'ACTIVE') {
       createMindRequest(

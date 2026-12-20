@@ -128,6 +128,11 @@ export function createMindRequest(
     // C-MURMUR: a perceived whisper rides on the person's next request.
     const intrusive = takeIntrusiveWhisper(state, first.id);
     if (intrusive) enriched.intrusive = intrusive.text;
+    // ext: r3 C-HERALD: a perceived idea rides on the person's next request.
+    if (first.pendingHeraldIdea !== undefined) {
+      enriched.heraldIdea = first.pendingHeraldIdea;
+      first.pendingHeraldIdea = undefined;
+    }
     enriched.belief = {
       peopleId: first.peopleId,
       heardVoice: first.belief.heardVoice,
@@ -312,16 +317,27 @@ const SALIENCE_EVENT_TYPES = new Set([
   'human.died', 'human.born', 'human.discovered', 'whisper', 'miracle', 'revelation.verified',
   'signature.sighted', 'prophecy.claimed', 'prophecy.resolved', 'preaching.heard', 'people.founded',
   'mob.incited', 'covenant.violated', 'human.bonded', 'artifact.made', 'inscription.made', 'structure.built',
+  // ext: r3 events that can trigger a REACT
+  'herald.delivered', 'recitation', 'copy_error_found', 'messenger_denounced', 'rescued',
+  'missionary_preached', 'taken_to_serve', 'made_servants', 'household_punished',
 ]);
 function reactionTriggers(state: WorldState, events: readonly SimEvent[]): void {
   if (events.length === 0) return;
-  const best = new Map<number, { salience: number; text: string; people: number[] }>();
-  const record = (h: Human, hit: { salience: number; text: string; people: number[] } | null) => {
+  const best = new Map<number, { salience: number; text: string; people: number[]; eventClass?: string }>();
+  const record = (
+    h: Human,
+    hit: { salience: number; text: string; people: number[]; eventClass?: string } | null,
+  ) => {
     if (!hit) return;
     if (hit.salience >= 8) state.lastBigSalienceTick[h.id] = state.tick;
     const prev = best.get(h.id);
     if (!prev || hit.salience > prev.salience) {
-      best.set(h.id, { salience: hit.salience, text: hit.text, people: hit.people });
+      best.set(h.id, {
+        salience: hit.salience,
+        text: hit.text,
+        people: hit.people,
+        ...(hit.eventClass ? { eventClass: hit.eventClass } : {}),
+      });
     }
   };
   for (const ev of events) {
@@ -375,7 +391,13 @@ function reactionTriggers(state: WorldState, events: readonly SimEvent[]): void 
     if (wantsReact) {
       const priority: Priority = hit.salience >= 9 ? 1 : 2;
       const lods: Lod[] = [hit.salience >= 9 && lod === 'BACKGROUND' ? 'ACTIVE' : lod];
-      createMindRequest(state, 'REACT', [h], { eventText: hit.text }, { priority, lods });
+      createMindRequest(
+        state,
+        'REACT',
+        [h],
+        { eventText: hit.text, ...(hit.eventClass ? { eventClass: hit.eventClass } : {}) },
+        { priority, lods },
+      );
     } else {
       emitMemoryWrite(state, h.id, {
         kind: 'observation',

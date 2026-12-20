@@ -202,9 +202,24 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   0% { transform: scale(1); opacity: 0.55; }
   100% { transform: scale(0.3); opacity: 0; }
 }
+
+/* ext: r3 C-HERALD — a dim light that waits by the one who will dream tonight. */
+.qh-herald-light {
+  position: absolute; width: 54px; height: 54px; margin-left: -27px; margin-top: -27px;
+  border-radius: 50%; pointer-events: none; z-index: 2;
+  background: radial-gradient(circle, rgba(255, 232, 170, 0.35) 0%, rgba(255, 232, 170, 0.12) 45%, transparent 70%);
+  box-shadow: 0 0 18px 4px rgba(255, 232, 170, 0.22);
+  animation: qh-herald-pulse 2.6s ease-in-out infinite;
+}
+@keyframes qh-herald-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(0.92); }
+  50% { opacity: 0.85; transform: scale(1.06); }
+}
+.qh-herald-panel .qh-field { margin-top: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .qh-bubble { animation: none; }
   .qh-whisper-ripple, .qh-whisper-dissolve { animation: none; opacity: 0.5; }
+  .qh-herald-light { animation: none; opacity: 0.6; }
 }
 .qh-murmur-state { font-weight: 600; text-transform: capitalize; color: var(--qh-ink); }
 .qh-murmur-whispers { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }

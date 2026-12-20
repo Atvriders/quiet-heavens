@@ -43,7 +43,10 @@ export function recordPublicEvents(state: WorldState, events: readonly SimEvent[
         };
         break;
       case 'structure.built':
-        entry = { tick: ev.tick, text: `A ${String(ev.kind).replace(/_/g, ' ')} was built.`, people: [] };
+        entry =
+          ev.kind === 'ship'
+            ? { tick: ev.tick, text: 'A great ship was finished on dry land.', people: [], kind: 'ship_built' }
+            : { tick: ev.tick, text: `A ${String(ev.kind).replace(/_/g, ' ')} was built.`, people: [] };
         break;
       case 'artifact.made':
         entry = {
@@ -153,6 +156,110 @@ export function recordPublicEvents(state: WorldState, events: readonly SimEvent[
           text: `A haven was granted to ${(ev.humanIds as number[]).map((id) => nameOf(state, id)).join(', ')}.`,
           people: [...(ev.humanIds as number[])],
           kind: 'haven',
+        };
+        break;
+      // ext: r3 C-STRUCTURES / C-CANON / C-KINGDOM (chronicle frames)
+      case 'sign.moved':
+        entry = {
+          tick: ev.tick,
+          text: 'The old stone moved in the night.',
+          people: [],
+          kind: 'sign_seen',
+        };
+        break;
+      case 'herald.delivered':
+        if (ev.perceived) {
+          entry = {
+            tick: ev.tick,
+            text: `${nameOf(state, ev.targetId)} woke with an idea that came in the night.`,
+            people: [ev.targetId as number],
+            kind: 'herald_idea',
+          };
+        }
+        break;
+      case 'recitation':
+        entry = {
+          tick: ev.tick,
+          text: `At dawn the old words were read aloud in the settlement.`,
+          people: Array.isArray(ev.attendeeIds) ? [...(ev.attendeeIds as number[])] : [],
+          kind: 'recitation',
+        };
+        break;
+      case 'copy_error_found':
+        entry = {
+          tick: ev.tick,
+          text: `${nameOf(state, ev.checkerId)} found the copy was wrong.`,
+          people: [ev.checkerId as number],
+          kind: 'copy_error_found',
+        };
+        break;
+      case 'messenger_denounced':
+        entry = {
+          tick: ev.tick,
+          text: `${nameOf(state, ev.elderId)} denounced ${nameOf(state, ev.messengerId)} before the people.`,
+          people: [ev.elderId as number, ev.messengerId as number],
+          kind: 'messenger_denounced',
+        };
+        break;
+      case 'rescued':
+        entry = {
+          tick: ev.tick,
+          text: `${nameOf(state, ev.targetId)} was pulled out of the mob and rescued.`,
+          people: [ev.targetId as number, ...(Array.isArray(ev.rescuerIds) ? (ev.rescuerIds as number[]) : [])],
+          kind: 'rescued',
+        };
+        break;
+      case 'made_servants':
+        entry = {
+          tick: ev.tick,
+          text: `A kingdom made a neighbouring people servants.`,
+          people: [],
+          kind: 'made_servants',
+        };
+        break;
+      case 'taken_to_serve':
+        entry = {
+          tick: ev.tick,
+          text: `${nameOf(state, ev.personId)} was taken to serve the temple.`,
+          people: [ev.personId as number],
+          kind: 'taken_to_serve',
+        };
+        break;
+      case 'missionary_preached':
+        entry = {
+          tick: ev.tick,
+          text: `${nameOf(state, ev.missionaryId)} was sent as a missionary and preached to another people.`,
+          people: [ev.missionaryId as number],
+          kind: 'missionary_preached',
+        };
+        break;
+      case 'household_punished':
+        entry = {
+          tick: ev.tick,
+          text: `Households were punished for hiding the hunted messenger.`,
+          people: [],
+          kind: 'household_punished',
+        };
+        break;
+      case 'kingdom.founded':
+        entry = {
+          tick: ev.tick,
+          text: `A kingdom was founded under ${nameOf(state, ev.kingId)}.`,
+          people: [ev.kingId as number],
+        };
+        break;
+      case 'hunt.started':
+        entry = {
+          tick: ev.tick,
+          text: `The king sent searchers after ${nameOf(state, ev.targetId)}.`,
+          people: [ev.targetId as number],
+        };
+        break;
+      case 'hunt.ended':
+        entry = {
+          tick: ev.tick,
+          text: `The hunt ended (${String(ev.reason)}).`,
+          people: [],
         };
         break;
       default:

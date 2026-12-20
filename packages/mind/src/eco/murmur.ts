@@ -90,14 +90,18 @@ export const MURMUR_STATES = ['cold', 'amused', 'curious', 'defiant', 'weary'] a
 /** Deterministic chat reply: prefers the (mood, Creator intent) cell, then the mood, then anything. */
 export function murmurChatReply(
   fragments: readonly EcoFragment[],
-  opts: { mood: string; creatorMessage: string; rng: Rng },
+  opts: { mood: string; creatorMessage: string; rng: Rng; heraldKnown?: boolean },
 ): { reply: string; mood: string } | null {
   const mood = (MURMUR_STATES as readonly string[]).includes(opts.mood) ? opts.mood : 'cold';
-  const intent = intentOf(opts.creatorMessage);
+  // ext: r3 C-HERALD — when the Herald exists the Murmur breaks into a greeting.
+  const intent = opts.heraldKnown ? 'greeting' : intentOf(opts.creatorMessage);
   const lines = fragments.filter((f) => f.kind === 'MURMUR_CHAT' && f.part === 'line');
+  const herald = opts.heraldKnown
+    ? lines.filter((f) => f.when.heraldKnown === true && f.when.mood === mood)
+    : [];
   const exact = lines.filter((f) => f.when.mood === mood && f.when.intent === intent);
   const byMood = lines.filter((f) => f.when.mood === mood);
-  const pool = exact.length > 0 ? exact : byMood.length > 0 ? byMood : lines;
+  const pool = herald.length > 0 ? herald : exact.length > 0 ? exact : byMood.length > 0 ? byMood : lines;
   if (pool.length === 0) return null;
   return { reply: opts.rng.pick(pool.map((f) => f.text)), mood };
 }

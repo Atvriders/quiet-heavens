@@ -169,6 +169,8 @@ describe('P4.7 vows, miracles and the Ledger', () => {
         'GET /api/worlds/:id/covenant',
         'GET /api/worlds/:id/stats/series',
         'POST /api/worlds/:id/miracles',
+        // ext: r3 C-INTERVENTIONS — switches noWonders / worldNotPeople (logged as vow.changed).
+        'POST /api/worlds/:id/vows',
         'POST /api/worlds/:id/address-mode',
         'POST /api/worlds/:id/messenger',
         'POST /api/worlds/:id/prayers/:pid/dismiss',
@@ -182,6 +184,13 @@ describe('P4.7 vows, miracles and the Ledger', () => {
         'GET /api/worlds/:id/objects/:kind/:oid/facts',
         'GET /api/worlds/:id/stories',
         'GET /api/worlds/:id/pins',
+        // ext: r3 C-SIGNS — list movable objects and move one.
+        'GET /api/worlds/:id/signs',
+        'POST /api/worlds/:id/signs',
+        'GET /api/worlds/:id/herald',
+        'POST /api/worlds/:id/herald',
+        // ext: r3 C-KINGDOM — read-only hunt state for the Messenger panel.
+        'GET /api/worlds/:id/hunts',
         'GET /api/worlds/:id/peoples',
         'GET /api/worlds/:id/murmur',
         'GET /api/worlds/:id',

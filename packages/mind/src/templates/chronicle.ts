@@ -5,6 +5,8 @@ export interface ChronicleEventInput {
   type: string;
   year: number;
   text: string;
+  /** ext: r3 — the people named by {people} in a chronicle frame */
+  people?: string;
 }
 
 /** P-CHRONICLE / P-BIOGRAPHY payload subset the templates read. */
@@ -67,7 +69,10 @@ export function fillChronicleFrame(frame: string, ev: ChronicleEventInput): stri
   const text = /[,;:]\s*$/.test(before) && H8_COMMON_START.test(raw)
     ? `${raw.charAt(0).toLowerCase()}${raw.slice(1)}`
     : raw;
-  return frame.replace('{year}', String(ev.year)).replace('{text}', text);
+  return frame
+    .replaceAll('{year}', String(ev.year))
+    .replaceAll('{text}', text)
+    .replaceAll('{people}', ev.people ?? 'the people');
 }
 
 /** Every frame a sentence of a template chronicle can come from (for traceability checks). */

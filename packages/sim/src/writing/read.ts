@@ -25,7 +25,7 @@ export function readInscription(state: WorldState, h: Human, artifact: ArtifactS
   if (typeof artifact.text !== 'string' || artifact.text.length === 0) return false;
   const story = artifact.storyId !== undefined ? state.stories.find((s) => s.id === artifact.storyId) : undefined;
   if (!story) return false;
-  const f = fidelityOf(artifact.text, story.originalText);
+  const f = artifact.fidelity ?? fidelityOf(artifact.text, story.originalText);
   receiveStory(state, story, h, artifact.text, { fidelity: f, fromId: artifact.makerId, written: true });
   return true;
 }

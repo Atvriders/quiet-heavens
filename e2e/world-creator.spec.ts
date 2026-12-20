@@ -55,11 +55,29 @@ test.describe.serial('creator', () => {
 
     await page.goto(`/worlds/${worldId}?human=${firstHuman}`);
     await expect(page.getByTestId('world-canvas')).toBeVisible();
-    await page.keyboard.press('2');
 
     // 5. The vow on a fresh world forbids wonders.
     await expect(page.getByTestId('miracle-rain')).toBeDisabled();
     await expect(page.getByTestId('miracle-rain')).toHaveAttribute('title', 'You vowed: no wonders.');
+
+    // 6. The Vows panel lifts "No wonders"; one rain is one Intervention.
+    await expect(page.getByTestId('interventions')).toContainText('Interventions 0');
+    await page.getByTestId('open-vows').click();
+    await expect(page.getByTestId('vows-panel')).toBeVisible();
+    await page.getByTestId('vow-no-wonders').click();
+    await expect(page.getByTestId('vow-no-wonders')).not.toBeChecked();
+    await expect(page.getByTestId('vow-broken')).toBeVisible();
+    await page.getByTestId('vow-world-not-people').click();
+    await expect(page.getByTestId('vow-world-not-people')).toBeChecked();
+    await page.getByTestId('vows-close').click();
+    // heal targets a person: refused in the UI under the vow, rain still allowed.
+    await expect(page.getByTestId('miracle-heal')).toBeDisabled();
+    await expect(page.getByTestId('miracle-heal')).toHaveAttribute('title', 'You vowed: world, not people.');
+    await expect(page.getByTestId('miracle-rain')).toBeEnabled();
+    await page.getByTestId('miracle-rain').click();
+    await expect(page.getByTestId('interventions')).toContainText('Interventions 1', { timeout: 15_000 });
+    // Start the clock only after the vow step: a natural prayer would pause it.
+    await page.keyboard.press('2');
 
     // 1. The Voice: ask, get an answer, and see the Ledger hold both.
     await page.getByTestId('open-voice').click();

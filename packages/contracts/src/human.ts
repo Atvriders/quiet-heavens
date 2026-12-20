@@ -19,7 +19,7 @@ export const DEATH_CAUSES = ['starvation', 'dehydration', 'exposure', 'injury', 
 export type DeathCause = (typeof DEATH_CAUSES)[number];
 export const SKILLS = ['foraging', 'hunting', 'fishing', 'building', 'crafting', 'farming', 'carving', 'healing', 'speaking'] as const;
 export type Skill = (typeof SKILLS)[number];
-export const ROLES = ['messenger', 'chief', 'priest', 'prophet', 'elder', 'healer', 'carver', 'ferryman', 'farmer', 'hunter'] as const;
+export const ROLES = ['messenger', 'chief', 'king', 'priest', 'prophet', 'elder', 'healer', 'carver', 'ferryman', 'farmer', 'hunter'] as const;
 export type Role = (typeof ROLES)[number]; // display at most 2, in this priority order
 export type Lod = 'FOCAL' | 'ACTIVE' | 'BACKGROUND';
 
@@ -64,4 +64,10 @@ export interface HumanDetail extends HumanView {
   havenEligible?: boolean;
   /** ext: r2 C-HAVEN — the dead people who can share this person's haven */
   havenCompanions?: Array<{ id: number; name: string }>;
+  /** ext: r3 C-KINGDOM — free, servant of a kingdom, or a temple servant */
+  status?: 'free' | 'servant' | 'temple_servant';
+  servantToKingdomId?: number | null;
+  servantUntilTick?: number | null;
+  /** ext: r3 C-KINGDOM — this person's people is a kingdom, with this king */
+  kingdom?: { peopleId: number; kingId: number; kingName: string | null; divineRight: boolean } | null;
 }

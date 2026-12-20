@@ -4,6 +4,7 @@ import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { getRegardRaw } from '../social/relationships.js';
 import { maxDevotion } from '../religion/devotion.js';
+import { denounceMultiplier } from '../story/canon.js';
 
 /** C-MESSENGER: listeners within 6 tiles hear a PREACH. */
 export const PREACH_RADIUS = 6;
@@ -26,6 +27,21 @@ export function recantBlocked(state: WorldState, h: Human): boolean {
   return h.recantedUntilTick !== undefined && state.tick < h.recantedUntilTick;
 }
 
+function divineRightMultiplier(state: WorldState, listener: Human, messenger: Human): number {
+  const people = state.people.find((p) => p.id === listener.peopleId);
+  if (!people || people.kingId == null || !people.divineRight) return 1;
+  if (listener.id === people.kingId) return 1;
+  const king = state.humans.find((h) => h.id === people.kingId && h.alive);
+  if (
+    king &&
+    king.belief.messenger.status === 'follower' &&
+    king.belief.messenger.messengerId === messenger.id
+  ) {
+    return 1;
+  }
+  return 0.5;
+}
+
 export function followChance(state: WorldState, listener: Human, messenger: Human): number {
   if (recantBlocked(state, listener)) return 0;
   const trust = listener.belief.trustInVoice;
@@ -33,7 +49,18 @@ export function followChance(state: WorldState, listener: Human, messenger: Huma
   const affinity = getRegardRaw(state, listener.id, messenger.id).affinity / 100;
   const devotion = maxDevotion(listener)?.devotion ?? 0;
   const base = Math.max(0, Math.min(1, 0.15 + 0.3 * trust + 0.2 * faith + 0.2 * affinity - 0.2 * devotion));
-  return Math.max(0, Math.min(1, base * fearMultiplier(state, listener)));
+  // ext: r3 C-CANON 3 / C-KINGDOM 1: denouncement x0.3 for 60 days; a
+  // divine-right kingdom halves subjects' p_follow unless the king follows.
+  return Math.max(
+    0,
+    Math.min(
+      1,
+      base *
+        fearMultiplier(state, listener) *
+        denounceMultiplier(state, listener, messenger.id) *
+        divineRightMultiplier(state, listener, messenger),
+    ),
+  );
 }
 
 export function setFollowerStatus(

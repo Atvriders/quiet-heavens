@@ -14,6 +14,12 @@ export function pinsFor(state: WorldState): PinView[] {
     idolsSeen += 1;
     pins.push({ id: a.id, kind: 'idol', label, x: a.x, y: a.y, year });
   }
+  // ext: r3 C-STRUCTURES — tablets and ships are visible on the map.
+  for (const a of state.artifacts) {
+    if (a.kind !== 'tablet') continue;
+    const year = calendarAt(a.createdTick).year;
+    pins.push({ id: a.id, kind: 'tablet', label: `tablet \u00b7 Year ${year}`, x: a.x, y: a.y, year });
+  }
   for (const s of state.structures) {
     if (s.builtTick === null) continue;
     const year = calendarAt(s.builtTick).year;
@@ -21,6 +27,16 @@ export function pinsFor(state: WorldState): PinView[] {
     if (s.kind === 'tomb') {
       const body = state.humans.find((h) => h.id === s.data.bodyId);
       pins.push({ id: s.id, kind: 'tomb', label: `tomb of ${body?.name ?? 'the dead'} \u00b7 Year ${year}`, x: s.x, y: s.y, year });
+    }
+    if (s.kind === 'ship') {
+      pins.push({
+        id: s.id,
+        kind: 'ship',
+        label: `ship${s.data.floating === 1 ? ' (afloat)' : ''} \u00b7 Year ${year}`,
+        x: s.x,
+        y: s.y,
+        year,
+      });
     }
   }
   return pins;

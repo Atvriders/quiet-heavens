@@ -68,6 +68,16 @@ export interface BeliefState {
   trustInVoice: number;
   devotions: Array<{ deityId: number; devotion: number; acts?: number[] }>;
   pendingFacts: Array<{ factId: number; toldTick: number }>;
+  /** ext: r3 C-SIGNS: facts this person was told (kept after verification). */
+  knownFactIds?: number[];
+  /** ext: r3 C-CANON: this people believes the voice has said all it will say. */
+  voiceFinished?: boolean;
+  /** ext: r3 C-CANON: the old story that closed the canon. */
+  closedCanonStoryId?: number;
+  /** ext: r3 C-CANON: devotion to a story, 0..1. */
+  storyDevotions?: Array<{ storyId: number; devotion: number }>;
+  /** ext: r3 C-KINGDOM: devotion to a claim (e.g. a king's house). */
+  claimDevotions?: Array<{ claim: string; devotion: number }>;
 }
 
 export interface Human {
@@ -139,6 +149,15 @@ export interface Human {
   bondsTestedDay: number | null;
   /** REFLECT's running life summary (C-MIND PersonContext.lifeSummary) */
   lifeSummary: string;
+  /** ext: r3 C-SIGNS: movable signs this person has seen. */
+  seenSigns?: Array<{ kind: 'artifact' | 'node'; id: number; tick: number }>;
+  /** ext: r3 C-HERALD: a perceived idea waiting for the next mind request. */
+  pendingHeraldIdea?: string;
+  /** ext: r3 C-KINGDOM/C-CANON: free, servant or temple_servant. */
+  status?: 'free' | 'servant' | 'temple_servant';
+  statusSinceTick?: number;
+  /** ext: r3 C-KINGDOM: a hunt-punished servant returns to free after a season. */
+  servantUntilTick?: number;
   /** the last few things this person saw or heard, newest last (≤8) */
   recentMoments: string[];
   /** pacing debt so PLAN/REFLECT fire every baseDays × m */

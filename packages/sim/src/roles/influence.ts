@@ -6,6 +6,7 @@ import { respectOf } from '../social/relationships.js';
 
 /** C-ROLES role weights (others 0.2). */
 export const ROLE_WEIGHT: Record<Role, number> = {
+  king: 1.2,
   chief: 1,
   priest: 0.8,
   prophet: 0.8,

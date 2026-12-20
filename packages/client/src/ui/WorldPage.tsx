@@ -3,10 +3,12 @@ import type {
   AgeState,
   AiStatus,
   AnimalView,
+  HeraldView,
   HumanView,
   MurmurView,
   PinView,
   PressureView,
+  SignObjectView,
   SimEvent,
   SpeedIndex,
   StaticMap,
@@ -34,6 +36,10 @@ import { StoryViewer } from './StoryViewer.js';
 import { PIN_GLYPH, pinStyle, pinTitle } from '../render/pins.js';
 import { MurmurPanel } from './MurmurPanel.js';
 import { MessengerPanel } from './MessengerPanel.js';
+import { VowsPanel } from './VowsPanel.js';
+import { SignsPanel } from './SignsPanel.js';
+import { HeraldPanel } from './HeraldPanel.js';
+import { ObjectInspector } from './ObjectInspector.js';
 import { FastForwardDialog } from './FastForwardDialog.js';
 import { ChronicleReader } from './ChronicleReader.js';
 import { Charts } from './Charts.js';
@@ -64,7 +70,12 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [showThoughts, setShowThoughts] = useState(true);
   const [typingDelay, setTypingDelay] = useState(true);
   const [paused, setPaused] = useState<string | null>(null);
-  const [panel, setPanel] = useState<'voice' | 'prayers' | 'covenant' | 'ledger' | 'charts' | 'peoples' | 'stories' | 'murmur' | 'messenger' | 'chronicle' | null>(null);
+  const [panel, setPanel] = useState<'voice' | 'prayers' | 'covenant' | 'ledger' | 'charts' | 'peoples' | 'stories' | 'murmur' | 'messenger' | 'chronicle' | 'vows' | 'signs' | 'herald' | null>(null);
+  const [herald, setHerald] = useState<HeraldView | null>(null);
+  const [selectedObject, setSelectedObject] = useState<SignObjectView | null>(null);
+  const [moveMode, setMoveMode] = useState(false);
+  const [moveDest, setMoveDest] = useState<[number, number] | null>(null);
+  const moveModeRef = useRef(false);
   const [pins, setPins] = useState<PinView[]>([]);
   const [murmur, setMurmur] = useState<MurmurView | null>(null);
   const [pressure, setPressure] = useState<PressureView | null>(null);
@@ -165,8 +176,18 @@ export function WorldPage({ worldId }: { worldId: string }) {
       });
       ws.connect();
     });
-    s.onHumanClick((id) => setSelected(id));
-    s.onTileClick((x, y) => setCreateAt([x, y]));
+    s.onHumanClick((id) => {
+      if (moveModeRef.current) {
+        const h = humansRef.current.find((x) => x.id === id);
+        if (h) setMoveDest([h.x, h.y]);
+        return;
+      }
+      setSelected(id);
+    });
+    s.onTileClick((x, y) => {
+      if (moveModeRef.current) setMoveDest([x, y]);
+      else setCreateAt([x, y]);
+    });
     void api
       .get<WorldSummary>(`/worlds/${worldId}`)
       .then((w: WorldSummary) => !cancelled && setWorld(w))
@@ -209,6 +230,21 @@ export function WorldPage({ worldId }: { worldId: string }) {
   }, [worldId]);
 
   useEffect(() => {
+    let cancelled = false;
+    const load = () =>
+      api
+        .get<HeraldView>(`/worlds/${worldId}/herald`)
+        .then((v) => !cancelled && setHerald(v))
+        .catch(() => undefined);
+    void load();
+    const timer = setInterval(load, 2000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [worldId]);
+
+  useEffect(() => {
     const timer = setInterval(() => {
       setPinFrame((v) => v + 1);
       setMurmurRipples((prev) => prev.filter((r) => r.until > Date.now()));
@@ -239,6 +275,10 @@ export function WorldPage({ worldId }: { worldId: string }) {
     else setShowThoughts(value);
     await api.put<SettingsView>('/settings', { ui: { [key]: value } }).catch(() => undefined);
   }
+
+  useEffect(() => {
+    moveModeRef.current = moveMode;
+  }, [moveMode]);
 
   useEffect(() => {
     stage.current?.select(selected);
@@ -296,6 +336,22 @@ export function WorldPage({ worldId }: { worldId: string }) {
             </span>
           );
         })}
+        {herald?.pending
+          ? (() => {
+              const target = humans.find((h) => h.id === herald.pending!.targetId);
+              const pos = target ? stage.current?.screenFor(target.x + 0.5, target.y + 0.5) : null;
+              if (!pos || !target) return null;
+              return (
+                <span
+                  className="qh-herald-light"
+                  data-testid="herald-light"
+                  style={{ left: pos.x, top: pos.y }}
+                  title={`The Herald waits for ${target.name}`}
+                  aria-hidden="true"
+                />
+              );
+            })()
+          : null}
         {murmurRipples.map((r) => {
           const pos = stage.current?.screenFor(r.x + 0.5, r.y + 0.5);
           if (!pos) return null;
@@ -391,6 +447,38 @@ export function WorldPage({ worldId }: { worldId: string }) {
           following={following === selected}
         />
       ) : null}
+      {selectedObject ? (
+        <ObjectInspector
+          worldId={worldId}
+          object={selectedObject}
+          world={world}
+          moveMode={moveMode}
+          moveDest={moveDest}
+          onMoveThis={() => {
+            setSelected(null);
+            setMoveMode(true);
+            setMoveDest(null);
+          }}
+          onCancelMove={() => {
+            setMoveMode(false);
+            setMoveDest(null);
+          }}
+          onClose={() => {
+            setSelectedObject(null);
+            setMoveMode(false);
+            setMoveDest(null);
+          }}
+          onMoved={() => {
+            setSelectedObject(null);
+            setMoveMode(false);
+            setMoveDest(null);
+            void api
+              .get<PinView[]>(`/worlds/${worldId}/pins`)
+              .then(setPins)
+              .catch(() => undefined);
+          }}
+        />
+      ) : null}
       {createAt ? (
         <CreateHumanDialog
           worldId={worldId}
@@ -465,6 +553,15 @@ export function WorldPage({ worldId }: { worldId: string }) {
         <button type="button" className="qh-small" data-testid="open-covenant" onClick={() => setPanel('covenant')}>
           Covenant
         </button>
+        <button type="button" className="qh-small" data-testid="open-vows" onClick={() => setPanel('vows')}>
+          Vows
+        </button>
+        <button type="button" className="qh-small" data-testid="open-signs" onClick={() => setPanel('signs')}>
+          Signs
+        </button>
+        <button type="button" className="qh-small" data-testid="open-herald" onClick={() => setPanel('herald')}>
+          Herald
+        </button>
         <button type="button" className="qh-small" data-testid="open-ledger" onClick={() => setPanel('ledger')}>
           The Vows
         </button>
@@ -494,23 +591,32 @@ export function WorldPage({ worldId }: { worldId: string }) {
         >
           Let years pass…
         </button>
-        {['rain', 'calm', 'heal', 'bless_harvest'].map((kind) => (
-          <button
-            key={kind}
-            type="button"
-            className="qh-small"
-            data-testid={`miracle-${kind}`}
-            disabled={world?.vows.noWonders ?? true}
-            title={world?.vows.noWonders ? 'You vowed: no wonders.' : 'Ask for a wonder.'}
-            onClick={() =>
-              void api
-                .post(`/worlds/${worldId}/miracles`, { kind, targetId: selected })
-                .catch((err) => setPaused((err as Error).message))
-            }
-          >
-            {kind.replace('_', ' ')}
-          </button>
-        ))}
+        {['rain', 'calm', 'heal', 'bless_harvest'].map((kind) => {
+          const peopleBlocked = kind === 'heal' && (world?.vows.worldNotPeople ?? false);
+          const blocked = (world?.vows.noWonders ?? true) || peopleBlocked;
+          const reason = world?.vows.noWonders
+            ? 'You vowed: no wonders.'
+            : peopleBlocked
+              ? 'You vowed: world, not people.'
+              : 'Ask for a wonder.';
+          return (
+            <button
+              key={kind}
+              type="button"
+              className="qh-small"
+              data-testid={`miracle-${kind}`}
+              disabled={blocked}
+              title={reason}
+              onClick={() =>
+                void api
+                  .post(`/worlds/${worldId}/miracles`, { kind, targetId: selected })
+                  .catch((err) => setPaused((err as Error).message))
+              }
+            >
+              {kind.replace('_', ' ')}
+            </button>
+          );
+        })}
       </div>
       {panel === 'voice' ? (
         <Voice
@@ -522,6 +628,38 @@ export function WorldPage({ worldId }: { worldId: string }) {
         />
       ) : null}
       {panel === 'prayers' ? <PrayersInbox worldId={worldId} /> : null}
+      {panel === 'vows' ? (
+        <VowsPanel
+          worldId={worldId}
+          world={world}
+          addressMode={addressMode}
+          onWorld={setWorld}
+          onAddressMode={setAddressMode}
+          onAge={setAge}
+          onClose={() => setPanel(null)}
+        />
+      ) : null}
+      {panel === 'signs' ? (
+        <SignsPanel
+          worldId={worldId}
+          onPick={(object) => {
+            setSelectedObject(object);
+            setMoveMode(false);
+            setMoveDest(null);
+            setPanel(null);
+          }}
+          onClose={() => setPanel(null)}
+        />
+      ) : null}
+      {panel === 'herald' ? (
+        <HeraldPanel
+          worldId={worldId}
+          humans={humans}
+          herald={herald}
+          onHerald={setHerald}
+          onClose={() => setPanel(null)}
+        />
+      ) : null}
       {panel === 'covenant' ? <CovenantPanel worldId={worldId} /> : null}
       {panel === 'ledger' ? <LedgerPanel worldId={worldId} /> : null}
       {panel === 'charts' ? <Charts worldId={worldId} humanId={selected} /> : null}

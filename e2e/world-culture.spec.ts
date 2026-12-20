@@ -24,6 +24,11 @@ test.describe.serial('culture', () => {
     });
     expect(created.ok()).toBeTruthy();
     const worldId = ((await created.json()) as { id: string }).id;
+    // C-SIGNS: wonders allowed so the idol can be moved.
+    const vow = await request.post(`${BASE}/api/worlds/${worldId}/vows`, {
+      data: { vow: 'noWonders', value: false },
+    });
+    expect(vow.ok()).toBeTruthy();
     const map = await json<{ meadow: [number, number] }>(request, `/api/worlds/${worldId}/map`);
     const [mx, my] = map.meadow;
     const offsets: Array<[number, number]> = [
@@ -85,5 +90,46 @@ test.describe.serial('culture', () => {
     const peoplesAxe = await new AxeBuilder({ page }).analyze();
     const peoplesViolations = peoplesAxe.violations.filter((v) => v.id !== 'page-has-heading-one');
     expect(peoplesViolations, JSON.stringify(peoplesViolations, null, 2)).toEqual([]);
+
+    // 4. Signs: pick the idol in the object inspector, click a tile, confirm,
+    // and see the move in the Ledger.
+    await page.getByRole('button', { name: 'Close peoples' }).click();
+    await page.getByTestId('open-signs').click();
+    await expect(page.getByTestId('signs-panel')).toBeVisible();
+    const idolButton = page.locator('[data-testid="sign-object"][data-sign-kind="artifact"]');
+    await expect(idolButton).toHaveCount(1);
+    await idolButton.click();
+    await expect(page.getByTestId('object-inspector')).toBeVisible();
+    await expect(page.getByTestId('object-name')).toContainText('idol');
+    await page.getByTestId('move-this').click();
+    await expect(page.getByTestId('move-hint')).toBeVisible();
+    const canvas = page.getByTestId('world-canvas');
+    const box = await canvas.boundingBox();
+    expect(box).not.toBeNull();
+    const points: Array<[number, number]> = [
+      [0.5, 0.5],
+      [0.45, 0.5],
+      [0.55, 0.5],
+      [0.5, 0.45],
+      [0.5, 0.55],
+      [0.4, 0.6],
+      [0.6, 0.4],
+    ];
+    let moved = false;
+    for (const [fx, fy] of points) {
+      await page.mouse.click(box!.x + box!.width * fx, box!.y + box!.height * fy);
+      await expect(page.getByTestId('move-destination')).toBeVisible();
+      await page.getByTestId('confirm-move').click();
+      try {
+        await expect(page.getByTestId('object-inspector')).toHaveCount(0, { timeout: 2000 });
+        moved = true;
+        break;
+      } catch {
+        await expect(page.getByTestId('sign-error')).toBeVisible();
+      }
+    }
+    expect(moved).toBe(true);
+    await page.getByTestId('open-ledger').click();
+    await expect(page.getByTestId('ledger-panel')).toContainText('sign.moved');
   });
 });

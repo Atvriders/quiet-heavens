@@ -6,6 +6,7 @@ import { ageOf } from '../humans/model.js';
 import { respectOf } from '../social/relationships.js';
 import { isPriest } from '../religion/priests.js';
 import { influenceFor, influenceOf } from './influence.js';
+import { checkKingdoms, noteChiefChange } from '../groups/kingdom.js';
 
 /** Days in a game year (12 months of 30 days). */
 export const DAYS_PER_ROLE_YEAR = 360;
@@ -51,9 +52,17 @@ export function recomputeRoles(state: WorldState): void {
     if (state.messengerId === h.id) roles.add('messenger');
     h.roles = ROLES.filter((r) => roles.has(r));
   }
+  // C-KINGDOM: a kingdom's king rules by succession, not chiefly influence.
+  const kings = new Map<number, number>();
+  for (const people of state.people) {
+    if (people.kingId == null) continue;
+    const king = state.humans.find((h) => h.id === people.kingId && h.alive);
+    if (king) kings.set(people.id, king.id);
+  }
   // Chiefs: decided per people from the influence without the chief weight.
   const chiefs = new Map<number, number>();
   for (const people of state.people) {
+    if (kings.has(people.id)) continue;
     const adults = state.humans.filter(
       (h) => h.alive && h.peopleId === people.id && ageOf(h, tick) >= LIFE_STAGE_START_YEARS.adult,
     );
@@ -65,14 +74,25 @@ export function recomputeRoles(state: WorldState): void {
     const second = scored[1]!;
     if (top.inf >= 1.5 * second.inf) chiefs.set(people.id, top.h.id);
   }
+  for (const people of state.people) {
+    const chiefId = chiefs.get(people.id);
+    if (chiefId !== undefined) noteChiefChange(state, people.id, chiefId);
+  }
   for (const h of state.humans) {
     if (!h.alive) continue;
-    const shouldBeChief = chiefs.get(h.peopleId) === h.id;
+    const shouldBeChief = !kings.has(h.peopleId) && chiefs.get(h.peopleId) === h.id;
     const isChief = h.roles.includes('chief');
     if (shouldBeChief && !isChief) h.roles = ROLES.filter((r) => r === 'chief' || h.roles.includes(r));
     else if (!shouldBeChief && isChief) h.roles = h.roles.filter((r) => r !== 'chief');
+    const shouldBeKing = kings.get(h.peopleId) === h.id;
+    if (shouldBeKing && !h.roles.includes('king')) {
+      h.roles = ROLES.filter((r) => r === 'king' || (h.roles.includes(r) && r !== 'chief'));
+    } else if (!shouldBeKing && h.roles.includes('king')) {
+      h.roles = h.roles.filter((r) => r !== 'king');
+    }
     h.influence = influenceOf(state, h);
   }
+  checkKingdoms(state);
 }
 
 /** Yearly recompute at the start of each game year (day 0). */

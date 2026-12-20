@@ -41,8 +41,23 @@ function makeRoom(h: Human, units: number): void {
   }
 }
 
+const SERVANT_GATHER_ITEMS = new Set<string>([...Object.keys(NUTRITION), 'wood', 'stone']);
+
+/** C-KINGDOM 2: a servant's gathered food, wood and stone go to the kingdom's store. */
+function redirectServantGather(state: WorldState, h: Human, item: ItemKind, qty: number): boolean {
+  if (h.status !== 'servant') return false;
+  if (!SERVANT_GATHER_ITEMS.has(item)) return false;
+  const kingdom = (state.kingdoms ?? []).find((k) => k.servantPeopleIds.includes(h.peopleId));
+  if (!kingdom) return false;
+  const slot = kingdom.store.find((s) => s.item === item);
+  if (slot) slot.qty += qty;
+  else kingdom.store.push({ item, qty });
+  return true;
+}
+
 export function addItem(state: WorldState, h: Human, item: ItemKind, qty: number): boolean {
   if (qty <= 0) return false;
+  if (redirectServantGather(state, h, item, qty)) return true;
   if (carriedUnits(h) + qty > carryCapacity(h)) makeRoom(h, qty);
   if (carriedUnits(h) + qty > carryCapacity(h)) return false;
   const slot = h.inventory.find((i) => i.item === item);
@@ -53,6 +68,7 @@ export function addItem(state: WorldState, h: Human, item: ItemKind, qty: number
 
 /** Always adds (used for care and gifts that bypass capacity by one unit). */
 export function addItemForce(state: WorldState, h: Human, item: ItemKind, qty: number): void {
+  if (qty > 0 && redirectServantGather(state, h, item, qty)) return;
   const slot = h.inventory.find((i) => i.item === item);
   if (slot) slot.qty += qty;
   else h.inventory.push({ item, qty, acquiredTick: state.tick });

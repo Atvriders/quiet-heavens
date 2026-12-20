@@ -93,6 +93,8 @@ export interface WorldState {
   config: WorldConfig;
   tick: number;
   eventSeq: number;
+  /** ext: r3 C-INTERVENTIONS — miracles, signs, the Herald and its ideas. */
+  interventions: number;
   counters: Record<string, number>;
   rng: Record<string, RngState>;
   weatherTable: WeatherDay[];
@@ -197,6 +199,21 @@ export interface WorldState {
   persecutions: PersecutionState[];
   /** ext: r2 C-EXODUS */
   exoduses: ExodusState[];
+  /** ext: r3 C-SIGNS: people who recognised a moved sign (feeds witnessed_sign). */
+  signSeenLog?: Array<{ humanId: number; tick: number }>;
+  /** ext: r3 C-CANON: copy checks that witnessed verified truth (for rescue). */
+  copyCheckLog?: Array<{ checkerId: number; tabletId: number; tick: number; witnessIds: number[] }>;
+  /** ext: r3 C-CANON: elders' denouncements (p_follow × 0.3 for 60 days). */
+  denouncements?: Array<{ elderId: number; messengerId: number; peopleId: number; tick: number }>;
+  /** ext: r3 C-KINGDOM: kingdoms and hunts. */
+  kingdoms?: KingdomState[];
+  hunts?: HuntState[];
+  /** ext: r3 C-HERALD: the one Herald, its waiting idea and last delivery. */
+  herald?: {
+    createdTick: number;
+    pendingIdea?: { targetId: number; text: string; deliverTick: number };
+    lastIdea?: { targetId: number; text: string; deliverTick: number; perceived: boolean };
+  };
   /** ext: r2 P10.7: burned/collapsed structures kept as map markers */
   burnedStructures?: Array<{ structureId: number; kind: string; x: number; y: number; targetId: number | null; tick: number }>;
   /** burned dwellings and mob deaths of followers (last 10 days trigger) */
@@ -234,6 +251,12 @@ export interface PeopleState {
   lexicon: Record<string, string>;
   /** P7.4: the people was scaled down at rematerialization (total cap 300) */
   represented?: boolean;
+  /** ext: r3 C-KINGDOM: this people's king, chiefly house and service. */
+  kingId?: number | null;
+  divineRight?: boolean;
+  chiefSuccessionCount?: number;
+  lastChiefId?: number | null;
+  servantToKingdomId?: number | null;
 }
 
 export interface SettlementState {
@@ -244,6 +267,37 @@ export interface SettlementState {
   y: number;
   foundedTick: number;
   lastDwellingTick: number;
+  /** ext: r3 C-CANON: day index of the last dawn recitation. */
+  lastRecitationDay?: number;
+}
+
+/** ext: r3 C-KINGDOM: one kingdom's house, store and service. */
+export interface KingdomState {
+  id: number;
+  peopleId: number;
+  kingId: number;
+  foundedTick: number;
+  divineRight: boolean;
+  claim: string;
+  store: Array<{ item: string; qty: number }>;
+  servantPeopleIds: number[];
+  feuds: number[];
+  chiefSuccessions: number;
+}
+
+/** ext: r3 C-KINGDOM: a hunt for a fugitive messenger. */
+export interface HuntState {
+  id: number;
+  kingdomPeopleId: number;
+  kingId: number;
+  targetId: number;
+  startedTick: number;
+  endedTick: number | null;
+  active: boolean;
+  reason?: 'found' | 'timeout' | 'king_dead';
+  searcherIds: number[];
+  lastSighting: { x: number; y: number; tick: number };
+  hiddenUntilTick?: number;
 }
 
 export interface TensionState {
@@ -263,6 +317,8 @@ export interface MobState {
   active: boolean;
   defending: boolean;
   pendingReDecisions: number;
+  /** ext: r3 C-CANON: accepted rescuers (at most 3). */
+  rescuerIds?: number[];
 }
 
 export interface PendingMobState {
@@ -314,6 +370,8 @@ export interface StoryState {
   messageId?: number;
   /** ext: r2 C-CONTEST: the named-day claim this story tells of */
   prophecyId?: number;
+  /** ext: r3 C-CANON: the messenger active when this message was delivered */
+  messengerId?: number;
   versions: Array<{
     holderId: number;
     text: string;
@@ -343,6 +401,12 @@ export interface ArtifactState {
   peopleId?: number;
   /** ext: r2 C-RELICS: left behind by an exodus; its chip was already taken */
   chipTaken?: boolean;
+  /** ext: r3 C-CANON: the inscription this tablet was copied from (original id) */
+  copyOfArtifactId?: number;
+  /** ext: r3 C-CANON: explicit copy fidelity (else F(text, original)) */
+  fidelity?: number;
+  /** ext: r3 C-STRUCTURES: tablet condition, 0..100 (decays 0.02%/day) */
+  condition?: number;
 }
 
 export interface DeityState {

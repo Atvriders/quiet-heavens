@@ -5,6 +5,7 @@ import type { Human } from '../humans/model.js';
 import { startAction } from '../humans/actions.js';
 import { removeItem } from '../humans/items.js';
 import { kill } from '../humans/life.js';
+import { requestRescueDecisions } from './rescue.js';
 
 /** C-MOB: a mob forms with this many members, disperses below 3, times out after 6 hours. */
 export const MOB_FORM_MIN = 4;
@@ -31,9 +32,14 @@ export function formMobFromPending(state: WorldState): void {
   };
   state.mobs.push(mob);
   emit(state, 'mob.formed', { mobId: mob.id, memberIds: [...members], targetId: mob.targetId });
+  requestRescueDecisions(state, mob);
 }
 
-export function dismissMob(state: WorldState, mob: MobState, reason: 'defended' | 'timeout' | 'target_dead' | 'too_few'): void {
+export function dismissMob(
+  state: WorldState,
+  mob: MobState,
+  reason: 'defended' | 'timeout' | 'target_dead' | 'too_few' | 'target_gone',
+): void {
   if (!mob.active) return;
   mob.active = false;
   emit(state, 'mob.dispersed', { mobId: mob.id, reason });

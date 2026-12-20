@@ -19,6 +19,7 @@ export const STRUCTURE_LOOKS: Record<string, StructureLook> = {
   granary: { shape: 'square', color: 0xc9a24e, sx: 8, sy: 7 },
   temple: { shape: 'triangle', color: 0xd6d0e0, sx: 13, sy: 15 },
   raft: { shape: 'line', color: 0x8a6a3a, sx: 8, sy: 3 },
+  ship: { shape: 'triangle', color: 0x8a6a3a, sx: 15, sy: 10 },
   grave: { shape: 'diamond', color: 0x7c776c, sx: 5, sy: 4 },
   pile: { shape: 'round', color: 0x9c8a66, sx: 5, sy: 4 },
   cairn: { shape: 'triangle', color: 0xa8a298, sx: 6, sy: 6 },

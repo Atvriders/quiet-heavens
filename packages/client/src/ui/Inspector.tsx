@@ -134,6 +134,21 @@ export function Inspector({
         <p className="qh-sub" data-testid="inspector-action">
           {detail.action ? `doing: ${detail.action}` : 'idle'} · mood {Math.round(detail.mood)}
         </p>
+        {detail.status && detail.status !== 'free' ? (
+          <p className="qh-sub" data-testid="inspector-status">
+            status:{' '}
+            {detail.status === 'servant'
+              ? 'servant'
+              : 'temple servant'}
+            {detail.servantToKingdomId != null ? ` · servant to kingdom ${detail.servantToKingdomId}` : ''}
+          </p>
+        ) : null}
+        {detail.kingdom ? (
+          <p className="qh-sub" data-testid="inspector-kingdom">
+            kingdom · king {detail.kingdom.kingName ?? 'unknown'}
+            {detail.kingdom.divineRight ? ' (divine right)' : ''}
+          </p>
+        ) : null}
         <button className="qh-small" onClick={() => onFollow(following ? null : detail.id)}>
           {following ? 'Stop following' : 'Follow'}
         </button>

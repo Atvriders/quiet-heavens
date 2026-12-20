@@ -31,6 +31,8 @@ export function NewWorldWizard() {
   const [murmurOn, setMurmurOn] = useState(true);
   const [murmurName, setMurmurName] = useState('the Murmur');
   const [memoryDecay, setMemoryDecay] = useState(true);
+  const [noWonders, setNoWonders] = useState(true);
+  const [worldNotPeople, setWorldNotPeople] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -63,6 +65,7 @@ export function NewWorldWizard() {
         sigil,
         murmur: { enabled: murmurOn, name: murmurName.trim() || 'the Murmur', whispersPerDay: 3 },
         memoryDecay,
+        vows: { ...DEFAULT_WORLD_CONFIG.vows, noWonders, worldNotPeople },
       };
       const world = await api.post<WorldSummary>('/worlds', { config });
       navigate(`/worlds/${world.id}`);
@@ -152,6 +155,28 @@ export function NewWorldWizard() {
           </p>
         </div>
       ) : null}
+
+      <h2>The vows</h2>
+      <div className="qh-row">
+        <label className="qh-check">
+          <input
+            type="checkbox"
+            data-testid="wizard-vow-no-wonders"
+            checked={noWonders}
+            onChange={(e) => setNoWonders(e.target.checked)}
+          />{' '}
+          No wonders (miracles stay off)
+        </label>
+        <label className="qh-check">
+          <input
+            type="checkbox"
+            data-testid="wizard-vow-world-not-people"
+            checked={worldNotPeople}
+            onChange={(e) => setWorldNotPeople(e.target.checked)}
+          />{' '}
+          World, not people (never touch a person)
+        </label>
+      </div>
 
       <h2>The tempter</h2>
       <div className="qh-row">

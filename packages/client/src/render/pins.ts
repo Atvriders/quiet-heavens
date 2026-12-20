@@ -6,6 +6,8 @@ export const PIN_GLYPH: Record<PinKind, string> = {
   tomb: '\u2020',
   temple: '\u25b2',
   stele: '\u25ae',
+  ship: '\u26f5',
+  tablet: '\u25a4',
 };
 
 export const PIN_COLOR: Record<PinKind, string> = {
@@ -13,6 +15,8 @@ export const PIN_COLOR: Record<PinKind, string> = {
   tomb: '#9aa0b4',
   temple: '#c9b8ff',
   stele: '#b8c7d6',
+  ship: '#8a6a3a',
+  tablet: '#d8c890',
 };
 
 export function pinTitle(pin: PinView): string {

@@ -3,7 +3,7 @@ import { STRUCTURE_LOOKS, structureAlpha, structureLook, wearOf } from './struct
 import { PIN_COLOR, PIN_GLYPH, pinStyle, pinTitle } from './pins.js';
 
 const KINDS = [
-  'fire_pit', 'lean_to', 'hut', 'granary', 'temple', 'raft', 'grave', 'pile', 'cairn', 'workbench',
+  'fire_pit', 'lean_to', 'hut', 'granary', 'temple', 'raft', 'ship', 'grave', 'pile', 'cairn', 'workbench',
   'loom', 'kiln', 'shrine', 'tomb', 'dock', 'field', 'pen', 'stockade', 'tablet', 'stele', 'canal', 'well',
 ];
 
@@ -40,7 +40,7 @@ describe('P5.8 structure sprites', () => {
 
 describe('P5.8 map pins', () => {
   it('has a glyph and colour for every pin kind, and colours by kind', () => {
-    for (const kind of ['idol', 'tomb', 'temple', 'stele'] as const) {
+    for (const kind of ['idol', 'tomb', 'temple', 'stele', 'ship', 'tablet'] as const) {
       expect(PIN_GLYPH[kind]).toBeTruthy();
       expect(PIN_COLOR[kind]).toMatch(/^#[0-9a-f]{6}$/i);
     }

@@ -26,6 +26,18 @@ const NEED_WORDS = ['hungry', 'thirsty', 'tired', 'cold', 'lonely', 'afraid'] as
 
 /** 40 event classes (C-ECO); first match wins. */
 const EVENT_CLASSES: Array<{ cls: string; words: string[] }> = [
+  // ext: r3 C-STRUCTURES / corpus mapping — round-3 event classes first
+  { cls: 'sign_seen', words: ['moved in the night', 'stone where none was', 'old stone moved', 'old stele moved', 'old idol moved', 'part of the old stone', 'a sign moved'] },
+  { cls: 'herald_idea', words: ['idea came in the night', 'idea that came in the night', 'idea came to you', 'woke with an idea', 'a thought that was not yours', 'idea stayed with you'] },
+  { cls: 'recitation', words: ['read aloud', 'recitation', 'old words were read', 'words were read at dawn', 'read the old words', 'at dawn the old words'] },
+  { cls: 'copy_error_found', words: ['copy was wrong', 'copy is wrong', 'found the error', 'error in the copy', 'wrong mark', 'copy does not match', 'copy differed', 'copy was not right'] },
+  { cls: 'messenger_denounced', words: ['denounced', 'no right to speak for the voice', 'elders have spoken against', 'spoken against the messenger'] },
+  { cls: 'missionary_preached', words: ['missionary', 'preached to', 'stranger preached', 'preached against', 'came to preach', 'someone came to preach'] },
+  { cls: 'taken_to_serve', words: ['taken to serve', 'taken to the temple', 'temple servant', 'sent to serve the temple', 'taken for the temple'] },
+  { cls: 'made_servants', words: ['made servants', 'made to serve', 'put to work for', 'bound to serve', 'servants of', 'were made servants'] },
+  { cls: 'household_punished', words: ['household was punished', 'households were punished', 'punished for hiding', 'household punished', 'families were punished', 'households punished'] },
+  { cls: 'rescued', words: ['pulled you out', 'pulled them out', 'pulled from the stones', 'rescued', 'out of the mob', 'pulled clear'] },
+  { cls: 'ship_built', words: ['ship was finished', 'great ship', 'built a ship', 'ship on dry land', 'boat this big', 'hull is done', 'ship is finished'] },
   // ext: r2 P10.7 — round-2 event classes (checked before the older classes)
   { cls: 'persecution', words: ['marked our door', 'door was marked', 'marked in the night', 'dwelling was burned', 'house was burned', 'began a tally', 'tally against'] },
   { cls: 'recant', words: ['took it back', 'taken back', 'recanted', 'denied the voice', 'denied the messenger'] },
@@ -332,6 +344,8 @@ export function extractFeatures(
   const belief = (req.payload.belief ?? {}) as BeliefPayload;
   const situation = req.situation;
   const eventText = typeof req.payload.eventText === 'string' ? req.payload.eventText : '';
+  const eventClassOverride =
+    typeof req.payload.eventClass === 'string' && req.payload.eventClass ? req.payload.eventClass : null;
   const creatorMessage = typeof req.payload.creatorMessage === 'string' ? req.payload.creatorMessage : '';
   const other = req.persons[1] ?? null;
   const placeText = situation?.placeText ?? 'the island';
@@ -392,7 +406,7 @@ export function extractFeatures(
     stage: person?.stage ?? 'adult',
     role: person?.roles[0] ?? 'none',
     era: person ? eraOf(person) : 'foraging',
-    eventClass: eventClassOf(eventText),
+    eventClass: eventClassOverride ?? eventClassOf(eventText),
     intent: intentOf(creatorMessage),
     contact: typeof req.payload.contact === 'string' ? req.payload.contact : 'first',
     creatorMessage,

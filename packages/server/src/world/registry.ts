@@ -320,6 +320,9 @@ export class WorldRunner {
   /** Public wrapper for events produced outside the pump (e.g. a new human). */
   recordEvents(events: SimEvent[]): void {
     this.persistEvents(events);
+    // Tell the WebSocket hub too, so paused worlds still update (for example
+    // the P12.1 Interventions counter after a miracle).
+    if (events.length > 0) for (const l of this.listeners) l(events);
   }
 
   /** P7.6: track a replayed MindRequest so its result applies at the next hour boundary. */
@@ -389,7 +392,26 @@ export class WorldRunner {
           type === 'persecution.burned' ||
           type === 'persecution.ended' ||
           type === 'exodus.departed' ||
-          type === 'exodus.arrived'
+          type === 'exodus.arrived' ||
+          // ext: r3 C-INTERVENTIONS / C-SIGNS / C-HERALD
+          type === 'intervention.counted' ||
+          type === 'sign.moved' ||
+          type === 'herald.created' ||
+          type === 'herald.delivered' ||
+          type === 'herald.dissolved' ||
+          // ext: r3 C-CANON / C-KINGDOM / C-STRUCTURES — every round-3 event is a Ledger entry
+          type === 'recitation' ||
+          type === 'copy_error_found' ||
+          type === 'messenger_denounced' ||
+          type === 'rescued' ||
+          type === 'kingdom.founded' ||
+          type === 'made_servants' ||
+          type === 'taken_to_serve' ||
+          type === 'missionary_preached' ||
+          type === 'hunt.started' ||
+          type === 'household_punished' ||
+          type === 'hunt.ended' ||
+          (type === 'structure.built' && (payload as { kind?: string }).kind === 'ship')
         ) {
           const p = payload as Record<string, unknown>;
           const who = (id: unknown) =>
@@ -398,7 +420,11 @@ export class WorldRunner {
             type === 'miracle'
               ? `miracle: ${String(p.kind)}`
               : type === 'vow.changed'
-                ? `vow ${String(p.vow)}: ${String(p.from)} → ${String(p.to)}`
+                ? `vow ${String(p.vow)}: ${String(p.from)} → ${String(p.to)}${
+                    p.vow === 'noWonders' && p.from === 'true' && p.to === 'false'
+                      ? ' (broken vow)'
+                      : ''
+                  }`
                 : type === 'messenger.chosen'
                   ? 'a messenger was chosen'
                   : type === 'era.started'
@@ -419,7 +445,43 @@ export class WorldRunner {
                                   ? `${who(p.leaderId)} led the faithful out`
                                   : type === 'exodus.arrived'
                                     ? `the exodus arrived (${Array.isArray(p.memberIds) ? p.memberIds.length : 0} people)`
-                                    : 'a commandment was compiled';
+                                    : type === 'intervention.counted'
+                                      ? `intervention: ${String(p.kind)}`
+                                      : type === 'sign.moved'
+                                        ? `a sign moved: (${String(p.fromX)}, ${String(p.fromY)}) → (${String(p.toX)}, ${String(p.toY)})`
+                                        : type === 'herald.created'
+                                          ? 'the Herald was made'
+                                          : type === 'herald.delivered'
+                                            ? p.perceived
+                                              ? `the Herald gave ${who(p.targetId)} an idea`
+                                              : `the Herald's idea did not reach ${who(p.targetId)}`
+                                            : type === 'herald.dissolved'
+                                              ? `an idea dissolved for ${who(p.targetId)}`
+                                              : type === 'recitation'
+                                                ? 'the old words were read aloud at dawn'
+                                                : type === 'copy_error_found'
+                                                  ? `${who(p.checkerId)} found the copy was wrong`
+                                                  : type === 'messenger_denounced'
+                                                    ? `${who(p.elderId)} denounced ${who(p.messengerId)}`
+                                                    : type === 'rescued'
+                                                      ? `${who(p.targetId)} was pulled out of the mob`
+                                                      : type === 'kingdom.founded'
+                                                        ? `a kingdom was founded under ${who(p.kingId)}`
+                                                        : type === 'made_servants'
+                                                          ? 'a neighbouring people were made servants'
+                                                          : type === 'taken_to_serve'
+                                                            ? `${who(p.personId)} was taken to serve the temple`
+                                                            : type === 'missionary_preached'
+                                                              ? `${who(p.missionaryId)} preached as a missionary`
+                                                              : type === 'hunt.started'
+                                                                ? `a hunt began for ${who(p.targetId)}`
+                                                                : type === 'household_punished'
+                                                                  ? 'households were punished for hiding the hunted messenger'
+                                                                  : type === 'hunt.ended'
+                                                                    ? `the hunt ended (${String(p.reason)})`
+                                                                    : type === 'structure.built'
+                                                                      ? 'a great ship was finished on dry land'
+                                                                      : 'a commandment was compiled';
           const ledgerKind = recanted ? 'persecution.recanted' : type;
           const seq = (
             db.prepare('SELECT COALESCE(MAX(seq), 0) + 1 AS seq FROM ledger WHERE world_id = ?').get(
@@ -638,9 +700,12 @@ export class WorldRunner {
       ...(this.sim.state.config.parentWorldId !== undefined
         ? { parentWorldId: this.sim.state.config.parentWorldId }
         : {}),
+      // ext: r3 C-INTERVENTIONS
+      interventions: this.sim.state.interventions ?? 0,
       vows: {
         noWonders: this.sim.state.config.vows.noWonders,
         addressMode: this.sim.state.config.vows.addressMode,
+        worldNotPeople: this.sim.state.config.vows.worldNotPeople ?? false,
       },
     };
   }

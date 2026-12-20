@@ -21,6 +21,13 @@ import { defend } from '../mob/defend.js';
 import { writeInscription } from '../writing/inscribe.js';
 import { preach } from '../ages/preach.js';
 import { inscriptionNear, readInscription } from '../writing/read.js';
+import {
+  CHECK_COPY_RANGE,
+  checkableCopyNear,
+  checkCopy,
+  copyableInscriptionNear,
+  copyInscription,
+} from '../writing/copy.js';
 import type { ActionKind, Discovery, ItemKind, LifeStage } from '@qh/contracts';
 import { TICKS_PER_DAY } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
@@ -248,6 +255,23 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   CARVE: { minStage: 'adult', requires: (s, h) => hasDiscovery(h, 'CARVING') && countItem(h, 'stone_knife') > 0 && (countItem(h, 'stone') >= 4 || countItem(h, 'wood') >= 4), duration: () => 1, work: () => 24 },
   // C-ACTION: WRITE needs WRITING and stone 4 (stele) or clay 2 (tablet).
   WRITE: { minStage: 'adult', requires: (_s, h) => hasDiscovery(h, 'WRITING') && (countItem(h, 'stone') >= 4 || countItem(h, 'clay') >= 2), duration: () => 1, work: () => 18 },
+  // ext: r3 C-CANON: COPY an inscription near onto a tablet (clay 2, work 6).
+  COPY: {
+    minStage: 'adult',
+    requires: (s, h) =>
+      hasDiscovery(h, 'WRITING') &&
+      countItem(h, 'clay') >= 2 &&
+      copyableInscriptionNear(s, h, CHECK_COPY_RANGE) !== null,
+    duration: () => 1,
+    work: () => 6,
+  },
+  // ext: r3 C-CANON: CHECK_COPY a copy tablet against its original within 2.
+  CHECK_COPY: {
+    minStage: 'adult',
+    requires: (s, h) => hasDiscovery(h, 'WRITING') && checkableCopyNear(s, h, CHECK_COPY_RANGE) !== null,
+    duration: () => 1,
+    work: () => 6,
+  },
   // C-ACTION: READ requires WRITING and an inscription within 1 (or an
   // inscription target to walk to, for the reading habit's 2-tile reach).
   READ: {
@@ -723,6 +747,18 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       writeInscription(state, h);
       break;
     }
+    case 'COPY': {
+      // ext: r3 C-CANON: copy an inscription near onto a tablet, with drift.
+      const parent = copyableInscriptionNear(state, h, CHECK_COPY_RANGE);
+      if (parent) copyInscription(state, h, parent);
+      break;
+    }
+    case 'CHECK_COPY': {
+      // ext: r3 C-CANON: compare a copy with its original; fix or stay silent.
+      const pair = checkableCopyNear(state, h, CHECK_COPY_RANGE);
+      if (pair) checkCopy(state, h, pair.tablet, pair.original);
+      break;
+    }
     case 'READ': {
       const targeted =
         target?.kind === 'artifact'
@@ -976,7 +1012,17 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
 export function beginShelter(state: WorldState, h: Human): StructureState | null {
   let kind: StructureKind | null = null;
   let brush = false;
-  if (hasDiscovery(h, 'HUT') && haveAll(h, STRUCTURE_DEFS.hut.needs)) kind = 'hut';
+  // ext: r3 C-STRUCTURES: a great ship is built on dry land from wood and reeds.
+  if (
+    STRUCTURE_DEFS.ship.requires?.includes('CARVING') &&
+    STRUCTURE_DEFS.ship.requires?.includes('RAFT') &&
+    hasDiscovery(h, 'CARVING') &&
+    hasDiscovery(h, 'RAFT') &&
+    haveAll(h, STRUCTURE_DEFS.ship.needs) &&
+    !isWaterTile(state, h.x, h.y)
+  ) {
+    kind = 'ship';
+  } else if (hasDiscovery(h, 'HUT') && haveAll(h, STRUCTURE_DEFS.hut.needs)) kind = 'hut';
   else if (hasDiscovery(h, 'SHELTER') && haveAll(h, STRUCTURE_DEFS.lean_to.needs)) kind = 'lean_to';
   // Where reeds do not grow nearby, a brush lean-to is woven from wood alone.
   else if (hasDiscovery(h, 'SHELTER') && countItem(h, 'wood') >= 6) {

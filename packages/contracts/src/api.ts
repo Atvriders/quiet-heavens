@@ -13,7 +13,14 @@ export interface WorldSummary {
   kind?: 'world' | 'haven';
   parentWorldId?: string;
   /** C-VOWS: the client shows the vow that forbids wonders */
-  vows: { noWonders: boolean; addressMode: 'anyone' | 'messenger' };
+  vows: {
+    noWonders: boolean;
+    addressMode: 'anyone' | 'messenger';
+    /** ext: r3 C-INTERVENTIONS */
+    worldNotPeople: boolean;
+  };
+  /** ext: r3 C-INTERVENTIONS — the world view counter (also in StatsView) */
+  interventions: number;
 }
 export interface ThreadView {
   id: number; kind: 'humans' | 'murmur'; participants: Array<{ id: number; name: string; alive: boolean }>;
@@ -30,6 +37,36 @@ export interface PrayerView {
   status: 'open' | 'answered' | 'dismissed'; context: { needsText: string; placeText: string; eventText: string | null };
 }
 export interface LedgerEntry { seq: number; tick: number; kind: string; summary: string; details: Record<string, unknown> }
+/** ext: r3 C-HERALD — the Herald, its waiting idea and the last delivery. */
+export interface HeraldView {
+  created: boolean;
+  createdTick: number | null;
+  pending: { targetId: number; text: string; deliverTick: number } | null;
+  last: { targetId: number; text: string; deliverTick: number; perceived: boolean } | null;
+}
+/** ext: r3 C-SIGNS — an object with a history that the Creator may move. */
+export interface SignObjectView {
+  kind: 'artifact' | 'node';
+  id: number;
+  x: number;
+  y: number;
+  label: string;
+  facts: string[];
+}
+/** ext: r3 C-KINGDOM — a hunt for a fugitive messenger, as shown on the messenger panel. */
+export interface HuntView {
+  id: number;
+  kingdomPeopleId: number;
+  kingId: number;
+  kingName: string | null;
+  targetId: number;
+  targetName: string | null;
+  startedTick: number;
+  endedTick: number | null;
+  active: boolean;
+  reason: 'found' | 'timeout' | 'king_dead' | null;
+  searcherCount: number;
+}
 /** P7.3 C-CHRONICLE: one history entry (live season or era chunk). */
 export interface ChronicleEntry {
   id: number; tickFrom: number; tickTo: number; scope: 'world' | 'people'; peopleId: number | null;
@@ -38,7 +75,9 @@ export interface ChronicleEntry {
 export interface AnimalView { id: number; kind: 'deer' | 'goat' | 'wolf'; x: number; y: number; herdId: number;
   state: 'graze' | 'walk' | 'flee' | 'drink' | 'sleep' | 'hunt' }
 export interface StructureView { id: number; kind: string; x: number; y: number; condition: number; progress: number;
-  name: string | null; ownerId: number | null }
+  name: string | null; ownerId: number | null;
+  /** ext: r3 C-STRUCTURES — a ship floats once water reaches its tile */
+  floating?: boolean; capacity?: number }
 /** ext: r2 P10.7 — the world-pressure overlays (marked doors, burned structures, exodus routes). */
 export interface MarkedDoorView { persecutionId: number; structureId: number; targetId: number; x: number; y: number;
   markedTick: number; burnTick: number }
@@ -59,7 +98,9 @@ export type SettingsInput = {
 };
 
 export interface StatsView { tick: number; calendar: Calendar; faith: number; awareness: number; population: number;
-  followers: number | null; murmurPressure: number | null; peoples: number }
+  followers: number | null; murmurPressure: number | null; peoples: number;
+  /** ext: r3 C-INTERVENTIONS — shown in the stats bar as "Interventions N" */
+  interventions: number }
 export interface MurmurView { awake: boolean; name: string; whispersToday: number; pressure: number;
   recent: Array<{ tick: number; targetId: number; targetName?: string; text: string; perceived: boolean;
     dissolved?: boolean; faithBefore?: number; faithAfter10d?: number | null }> }

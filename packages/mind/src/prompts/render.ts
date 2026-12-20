@@ -56,6 +56,8 @@ export interface RenderExtra {
    * the Murmur's name, never who sent it (03-prompts.md, P-CONTEXT).
    */
   intrusive?: string | null;
+  /** ext: r3 C-HERALD — the night idea as the person remembers it. */
+  heraldIdea?: string | null;
 }
 
 const HINTS = Object.fromEntries(
@@ -85,7 +87,13 @@ export function renderRequest(
 ): CompletionRequest {
   const stable = stableFor(req);
   const persona = personaFor(req);
-  const user = tidy(userFor(req, memories, extra.intrusive ?? null));
+  const heraldIdea =
+    extra.heraldIdea !== undefined
+      ? extra.heraldIdea
+      : typeof req.payload.heraldIdea === 'string'
+        ? req.payload.heraldIdea
+        : null;
+  const user = tidy(userFor(req, memories, extra.intrusive ?? null, heraldIdea));
   return {
     kind: req.kind,
     tier: req.tier,
@@ -135,11 +143,16 @@ function personaFor(req: MindRequest): string | null {
   }
 }
 
-function userFor(req: MindRequest, memories: readonly MemoryItem[], intrusive: string | null): string {
+function userFor(
+  req: MindRequest,
+  memories: readonly MemoryItem[],
+  intrusive: string | null,
+  heraldIdea: string | null = null,
+): string {
   const s = req.situation;
   const first = req.persons[0];
   const withContext = (person: PersonContext | undefined, block: string): string =>
-    [person ? renderContext(person, s, memoriesFor(req, person, memories), intrusive) : '', block]
+    [person ? renderContext(person, s, memoriesFor(req, person, memories), intrusive, heraldIdea) : '', block]
       .filter((p) => p.length > 0)
       .join('\n\n');
 
@@ -152,7 +165,7 @@ function userFor(req: MindRequest, memories: readonly MemoryItem[], intrusive: s
       const p = payloadOf<ScenePayload>(req);
       const names = p.names && p.names.length ? p.names : req.persons.map((x) => x.name);
       const contexts = req.persons.map((person) =>
-        renderContext(person, s, memoriesFor(req, person, memories), intrusive),
+        renderContext(person, s, memoriesFor(req, person, memories), intrusive, heraldIdea),
       );
       return tidy([...contexts, sceneBlock(HINTS.CONVERSE_SCENE, names)].join('\n\n'));
     }

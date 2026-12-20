@@ -38,7 +38,11 @@ export interface SalienceHit {
   text: string;
   /** other people involved, for the memory record */
   people: number[];
+  /** ext: r3 — the corpus event class the REACT prompt should use */
+  eventClass?: string;
 }
+
+
 
 function nameOf(state: WorldState, id: number): string {
   return humanById(state, id)?.name ?? 'someone';
@@ -156,8 +160,180 @@ export function salienceFor(state: WorldState, h: Human, ev: SimEvent): Salience
       return { salience: SALIENCE.anothersDiscovery, text: `A stele was raised with an inscription on it.`, people: [maker.id] };
     }
     case 'structure.built': {
-      if (!h.alive || ev.kind !== 'temple') return null;
+      if (!h.alive) return null;
+      if (ev.kind === 'ship') {
+        return {
+          salience: 8,
+          text: 'A great ship was finished on dry land.',
+          people: [],
+          eventClass: 'ship_built',
+        };
+      }
+      if (ev.kind !== 'temple') return null;
       return { salience: SALIENCE.firstIdolSight, text: `A temple of stone was raised among us.`, people: [] };
+    }
+    // ext: r3 event classes (C-HERALD, C-CANON, C-KINGDOM)
+    case 'herald.delivered': {
+      if (!ev.perceived || ev.targetId !== h.id || !h.alive) return null;
+      return {
+        salience: 8,
+        text: 'An idea came to you in the night. It was not yours, and it would not leave.',
+        people: [],
+        eventClass: 'herald_idea',
+      };
+    }
+    case 'recitation': {
+      if (!h.alive || !ev.attendeeIds.includes(h.id)) return null;
+      return {
+        salience: 8,
+        text: 'At dawn the old words were read aloud among us.',
+        people: [],
+        eventClass: 'recitation',
+      };
+    }
+    case 'copy_error_found': {
+      if (!h.alive) return null;
+      if (ev.checkerId === h.id) {
+        return {
+          salience: 8,
+          text: 'You checked the tablet and found the copy was wrong.',
+          people: [],
+          eventClass: 'copy_error_found',
+        };
+      }
+      const checker = humanById(state, ev.checkerId);
+      if (checker && Math.max(Math.abs(checker.x - h.x), Math.abs(checker.y - h.y)) <= 10) {
+        return {
+          salience: 6,
+          text: `${checker.name} found the copy was wrong.`,
+          people: [checker.id],
+          eventClass: 'copy_error_found',
+        };
+      }
+      return null;
+    }
+    case 'messenger_denounced': {
+      if (!h.alive) return null;
+      const elder = humanById(state, ev.elderId);
+      if (ev.messengerId === h.id) {
+        return {
+          salience: 9,
+          text: `${elder?.name ?? 'An elder'} denounced you before the people.`,
+          people: ev.elderId === h.id ? [] : [ev.elderId],
+          eventClass: 'messenger_denounced',
+        };
+      }
+      if (ev.elderId === h.id) {
+        return {
+          salience: 8,
+          text: `You denounced ${nameOf(state, ev.messengerId)} before the people.`,
+          people: [ev.messengerId],
+          eventClass: 'messenger_denounced',
+        };
+      }
+      const messenger = humanById(state, ev.messengerId);
+      if (messenger && messenger.peopleId === h.peopleId) {
+        return {
+          salience: 6,
+          text: `${elder?.name ?? 'An elder'} denounced ${messenger.name} before the people.`,
+          people: [ev.messengerId],
+          eventClass: 'messenger_denounced',
+        };
+      }
+      return null;
+    }
+    case 'rescued': {
+      if (!h.alive) return null;
+      if (ev.targetId === h.id) {
+        return {
+          salience: 9,
+          text: `You were pulled out of the mob and rescued.`,
+          people: [...(ev.rescuerIds as number[])],
+          eventClass: 'rescued',
+        };
+      }
+      if ((ev.rescuerIds as number[]).includes(h.id)) {
+        return {
+          salience: 8,
+          text: `You pulled ${nameOf(state, ev.targetId)} out of the mob.`,
+          people: [ev.targetId as number],
+          eventClass: 'rescued',
+        };
+      }
+      return null;
+    }
+    case 'missionary_preached': {
+      if (!h.alive) return null;
+      const missionary = humanById(state, ev.missionaryId);
+      if (h.peopleId === ev.peopleId) {
+        return {
+          salience: 7,
+          text: `${missionary?.name ?? 'A stranger'} came as a missionary and preached to your people.`,
+          people: [ev.missionaryId as number],
+          eventClass: 'missionary_preached',
+        };
+      }
+      if (ev.missionaryId === h.id) {
+        return {
+          salience: 7,
+          text: 'You went as a missionary and preached to another people.',
+          people: [],
+          eventClass: 'missionary_preached',
+        };
+      }
+      return null;
+    }
+    case 'taken_to_serve': {
+      if (!h.alive) return null;
+      if (ev.personId === h.id) {
+        return {
+          salience: 9,
+          text: 'You were taken to serve the temple.',
+          people: [ev.priestId as number],
+          eventClass: 'taken_to_serve',
+        };
+      }
+      if (ev.priestId === h.id) {
+        return {
+          salience: 7,
+          text: `You took ${nameOf(state, ev.personId)} to serve the temple.`,
+          people: [ev.personId as number],
+          eventClass: 'taken_to_serve',
+        };
+      }
+      return null;
+    }
+    case 'made_servants': {
+      if (!h.alive) return null;
+      if (h.peopleId === ev.servantPeopleId) {
+        return {
+          salience: 9,
+          text: 'Your people were made servants of another people.',
+          people: [],
+          eventClass: 'made_servants',
+        };
+      }
+      if (h.peopleId === ev.kingdomPeopleId) {
+        return {
+          salience: 7,
+          text: 'A neighbouring people were made servants to the kingdom.',
+          people: [],
+          eventClass: 'made_servants',
+        };
+      }
+      return null;
+    }
+    case 'household_punished': {
+      if (!h.alive || h.householdId === null) return null;
+      if ((ev.householdIds as number[]).includes(h.householdId)) {
+        return {
+          salience: 9,
+          text: 'Your household was punished for hiding the hunted messenger.',
+          people: [],
+          eventClass: 'household_punished',
+        };
+      }
+      return null;
     }
     default:
       return null;

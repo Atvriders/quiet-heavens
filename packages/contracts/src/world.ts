@@ -25,7 +25,12 @@ export interface LandmarkView { id: string; kind: LandmarkKind; displayName: str
 // twin_springs and hot_spring are water sources that never dry; echo_cave counts as shelter; hot_spring warms (+10/h).
 
 export type AddressMode = 'anyone' | 'messenger';
-export interface Vows { noWonders: boolean; addressMode: AddressMode }
+export interface Vows {
+  noWonders: boolean;
+  addressMode: AddressMode;
+  /** ext: r3 C-INTERVENTIONS — the world, not people vow (default off). */
+  worldNotPeople: boolean;
+}
 export type KinshipRule = 'founders_exception' | 'strict';
 export type CreationWindow = 'until_first_birth' | 'year_1' | 'always';
 
@@ -54,7 +59,7 @@ export interface WorldConfig {
   havenLink?: HavenLink;
 }
 export const DEFAULT_WORLD_CONFIG: Omit<WorldConfig, 'seed'> = {
-  name: 'Untitled world', size: 'M', vows: { noWonders: true, addressMode: 'anyone' },
+  name: 'Untitled world', size: 'M', vows: { noWonders: true, addressMode: 'anyone', worldNotPeople: false },
   murmur: { enabled: true, name: 'the Murmur', whispersPerDay: 3 }, memoryDecay: true,
   kinship: 'founders_exception', creationWindow: 'until_first_birth', sigil: { kind: 'glyph', id: 'eye' },
 };

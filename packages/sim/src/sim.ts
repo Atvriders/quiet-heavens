@@ -51,11 +51,28 @@ import { settlementsDaily, mergeDaily } from './groups/peoples.js';
 import { covenantDaily } from './covenant/checker.js';
 import { faithDaily } from './metrics/faith.js';
 import { harvestMultiplier, performMiracle, type MiracleKind } from './creator/miracles.js';
+import { recordIntervention } from './creator/interventions.js';
+import {
+  heraldTick,
+  heraldView,
+  nextHeraldDeliveryTick,
+  HERALD_IDEA_MAX_WORDS,
+} from './creator/herald.js';
+import {
+  moveSign as moveSignCore,
+  SignError,
+  listMovableSigns,
+  signsDaily,
+  type SignTargetKind,
+} from './creator/signs.js';
 import { generateFacts } from './facts/generate.js';
 import { timeFactsDaily } from './facts/reveal.js';
-import { structureView } from './build/basic.js';
+import { artifactDecayDaily, shipsDaily, structureView } from './build/basic.js';
 import { pressureView } from './views/pressure.js';
-import { SEASONS } from '@qh/contracts';
+import { recitationDawn } from './writing/copy.js';
+import { checkClosedCanon } from './story/canon.js';
+import { kingdomDaily } from './groups/kingdom.js';
+import { SEASONS, TICKS_PER_DAY } from '@qh/contracts';
 import { mindTick } from './mind/triggers.js';
 import { applyMindOutput } from './mind/apply.js';
 import { emptyMurmurState, whispersPlacedToday } from './murmur/state.js';
@@ -104,6 +121,11 @@ export class Sim {
   constructor(public state: WorldState) {}
 
   static create(init: SimInit): Sim {
+    // ext: r3 C-INTERVENTIONS: configs from before round 3 have no worldNotPeople vow.
+    const vows = {
+      ...init.config.vows,
+      worldNotPeople: init.config.vows.worldNotPeople ?? false,
+    };
     // C-HAVEN: a haven config always carries its kinder rules.
     const config: WorldConfig =
       init.config.kind === 'haven'
@@ -111,15 +133,16 @@ export class Sim {
             ...init.config,
             murmur: { ...init.config.murmur, enabled: false },
             memoryDecay: false,
-            vows: { ...init.config.vows, addressMode: 'anyone' },
+            vows: { ...vows, addressMode: 'anyone' },
           }
-        : init.config;
+        : { ...init.config, vows };
     const generated: GeneratedWorld = generateWorld(config);
     const state: WorldState = {
       worldId: init.worldId,
       config,
       tick: 0,
       eventSeq: 0,
+      interventions: 0,
       counters: Object.fromEntries(BASE_COUNTERS.map((k) => [k, 0])),
       rng: freshRngState(),
       weatherTable: [],
@@ -173,6 +196,11 @@ export class Sim {
       offeringPenalties: [],
       persecutions: [],
       exoduses: [],
+      signSeenLog: [],
+      copyCheckLog: [],
+      denouncements: [],
+      kingdoms: [],
+      hunts: [],
       exodusHarm: [],
       exodusDirectionLog: [],
       offeringLog: [],
@@ -252,6 +280,11 @@ export class Sim {
       if (crossesMidnight(prev, this.state.tick)) {
         this.daily(cal.dayIndex);
       }
+      // ext: r3 C-CANON: at dawn a settlement with an inscribed stele recites.
+      if (this.state.tick % TICKS_PER_DAY === 0) {
+        recitationDawn(this.state);
+        checkClosedCanon(this.state);
+      }
       if (this.state.tick % 6 === 0) {
         ecologyHourly(this.state);
         persecutionHourly(this.state);
@@ -264,6 +297,7 @@ export class Sim {
         if (!h.alive) continue;
         humanTick(this.state, h);
       }
+      heraldTick(this.state);
       if (this.state.tick % 6 === 0) humansHourly(this.state);
       mobTick(this.state);
       mindTick(this.state);
@@ -289,6 +323,10 @@ export class Sim {
     ecologyDaily(this.state, day);
     const season = SEASONS[Math.floor((dayIndex % 120) / 30)] as 'spring' | 'summer' | 'autumn' | 'winter';
     humansDaily(this.state, season);
+    shipsDaily(this.state);
+    artifactDecayDaily(this.state);
+    signsDaily(this.state);
+    checkClosedCanon(this.state);
     cropsDaily(this.state, season);
     prayersDaily(this.state, dayIndex);
     covenantDaily(this.state, dayIndex);
@@ -299,6 +337,7 @@ export class Sim {
     persecutionDaily(this.state, dayIndex);
     exodusDaily(this.state, dayIndex);
     rolesDaily(this.state, dayIndex);
+    kingdomDaily(this.state, dayIndex);
     settlementsDaily(this.state, dayIndex);
     tensionDaily(this.state, dayIndex);
     mergeDaily(this.state, dayIndex);
@@ -385,10 +424,63 @@ export class Sim {
     return this.state.eventBuffer.splice(0);
   }
 
-  /** C-MIRACLES: refuse when the vow forbids wonders (C-VOWS). */
+  /** C-MIRACLES: refuse when the vow forbids wonders (C-VOWS) or people (C-INTERVENTIONS). */
   performMiracle(kind: MiracleKind, targetId: number | null): SimEvent[] {
     if (this.state.config.vows.noWonders) throw new SimError('vow_no_wonders');
+    if (this.state.config.vows.worldNotPeople && kind === 'heal') {
+      throw new SimError('vow_world_not_people');
+    }
     performMiracle(this.state, kind, targetId);
+    recordIntervention(this.state, 'miracle', targetId ?? 0);
+    return this.state.eventBuffer.splice(0);
+  }
+
+  /** ext: r3 C-SIGNS: move an object with a history to a land/shallows tile. */
+  moveSign(objectId: number, x: number, y: number, kind?: SignTargetKind): SimEvent[] {
+    try {
+      moveSignCore(this.state, objectId, x, y, kind);
+    } catch (err) {
+      if (err instanceof SignError) throw new SimError(err.code);
+      throw err;
+    }
+    return this.state.eventBuffer.splice(0);
+  }
+
+  /** ext: r3 C-HERALD: make the one Herald, only where wonders are allowed. */
+  createHerald(): SimEvent[] {
+    if (this.state.config.vows.noWonders) throw new SimError('vow_no_wonders');
+    if (this.state.herald) throw new SimError('herald_exists');
+    this.state.herald = { createdTick: this.state.tick };
+    emit(this.state, 'herald.created', {});
+    recordIntervention(this.state, 'herald', 0);
+    return this.state.eventBuffer.splice(0);
+  }
+
+  /** ext: r3 C-HERALD: one idea per night, delivered at 22:00. */
+  giveHeraldIdea(targetId: number, text: string): SimEvent[] {
+    if (this.state.config.vows.noWonders) throw new SimError('vow_no_wonders');
+    if (!this.state.herald) throw new SimError('herald_not_created');
+    if (this.state.herald.pendingIdea) throw new SimError('herald_idea_pending');
+    const target = this.state.humans.find((h) => h.id === targetId && h.alive);
+    if (!target) throw new SimError('herald_bad_target');
+    if (typeof text !== 'string') throw new SimError('herald_bad_idea');
+    const words = text.trim().split(/\s+/).filter(Boolean);
+    if (words.length === 0) throw new SimError('herald_bad_idea');
+    if (words.length > HERALD_IDEA_MAX_WORDS) throw new SimError('herald_idea_too_long');
+    this.state.herald.pendingIdea = {
+      targetId,
+      text,
+      deliverTick: nextHeraldDeliveryTick(this.state.tick),
+    };
+    return [];
+  }
+
+  /** ext: r3 C-INTERVENTIONS: switching a changeable vow is logged. */
+  setVow(vow: 'noWonders' | 'worldNotPeople', value: boolean): SimEvent[] {
+    const from = this.state.config.vows[vow];
+    if (from === value) return [];
+    this.state.config.vows[vow] = value;
+    emit(this.state, 'vow.changed', { vow, from: String(from), to: String(value) });
     return this.state.eventBuffer.splice(0);
   }
 
@@ -473,6 +565,22 @@ export class Sim {
     weatherNow: (): WeatherNow => computeWeatherNow(this.state),
     forecast: (days: number): WeatherDay[] => computeForecast(this.state, days),
     pins: (): import('@qh/contracts').PinView[] => pinsFor(this.state),
+    signs: (): import('@qh/contracts').SignObjectView[] => listMovableSigns(this.state),
+    herald: (): import('@qh/contracts').HeraldView => heraldView(this.state),
+    hunts: (): import('@qh/contracts').HuntView[] =>
+      (this.state.hunts ?? []).map((h) => ({
+        id: h.id,
+        kingdomPeopleId: h.kingdomPeopleId,
+        kingId: h.kingId,
+        kingName: this.state.humans.find((o) => o.id === h.kingId)?.name ?? null,
+        targetId: h.targetId,
+        targetName: this.state.humans.find((o) => o.id === h.targetId)?.name ?? null,
+        startedTick: h.startedTick,
+        endedTick: h.endedTick,
+        active: h.active,
+        reason: h.reason ?? null,
+        searcherCount: h.searcherIds.length,
+      })),
     mobs: (): import('@qh/contracts').MobView[] =>
       this.state.mobs.map((m) => ({
         id: m.id,

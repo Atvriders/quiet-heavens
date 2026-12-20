@@ -36,9 +36,54 @@ export { generateFacts, createWeatherFact, stoneFlawFacts, STONE_FLAW_CHANCE, BU
 export { revealFact, verify, timeFactsDaily, WITNESS_RANGE } from './facts/reveal.js';
 export { performMiracle, harvestMultiplier, MIRACLE_WITNESS_TILES } from './creator/miracles.js';
 export type { MiracleKind } from './creator/miracles.js';
+export { recordIntervention } from './creator/interventions.js';
+export type { InterventionKind } from './creator/interventions.js';
+export {
+  listMovableSigns, signsDaily, signDestinationAllowed, SIGN_RANGE, SIGN_PRAYER_DAYS, SignError,
+} from './creator/signs.js';
+export type { SignTargetKind } from './creator/signs.js';
+export {
+  heraldTick, heraldView, heraldPerceptionChance, rollHeraldPerception, heraldAcceptChance,
+  nextHeraldDeliveryTick, HERALD_IDEA_MAX_WORDS, HERALD_DELIVERY_TICK_IN_DAY,
+} from './creator/herald.js';
+export { parseIdeaCommand } from './mind/ideaCommand.js';
 export { createDeity, nearRiver, mapFlawToIdol, carveIdol } from './religion/deities.js';
 export { foundPeople } from './groups/peoples.js';
 export { writeInscription } from './writing/inscribe.js';
+export {
+  COPY_FIDELITY_BASE, COPY_FIDELITY_DILIGENCE, CHECK_COPY_RANGE, CHECK_COPY_WITNESS_TILES,
+  RECITATION_RADIUS, RECITATION_CHANCE, SETTLEMENT_STELE_RANGE,
+  copyFidelity, artifactFidelity, driftCopyText, copyableInscriptionNear, copyInscription,
+  checkableCopyNear, checkCopy, recitationDawn,
+} from './writing/copy.js';
+export {
+  CANON_HOLD_FIDELITY, CANON_ADULT_SHARE, CANON_DEVOTION_MIN, DENOUNCE_BASE,
+  DENOUNCE_PRIDE_WEIGHT, DENOUNCE_DEVOTION_WEIGHT, DENOUNCE_FOLLOW_DAYS, DENOUNCE_FOLLOW_MULT,
+  DENOUNCE_INCITE_CHANCE, storyDevotionOf, addStoryDevotion, closedCanonStoryFor,
+  checkClosedCanon, denounceChanceFor, requestDenouncementsForPreach, denounceMessenger,
+  resolveDenounce, denounceMultiplier,
+} from './story/canon.js';
+export {
+  RESCUE_RADIUS, RESCUE_MIN_AFFINITY, RESCUE_CHANCE, RESCUE_MAX, RESCUE_PULL_DISTANCE,
+  witnessedTargetTruth, eligibleRescuers, requestRescueDecisions, pullTargetAway, resolveRescue,
+} from './mob/rescue.js';
+export { formMobFromPending, dismissMob } from './mob/mob.js';
+export { addRegardFor } from './social/relationships.js';
+export {
+  KINGDOM_MIN_POP, KINGDOM_MIN_SUCCESSIONS, KING_ROLE_WEIGHT, SERVANT_RANGE, SERVANT_POP_RATIO,
+  SERVANT_SCARCITY, MAKE_SERVANTS_CHANCE, SERVANT_AFFINITY_DROP, SERVANT_END_POP,
+  TRIBUTE_PRIDE_MIN, TRIBUTE_DEVOTION_MIN, TRIBUTE_CHANCE, TRIBUTE_FEAR_DAYS, TRIBUTE_AGE_MIN,
+  TRIBUTE_AGE_MAX, MISSIONARY_FAITH_MIN, MISSIONARY_CHANCE, MISSIONARY_DEVOTION_MIN,
+  MISSIONARY_DEVOTION_GAIN, HUNT_RADIUS, HUNT_SEARCH_MAX, HUNT_DAYS, HUNT_FIND_RANGE,
+  HUNT_PUNISH_RANGE, HUNT_PUNISH_CHANCE, HUNT_SERVANT_DAYS, HIDE_BASE, HIDE_AFFINITY_WEIGHT,
+  HIDE_FAITH_WEIGHT, HIDE_MAX, populationOf, adultsOfPeople, mainSettlementFor, kingdomOf,
+  kingdomFoodSecurity, noteChiefChange, checkKingdoms, kingdomSuccessionDaily,
+  servantCandidatesOf, requestMakeServantsDecisions, makeServants, resolveMakeServants,
+  poorestHouseholdYoungAdult, requestTakeTributeDecisions, takeTribute, resolveTakeTribute,
+  claimFor, peopleMainClaimKey, peopleFaithMean, requestMissionaryDecisions, sendMissionary,
+  resolveSendMissionary, maybeRequestHuntDecisions, startHunt, resolveHuntFugitive,
+  requestHideDecisions, resolveHideMessenger, huntDaily, kingdomDaily,
+} from './groups/kingdom.js';
 export {
   emptyMurmurState, queueMurmurPlan, placeWhispers, placeWhisper, whispersPlacedToday, limitWhisperWords, tacticOf,
 } from './murmur/state.js';
@@ -134,4 +179,15 @@ export {
 export type { HavenConfigOptions, CreateHavenOptions, CreateHavenResult } from './worldgen/haven.js';
 export { pressureView } from './views/pressure.js';
 export { recordBurnedStructure } from './build/basic.js';
-export { createStructure } from './build/basic.js';
+export {
+  STRUCTURE_DEFS,
+  STRUCTURES,
+  SHIP_CAPACITY,
+  artifactDecayDaily,
+  createStructure,
+  shipsDaily,
+  structureDecayDaily,
+  structureView,
+  updateShips,
+  waterReachesTile,
+} from './build/basic.js';

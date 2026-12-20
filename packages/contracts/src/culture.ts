@@ -19,7 +19,9 @@ export interface PeopleView { id: number; name: string; gloss: string; hue: numb
   population: number; faith: number; awareness: number; settlements: Array<{ id: number; name: string; x: number; y: number }>;
   intelligibility: Array<{ peopleId: number; value: number }>;
   /** P7.4: scaled down at rematerialization (total cap 300) */
-  represented?: boolean }
+  represented?: boolean;
+  /** ext: r3 C-KINGDOM — set once this people has a kingdom and a king */
+  kingdom?: { kingId: number; kingName: string | null; divineRight: boolean; foundedTick: number } | null }
 
 export const DEITY_DOMAINS = ['river', 'sun', 'stone', 'sky', 'ancestor', 'voice'] as const;
 export type DeityDomain = (typeof DEITY_DOMAINS)[number];
@@ -40,7 +42,7 @@ export interface MobView { id: number; inciterId: number; targetId: number; memb
 
 export interface SettlementView { id: number; peopleId: number; name: string; x: number; y: number }
 
-export type PinKind = 'idol' | 'tomb' | 'temple' | 'stele';
+export type PinKind = 'idol' | 'tomb' | 'temple' | 'stele' | 'ship' | 'tablet';
 export interface PinView { id: number; kind: PinKind; label: string; x: number; y: number; year: number }
 
 export const SEASONS_FOR_RULES: Season[] = ['spring', 'summer', 'autumn', 'winter'];

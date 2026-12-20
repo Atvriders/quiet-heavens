@@ -47,6 +47,13 @@ export function PeoplesPanel({ worldId, onClose }: { worldId: string; onClose: (
                 <span className="qh-people-stats">
                   {p.population} people · faith {Math.round(p.faith)} · awareness {p.awareness}
                   {p.settlements.length > 0 ? ` · ${p.settlements.map((s) => s.name).join(', ')}` : ''}
+                  {p.kingdom ? (
+                    <span data-testid="people-kingdom">
+                      {' '}
+                      · kingdom of {p.name} · king {p.kingdom.kingName ?? 'unknown'}
+                      {p.kingdom.divineRight ? ' (divine right)' : ''}
+                    </span>
+                  ) : null}
                 </span>
               </li>
             ))}

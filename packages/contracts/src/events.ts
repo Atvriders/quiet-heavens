@@ -45,7 +45,7 @@ export type SimEvent =
   | E<'people.founded', { peopleId: number; parentId: number | null; leaderId: number | null; memberIds: number[] }>
   | E<'mob.incited', { inciterId: number; targetId: number }>
   | E<'mob.formed', { mobId: number; memberIds: number[]; targetId: number }>
-  | E<'mob.dispersed', { mobId: number; reason: 'defended' | 'timeout' | 'target_dead' | 'too_few' }>
+  | E<'mob.dispersed', { mobId: number; reason: 'defended' | 'timeout' | 'target_dead' | 'too_few' | 'target_gone' }>
   | E<'preaching.heard', { messengerId: number; listenerIds: number[] }>
   | E<'messenger.chosen', { humanId: number; ageIndex: number }>
   | E<'follower.changed', { humanId: number; status: 'heard' | 'follower' | 'rejecter' | 'undecided' | 'recanted' }>
@@ -53,9 +53,26 @@ export type SimEvent =
   | E<'revelation.verified', { humanId: number; factId: number }>
   | E<'fact.revealed', { factId: number; byHumanId: number | null }>
   | E<'miracle', { kind: 'rain' | 'calm' | 'heal' | 'bless_harvest'; targetId: number | null }>
-  | E<'vow.changed', { vow: 'noWonders' | 'addressMode'; from: string; to: string }>
+  | E<'vow.changed', { vow: 'noWonders' | 'addressMode' | 'worldNotPeople'; from: string; to: string }>
   | E<'era.started', { fromYear: number; toYear: number }>
   | E<'era.finished', { fromYear: number; toYear: number; population: number }>
+  // ext: r3 C-INTERVENTIONS / C-SIGNS / C-HERALD / C-CANON / C-KINGDOM
+  | E<'intervention.counted', { kind: 'miracle' | 'sign' | 'herald' | 'herald_idea'; refId: number }>
+  | E<'sign.moved', { objectId: number; fromX: number; fromY: number; toX: number; toY: number }>
+  | E<'herald.created', Record<string, never>>
+  | E<'herald.delivered', { targetId: number; perceived: boolean }>
+  | E<'herald.dissolved', { targetId: number }>
+  | E<'recitation', { settlementId: number; storyId: number; attendeeIds: number[] }>
+  | E<'copy_error_found', { checkerId: number; tabletId: number }>
+  | E<'messenger_denounced', { elderId: number; messengerId: number }>
+  | E<'rescued', { targetId: number; rescuerIds: number[] }>
+  | E<'kingdom.founded', { peopleId: number; kingId: number }>
+  | E<'made_servants', { kingdomPeopleId: number; servantPeopleId: number }>
+  | E<'taken_to_serve', { priestId: number; personId: number }>
+  | E<'missionary_preached', { missionaryId: number; peopleId: number }>
+  | E<'hunt.started', { kingId: number; targetId: number }>
+  | E<'household_punished', { householdIds: number[]; huntId: number }>
+  | E<'hunt.ended', { huntId: number; reason: 'found' | 'timeout' | 'king_dead' }>
   // ext: P3.5 — the sim never stores memory text; the server inserts these rows.
   | E<'memory.write', { humanId: number; kind: MemoryKind; text: string; importance: number; people: number[]; tags: string[]; core: boolean }>
   | E<'mind.expired', { requestId: string; kind: MindKind }>
@@ -67,6 +84,12 @@ type E<T extends string, P> = { seq: number; tick: number; type: T } & P;
 export const LEDGER_EVENT_TYPES = [
   'creator.message', 'creator.reply', 'murmur.reply', 'covenant.compiled', 'miracle', 'vow.changed', 'messenger.chosen', 'era.started',
   'era.finished',
+  // ext: r3 C-INTERVENTIONS / C-SIGNS / C-HERALD
+  'intervention.counted',
+  'sign.moved',
+  'herald.created',
+  'herald.delivered',
+  'herald.dissolved',
 ] as const;
 
 export type SimEventType = SimEvent['type'];

@@ -97,6 +97,8 @@ export function generateOnce(seed: number, config: WorldConfig): GeneratedWorld 
       facts: Rng.fromSeed(config.seed, 'facts').s as [number, number, number, number],
       'eco-mind': Rng.fromSeed(config.seed, 'eco-mind').s as [number, number, number, number],
       misc: Rng.fromSeed(config.seed, 'misc').s as [number, number, number, number],
+      herald: Rng.fromSeed(config.seed, 'herald').s as [number, number, number, number],
+      groups: Rng.fromSeed(config.seed, 'groups').s as [number, number, number, number],
     },
   };
 }

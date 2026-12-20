@@ -166,13 +166,18 @@ export interface EcoMurmurChatOut {
  * With the corpus, the reply varies by the Murmur's mood and the Creator's intent.
  */
 export function ecoMurmurChat(
-  payload: { creatorMessage?: string; mood?: string },
+  payload: { creatorMessage?: string; mood?: string; heraldKnown?: boolean },
   rng: Rng,
   fragments?: readonly EcoFragment[],
 ): EcoMurmurChatOut {
   const message = payload.creatorMessage ?? '';
   if (fragments && fragments.length > 0) {
-    const picked = murmurChatReply(fragments, { mood: payload.mood ?? 'cold', creatorMessage: message, rng });
+    const picked = murmurChatReply(fragments, {
+      mood: payload.mood ?? 'cold',
+      creatorMessage: message,
+      rng,
+      heraldKnown: payload.heraldKnown === true,
+    });
     if (picked) return { reply: picked.reply, mood: picked.mood as EcoMurmurChatOut['mood'] };
   }
   const moods: Array<EcoMurmurChatOut['mood']> = ['cold', 'amused', 'curious', 'defiant', 'weary'];

@@ -99,8 +99,9 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
       }
       for (const ev of events) {
         // P7.7: choosing a messenger changes StatsView.followers (null -> count)
-        // even while the world is paused, so push stats right away.
-        if (ev.type === 'messenger.chosen') {
+        // even while the world is paused, so push stats right away. The same
+        // goes for the P12.1 Interventions counter.
+        if (ev.type === 'messenger.chosen' || ev.type === 'intervention.counted') {
           send({ t: 'stats', stats: runner.sim.views.stats() });
         }
         if (

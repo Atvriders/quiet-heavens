@@ -13,7 +13,8 @@ What you remember (most relevant first):
 Recent moments:
 {recentEventsText}
 {intrusiveText}
-{ideaHintText}`;
+{ideaHintText}
+{heraldIdeaText}`;
 
 /** Mood words, plain and few. */
 export function moodWord(mood: number): string {
@@ -47,6 +48,7 @@ export function renderContext(
   s: Situation | null,
   memories: readonly MemoryItem[],
   intrusive: string | null,
+  heraldIdea: string | null = null,
 ): string {
   return fill(CONTEXT_TEMPLATE, {
     calendarText: s?.calendarText ?? 'unknown',
@@ -63,5 +65,6 @@ export function renderContext(
     recentEventsText: recentEventsText(s?.recentEventsText ?? []),
     intrusiveText: intrusive ? `A thought rises in you: "${intrusive.trim()}"` : '',
     ideaHintText: p.ideaHint ? `An idea keeps returning: "${p.ideaHint.trim()}"` : '',
+    heraldIdeaText: heraldIdea ? `An idea came to you in the night: "${heraldIdea.trim()}"` : '',
   });
 }

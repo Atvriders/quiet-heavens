@@ -17,6 +17,7 @@ export const STRINGS = {
   'time.fastforward': 'Let years pass…',
   'error.not_reachable': 'They cannot hear you.',
   'error.vow_no_wonders': 'You vowed: no wonders.',
+  'error.vow_world_not_people': 'You vowed: world, not people.',
   'ai.eco': 'Eco (no AI, no cost)',
   'ai.preset.rich': 'Rich (Claude Opus 5.5)',
   'ai.preset.balanced': 'Balanced (Opus 5.5 + Haiku 5.5)',

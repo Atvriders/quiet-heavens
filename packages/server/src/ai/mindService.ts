@@ -252,6 +252,7 @@ export class MindService {
       const completion = renderRequest(req, memories, {
         model: 'eco',
         intrusive: typeof req.payload.intrusive === 'string' ? req.payload.intrusive : null,
+        heraldIdea: typeof req.payload.heraldIdea === 'string' ? req.payload.heraldIdea : null,
       });
       this.pushTemplate(worldId, req, completion);
     }
@@ -314,7 +315,8 @@ export class MindService {
     const person = req.persons[0];
     const memories = person ? retrieve(this.store(worldId), person.id, req.memoryQuery, lod) : [];
     const intrusive = typeof req.payload.intrusive === 'string' ? req.payload.intrusive : null;
-    const completion = renderRequest(req, memories, { model: route.model, intrusive });
+    const heraldIdea = typeof req.payload.heraldIdea === 'string' ? req.payload.heraldIdea : null;
+    const completion = renderRequest(req, memories, { model: route.model, intrusive, heraldIdea });
     this.pending.set(req.id, { worldId, req, completion });
 
     if (route.provider === 'eco') {

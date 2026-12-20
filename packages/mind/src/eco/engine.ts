@@ -87,7 +87,11 @@ export class EcoEngine {
       case 'MURMUR_PLAN':
         return ecoMurmurPlan(req.payload as Partial<EcoMurmurPlanInput>, rng, this.corpus.fragments);
       case 'MURMUR_CHAT':
-        return ecoMurmurChat(req.payload as { creatorMessage?: string; mood?: string }, rng, this.corpus.fragments) as EcoMurmurChatOut;
+        return ecoMurmurChat(
+          req.payload as { creatorMessage?: string; mood?: string; heraldKnown?: boolean },
+          rng,
+          this.corpus.fragments,
+        ) as EcoMurmurChatOut;
       case 'CHRONICLE':
         return ecoChronicle(req.payload as ChronicleTemplatePayload, rng, this.corpus.fragments);
       case 'BIOGRAPHY':
@@ -404,7 +408,31 @@ export class EcoEngine {
     else if (decision === 'lead_exodus') choice = rng.next() < 0.4 ? 'lead' : 'stay';
     else if (decision === 'join_exodus')
       choice = rng.next() < Number(req.payload.joinChance ?? 0.4) ? 'go' : 'stay';
-    else choice = rng.pick(options).id;
+    else if (decision === 'accept_idea') {
+      const p = Math.max(0, Math.min(0.9, Number(req.payload.acceptChance ?? 0.2)));
+      choice = rng.next() < p ? 'act' : 'ignore';
+    } else if (decision === 'denounce_messenger') {
+      const p = Math.max(0, Math.min(0.95, Number(req.payload.denounceChance ?? 0.3)));
+      choice = rng.next() < p ? 'denounce' : 'say_nothing';
+    } else if (decision === 'rescue_messenger') {
+      const p = Math.max(0, Math.min(1, Number(req.payload.rescueChance ?? 0.15)));
+      choice = rng.next() < p ? 'rescue' : 'stay_back';
+    } else if (decision === 'make_servants') {
+      const p = Math.max(0, Math.min(1, Number(req.payload.makeServantsChance ?? 0.02)));
+      choice = rng.next() < p ? 'make_servants' : 'leave_them';
+    } else if (decision === 'take_tribute') {
+      const p = Math.max(0, Math.min(1, Number(req.payload.takeChance ?? 0.3)));
+      choice = rng.next() < p ? 'take' : 'let_it_pass';
+    } else if (decision === 'send_missionary') {
+      const p = Math.max(0, Math.min(1, Number(req.payload.missionaryChance ?? 0.05)));
+      choice = rng.next() < p ? 'send' : 'let_them_be';
+    } else if (decision === 'hunt_fugitive') {
+      const p = Math.max(0, Math.min(1, Number(req.payload.huntChance ?? 0.5)));
+      choice = rng.next() < p ? 'hunt' : 'ignore';
+    } else if (decision === 'hide_messenger') {
+      const p = Math.max(0, Math.min(0.9, Number(req.payload.hideChance ?? 0.2)));
+      choice = rng.next() < p ? 'hide' : 'refuse';
+    } else choice = rng.pick(options).id;
     const reason = this.textOr('DECIDE', 'reason', view, rng, 'It is the safer road.', { decision });
     // P5.9: incitement names the real target, defence names the real defender.
     let says: string | null = null;

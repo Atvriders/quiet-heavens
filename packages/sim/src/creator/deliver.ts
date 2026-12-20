@@ -38,6 +38,7 @@ function originStory(
     // The Creator's words are the weightiest a person can carry (C-HABITS 6/8).
     importance: 10,
     messageId: m.messageId,
+    ...(state.messengerId !== null ? { messengerId: state.messengerId } : {}),
     versions: recipients.map((h) => ({
       holderId: h.id,
       text: m.text.slice(0, 600),
@@ -98,7 +99,12 @@ export function deliverCreatorMessage(
       core: true,
       tags: [m.kind === 'commandment' ? 'commandment' : 'voice'],
     });
-    if (m.factId !== null) h.belief.pendingFacts.push({ factId: m.factId, toldTick: state.tick });
+    if (m.factId !== null) {
+      h.belief.pendingFacts.push({ factId: m.factId, toldTick: state.tick });
+      // ext: r3 C-SIGNS: a told fact is held even after it is verified.
+      const known = (h.belief.knownFactIds ??= []);
+      if (!known.includes(m.factId)) known.push(m.factId);
+    }
     const otherNames = recipients.filter((o) => o.id !== h.id).map((o) => o.name);
     // C-ECO conversation state and entities for the Eco reply. The story for
     // this message is already in state.stories, so count only prior Creator

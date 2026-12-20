@@ -103,3 +103,8 @@ export function nodesWithinRadius(
   out.sort((a, b) => a.order - b.order);
   return out.map((r) => r.n);
 }
+
+/** ext: r3 C-SIGNS: a node moved; rebuild the spatial grid on next use. */
+export function invalidateNodeGrid(state: WorldState): void {
+  grids.delete(state);
+}

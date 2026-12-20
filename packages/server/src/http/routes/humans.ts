@@ -379,6 +379,158 @@ export async function registerHumanRoutes(app: FastifyInstance): Promise<void> {
         return reply.status(204).send();
       },
     );
+
+    // Test-only: set up the P12.7 kingdom scenario (a kingdom and king, a
+    // built ship, a tablet, a servant and temple servant, an active hunt, and
+    // one Ledger/Chronicle entry for every round-3 event) so e2e can see them.
+    app.post<{ Params: { id: string } }>(
+      '/api/test/worlds/:id/kingdom-setup',
+      { preHandler: requireSession(deps) },
+      async (req, reply) => {
+        const runner = registry.get(req.params.id);
+        if (!runner) return notFound(reply);
+        const state = runner.sim.state;
+        const living = state.humans.filter((h) => h.alive);
+        if (living.length < 4) {
+          return reply.status(400).send({ error: 'need_people', message: 'Create four living people first.' });
+        }
+        const [king, servant, templeServant, hunted] = living as [typeof living[number], typeof living[number], typeof living[number], typeof living[number]];
+        const people = state.people[0]!;
+        const map = state.map!;
+        const [mx, my] = map.meadow;
+
+        people.kingId = king.id;
+        people.divineRight = true;
+        people.chiefSuccessionCount = 2;
+        if (!king.roles.includes('king')) king.roles = ['king', ...king.roles].slice(0, 2) as typeof king.roles;
+        state.kingdoms ??= [];
+        state.kingdoms.push({
+          id: (state.counters.kingdom = (state.counters.kingdom ?? 0) + 1),
+          peopleId: people.id,
+          kingId: king.id,
+          foundedTick: state.tick,
+          divineRight: true,
+          claim: 'the voice speaks through this house',
+          store: [],
+          servantPeopleIds: [],
+          feuds: [],
+          chiefSuccessions: 2,
+        });
+
+        servant.status = 'servant';
+        servant.statusSinceTick = state.tick;
+        templeServant.status = 'temple_servant';
+        templeServant.statusSinceTick = state.tick;
+
+        const ship = createStructure(state, 'ship', Math.min(map.size - 1, mx + 2), my, king.id);
+        ship.progress = 100;
+        ship.condition = 100;
+        ship.builtTick = state.tick;
+        ship.data.capacity = 30;
+
+        const tabletId = ++state.counters.artifact!;
+        state.artifacts.push({
+          id: tabletId,
+          kind: 'tablet',
+          makerId: king.id,
+          x: Math.min(map.size - 1, mx - 2),
+          y: my,
+          createdTick: state.tick,
+          deityId: null,
+          text: 'Remember the old words.',
+          condition: 100,
+        });
+
+        state.hunts ??= [];
+        const huntId = (state.counters.hunt = (state.counters.hunt ?? 0) + 1);
+        state.hunts.push({
+          id: huntId,
+          kingdomPeopleId: people.id,
+          kingId: king.id,
+          targetId: hunted.id,
+          startedTick: state.tick,
+          endedTick: null,
+          active: true,
+          searcherIds: [king.id, servant.id],
+          lastSighting: { x: hunted.x, y: hunted.y, tick: state.tick },
+        });
+        state.hunts.push({
+          id: huntId + 1,
+          kingdomPeopleId: people.id,
+          kingId: king.id,
+          targetId: servant.id,
+          startedTick: state.tick - 144,
+          endedTick: state.tick - 72,
+          active: false,
+          reason: 'timeout',
+          searcherIds: [king.id],
+          lastSighting: { x: servant.x, y: servant.y, tick: state.tick - 144 },
+        });
+        state.counters.hunt = huntId + 1;
+
+        const record = (type: string, payload: Record<string, unknown> = {}) => {
+          state.eventSeq += 1;
+          runner.recordEvents([
+            { seq: state.eventSeq, tick: state.tick, type, ...payload } as never,
+          ]);
+        };
+        record('intervention.counted', { kind: 'miracle', refId: 1 });
+        record('sign.moved', { objectId: 1, fromX: mx, fromY: my, toX: mx + 1, toY: my });
+        record('herald.created', {});
+        record('herald.delivered', { targetId: king.id, perceived: true });
+        record('herald.dissolved', { targetId: servant.id });
+        record('recitation', { settlementId: 1, storyId: 1, attendeeIds: [king.id, servant.id] });
+        record('copy_error_found', { checkerId: king.id, tabletId });
+        record('messenger_denounced', { elderId: king.id, messengerId: hunted.id });
+        record('rescued', { targetId: hunted.id, rescuerIds: [king.id] });
+        record('kingdom.founded', { peopleId: people.id, kingId: king.id });
+        record('made_servants', { kingdomPeopleId: people.id, servantPeopleId: people.id });
+        record('taken_to_serve', { priestId: king.id, personId: templeServant.id });
+        record('missionary_preached', { missionaryId: king.id, peopleId: people.id });
+        record('hunt.started', { kingId: king.id, targetId: hunted.id });
+        record('household_punished', { householdIds: [1], huntId });
+        record('hunt.ended', { huntId: huntId + 1, reason: 'timeout' });
+        record('structure.built', { structureId: ship.id, kind: 'ship', x: ship.x, y: ship.y });
+
+        state.publicLog ??= [];
+        state.publicLog.push(
+          {
+            tick: state.tick,
+            text: 'The old stone moved in the night.',
+            people: [],
+            kind: 'sign_seen',
+          },
+          {
+            tick: state.tick,
+            text: 'A great ship was finished on dry land.',
+            people: [],
+            kind: 'ship_built',
+          },
+        );
+        record('chronicle.written', {
+          id: 9001,
+          tickFrom: 0,
+          tickTo: state.tick,
+          scope: 'world',
+          peopleId: null,
+          title: 'A year of wonders',
+          text: 'The old stone moved in the night. A great ship was finished on dry land.',
+          source: 'template',
+        });
+        runner.snapshot('test-kingdom');
+        return reply.status(200).send({
+          worldId: runner.id,
+          peopleId: people.id,
+          kingId: king.id,
+          servantId: servant.id,
+          templeServantId: templeServant.id,
+          huntedId: hunted.id,
+          shipStructureId: ship.id,
+          tabletArtifactId: tabletId,
+          huntId,
+        });
+      },
+    );
   }
 
   app.get<{ Params: { id: string; hid: string } }>(

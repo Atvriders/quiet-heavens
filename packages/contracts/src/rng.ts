@@ -73,5 +73,7 @@ export class Rng {
 export const RNG_STREAMS = [
   'worldgen', 'weather', 'ecology', 'humans', 'utility', 'life', 'discovery', 'social',
   'lexicon', 'religion', 'murmur', 'era', 'facts', 'eco-mind', 'misc',
+  // ext: r3 C-HERALD / C-KINGDOM
+  'herald', 'groups',
 ] as const;
 export type RngStream = (typeof RNG_STREAMS)[number];

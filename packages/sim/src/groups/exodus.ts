@@ -264,6 +264,11 @@ export function startExodus(
   const rng = rngReligion(state);
   const explicit = opts.decisions ?? {};
   for (const h of adults) {
+    // C-KINGDOM 2: servants do not migrate away (Eco or otherwise).
+    if (h.status === 'servant' || h.status === 'temple_servant') {
+      decided.add(h.id);
+      continue;
+    }
     if (explicit[h.id] === 'go') {
       going.add(h.id);
       decided.add(h.id);
@@ -368,6 +373,7 @@ export function resolveExodusJoin(
 ): void {
   const ex = state.exoduses.find((e) => e.id === exodusId);
   if (!ex) return;
+  if (h.status === 'servant' || h.status === 'temple_servant') return;
   if (/go/i.test(choice) && !/stay|no|refuse/i.test(choice)) {
     if (!ex.memberIds.includes(h.id)) ex.memberIds.push(h.id);
   } else if (h.id !== ex.leaderId) {

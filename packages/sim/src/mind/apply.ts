@@ -35,6 +35,16 @@ import { resolveFollow, resolveLeave } from '../groups/split.js';
 import { namePeople, nameSettlement } from '../groups/peoples.js';
 import { resolveJoin } from '../mob/mob.js';
 import { resolveDefend } from '../mob/defend.js';
+import { parseIdeaCommand } from './ideaCommand.js';
+import { resolveDenounce } from '../story/canon.js';
+import { resolveRescue } from '../mob/rescue.js';
+import {
+  resolveHideMessenger,
+  resolveHuntFugitive,
+  resolveMakeServants,
+  resolveSendMissionary,
+  resolveTakeTribute,
+} from '../groups/kingdom.js';
 
 /** Structural views of the P-SCHEMAS outputs; validation happened in @qh/mind. */
 interface TagsOut {
@@ -433,6 +443,57 @@ function applyReflect(state: WorldState, h: Human, out: ReflectOutput): void {
 
 function applyDecide(state: WorldState, h: Human, payload: Record<string, unknown>, out: DecideOutput): void {
   const decision = String(payload.decision ?? '');
+  // ext: r3 C-KINGDOM: king/priest decisions.
+  if (decision === 'make_servants') {
+    resolveMakeServants(state, h, Number(payload.targetPeopleId), out.choice);
+    return;
+  }
+  if (decision === 'take_tribute') {
+    resolveTakeTribute(state, h, out.choice);
+    return;
+  }
+  if (decision === 'send_missionary') {
+    resolveSendMissionary(state, h, Number(payload.targetPeopleId), out.choice, payload);
+    return;
+  }
+  if (decision === 'hunt_fugitive') {
+    resolveHuntFugitive(state, h, Number(payload.messengerId), out.choice);
+    return;
+  }
+  if (decision === 'hide_messenger') {
+    resolveHideMessenger(state, h, Number(payload.huntId), out.choice);
+    return;
+  }
+  // ext: r3 C-CANON 3: an elder denounces a new messenger.
+  if (decision === 'denounce_messenger') {
+    resolveDenounce(state, h, Number(payload.messengerId), out.choice);
+    return;
+  }
+  // ext: r3 C-CANON 4: a rescuer pulls the target away.
+  if (decision === 'rescue_messenger') {
+    resolveRescue(state, h, Number(payload.mobId), out.choice);
+    return;
+  }
+  // ext: r3 C-HERALD: accepting an idea adds one plan step when it names an act.
+  if (decision === 'accept_idea') {
+    const choice = out.choice.toLowerCase();
+    const accepts = /act|yes|accept/.test(choice) && !/ignore|no|refuse/.test(choice);
+    if (!accepts) return;
+    const text = typeof payload.ideaText === 'string' ? payload.ideaText : '';
+    const parsed = parseIdeaCommand(state, h, text);
+    if (!parsed) return;
+    h.planSteps = [
+      {
+        action: parsed.action,
+        target: parsed.target,
+        when: 'any' as const,
+        source: 'template' as const,
+        why: 'An idea came in the night.',
+      },
+      ...h.planSteps,
+    ].slice(0, 5);
+    return;
+  }
   // C-GROUPS: leave_people and follow_leader drive a split.
   if (decision === 'leave_people') {
     resolveLeave(state, h, out.choice);

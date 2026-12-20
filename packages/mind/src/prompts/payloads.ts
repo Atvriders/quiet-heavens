@@ -67,6 +67,8 @@ export interface MurmurChatPayload {
   creatorMessage: string;
   chatHistory?: string;
   murmurSummary?: string;
+  /** ext: r3 C-HERALD */
+  heraldKnown?: boolean;
 }
 export interface ChroniclePayload {
   scopeText: string;

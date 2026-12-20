@@ -77,6 +77,20 @@ export function humanDetail(state: WorldState, h: Human): HumanDetail {
     pendingMind: state.mindRequests.filter((r) => r.subjects.includes(h.id)).length,
     deathTick: h.deathTick,
     deathCause: h.deathCause,
+    status: h.status ?? 'free',
+    servantToKingdomId: state.people.find((p) => p.id === h.peopleId)?.servantToKingdomId ?? null,
+    servantUntilTick: h.servantUntilTick ?? null,
+    kingdom: (() => {
+      const kingdom = (state.kingdoms ?? []).find((k) => k.peopleId === h.peopleId);
+      if (!kingdom) return null;
+      const king = state.humans.find((o) => o.id === kingdom.kingId);
+      return {
+        peopleId: kingdom.peopleId,
+        kingId: kingdom.kingId,
+        kingName: king?.name ?? null,
+        divineRight: kingdom.divineRight,
+      };
+    })(),
   };
 }
 
@@ -114,6 +128,17 @@ export function peoplesView(state: WorldState): PeopleView[] {
         .filter((o) => o.id !== p.id)
         .map((o) => ({ peopleId: o.id, value: round3(intelligibility(p.lexicon, o.lexicon)) })),
       ...(p.represented ? { represented: true } : {}),
+      kingdom: (() => {
+        const kingdom = (state.kingdoms ?? []).find((k) => k.peopleId === p.id);
+        if (!kingdom) return null;
+        const king = state.humans.find((h) => h.id === kingdom.kingId);
+        return {
+          kingId: kingdom.kingId,
+          kingName: king?.name ?? null,
+          divineRight: kingdom.divineRight,
+          foundedTick: kingdom.foundedTick,
+        };
+      })(),
     };
   });
 }
@@ -131,6 +156,8 @@ export function statsView(state: WorldState): StatsView {
     followers: state.messengerId === null ? null : followersCount(state),
     murmurPressure: state.murmurAwakeTick === null ? null : Math.round(murmurPressure(state) * 10) / 10,
     peoples: state.people.length,
+    // ext: r3 C-INTERVENTIONS
+    interventions: state.interventions ?? 0,
   };
 }
 

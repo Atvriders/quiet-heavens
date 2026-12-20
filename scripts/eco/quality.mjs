@@ -640,6 +640,126 @@ function runWorld() {
       personId: h.id,
     });
   }
+  // ext: r3 P12.7 — one real Eco REACT per round-3 event class, one DECIDE
+  // reason per mapped decision, and one CHRONICLE over the r3 event frames, so
+  // check-lines proves the written round-3 lines too.
+  const r3EventClasses = [
+    'sign_seen',
+    'herald_idea',
+    'recitation',
+    'copy_error_found',
+    'messenger_denounced',
+    'missionary_preached',
+    'taken_to_serve',
+    'made_servants',
+    'household_punished',
+    'rescued',
+    'ship_built',
+  ];
+  const r3EventTexts = [
+    'The old stone moved in the night. It stands here now.',
+    'An idea came to you in the night. It was not yours, and it would not leave.',
+    'At dawn the old words were read aloud among us.',
+    'You checked the tablet and found the copy was wrong.',
+    'An elder denounced the messenger before the people.',
+    'A missionary came to preach to your people.',
+    'You were taken to serve the temple.',
+    'Your people were made servants of another people.',
+    'Your household was punished for hiding the hunted messenger.',
+    'You were pulled out of the mob and rescued.',
+    'A great ship was finished on dry land.',
+  ];
+  for (let i = 0; i < r3EventTexts.length; i++) {
+    const h = r2People[i % Math.max(1, r2People.length)];
+    if (!h) continue;
+    const req = createMindRequest(
+      sim.state,
+      'REACT',
+      [h],
+      { eventText: r3EventTexts[i], eventClass: r3EventClasses[i], salience: 8 },
+      { priority: 2 },
+    );
+    const view = extractFeatures(req, [], config.seed);
+    const output = engine.complete(req, [], view);
+    const checked = SCHEMAS.REACT.safeParse(output);
+    records.push({
+      kind: 'REACT',
+      tick: req.createdTick,
+      ok: checked.success,
+      output: checked.success ? checked.data : null,
+      rawOutput: output,
+      personId: h.id,
+    });
+  }
+  const r3Decisions = [
+    { decision: 'accept_idea', options: ['act', 'ignore'], chance: { acceptChance: 0.5 } },
+    { decision: 'denounce_messenger', options: ['denounce', 'listen', 'say_nothing'], chance: { denounceChance: 0.5 } },
+    { decision: 'rescue_messenger', options: ['rescue', 'stay_back'], chance: { rescueChance: 0.5 } },
+    { decision: 'send_missionary', options: ['send', 'let_them_be'], chance: { missionaryChance: 0.5 } },
+    { decision: 'take_tribute', options: ['take', 'let_it_pass'], chance: { takeChance: 0.5 } },
+    { decision: 'hide_messenger', options: ['hide', 'refuse'], chance: { hideChance: 0.5 } },
+  ];
+  for (let i = 0; i < r3Decisions.length; i++) {
+    const h = r2People[i % Math.max(1, r2People.length)];
+    if (!h) continue;
+    const d = r3Decisions[i];
+    const req = createMindRequest(
+      sim.state,
+      'DECIDE',
+      [h],
+      {
+        decision: d.decision,
+        questionText: 'A choice is before you.',
+        options: d.options.map((id) => ({ id, label: id.replace(/_/g, ' ') })),
+        ...d.chance,
+      },
+      { priority: 2 },
+    );
+    const view = extractFeatures(req, [], config.seed);
+    const output = engine.complete(req, [], view);
+    const checked = SCHEMAS.DECIDE.safeParse(output);
+    records.push({
+      kind: 'DECIDE',
+      tick: req.createdTick,
+      ok: checked.success,
+      output: checked.success ? checked.data : null,
+      rawOutput: output,
+      personId: h.id,
+    });
+  }
+  const r3ChronicleEvents = r3EventTexts.map((text, i) => ({
+    type: r3EventClasses[i],
+    year: 1,
+    text,
+    people: 'the Meadow folk',
+  }));
+  const r3ChronReq = createMindRequest(
+    sim.state,
+    'CHRONICLE',
+    [],
+    {
+      scope: 'world',
+      peopleId: null,
+      tickFrom: 0,
+      tickTo: sim.state.tick,
+      fromYear: 1,
+      toYear: 1,
+      scopeText: 'The chronicle of the world',
+      eventsText: r3ChronicleEvents.map((e) => `Year 1: ${e.text}`).join('\n'),
+      events: r3ChronicleEvents,
+    },
+    { priority: 5 },
+  );
+  const r3ChronOutput = engine.complete(r3ChronReq, [], extractFeatures(r3ChronReq, [], config.seed));
+  const r3ChronChecked = SCHEMAS.CHRONICLE.safeParse(r3ChronOutput);
+  records.push({
+    kind: 'CHRONICLE',
+    tick: r3ChronReq.createdTick,
+    ok: r3ChronChecked.success,
+    output: r3ChronChecked.success ? r3ChronChecked.data : null,
+    rawOutput: r3ChronOutput,
+    personId: undefined,
+  });
   const dumpRecords = collectDumpRecords(records);
   return {
     dumpRecords,

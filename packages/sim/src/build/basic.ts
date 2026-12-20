@@ -1,7 +1,7 @@
-import type { StructureView } from '@qh/contracts';
+import { BIOMES, type StructureView } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 
-export type StructureKind = 'fire_pit' | 'lean_to' | 'hut' | 'granary' | 'temple' | 'raft' | 'grave' | 'pile' | 'cairn' | 'workbench' | 'loom' | 'kiln' | 'shrine' | 'tomb' | 'dock' | 'field' | 'pen' | 'stockade' | 'tablet' | 'stele' | 'canal' | 'well';
+export type StructureKind = 'fire_pit' | 'lean_to' | 'hut' | 'granary' | 'temple' | 'raft' | 'ship' | 'grave' | 'pile' | 'cairn' | 'workbench' | 'loom' | 'kiln' | 'shrine' | 'tomb' | 'dock' | 'field' | 'pen' | 'stockade' | 'tablet' | 'stele' | 'canal' | 'well';
 
 export interface StructureState {
   id: number;
@@ -26,12 +26,14 @@ export interface StructureDef {
   work: number; // ticks of labour at skill 0
   needs: Array<{ item: string; qty: number }>;
   discovery: string | null;
+  /** ext: r3 C-STRUCTURES — every knowledge required (discovery is the first) */
+  requires?: string[];
   shelter: boolean;
   fire: boolean;
   decayPerDay: number;
 }
 
-export const STRUCTURES: StructureKind[] = ['fire_pit', 'lean_to', 'hut', 'granary', 'temple', 'raft', 'grave', 'pile', 'cairn', 'workbench', 'loom', 'kiln', 'shrine', 'tomb', 'dock', 'field', 'pen', 'stockade', 'tablet', 'stele', 'canal', 'well'];
+export const STRUCTURES: StructureKind[] = ['fire_pit', 'lean_to', 'hut', 'granary', 'temple', 'raft', 'ship', 'grave', 'pile', 'cairn', 'workbench', 'loom', 'kiln', 'shrine', 'tomb', 'dock', 'field', 'pen', 'stockade', 'tablet', 'stele', 'canal', 'well'];
 
 export const STRUCTURE_DEFS: Record<StructureKind, StructureDef> = {
   fire_pit: { kind: 'fire_pit', work: 18, needs: [{ item: 'stone', qty: 3 }, { item: 'wood', qty: 2 }], discovery: 'FIRE', shelter: false, fire: true, decayPerDay: 0.2 },
@@ -40,6 +42,7 @@ export const STRUCTURE_DEFS: Record<StructureKind, StructureDef> = {
   temple: { kind: 'temple', work: 120, needs: [{ item: 'stone', qty: 40 }, { item: 'wood', qty: 10 }], discovery: 'MASONRY', shelter: false, fire: false, decayPerDay: 0.05 },
   hut: { kind: 'hut', work: 30, needs: [{ item: 'wood', qty: 15 }, { item: 'reeds', qty: 10 }, { item: 'clay', qty: 6 }], discovery: 'HUT', shelter: true, fire: false, decayPerDay: 0.3 },
   raft: { kind: 'raft', work: 12, needs: [{ item: 'wood', qty: 8 }, { item: 'reeds', qty: 6 }], discovery: 'RAFT', shelter: false, fire: false, decayPerDay: 0.5 },
+  ship: { kind: 'ship', work: 240, needs: [{ item: 'wood', qty: 80 }, { item: 'reeds', qty: 20 }], discovery: 'CARVING', requires: ['CARVING', 'RAFT'], shelter: false, fire: false, decayPerDay: 0.05 },
   grave: { kind: 'grave', work: 10, needs: [], discovery: null, shelter: false, fire: false, decayPerDay: 0 },
   pile: { kind: 'pile', work: 8, needs: [], discovery: null, shelter: false, fire: false, decayPerDay: 0.2 },
   cairn: { kind: 'cairn', work: 12, needs: [{ item: 'stone', qty: 4 }], discovery: null, shelter: false, fire: false, decayPerDay: 0 },
@@ -52,7 +55,7 @@ export const STRUCTURE_DEFS: Record<StructureKind, StructureDef> = {
   field: { kind: 'field', work: 6, needs: [], discovery: 'FARMING', shelter: false, fire: false, decayPerDay: 0 },
   pen: { kind: 'pen', work: 12, needs: [{ item: 'wood', qty: 12 }], discovery: 'DOMESTICATION', shelter: false, fire: false, decayPerDay: 0.3 },
   stockade: { kind: 'stockade', work: 80, needs: [{ item: 'wood', qty: 14 }], discovery: null, shelter: false, fire: false, decayPerDay: 0.3 },
-  tablet: { kind: 'tablet', work: 20, needs: [{ item: 'clay', qty: 2 }], discovery: 'WRITING', shelter: false, fire: false, decayPerDay: 0.1 },
+  tablet: { kind: 'tablet', work: 6, needs: [{ item: 'clay', qty: 2 }], discovery: 'WRITING', shelter: false, fire: false, decayPerDay: 0.02 },
   stele: { kind: 'stele', work: 60, needs: [{ item: 'stone', qty: 6 }], discovery: 'MASONRY', shelter: false, fire: false, decayPerDay: 0 },
   canal: { kind: 'canal', work: 100, needs: [], discovery: 'FARMING', shelter: false, fire: false, decayPerDay: 0.2 },
   well: { kind: 'well', work: 12, needs: [], discovery: null, shelter: false, fire: false, decayPerDay: 0.1 },
@@ -116,6 +119,48 @@ export function structureDecayDaily(state: WorldState): void {
   );
 }
 
+/** ext: r3 C-STRUCTURES — a ship carries up to 30 people when afloat. */
+export const SHIP_CAPACITY = 30;
+
+const SHIP_WATER_BIOMES = new Set(['river', 'ford', 'lake', 'shallows', 'ocean', 'marsh']);
+
+/** ext: r3 C-STRUCTURES — whether water currently stands on this tile. */
+export function waterReachesTile(state: WorldState, x: number, y: number): boolean {
+  const map = state.map;
+  if (!map) return false;
+  if (x < 0 || y < 0 || x >= map.size || y >= map.size) return false;
+  const biome = BIOMES[map.biome[y * map.size + x]!] ?? 'ocean';
+  return SHIP_WATER_BIOMES.has(biome);
+}
+
+/** ext: r3 C-STRUCTURES: a built ship floats once water reaches its tile. */
+export function shipsDaily(state: WorldState): void {
+  for (const s of state.structures) {
+    if (s.kind !== 'ship' || s.builtTick === null) continue;
+    if (waterReachesTile(state, s.x, s.y)) {
+      s.data.floating = 1;
+      s.data.capacity = SHIP_CAPACITY;
+    } else {
+      s.data.floating = 0;
+    }
+  }
+}
+
+export const updateShips = shipsDaily;
+
+/**
+ * ext: r3 C-STRUCTURES — a portable tablet artifact decays 0.02% a day and is
+ * lost when nothing remains of it.
+ */
+export function artifactDecayDaily(state: WorldState): void {
+  for (const a of state.artifacts) {
+    if (a.kind !== 'tablet') continue;
+    const c = typeof a.condition === 'number' ? a.condition : 100;
+    a.condition = Math.max(0, c - 0.02);
+  }
+  state.artifacts = state.artifacts.filter((a) => a.kind !== 'tablet' || (a.condition ?? 100) > 0);
+}
+
 export function structureView(s: StructureState): StructureView {
   return {
     id: s.id,
@@ -126,13 +171,14 @@ export function structureView(s: StructureState): StructureView {
     progress: s.progress,
     condition: s.condition,
     ownerId: s.ownerId,
+    ...(s.kind === 'ship' ? { floating: s.data.floating === 1, capacity: SHIP_CAPACITY } : {}),
   };
 }
 
 export const FIRE_TICKS = 6 * 6;
 
 export const STRUCTURE_NAMES: Partial<Record<StructureKind, string>> = {
-  fire_pit: 'Fire Pit', lean_to: 'Lean-to', hut: 'Hut', raft: 'Raft', grave: 'Grave',
+  fire_pit: 'Fire Pit', lean_to: 'Lean-to', hut: 'Hut', raft: 'Raft', ship: 'Ship', grave: 'Grave',
   pile: 'Pile', cairn: 'Cairn', workbench: 'Workbench', loom: 'Loom', kiln: 'Kiln',
   shrine: 'Shrine', tomb: 'Tomb', dock: 'Dock', field: 'Field', pen: 'Pen',
   stockade: 'Stockade', tablet: 'Tablet', stele: 'Stele', canal: 'Canal', well: 'Well',

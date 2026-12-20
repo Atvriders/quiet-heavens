@@ -31,7 +31,21 @@ export function ChronicleReader({ worldId, onClose }: { worldId: string; onClose
             (e) =>
               e.kind === 'haven.granted' ||
               e.kind.startsWith('exodus.') ||
-              e.kind.startsWith('persecution.'),
+              e.kind.startsWith('persecution.') ||
+              e.kind === 'intervention.counted' ||
+              e.kind === 'sign.moved' ||
+              e.kind.startsWith('herald.') ||
+              e.kind === 'recitation' ||
+              e.kind === 'copy_error_found' ||
+              e.kind === 'messenger_denounced' ||
+              e.kind === 'rescued' ||
+              e.kind === 'kingdom.founded' ||
+              e.kind === 'made_servants' ||
+              e.kind === 'taken_to_serve' ||
+              e.kind === 'missionary_preached' ||
+              e.kind.startsWith('hunt.') ||
+              e.kind === 'household_punished' ||
+              e.kind === 'structure.built',
           ),
         );
       })

@@ -112,6 +112,7 @@ export function ecoChronicle(
     const frameSlots: Record<string, string> = {};
     if (frameItem.text.includes('{year}')) frameSlots.year = String(ev.year);
     if (frameItem.text.includes('{text}')) frameSlots.text = ev.text.replace(/\.+$/, '');
+    if (frameItem.text.includes('{people}')) frameSlots.people = ev.people ?? 'the people';
     const framePart = (shown: string): EcoPartRecord[] =>
       frameItem.fragment ? [{ fragmentId: frameItem.fragment.id, text: shown, slots: frameSlots }] : [];
     if (i === 0) {

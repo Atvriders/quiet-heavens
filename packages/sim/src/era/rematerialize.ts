@@ -1,6 +1,7 @@
 import { BIOMES, TICKS_PER_YEAR, type MindRequest, type Role, type Sex } from '@qh/contracts';
 import { createStructure, type StructureState } from '../build/basic.js';
-import type { HouseholdState, PeopleState, SettlementState, WorldState } from '../core/state.js';
+import type { HouseholdState, PeopleState, SettlementState, StoryState, WorldState } from '../core/state.js';
+import { fidelity as fidelityOf } from '../story/fidelity.js';
 import { ageOf, clamp01, freshBelief, freshSkills, freshTraits, fullNeeds, round3, type Human } from '../humans/model.js';
 import { ensurePhonology, makeWord, type Phonology } from '../lexicon/phonology.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
@@ -215,6 +216,20 @@ export function rematerialize(state: WorldState, model: EraModelState): Remateri
     versions.sort((a, b) => b.fidelity - a.fidelity || b.learnedTick - a.learnedTick || a.holderId - b.holderId);
     if (versions.length > 0) creatorVersion.set(p.id, versions[0]!.text);
   }
+  // ext: r3 C-CANON: an inscribed stele survives the era with its story.
+  const preservedSteles = new Map<number, { story: StoryState; text: string; fidelity: number }>();
+  for (const a of state.artifacts) {
+    if (a.kind !== 'stele' || a.storyId === undefined || typeof a.text !== 'string' || a.text.length === 0) continue;
+    const story = state.stories.find((s) => s.id === a.storyId);
+    if (!story || (story.originKind !== 'creator_message' && story.originKind !== 'commandment')) continue;
+    const ownerId = a.peopleId ?? state.humans.find((h) => h.id === a.makerId)?.peopleId;
+    if (ownerId === undefined || preservedSteles.has(ownerId)) continue;
+    preservedSteles.set(ownerId, {
+      story,
+      text: a.text,
+      fidelity: a.fidelity ?? fidelityOf(a.text, story.originalText),
+    });
+  }
   const historySummary = new Map<number, string>();
   const worldChron = [...state.chronicle].reverse().find((c) => c.scope === 'world');
   for (const p of state.people) {
@@ -341,6 +356,46 @@ export function rematerialize(state: WorldState, model: EraModelState): Remateri
     const members = draftsByPeople.get(agg.peopleId);
     if (!members) continue;
     layoutStructures(state, agg, members, rng);
+  }
+
+  // 6a. ext: r3 C-CANON: restore each kept stele near its people's settlement
+  // and give every new member the stele's words at its fidelity (1.0 for a
+  // faithful stele).
+  for (const agg of aggregates) {
+    const kept = preservedSteles.get(agg.peopleId);
+    const members = draftsByPeople.get(agg.peopleId);
+    if (!kept || !members || members.length === 0) continue;
+    const settlement = state.settlements.find((s) => s.peopleId === agg.peopleId);
+    const baseX = settlement?.x ?? Math.round(agg.cx);
+    const baseY = settlement?.y ?? Math.round(agg.cy);
+    const [sx, sy] = nearestLand(state, baseX + 1, baseY - 1);
+    const maker = members.find((d) => d.ageYears >= 16)?.human ?? members[0]!.human;
+    const fidelity = clamp01(kept.fidelity);
+    state.artifacts.push({
+      id: ++state.counters.artifact!,
+      kind: 'stele',
+      makerId: maker.id,
+      x: sx,
+      y: sy,
+      createdTick: state.tick,
+      deityId: null,
+      text: kept.text,
+      storyId: kept.story.id,
+      fidelity,
+      peopleId: agg.peopleId,
+    });
+    for (const d of members) {
+      const h = d.human;
+      kept.story.versions.push({
+        holderId: h.id,
+        text: kept.text,
+        fidelity,
+        generation: h.generation,
+        learnedTick: state.tick,
+        fromId: maker.id,
+        written: true,
+      });
+    }
   }
 
   // 6. Beliefs, devotions, awareness, knowledge, lexicon, cultural memories.

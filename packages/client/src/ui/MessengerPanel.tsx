@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import type { AgeState, HumanView } from '@qh/contracts';
+import { useEffect, useRef, useState } from 'react';
+import type { AgeState, HumanView, HuntView } from '@qh/contracts';
 import { api, ApiError } from '../api/http.js';
 import { useFocusTrap } from './focusTrap.js';
 
@@ -28,6 +28,22 @@ export function MessengerPanel({
   const [pendingId, setPendingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [hunts, setHunts] = useState<HuntView[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = () =>
+      api
+        .get<HuntView[]>(`/worlds/${worldId}/hunts`)
+        .then((list) => !cancelled && setHunts(list))
+        .catch(() => undefined);
+    void load();
+    const timer = setInterval(load, 2000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [worldId]);
   const living = humans.filter((h) => h.alive);
   const pending = pendingId === null ? null : (living.find((h) => h.id === pendingId) ?? null);
   const messenger = age?.messengerId === null ? null : (living.find((h) => h.id === age?.messengerId) ?? null);
@@ -101,6 +117,30 @@ export function MessengerPanel({
         Age {age ? age.index + 1 : 1}
         {messenger ? ` · messenger: ${messenger.name}` : ' · no messenger yet'}
       </p>
+      <section aria-label="Hunts" data-testid="hunts-section">
+        <h3>Hunt</h3>
+        {hunts.length === 0 ? (
+          <p className="qh-sub" data-testid="hunt-state" data-active="false">
+            No hunt is underway.
+          </p>
+        ) : (
+          <ul className="qh-hunts">
+            {hunts.map((hunt) => (
+              <li
+                key={hunt.id}
+                data-testid="hunt-state"
+                data-active={hunt.active ? 'true' : 'false'}
+                data-reason={hunt.reason ?? ''}
+              >
+                {hunt.active ? 'Hunt active: ' : 'Hunt ended: '}
+                king {hunt.kingName ?? 'unknown'} searches for {hunt.targetName ?? 'someone'} ·{' '}
+                {hunt.searcherCount} searchers
+                {hunt.active ? '' : ` · reason ${hunt.reason ?? 'unknown'}`}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       {locked ? (
         <p className="qh-sub" data-testid="messenger-locked">
           This age already has a messenger. The choice cannot be undone.

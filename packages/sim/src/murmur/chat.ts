@@ -21,6 +21,8 @@ export function requestMurmurChat(state: WorldState, input: MurmurChatInput): st
       messageId: input.messageId,
       creatorMessage: input.creatorMessage.slice(0, 2000),
       mood: state.murmur.mood,
+      // ext: r3 C-HERALD: the Murmur knows when the Herald exists.
+      heraldKnown: state.herald !== undefined,
       chatHistory: input.chatHistory ?? 'Nothing yet.',
       murmurSummary: input.murmurSummary ?? 'Nothing yet.',
     },

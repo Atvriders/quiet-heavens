@@ -96,6 +96,9 @@ export const CHRONICLE_EVENT_TYPES = [
   'cult', 'temple', 'prophet', 'settlement', 'technology', 'awareness', 'notable_death',
   // ext: r2 P10.7 new event frames
   'contest', 'persecution', 'recant', 'exodus', 'relic', 'haven',
+  // ext: r3 C-STRUCTURES / C-CANON / C-KINGDOM corpus mapping
+  'sign_seen', 'herald_idea', 'recitation', 'copy_error_found', 'messenger_denounced',
+  'missionary_preached', 'taken_to_serve', 'made_servants', 'household_punished', 'rescued', 'ship_built',
 ] as const;
 export const CHRONICLE_MIN_FRAMES = 6;
 export const CHRONICLE_MIN_CONNECTIVES = 30;
