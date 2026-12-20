@@ -8,23 +8,36 @@ A tempter, the Murmur, lives in the world too and can only whisper. Over generat
 decay into stories, idols rise, and peoples split apart. You hid a signature in the night sky and
 in the riverbed. The game asks one question: will they find you?
 
-## What's new in 1.1.0
+## What's new in 1.2.0
 
-- **Faith under pressure:** prophecy contests over rain, persecution with marked
-  doors and burned huts, recant-or-stand choices, hidden water and wells, night
-  exoduses to new shores, and relics that carry broken inscriptions and a dead
-  parent's tools.
-- **Havens:** grant a dead messenger and their dead followers a quiet world of
-  their own, without Murmur, drought, wolves, aging, birth or death; names,
-  bonds and vows pass over, and former households build beside a spring.
-- **On the map and in the Inspector:** marked doors, burned structures and exodus
-  routes, kept relics, Haven companion choices, and Haven badges in the Worlds
-  list; pressure and haven acts are written into the Ledger and Chronicle.
-- **Eco and conversation:** every Eco line is written corpus with recorded
-  provenance, with new round-2 event reactions, decisions, chronicle frames and
-  reply cores; held-out intent accuracy is 100% on both fixture sets.
-- **Readable controls:** fixed log-out contrast, parchment world links and
-  wrapping toolbars at laptop widths, verified by axe at 1280×800 and 1440×900.
+- **World, not people:** a new vow forbids changing people while allowing
+  changes to the world; an **Interventions** counter in the stats bar records
+  every miracle, moved sign, the Herald and each Herald idea.
+- **Signs:** move a thing with a history — a stele, idol or keepsake — and let
+  those who knew it recognise it where it now stands; signs seed wonder,
+  awareness and trust.
+- **The Herald:** make a being of light that carries one exact idea a night to
+  one person as their own thought; the person decides what to do with it, and
+  the Murmur notices.
+- **Recitation and copies:** settlements keep a dead messenger's inscription
+  and read it aloud at dawn; scribes copy it onto clay tablets, and checking a
+  copy can find a drifting error and restore the original words.
+- **A closed canon and rescue:** a people who think the voice has said
+  everything may denounce a new messenger; a crowd can form, and sympathisers
+  can pull the messenger out.
+- **Kingdoms:** ruling houses with a divine-right claim, succession, neighbours
+  made servants in hard times, spring tribute for the temple, missionaries to
+  other peoples, and a king's hunt for a fugitive messenger.
+- **The ship and the tablet:** build a great ship on dry land — it floats and
+  carries 30 when water reaches it — and copy inscriptions onto portable clay
+  tablets.
+- **On the map and in the panels:** ship and tablet pins, the kingdom and king
+  in Peoples, servant and temple-servant status in the Inspector, the hunt's
+  state on the Messenger panel, Signs and Herald controls, and Ledger and
+  Chronicle entries for every round-3 event.
+- **Eco, round 3:** the hand-written 5,968-fragment corpus now covers the
+  round-3 events, reactions, decisions and chronicle frames, with the eight new
+  P-DECIDE decisions wired and provenance checked by `npm run eco:check`.
 
 ## Quick start
 

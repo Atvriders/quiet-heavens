@@ -2,6 +2,52 @@
 
 All notable releases of Quiet Heavens are recorded here.
 
+## 1.2.0
+
+Released as the annotated tag `v1.2.0` (image `ghcr.io/atvriders/quiet-heavens:1.2.0`).
+
+### World, not people
+
+- **Interventions and the world-not-people vow:** a switchable vow that forbids
+  miracles on persons while allowing changes to the world, and an Interventions
+  counter for every miracle, moved sign, the Herald and each Herald idea.
+- **Signs:** movable objects with a history (steles, idols, keepsakes) can be
+  moved to where someone will find them; those who knew the object recognise
+  it, and wonder, trust and awareness follow.
+- **The Herald:** a being of light carrying exactly the Creator's words, one
+  idea a night to one person as their own thought; the person decides what to
+  do with it, and the Murmur notices.
+- **Recitation and copies:** dawn recitation of a dead messenger's inscription,
+  clay COPY tablets with C-STORY drift, and CHECK_COPY to find and correct a
+  drifting copy.
+- **A closed canon and rescue:** elders may denounce a new messenger when the
+  old words are considered complete; a mob may form, and up to three
+  sympathisers can rescue the messenger.
+- **Kingdoms:** divine-right founding and succession, servants made in
+  scarcity, spring temple tribute, missionaries sent to other peoples, and a
+  king's hunt with punished households and hiding decisions.
+- **Ship and tablet (C-STRUCTURES):** a great ship built on land (CARVING +
+  RAFT, wood 80, reeds 20, work 240 multi-builder, decay 0.05%/day) that
+  floats and carries 30 when water reaches its tile; clay tablets (clay 2, work
+  6, decay 0.02%/day) as portable inscription copies.
+
+### Client, API and Eco
+
+- **Client:** ship and tablet map pins, Peoples kingdom name and king,
+  Inspector servant/temple-servant status and kingdom, Messenger hunt state,
+  Signs and Herald panels, and Ledger/Chronicle entries for every round-3
+  event; seeded kingdom e2e plus locked readability e2e.
+- **API:** `GET /api/worlds/:id/hunts`, vows and signs and herald routes,
+  additive view fields (`StructureView.floating/capacity`, `PeopleView.kingdom`,
+  `HumanDetail.status/kingdom`, `HuntView`), read-only hunt route allow-listed;
+  `/api/health.features` reports `interventions`, `herald` and `kingdom`.
+- **Eco:** 5,968 hand-written corpus fragments; the 11 round-3 event classes
+  and their REACT/CHRONICLE frames and six DECIDE reason sets are mapped and
+  proven by `npm run eco:check` (0 violations); all eight P-DECIDE round-3 rows
+  wired; `round3.test.ts` covers the r3 corpus and prompt choices.
+- **Tests:** 648 unit tests / 138 files and 20 e2e specs (including the locked
+  readability spec at 1280×800 and 1440×900); typecheck and lint clean.
+
 ## 1.1.0
 
 Released as the annotated tag `v1.1.0` (image `ghcr.io/atvriders/quiet-heavens:1.1.0`).
