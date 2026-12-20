@@ -1,0 +1,48 @@
+{
+  "repo": "ghcr.io/atvriders/quiet-heavens",
+  "tag": "1.2.0",
+  "indexDigest": "sha256:9235b9d762251b7383fbb0ac610465eb06ea9e47b2ff7be799b311206a339b59",
+  "contentType": "application/vnd.oci.image.index.v1+json",
+  "platforms": [
+    {
+      "platform": "amd64/linux",
+      "manifestDigest": "sha256:a2317b4375397c1276608f2c4d468a06fdf72e2d7a59f0374f1e88e7d4bc34a3",
+      "configDigest": "sha256:030bae86297e5ac529eb8f2f6c99aae2248b4ee3605fd708794f7832304dd55f",
+      "architecture": "amd64",
+      "os": "linux",
+      "version": "1.2.0",
+      "revision": "3336828b5b7a902e9eeb9196ccd9e388e9507daa"
+    },
+    {
+      "platform": "arm64/linux",
+      "manifestDigest": "sha256:22d00e6fa3ce2536ec2ec7ff83ff2b225901d7f86f18094eb63f64f8f0c7aa82",
+      "configDigest": "sha256:3681e04a0742366aaea8dfc5150f59d3bb802aaf187ba3dffbb6edd2a663f222",
+      "architecture": "arm64",
+      "os": "linux",
+      "version": "1.2.0",
+      "revision": "3336828b5b7a902e9eeb9196ccd9e388e9507daa"
+    }
+  ],
+  "tagsStatus": 200,
+  "tags": [
+    "latest",
+    "c416e9052fb85e796d24cf53e82b10bca3a2cf45",
+    "13ffdd16c91a3b782ae271de2979cb46bb4a812e",
+    "3609a374c6429578e1897b0864043f21b6648586",
+    "a1c1a74633f0226989a2a5748651ac25a975d160",
+    "0c3bd92d969c71cf6e70e1552e3cb220e4225277",
+    "1.0.0",
+    "d47eb762689287f64f3c76b0a7d59a75faf54f0d",
+    "c273289d6119d59e480f1fcaeea59de3703251fd",
+    "67d730e392bdfc659f3959d9730842c2fd7cad6c",
+    "dff5f7f0dd8a8b7c583d9c580ca620c648ed7ba6",
+    "3d15ba6c262f43c3acb5e21fbe5cc176993ea1a1",
+    "1.1.0",
+    "a23e28f2848d2adeed6bdb4d3b9d0649e3f40568",
+    "9023899c3c2c934267132b4bef5dd780665b432f",
+    "e0a2faf0f3c24a57b7cef4635d51fb5a6e4f65cd",
+    "3371c71f6b4089c46582e412b6052e2b73a2cc43",
+    "3336828b5b7a902e9eeb9196ccd9e388e9507daa",
+    "1.2.0"
+  ]
+}
