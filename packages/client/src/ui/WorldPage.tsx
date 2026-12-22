@@ -1,3 +1,5 @@
+import {YearsPassed} from './YearsPassed.js';
+import type {Before,After} from './years.js';
 import {CameraControls,CinemaExit} from './CameraControls.js';
 import {Village} from './Portrait.js';
 import { Dock, type Panel } from './Dock.js';
@@ -87,6 +89,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [panel, setActivePanel] = useState<Panel | null>(null);
   const lastOpened = useRef<'card' | 'panel'>('card');
   function setPanel(next: Panel | null) {
+    if(next)setPassed(null);
     if(next==='voice')setAuto(false);
     if (next) {
       lastOpened.current = 'panel';
@@ -95,6 +98,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
     setActivePanel(next);
   }
   function inspect(id: number) {
+    setPassed(null);
     lastOpened.current = 'card';
     setSelectedObject(null);
     setSelected(id);
@@ -115,6 +119,9 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [age, setAge] = useState<AgeState | null>(null);
   const [addressMode, setAddressMode] = useState<'anyone' | 'messenger'>('anyone');
   const [eraProgress, setEraProgress] = useState<{ fraction: number; year: number } | null>(null);
+  const beforeYears=useRef<Before|null>(null);
+  const endYears=useRef<After|null>(null);
+  const [passed,setPassed]=useState<{start:Before;end:After}|null>(null);
   const [showFastForward, setShowFastForward] = useState(false);
   const [meadow, setMeadow] = useState<[number, number] | null>(null);
   const [, setPinFrame] = useState(0);
@@ -203,6 +210,9 @@ export function WorldPage({ worldId }: { worldId: string }) {
           if (ev.type === 'era.started') {
             setEraProgress({ fraction: 0, year: (ev as unknown as { fromYear?: number }).fromYear ?? 1 });
           } else if (ev.type === 'era.finished') {
+            endYears.current=ev;
+            setPassed(old=>old&&old.end.toYear===ev.toYear?{...old,end:ev}:old);
+            setBubbles([]);
             setEraProgress(null);
             void api
               .get<WorldSummary>(`/worlds/${worldId}`)
@@ -381,6 +391,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
     function escape(e: KeyboardEvent) {
       if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('[aria-modal="true"]')) return;
       if(cinema){setCinema(false);return;}
+      if(passed){setPassed(null);return;}
       if (showForecast) {
         setShowForecast(false);
         return;
@@ -399,7 +410,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
     }
     window.addEventListener('keydown', escape);
     return () => window.removeEventListener('keydown', escape);
-  }, [panel, selected, selectedObject, showForecast,cinema]);
+  }, [panel, selected, selectedObject, showForecast,cinema,passed]);
   return (
     <Village.Provider value={{stage:stage.current,people:humans}}><section className="qh-world" data-cinema={cinema} data-front={lastOpened.current} aria-label="World">
       {cinema&&<CinemaExit leave={()=>setCinema(false)}/>}
@@ -732,12 +743,27 @@ export function WorldPage({ worldId }: { worldId: string }) {
           ) : null}
         </Drawer>
       ) : null}
+      {passed&&!panel&&<Drawer>
+        <YearsPassed worldId={worldId} start={passed.start} end={passed.end} close={()=>setPassed(null)} open={setPanel} inspect={inspect}
+         visit={()=>{setPassed(null);setFollowing(null);setAuto(false);stage.current?.view('village',[]);}}/>
+      </Drawer>}
       {showFastForward ? (
         <FastForwardDialog
           worldId={worldId}
           progress={eraProgress}
+          onStart={()=>{
+            beforeYears.current={year:stats?.calendar.year??world?.year??1,tick:stats?.tick??world?.tick??0,people:humansRef.current.filter(h=>h.alive).map(({id,name})=>({id,name}))};
+            endYears.current=null;
+            setAuto(false);setPassed(null);
+          }}
           onClose={() => setShowFastForward(false)}
           onDone={(w) => {
+            const start=beforeYears.current;
+            if(start){
+              setPanel(null);setShowForecast(false);lastOpened.current='panel';
+              setPassed({start,end:endYears.current??{fromYear:start.year,toYear:w.year,population:w.population}});
+              beforeYears.current=null;
+            }
             setWorld(w);
             setEraProgress(null);
             setShowFastForward(false);

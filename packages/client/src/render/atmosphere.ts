@@ -244,3 +244,9 @@ export class Sky {
     }
   }
 }
+
+/** Decorative clock for an era. Its arc advances only with server progress. */
+export function eraArc(fraction: number): XY {
+  const a = Math.PI * clamp(fraction);
+  return [160 - 126 * Math.cos(a), 86 - 68 * Math.sin(a)];
+}

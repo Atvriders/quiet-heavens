@@ -503,3 +503,13 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-playing:has(.qh-world[data-cinema=true])>.qh-firmament,.qh-world[data-cinema=true]>:not(.qh-map,.qh-cinema-exit),.qh-world[data-cinema=true] .qh-map>:not(canvas){display:none!important}
 .qh-cinema-exit{position:absolute;inset:0;z-index:100;cursor:zoom-out}
 @media(max-width:1100px),(max-height:590px){.qh-camera{display:flex;align-items:center}.qh-dock .qh-camera button{min-width:42px}}
+
+/* The passing of years */
+.qh-year-arc{display:block;width:100%;max-height:142px;margin:8px auto}
+.qh-era-progress progress{width:100%;accent-color:#23665a}
+.qh-years-passed .qh-counts{display:flex;align-items:center;justify-content:space-evenly;padding:12px 8px;width:100%;border-radius:14px;color:#ffedbe;background:#183e45;margin-bottom:10px}
+.qh-counts b{display:block;font:600 29px Georgia,serif;color:#fffdf1}
+.qh-record{display:block;width:100%;text-align:left;padding:10px 12px;background:#fff9e8;color:#43321d;border:1px solid #b69c6a;font:15px/1.4 system-ui;margin:6px 0;white-space:normal}
+.qh-record span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-family:Georgia,serif}
+.qh-names{display:flex;flex-wrap:wrap;gap:6px}
+.qh-record:hover,.qh-connections button:hover,.qh-scopes button:not([aria-pressed=true]):hover,.qh-picker button:not([aria-pressed=true]):hover{color:#193d35;background:#d7eee3}
