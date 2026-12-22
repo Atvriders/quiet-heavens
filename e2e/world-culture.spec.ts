@@ -130,6 +130,6 @@ test.describe.serial('culture', () => {
     }
     expect(moved).toBe(true);
     await page.getByTestId('open-ledger').click();
-    await expect(page.getByTestId('ledger-panel')).toContainText('sign.moved');
+    await expect(page.locator(`[data-testid="ledger-row"][data-kind="sign.moved"]`).first()).toBeVisible();
   });
 });

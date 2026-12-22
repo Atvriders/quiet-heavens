@@ -23,15 +23,17 @@ export function AiStatusPanel({ status }: { status: AiStatus | null }) {
   }, [status]);
 
   const ai = status ?? fetched;
-  if (!ai) return null;
-  const modeWord = ai.mode === 'eco' ? 'Eco · no AI, no cost' : ai.mode;
+  if (!ai || ai.mode === 'eco') return null;
+  const modeWord = ai.mode;
   return (
     <div className="qh-ai-status" data-testid="ai-status" aria-label="AI status">
       <span className="qh-ai-mode" data-testid="ai-mode">
         {modeWord}
       </span>
       <span className="qh-ai-route">
-        {ai.routes.smart.provider === 'eco' ? 'Eco minds' : `${ai.routes.smart.provider} · ${ai.routes.smart.model}`}
+        {ai.routes.smart.provider === 'eco'
+          ? 'Eco minds'
+          : `${ai.routes.smart.provider} · ${ai.routes.smart.model}`}
       </span>
       <span data-testid="ai-spend">
         ${ai.spentTodayUsd.toFixed(2)} / ${ai.capUsd.toFixed(2)} today

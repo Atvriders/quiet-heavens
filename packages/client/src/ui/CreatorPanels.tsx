@@ -1,3 +1,4 @@
+import { phrase, sentence } from './words.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CovenantRule, LedgerEntry, PrayerView } from '@qh/contracts';
 import { api } from '../api/http.js';
@@ -115,7 +116,7 @@ export function CovenantPanel({ worldId, onClose }: { worldId: string; onClose: 
         <article key={r.id} className="qh-rule" data-testid="covenant-rule">
           <p>{r.text}</p>
           <p className="qh-hint">
-            {r.mode} {r.action} · {r.checkable ? 'checked' : 'kept as a story'}
+            {r.checkable ? (r.mode === 'FORBID' ? 'Forbidden' : 'Required') : 'Remembered as a story'}
           </p>
         </article>
       ))}
@@ -144,8 +145,8 @@ export function LedgerPanel({ worldId, onClose }: { worldId: string; onClose: ()
       {entries.length === 0 ? <p className="qh-hint">Nothing yet.</p> : null}
       <ol>
         {entries.map((e) => (
-          <li key={e.seq} data-testid="ledger-row">
-            <strong>{e.kind}</strong> — {e.summary}
+          <li key={e.seq} data-testid="ledger-row" data-kind={e.kind}>
+            {sentence(phrase(e.summary))}
           </li>
         ))}
       </ol>

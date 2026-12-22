@@ -1,3 +1,4 @@
+import { phrase } from './words.js';
 import { useEffect, useState } from 'react';
 import type { ChronicleEntry, LedgerEntry } from '@qh/contracts';
 import { api } from '../api/http.js';
@@ -60,7 +61,9 @@ export function ChronicleReader({ worldId, onClose }: { worldId: string; onClose
     if (!oldest) return;
     try {
       setLoading(true);
-      const list = await api.get<ChronicleEntry[]>(`/worlds/${worldId}/chronicle?limit=${PAGE}&before=${oldest.id}`);
+      const list = await api.get<ChronicleEntry[]>(
+        `/worlds/${worldId}/chronicle?limit=${PAGE}&before=${oldest.id}`,
+      );
       setEntries((prev) => [...prev, ...list]);
       if (list.length < PAGE) setExhausted(true);
     } catch (err) {
@@ -92,16 +95,22 @@ export function ChronicleReader({ worldId, onClose }: { worldId: string; onClose
       <ol className="qh-chronicle-list">
         {entries.map((e) => (
           <li key={e.id} className="qh-chronicle-entry" data-testid="chronicle-entry" data-scope={e.scope}>
-            <h3>{e.title}</h3>
+            <h3>{phrase(e.title)}</h3>
             <p className="qh-sub">
-              Years {e.fromYear}–{e.toYear} · {e.scope === 'world' ? 'the world' : 'a people'} · {e.source}
+              Years {e.fromYear}–{e.toYear} · {e.scope === 'world' ? 'the world' : 'a people'}
             </p>
-            <p>{e.text}</p>
+            <p>{phrase(e.text)}</p>
           </li>
         ))}
       </ol>
       {!exhausted && entries.length > 0 ? (
-        <button type="button" className="qh-small" data-testid="chronicle-more" disabled={loading} onClick={() => void loadOlder()}>
+        <button
+          type="button"
+          className="qh-small"
+          data-testid="chronicle-more"
+          disabled={loading}
+          onClick={() => void loadOlder()}
+        >
           Load older entries
         </button>
       ) : null}

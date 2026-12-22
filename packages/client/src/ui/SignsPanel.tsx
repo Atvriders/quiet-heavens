@@ -1,3 +1,4 @@
+import { phrase } from './words.js';
 import { useEffect, useState } from 'react';
 import type { SignObjectView } from '@qh/contracts';
 import { api } from '../api/http.js';
@@ -42,9 +43,7 @@ export function SignsPanel({
           Close
         </button>
       </header>
-      {objects.length === 0 ? (
-        <p className="qh-hint">Nothing with a history to move yet.</p>
-      ) : null}
+      {objects.length === 0 ? <p className="qh-hint">Nothing with a history to move yet.</p> : null}
       <ul className="qh-signs-list">
         {objects.map((object) => (
           <li key={`${object.kind}-${object.id}`}>
@@ -55,7 +54,7 @@ export function SignsPanel({
               data-sign-kind={object.kind}
               onClick={() => onPick(object)}
             >
-              {object.label} · ({object.x}, {object.y})
+              {phrase(object.label)}
             </button>
           </li>
         ))}

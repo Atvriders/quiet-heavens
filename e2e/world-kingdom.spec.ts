@@ -140,7 +140,7 @@ test.describe.serial('kingdom', () => {
       'hunt.ended',
       'structure.built',
     ]) {
-      await expect(page.getByTestId('ledger-panel')).toContainText(kind);
+      await expect(page.locator(`[data-testid="ledger-row"][data-kind="${kind}"]`).first()).toBeVisible();
     }
     await axeClean(page, 'round-three ledger');
 

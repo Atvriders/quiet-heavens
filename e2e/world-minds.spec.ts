@@ -80,8 +80,8 @@ test.describe.serial('minds', () => {
     // Now the world may rest while we read the inspector.
     await request.post(`${BASE}/api/worlds/${worldId}/control`, { data: { speed: 0 } });
     await page.goto(`/worlds/${worldId}?human=${ash.id}`);
-    await expect(page.getByTestId('inspector-plan')).toContainText('Plan (template)');
-    await expect(page.getByTestId('inspector-lod')).toContainText(/FOCAL|ACTIVE|BACKGROUND/);
+    await expect(page.locator('[data-testid="inspector-plan"][data-source="template"]')).toContainText('Plan');
+    await expect(page.getByTestId('inspector-lod')).toHaveAttribute('data-lod', /^(FOCAL|ACTIVE|BACKGROUND)$/);
     await expect(page.getByTestId('memory-item').first()).toBeVisible();
 
     // 4. Settings → AI: six preset cards with estimates within ±10%.

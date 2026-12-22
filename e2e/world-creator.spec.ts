@@ -94,7 +94,7 @@ test.describe.serial('creator', () => {
 
     await page.getByTestId('open-ledger').click();
     await expect(page.getByTestId('ledger-panel')).toBeVisible();
-    await expect(page.getByTestId('ledger-panel')).toContainText('creator.message');
+    await expect(page.locator(`[data-testid="ledger-row"][data-kind="creator.message"]`).first()).toBeVisible();
     await expect
       .poll(async () => page.getByTestId('ledger-row').count(), { timeout: 30_000 })
       .toBeGreaterThanOrEqual(2);

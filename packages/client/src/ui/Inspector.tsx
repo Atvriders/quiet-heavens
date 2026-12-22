@@ -1,3 +1,15 @@
+import { DISCOVERY_NEWS, type CovenantRule, type StoryView, type PeopleView } from '@qh/contracts';
+import {
+  actions,
+  traits,
+  roles,
+  attention,
+  itemText,
+  phrase,
+  percent,
+  awareness,
+  sentence,
+} from './words.js';
 import { useEffect, useState } from 'react';
 import type { HumanDetail, MemoryItem, NeedName } from '@qh/contracts';
 import { api } from '../api/http.js';
@@ -34,6 +46,9 @@ export function Inspector({
   onFollow: (id: number | null) => void;
   following: boolean;
 }) {
+  const [rules, setRules] = useState<CovenantRule[]>([]);
+  const [stories, setStories] = useState<StoryView[]>([]);
+  const [peoples, setPeoples] = useState<PeopleView[]>([]);
   const [detail, setDetail] = useState<HumanDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [memories, setMemories] = useState<MemoryItem[]>([]);
@@ -41,6 +56,31 @@ export function Inspector({
   const [excludedCompanions, setExcludedCompanions] = useState<number[]>([]);
   const [havenBusy, setHavenBusy] = useState(false);
   const [havenError, setHavenError] = useState<string | null>(null);
+  const needsRules = detail?.belief.knownRules.length ?? 0;
+  const needsStories = detail?.inventory.filter((i) => i.relic?.storyId != null).length ?? 0;
+  const kingdomId = detail?.servantToKingdomId;
+  useEffect(() => {
+    let gone = false;
+    const base = '/worlds/' + worldId;
+    if (needsRules)
+      void api
+        .get<CovenantRule[]>(base + '/covenant')
+        .then((data) => !gone && setRules(data))
+        .catch(() => undefined);
+    if (needsStories)
+      void api
+        .get<StoryView[]>(base + '/stories')
+        .then((data) => !gone && setStories(data))
+        .catch(() => undefined);
+    if (kingdomId != null)
+      void api
+        .get<PeopleView[]>(base + '/peoples')
+        .then((data) => !gone && setPeoples(data))
+        .catch(() => undefined);
+    return () => {
+      gone = true;
+    };
+  }, [worldId, humanId, needsRules, needsStories, kingdomId]);
   const [grantedHaven, setGrantedHaven] = useState<string | null>(null);
 
   useEffect(() => {
@@ -61,7 +101,9 @@ export function Inspector({
   useEffect(() => {
     let cancelled = false;
     api
-      .get<{ items: MemoryItem[]; next: number | null }>(`/worlds/${worldId}/humans/${humanId}/memories?limit=8`)
+      .get<{ items: MemoryItem[]; next: number | null }>(
+        `/worlds/${worldId}/humans/${humanId}/memories?limit=8`,
+      )
       .then((page) => {
         if (cancelled) return;
         setMemories(page.items);
@@ -108,7 +150,9 @@ export function Inspector({
   if (error) {
     return (
       <aside className="qh-inspector" aria-label="Person">
-        <button className="qh-close" onClick={onClose} aria-label="Close">×</button>
+        <button className="qh-close" onClick={onClose} aria-label="Close">
+          ×
+        </button>
         <p>This person is gone.</p>
       </aside>
     );
@@ -116,7 +160,9 @@ export function Inspector({
   if (!detail) {
     return (
       <aside className="qh-inspector" aria-label="Person">
-        <button className="qh-close" onClick={onClose} aria-label="Close">×</button>
+        <button className="qh-close" onClick={onClose} aria-label="Close">
+          ×
+        </button>
         <p>Listening…</p>
       </aside>
     );
@@ -124,23 +170,24 @@ export function Inspector({
 
   return (
     <aside className="qh-inspector" aria-label="Person" data-testid="inspector">
-      <button className="qh-close" onClick={onClose} aria-label="Close">×</button>
+      <button className="qh-close" onClick={onClose} aria-label="Close">
+        ×
+      </button>
       <header>
         <h2 data-testid="inspector-name">{detail.name}</h2>
         <p className="qh-sub">
-          {detail.sex === 'F' ? 'woman' : 'man'} · {detail.ageYears} · {detail.stage}
+          {detail.sex === 'F' ? 'woman' : 'man'} · {detail.ageYears} years · {detail.stage}
           {detail.alive ? '' : ' · dead'}
         </p>
         <p className="qh-sub" data-testid="inspector-action">
-          {detail.action ? `doing: ${detail.action}` : 'idle'} · mood {Math.round(detail.mood)}
+          {detail.action ? sentence(actions[detail.action]) : 'At ease'} · mood {Math.round(detail.mood)}
         </p>
         {detail.status && detail.status !== 'free' ? (
           <p className="qh-sub" data-testid="inspector-status">
-            status:{' '}
-            {detail.status === 'servant'
-              ? 'servant'
-              : 'temple servant'}
-            {detail.servantToKingdomId != null ? ` · servant to kingdom ${detail.servantToKingdomId}` : ''}
+            status: {detail.status === 'servant' ? 'servant' : 'temple servant'}
+            {detail.servantToKingdomId != null
+              ? ' · ' + (peoples.find((p) => p.id === detail.servantToKingdomId)?.name ?? 'the kingdom')
+              : ''}
           </p>
         ) : null}
         {detail.kingdom ? (
@@ -171,7 +218,7 @@ export function Inspector({
         <ul className="qh-traits">
           {Object.entries(detail.traits).map(([k, v]) => (
             <li key={k}>
-              <span>{k}</span>
+              <span>{traits[k as keyof typeof traits]}</span>
               <b>{Math.round(v * 100)}</b>
             </li>
           ))}
@@ -180,12 +227,20 @@ export function Inspector({
 
       <section aria-label="Knowledge">
         <h3>Knows</h3>
-        <p>{detail.knowledge.length ? detail.knowledge.join(', ') : 'nothing yet'}</p>
+        <p>
+          {detail.knowledge.length
+            ? detail.knowledge.map((k) => DISCOVERY_NEWS[k]).join(', ')
+            : 'nothing yet'}
+        </p>
       </section>
 
       <section aria-label="Inventory">
         <h3>Carrying</h3>
-        <p>{detail.inventory.length ? detail.inventory.map((i) => `${i.qty} ${i.relic ? i.relic.label : i.item}`).join(', ') : 'nothing'}</p>
+        <p>
+          {detail.inventory.length
+            ? detail.inventory.map((i) => i.relic?.label ?? itemText(i.item, i.qty)).join(', ')
+            : 'nothing'}
+        </p>
       </section>
 
       <section aria-label="Relics" data-testid="inspector-relics">
@@ -197,7 +252,10 @@ export function Inspector({
               .map((i) => (
                 <li key={`relic-${i.relic!.label}-${i.relic!.storyId ?? 'tool'}`} data-testid="relic-item">
                   {i.relic!.label}
-                  {i.relic!.storyId !== null ? ` · story ${i.relic!.storyId}` : ''} · held by {i.relic!.holders.length}
+                  {i.relic!.storyId !== null
+                    ? ` · ${stories.find((story) => story.id === i.relic!.storyId)?.originalText ?? 'a story passed down'}`
+                    : ''}{' '}
+                  · held by {i.relic!.holders.length}
                 </li>
               ))}
           </ul>
@@ -269,20 +327,18 @@ export function Inspector({
 
       <section aria-label="Mind">
         <h3>Mind</h3>
-        <p className="qh-sub" data-testid="inspector-lod">
-          {detail.lod} · {detail.pendingMind} thought{detail.pendingMind === 1 ? '' : 's'} queued
+        <p className="qh-sub" data-testid="inspector-lod" data-lod={detail.lod}>
+          {sentence(attention[detail.lod])}
         </p>
-        <p data-testid="inspector-plan">
-          {detail.plan
-            ? `Plan (${detail.plan.source}): ${detail.plan.steps.join('; ')}`
-            : 'No plan yet.'}
+        <p data-testid="inspector-plan" data-source={detail.plan?.source}>
+          {detail.plan ? `Plan · ${detail.plan.steps.map(phrase).join(', then ')}` : 'No plan yet.'}
         </p>
-        {detail.plan?.summary ? <p className="qh-sub">{detail.plan.summary}</p> : null}
+        {detail.plan?.summary ? <p className="qh-sub">{phrase(detail.plan.summary)}</p> : null}
         <h3>Recent thoughts</h3>
         <ul className="qh-thoughts" data-testid="inspector-thoughts">
           {detail.recentThoughts.length === 0 ? <li>nothing yet</li> : null}
           {detail.recentThoughts.slice(-4).map((t, i) => (
-            <li key={`${t.tick}-${i}`}>{t.text}</li>
+            <li key={`${t.tick}-${i}`}>{phrase(t.text)}</li>
           ))}
         </ul>
         <h3>Memories</h3>
@@ -291,7 +347,7 @@ export function Inspector({
           {memories.map((m) => (
             <li key={m.id} data-testid="memory-item">
               {m.core ? '★ ' : ''}
-              {m.text}
+              {phrase(m.text)}
             </li>
           ))}
         </ul>
@@ -306,12 +362,19 @@ export function Inspector({
         <h3>Belief</h3>
         <p data-testid="belief-conception">{detail.belief.conception || 'No idea of the voice yet.'}</p>
         <p className="qh-sub" data-testid="belief-components">
-          T {detail.belief.components.T.toFixed(2)} · A {detail.belief.components.A.toFixed(2)} · X{' '}
-          {detail.belief.components.X.toFixed(2)}
+          {detail.belief.components.T > 0.65
+            ? 'Speaks well of you'
+            : detail.belief.components.T > 0.3
+              ? 'Has mixed feelings about you'
+              : 'Seldom speaks well of you'}
+          . {detail.belief.components.A > 0.55 ? 'Often thinks of you' : 'Seldom thinks of you'}.{' '}
+          {detail.belief.components.X > 0.5
+            ? 'Usually keeps your commandments.'
+            : 'Rarely keeps your commandments.'}
         </p>
-        <p data-testid="belief-faith">Faith {Math.round(detail.belief.faith)}</p>
-        <p data-testid="belief-trust">Trust {detail.belief.trustInVoice.toFixed(2)}</p>
-        <p data-testid="belief-awareness">Awareness {detail.belief.awareness}</p>
+        <p data-testid="belief-faith">Faith {Math.round(detail.belief.faith)}%</p>
+        <p data-testid="belief-trust">Trust in your voice {percent(detail.belief.trustInVoice)}</p>
+        <p data-testid="belief-awareness">{sentence(awareness[detail.belief.awareness] ?? '')}</p>
         <p data-testid="belief-sightings">
           Seen: sky {detail.belief.sightings.sky !== null ? 'yes' : 'no'} · riverbed{' '}
           {detail.belief.sightings.riverbed !== null ? 'yes' : 'no'} · summit{' '}
@@ -320,20 +383,27 @@ export function Inspector({
         <p data-testid="belief-rules">
           {detail.belief.knownRules.length === 0
             ? 'Knows no rules.'
-            : detail.belief.knownRules.map((r) => `rule ${r.ruleId} (${r.fidelity.toFixed(1)})`).join(', ')}
+            : detail.belief.knownRules
+                .map(
+                  (r) =>
+                    `${rules.find((rule) => rule.id === r.ruleId)?.text ?? 'A commandment'} (remembers ${percent(r.fidelity)})`,
+                )
+                .join(', ')}
         </p>
       </section>
 
       <section aria-label="Culture" data-testid="inspector-culture">
         <h3>Culture</h3>
         <p data-testid="inspector-roles">
-          Roles: {detail.roles.length === 0 ? 'none yet' : detail.roles.join(', ')}
+          Roles: {detail.roles.length === 0 ? 'none yet' : detail.roles.map((r) => roles[r]).join(', ')}
         </p>
         <p data-testid="inspector-influence">Influence {Math.round(detail.influence * 100)}%</p>
         <p data-testid="inspector-devotions">
           {detail.devotions.length === 0
             ? 'Follows no god.'
-            : detail.devotions.map((d) => `god #${d.deityId} ${d.devotion.toFixed(2)}`).join(', ')}
+            : detail.devotions
+                .map((d) => `Devotion to a god of their own · ${percent(d.devotion)}`)
+                .join(', ')}
         </p>
       </section>
     </aside>

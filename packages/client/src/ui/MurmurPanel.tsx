@@ -1,3 +1,4 @@
+import { useNames } from './names.js';
 import { useEffect, useState } from 'react';
 import type { MurmurView } from '@qh/contracts';
 import { api } from '../api/http.js';
@@ -31,6 +32,7 @@ export function MurmurPanel({
     };
   }, [worldId]);
 
+  const nameOf = useNames(worldId, data?.recent.filter((w) => !w.targetName).map((w) => w.targetId) ?? []);
   return (
     <section className="qh-panel" data-testid="murmur-panel" aria-label="The Murmur">
       <header className="qh-panel-head">
@@ -47,7 +49,8 @@ export function MurmurPanel({
             {data.awake ? 'awake' : 'asleep'}
           </p>
           <p className="qh-sub" data-testid="murmur-pressure">
-            Pressure {Math.round(data.pressure)} · {data.whispersToday} whisper{data.whispersToday === 1 ? '' : 's'} today
+            Pressure {Math.round(data.pressure)} · {data.whispersToday} whisper
+            {data.whispersToday === 1 ? '' : 's'} today
           </p>
           <button type="button" className="qh-small" data-testid="open-murmur-thread" onClick={onOpenThread}>
             Speak with it
@@ -62,12 +65,14 @@ export function MurmurPanel({
                 .map((w, i) => (
                   <li key={`${w.tick}-${i}`} data-testid="murmur-whisper" className="qh-murmur-whisper">
                     <span
-                      className={w.perceived ? 'qh-whisper-status qh-whisper-up' : 'qh-whisper-status qh-whisper-down'}
+                      className={
+                        w.perceived ? 'qh-whisper-status qh-whisper-up' : 'qh-whisper-status qh-whisper-down'
+                      }
                       data-testid="whisper-status"
                     >
                       {w.perceived ? 'perceived' : 'dissolved'}
                     </span>{' '}
-                    <span className="qh-sub">to {w.targetName ?? `#${w.targetId}`}</span>
+                    <span className="qh-sub">to {w.targetName ?? nameOf(w.targetId)}</span>
                     <p>{w.text}</p>
                     <span className="qh-sub" data-testid="whisper-faith">
                       faith {Math.round(w.faithBefore ?? 0)}

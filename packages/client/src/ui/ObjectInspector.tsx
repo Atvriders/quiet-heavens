@@ -1,3 +1,4 @@
+import { phrase } from './words.js';
 import { useState } from 'react';
 import type { SignObjectView, WorldSummary } from '@qh/contracts';
 import { api, ApiError } from '../api/http.js';
@@ -53,19 +54,19 @@ export function ObjectInspector({
 
   return (
     <aside className="qh-inspector" aria-label="Object" data-testid="object-inspector">
-      <button className="qh-close" onClick={onClose} aria-label="Close">×</button>
+      <button className="qh-close" onClick={onClose} aria-label="Close">
+        ×
+      </button>
       <header>
-        <h2 data-testid="object-name">{object.label}</h2>
-        <p className="qh-sub">
-          at ({object.x}, {object.y})
-        </p>
+        <h2 data-testid="object-name">{phrase(object.label)}</h2>
+        <p className="qh-sub">Its place on the island</p>
       </header>
       <section aria-label="Facts and stories">
         <h3>History</h3>
         {object.facts.length > 0 ? (
           <ul className="qh-memories">
             {object.facts.map((fact, i) => (
-              <li key={i}>{fact}</li>
+              <li key={i}>{phrase(fact)}</li>
             ))}
           </ul>
         ) : (
@@ -95,7 +96,7 @@ export function ObjectInspector({
           </p>
           {moveDest ? (
             <p className="qh-sub" data-testid="move-destination">
-              Destination: ({moveDest[0]}, {moveDest[1]})
+              New place selected
             </p>
           ) : null}
           <button
@@ -107,12 +108,7 @@ export function ObjectInspector({
           >
             Confirm move
           </button>{' '}
-          <button
-            type="button"
-            className="qh-small"
-            onClick={onCancelMove}
-            disabled={busy}
-          >
+          <button type="button" className="qh-small" onClick={onCancelMove} disabled={busy}>
             Cancel
           </button>
         </div>

@@ -1,3 +1,4 @@
+import { useNames } from './names.js';
 import { useEffect, useState } from 'react';
 import type { StoryView } from '@qh/contracts';
 import { api } from '../api/http.js';
@@ -21,6 +22,10 @@ export function StoryViewer({ worldId, onClose }: { worldId: string; onClose: ()
     };
   }, [worldId]);
 
+  const nameOf = useNames(
+    worldId,
+    stories?.flatMap((story) => story.versions.flatMap((v) => [v.holderId, v.fromId])) ?? [],
+  );
   return (
     <section className="qh-panel wide" data-testid="story-viewer" aria-label="Stories">
       <header className="qh-panel-head">
@@ -41,15 +46,15 @@ export function StoryViewer({ worldId, onClose }: { worldId: string; onClose: ()
               {story.versions.map((v, i) => (
                 <li key={`${v.holderId}-${i}`} data-testid="story-version" className="qh-story-version">
                   <span className="qh-sub">
-                    held by #{v.holderId} · generation {v.generation}
-                    {v.fromId !== null ? ` · from #${v.fromId}` : ''}
+                    held by {nameOf(v.holderId)} · generation {v.generation}
+                    {v.fromId !== null ? ` · from ${nameOf(v.fromId)}` : ''}
                     {v.written ? ' · written' : ''}
                   </span>
                   <p>{v.text}</p>
                   <div
                     className="qh-fidelity"
                     role="progressbar"
-                    aria-label={`Fidelity of version held by #${v.holderId}`}
+                    aria-label={`Fidelity of version held by ${nameOf(v.holderId)}`}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={Math.round(v.fidelity * 100)}
