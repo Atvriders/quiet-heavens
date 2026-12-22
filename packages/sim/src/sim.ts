@@ -10,6 +10,7 @@ import {
   type MindRequest,
   type MindResult,
   type RngState,
+  type SceneRows,
   type SimEvent,
   type StaticMap,
   type StatsView,
@@ -72,6 +73,7 @@ import { pressureView } from './views/pressure.js';
 import { recitationDawn } from './writing/copy.js';
 import { checkClosedCanon } from './story/canon.js';
 import { kingdomDaily } from './groups/kingdom.js';
+import { sceneRows } from './scene.js';
 import { SEASONS, TICKS_PER_DAY } from '@qh/contracts';
 import { mindTick } from './mind/triggers.js';
 import { applyMindOutput } from './mind/apply.js';
@@ -627,6 +629,8 @@ export class Sim {
       murmur: this.views.murmur(),
       pressure: pressureView(this.state),
     }),
+    // ext: r4 C-VIEW-R4
+    scene: (): SceneRows => sceneRows(this.state),
   };
 }
 

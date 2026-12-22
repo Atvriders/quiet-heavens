@@ -4,6 +4,7 @@ import type { StaticMap, WeatherNow } from './world.js';
 import type { AnimalView, StructureView } from './api.js';
 import type { HumanView } from './human.js';
 import type { PauseNews } from './news.js';
+import type { SceneMsg } from './scene.js';
 import type { SpeedIndex } from './time.js';
 
 export type ServerMsg =
@@ -19,6 +20,8 @@ export type ServerMsg =
   | { t: 'ai'; status: AiStatus }
   // ext: r4 C-AUTOPAUSE: sent on every change of speed, whoever made it
   | { t: 'speed'; speed: SpeedIndex; pausedBy: PauseNews | null }
+  // ext: r4 C-VIEW-R4
+  | SceneMsg
   | { t: 'era'; fraction: number; year: number }
   | { t: 'error'; code: string; message: string };
 export type ClientMsg =
