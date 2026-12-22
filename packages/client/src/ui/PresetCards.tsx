@@ -4,11 +4,11 @@ import { dollars, presetEstimate } from './estimates.js';
 export type PresetChoice = PresetId;
 
 const CARDS: Array<{ id: PresetChoice; title: string; blurb: string }> = [
+  { id: 'eco', title: 'Eco (no AI, no cost)', blurb: 'Pre-written minds' },
   { id: 'rich', title: 'Rich (Claude Opus 5.5)', blurb: 'Opus everywhere' },
   { id: 'balanced', title: 'Balanced (Opus 5.5 + Haiku 5.5)', blurb: 'Opus talks, Haiku thinks' },
   { id: 'deepseek', title: 'DeepSeek', blurb: 'Pro talks, Flash thinks' },
   { id: 'trio', title: 'Trio (Opus + Haiku + DeepSeek)', blurb: 'All three at once' },
-  { id: 'eco', title: 'Eco (no AI, no cost)', blurb: 'Pre-written minds' },
   { id: 'custom', title: 'Custom', blurb: 'Choose a provider per tier' },
 ];
 
@@ -21,14 +21,16 @@ function tierLine(routes: Routes): string {
   }).join(' · ');
 }
 
-/** The six preset cards with their C-SETTINGS estimate (Rich pre-selected). */
+/** The six preset cards with their C-SETTINGS estimate (Eco first). */
 export function PresetCards({
   value,
   onChange,
   prices,
   customRoutes,
+  setup = false,
 }: {
   value: PresetChoice;
+  setup?: boolean;
   onChange: (p: PresetChoice) => void;
   prices: Record<string, ModelPrice>;
   customRoutes?: Routes | null;
@@ -55,12 +57,24 @@ export function PresetCards({
                 checked={value === c.id}
                 onChange={() => onChange(c.id)}
               />{' '}
-              <span className="qh-card-title">{c.title}</span>
+              <span className="qh-card-title">
+                {setup && c.id !== 'eco' ? c.title.split(' (')[0] : c.title}
+              </span>
             </span>
-            <span className="qh-card-tiers">{routes ? tierLine(routes) : c.blurb}</span>
-            <span className="qh-card-price" data-testid={`preset-estimate-${c.id}`}>
-              {estimate}
+            <span className="qh-card-tiers">
+              {setup
+                ? c.id === 'eco'
+                  ? 'Local answers and stories'
+                  : 'Requires a provider key'
+                : routes
+                  ? tierLine(routes)
+                  : c.blurb}
             </span>
+            {!setup && (
+              <span className="qh-card-price" data-testid={`preset-estimate-${c.id}`}>
+                {estimate}
+              </span>
+            )}
           </label>
         );
       })}
@@ -69,7 +83,9 @@ export function PresetCards({
 }
 
 /** The paid providers a preset asks keys for (Trio asks for both). */
-export function requiredProviders(preset: PresetChoice): Array<'anthropic' | 'deepseek' | 'openai-compatible'> {
+export function requiredProviders(
+  preset: PresetChoice,
+): Array<'anthropic' | 'deepseek' | 'openai-compatible'> {
   const routes = preset === 'custom' ? null : PRESETS[preset];
   const all = ['anthropic', 'deepseek', 'openai-compatible'] as const;
   if (!routes) return [...all];

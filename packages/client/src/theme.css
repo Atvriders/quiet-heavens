@@ -454,3 +454,46 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-sky-icon{display:inline-grid;place-items:center;background:#215359;color:#ffe8aa;border-radius:8px;width:27px;height:27px;font:19px/1 system-ui}
 .qh-drawer .qh-voice[data-murmur=true],.qh-voice[data-murmur=true] .qh-panel-head h2{color:#fff4fc}
 .qh-drawer [data-testid=murmur-panel] :is(.qh-murmur-state,.qh-murmur-whisper p,.qh-whisper-status){color:#fff2cd}
+
+/* The sky above the entry pages */
+.qh-main:not(.flush){align-items:flex-start;background:radial-gradient(ellipse at 44% 8%,#26506180,transparent 65%)}
+.qh-main>.qh-panel{--pad:clamp(17px,3vw,30px);padding:var(--pad);min-width:0;overflow-wrap:anywhere;box-shadow:0 20px 60px #030c2075;border-radius:17px}
+.qh-sky-title{position:relative;display:flex;align-items:center;background:linear-gradient(120deg,#17313c,#215960);margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 24px;min-height:110px;border-radius:16px 16px 0 0;overflow:hidden;border-bottom:3px solid #dcb775}
+.qh-sky-title svg{width:44%;position:absolute;right:-2%;height:100%}
+.qh-panel .qh-sky-title h1{color:#fff2ce;padding:16px 0 16px var(--pad);font:600 clamp(29px,4vw,41px)/1.15 Georgia,serif;margin:0;max-width:65%;z-index:1}
+.qh-main>.qh-panel h2{font-size:24px;color:#21463f;margin-top:22px}
+.qh-main>.qh-panel code {display:block;padding:10px 14px;background:#223c44;color:#ffedc4;border-radius:8px;margin:7px 0;white-space:pre-wrap;font-size:13px}
+.qh-main>.qh-panel:has(#login-title){max-width:545px;margin-top:7vh}
+.qh-main>.qh-panel :is(input:not([type=radio],[type=checkbox]),textarea,select),.qh-modal-body :is(input:not([type=radio],[type=checkbox]),select){min-width:0;width:100%;max-width:100%;font:16px/1.4 system-ui;padding:10px;background:#fffcf2;color:#302419;border:1px solid #9b825b;border-radius:8px}
+.qh-main :is(input[type=checkbox],input[type=radio]),.qh-modal :is(input[type=checkbox],input[type=radio]){width:19px;height:19px;flex-shrink:0;accent-color:#15554c}
+.qh-main>.qh-panel :is(.qh-field,fieldset,.qh-card,.qh-row>*){min-width:0;max-width:100%}
+.qh-main>.qh-panel .qh-check{display:flex;align-items:center;gap:6px;min-height:39px}
+.qh-main>.qh-panel .qh-card-tiers{color:#56442e;opacity:1;font-size:12px}
+.qh-main>.qh-panel .qh-card.selected{border-color:#29675d;background:#e6f2df;box-shadow:inset 0 0 0 1px #29675d}
+.qh-main>.qh-panel .qh-sigil{width:46px;height:46px}
+.qh-main>.qh-panel .qh-sigil:focus-within{outline:3px solid #346c60}
+.qh-main>.qh-panel .qh-sigil.selected{background:#fff3cb}
+.qh-main>.qh-panel button,.qh-modal-actions button{min-height:43px;border-radius:9px}
+.qh-islands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:20px}
+.qh-islands a{overflow:hidden;max-width:420px;color:#193f3c;background:#fffbeb;border-radius:13px;text-decoration:none;border:1px solid #b6a37c}
+.qh-islands a:hover{box-shadow:0 4px 15px #73552235}
+.qh-islands a>div{padding:13px 17px}
+.qh-islands strong{font:600 24px Georgia,serif}.qh-islands p{margin:4px 0}
+.qh-thumbnail{display:block;width:100%;height:auto;background:#185367}
+.qh-shaping{padding:7px 6px 12px}.qh-shaping strong{font:600 22px Georgia,serif;overflow-wrap:anywhere}
+.qh-shaping p{margin:0}.qh-shaping svg{flex:none}
+.qh-modal-body input[type=range]{padding:0;min-height:33px;accent-color:#24625a}
+.qh-empty-island{position:absolute;top:12%;left:50%;transform:translateX(-50%);text-align:center;background:#112f39ef;color:#fff0cf;border:1px solid #f2d282aa;border-radius:13px;padding:12px 18px;max-width:336px;width:80%;pointer-events:none;z-index:4}
+.qh-empty-island strong{display:block;font:600 23px/1.4 Georgia,serif}
+@media(max-width:660px){
+ .qh-main:not(.flush){padding:12px 9px 36px}
+ .qh-main>.qh-panel{--pad:17px}
+ .qh-sky-title{min-height:88px}
+ .qh-shell .qh-firmament{flex-wrap:wrap;padding:8px 12px;gap:4px 10px}
+ .qh-shell .qh-firmament nav{flex-wrap:wrap}
+ .qh-main>.qh-panel .qh-cards{grid-template-columns:1fr}
+ .qh-main>.qh-panel .qh-row>.qh-field{flex-basis:100%;margin-bottom:4px}
+ .qh-main>.qh-panel .qh-grid button{min-width:36px;min-height:36px}
+ .qh-modal-body{width:calc(100vw - 24px);padding:15px;max-height:90dvh}
+ .qh-modal-body fieldset{display:flex;gap:20px}
+}

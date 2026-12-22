@@ -1,3 +1,5 @@
+import { WorldThumbnail } from './WorldThumbnail.js';
+import { SkyTitle } from './SkyTitle.js';
 import { useEffect, useState } from 'react';
 import { api, ApiError } from '../api/http.js';
 import { navigate } from '../app/router.js';
@@ -25,7 +27,7 @@ export function WorldsPage() {
 
   return (
     <section className="qh-panel wide" aria-labelledby="worlds-title">
-      <h1 id="worlds-title">Worlds</h1>
+      <SkyTitle id="worlds-title">Worlds</SkyTitle>
       {error ? <div className="qh-error">{error}</div> : null}
       <p>
         <button
@@ -39,43 +41,36 @@ export function WorldsPage() {
       {worlds === null ? (
         <p className="qh-hint">Looking for worlds…</p>
       ) : worlds.length === 0 ? (
-        <p className="qh-empty">No worlds yet.</p>
+        <div className="qh-empty">
+          <p>No worlds yet.</p>
+          <p>Make an island, give it a sky and choose the first people who will live there.</p>
+        </div>
       ) : (
-        <table className="qh-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Year</th>
-              <th>Season</th>
-              <th>People</th>
-            </tr>
-          </thead>
-          <tbody>
-            {worlds.map((w) => (
-              <tr key={w.id}>
-                <td>
-                  <a
-                    href={`/worlds/${w.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigate(`/worlds/${w.id}`);
-                    }}
-                  >
-                    {w.name}
-                  </a>
-                  {w.kind === 'haven' ? (
-                    <span className="qh-haven-badge" data-testid="haven-badge">
-                      Haven
-                    </span>
-                  ) : null}
-                </td>
-                <td>{w.year}</td>
-                <td>{w.season}</td>
-                <td>{w.population}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="qh-islands">
+          {worlds.map((w) => (
+            <a
+              key={w.id}
+              href={'/worlds/' + w.id}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/worlds/' + w.id);
+              }}
+            >
+              <WorldThumbnail id={w.id} />
+              <div>
+                <strong>{w.name}</strong>
+                {w.kind === 'haven' && (
+                  <span className="qh-haven-badge" data-testid="haven-badge">
+                    Haven
+                  </span>
+                )}
+                <p>
+                  Year {w.year} · {w.season} · {w.population} {w.population === 1 ? 'person' : 'people'}
+                </p>
+              </div>
+            </a>
+          ))}
+        </div>
       )}
     </section>
   );

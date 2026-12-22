@@ -1,3 +1,4 @@
+import { SkyTitle } from './SkyTitle.js';
 import { useEffect, useState } from 'react';
 import { PRESETS, type PauseTrigger, type PresetId, type SettingsView } from '@qh/contracts';
 import { api, ApiError } from '../api/http.js';
@@ -123,7 +124,9 @@ export function SettingsPage() {
       );
       setTests((t) => ({
         ...t,
-        [tier]: res.ok ? `ok — ${res.model} (${Math.round(res.latencyMs)} ms)` : `failed — ${res.error ?? 'unknown'}`,
+        [tier]: res.ok
+          ? `ok — ${res.model} (${Math.round(res.latencyMs)} ms)`
+          : `failed — ${res.error ?? 'unknown'}`,
       }));
     } catch (err) {
       setTests((t) => ({ ...t, [tier]: `failed — ${(err as ApiError).message}` }));
@@ -144,7 +147,7 @@ export function SettingsPage() {
 
   return (
     <section className="qh-panel wide" aria-labelledby="settings-title">
-      <h1 id="settings-title">Settings</h1>
+      <SkyTitle id="settings-title">Settings</SkyTitle>
       <form onSubmit={save}>
         {error ? (
           <div className="qh-error" role="alert">
@@ -159,10 +162,14 @@ export function SettingsPage() {
 
         <h2>AI presets</h2>
         <PresetCards value={preset} onChange={setPreset} prices={view.ai.prices} customRoutes={routes} />
-        <p className="qh-hint">Prices are defaults: verify with your provider. DeepSeek charges double at peak hours.</p>
+        <p className="qh-hint">
+          Prices are defaults: verify with your provider. DeepSeek charges double at peak hours.
+        </p>
 
         <h2>Keys</h2>
-        <p className="qh-hint">Keys are write-only: they are never shown again, only their last four characters.</p>
+        <p className="qh-hint">
+          Keys are write-only: they are never shown again, only their last four characters.
+        </p>
         <div className="qh-row">
           {providers.map((p) => {
             const stored = view.keys[p];
@@ -197,7 +204,10 @@ export function SettingsPage() {
                     data-testid={`route-${tier}-provider`}
                     value={routes[tier].provider}
                     onChange={(e) =>
-                      setRoutes({ ...routes, [tier]: { ...routes[tier], provider: e.target.value as Route['provider'] } })
+                      setRoutes({
+                        ...routes,
+                        [tier]: { ...routes[tier], provider: e.target.value as Route['provider'] },
+                      })
                     }
                   >
                     {PROVIDERS.map((p) => (
@@ -214,7 +224,9 @@ export function SettingsPage() {
                     data-testid={`route-${tier}-model`}
                     type="text"
                     value={routes[tier].model}
-                    onChange={(e) => setRoutes({ ...routes, [tier]: { ...routes[tier], model: e.target.value } })}
+                    onChange={(e) =>
+                      setRoutes({ ...routes, [tier]: { ...routes[tier], model: e.target.value } })
+                    }
                   />
                 </div>
               </div>
@@ -226,19 +238,45 @@ export function SettingsPage() {
         <div className="qh-row">
           <div className="qh-field">
             <label htmlFor="cap">Daily cap (USD)</label>
-            <input id="cap" type="number" min="0" step="0.01" value={cap} onChange={(e) => setCap(e.target.value)} />
+            <input
+              id="cap"
+              type="number"
+              min="0"
+              step="0.01"
+              value={cap}
+              onChange={(e) => setCap(e.target.value)}
+            />
           </div>
           <div className="qh-field">
             <label htmlFor="reserve">Reserve for your conversations (%)</label>
-            <input id="reserve" type="number" min="0" max="100" value={reserve} onChange={(e) => setReserve(e.target.value)} />
+            <input
+              id="reserve"
+              type="number"
+              min="0"
+              max="100"
+              value={reserve}
+              onChange={(e) => setReserve(e.target.value)}
+            />
           </div>
           <div className="qh-field">
             <label htmlFor="maxFocal">Max focal minds</label>
-            <input id="maxFocal" type="number" min="0" value={maxFocal} onChange={(e) => setMaxFocal(e.target.value)} />
+            <input
+              id="maxFocal"
+              type="number"
+              min="0"
+              value={maxFocal}
+              onChange={(e) => setMaxFocal(e.target.value)}
+            />
           </div>
           <div className="qh-field">
             <label htmlFor="maxActive">Max active minds</label>
-            <input id="maxActive" type="number" min="0" value={maxActive} onChange={(e) => setMaxActive(e.target.value)} />
+            <input
+              id="maxActive"
+              type="number"
+              min="0"
+              value={maxActive}
+              onChange={(e) => setMaxActive(e.target.value)}
+            />
           </div>
         </div>
 
@@ -250,7 +288,7 @@ export function SettingsPage() {
             checked={everyoneFocal}
             onChange={(e) => setEveryoneFocal(e.target.checked)}
           />{' '}
-          Everyone is focal in Eco (no request limit)
+          Give everyone frequent thoughts in Eco
         </label>
         <label className="qh-check">
           <input
@@ -278,7 +316,8 @@ export function SettingsPage() {
 
         <h2>Network</h2>
         <p className="qh-hint">
-          Behind a reverse proxy or tunnel, trust the proxy and allow the public origin you open the game from.
+          Behind a reverse proxy or tunnel, trust the proxy and allow the public origin you open the game
+          from.
         </p>
         <label className="qh-check">
           <input
@@ -318,7 +357,12 @@ export function SettingsPage() {
         <div className="qh-row">
           {TIERS.filter((t) => activeRoutes?.[t]?.provider !== 'eco').length === 0 ? (
             <div className="qh-field">
-              <button type="button" className="qh-small" data-testid="test-provider-fast" onClick={() => void test('fast')}>
+              <button
+                type="button"
+                className="qh-small"
+                data-testid="test-provider-fast"
+                onClick={() => void test('fast')}
+              >
                 Test connection
               </button>
               <span className="qh-hint" data-testid="test-result-fast">

@@ -1,0 +1,36 @@
+import { test, expect } from '@playwright/test';
+import { PASSPHRASE } from './helpers/setup';
+test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+test('touch from the front door to the first reply', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const fits = async () =>
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.goto('/login');
+  const pass = page.getByLabel('Passphrase');
+  await pass.tap();
+  await pass.fill(PASSPHRASE);
+  await fits();
+  await page.getByRole('button', { name: 'Enter' }).tap();
+  await page.getByRole('button', { name: 'Make a world' }).tap();
+  const name = page.getByLabel('Name', { exact: true });
+  await name.tap();
+  await name.fill('Sunrise');
+  await fits();
+  await page.getByRole('button', { name: 'Create the world' }).tap();
+  await expect(page.getByTestId('empty-island')).toBeVisible({ timeout: 10000 });
+  await page.getByTestId('open-shape-person').tap();
+  const picture = page.getByTestId('shaping-portrait');
+  const before = await picture.innerHTML();
+  await page.getByText('Man', { exact: true }).tap();
+  expect(await picture.innerHTML()).not.toEqual(before);
+  await page.getByTestId('new-human-name').tap();
+  await page.getByTestId('new-human-name').fill('Ash');
+  await fits();
+  await page.getByTestId('new-human-create').tap();
+  await page.getByTestId('person-talk').tap();
+  await page.getByRole('button', { name: 'How are you?', exact: true }).tap();
+  await expect(page.getByTestId('voice-message').nth(1)).toContainText('Ash:');
+  await fits();
+  expect(errors).toEqual([]);
+});

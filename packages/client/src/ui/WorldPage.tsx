@@ -407,6 +407,9 @@ export function WorldPage({ worldId }: { worldId: string }) {
         </div>
       ) : null}
       <div className="qh-map" ref={host} data-testid="world-canvas">
+        {meadow&&humans.length===0&&!createAt&&!panel&&!showForecast&&<div className="qh-empty-island" data-testid="empty-island" data-map-cover>
+         <strong>Who will live here?</strong>Tap open ground or choose <b>Shape a person</b> to begin in the meadow.
+        </div>}
         <Bubbles
           bubbles={bubbles}
           humans={humans}

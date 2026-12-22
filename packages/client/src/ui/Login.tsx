@@ -1,3 +1,4 @@
+import { SkyTitle } from './SkyTitle.js';
 import { useState } from 'react';
 import { api, ApiError } from '../api/http.js';
 import { useSession } from '../store/session.js';
@@ -16,11 +17,7 @@ export function Login() {
       await useSession.getState().checkAuth();
     } catch (err) {
       const e2 = err as ApiError;
-      setError(
-        e2.status === 429
-          ? 'Too many attempts. Wait ten minutes.'
-          : 'That is not the passphrase.',
-      );
+      setError(e2.status === 429 ? 'Too many attempts. Wait ten minutes.' : 'That is not the passphrase.');
     } finally {
       setBusy(false);
     }
@@ -28,7 +25,7 @@ export function Login() {
 
   return (
     <section className="qh-panel" aria-labelledby="login-title" style={{ maxWidth: 460 }}>
-      <h1 id="login-title">Return to the heavens</h1>
+      <SkyTitle id="login-title">Return to the heavens</SkyTitle>
       <form onSubmit={submit} noValidate>
         {error ? (
           <div className="qh-error" role="alert">

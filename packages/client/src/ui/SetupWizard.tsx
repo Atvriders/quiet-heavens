@@ -1,3 +1,4 @@
+import { SkyTitle } from './SkyTitle.js';
 import { useState } from 'react';
 import { DEFAULT_SETTINGS } from '@qh/contracts';
 import { api, ApiError } from '../api/http.js';
@@ -53,9 +54,10 @@ export function SetupWizard() {
 
   return (
     <section className="qh-panel" aria-labelledby="setup-title">
-      <h1 id="setup-title">Wake the world</h1>
+      <SkyTitle id="setup-title">Wake the world</SkyTitle>
       <p className="qh-hint">
-        The setup code is printed once in the container log: <code>docker compose logs quiet-heavens | grep &quot;setup code&quot;</code>.
+        Find the one-time setup code in the container log. On the Docker host, run{' '}
+        <code>docker compose logs quiet-heavens | grep &quot;setup code&quot;</code>.
       </p>
       <form onSubmit={submit} noValidate>
         {error ? (
@@ -99,7 +101,8 @@ export function SetupWizard() {
         </div>
 
         <h2>How should minds think?</h2>
-        <PresetCards value={preset} onChange={setPreset} prices={DEFAULT_SETTINGS.ai.prices} />
+        <p>Eco works locally without a key. You can change this in Settings at any time.</p>
+        <PresetCards setup value={preset} onChange={setPreset} prices={DEFAULT_SETTINGS.ai.prices} />
         {requiredProviders(preset).map((p) => (
           <div className="qh-field" key={p}>
             <label htmlFor={`setup-key-${p}`}>{p} key (write-only)</label>

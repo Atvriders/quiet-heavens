@@ -1,5 +1,15 @@
+import { SkyTitle } from './SkyTitle.js';
 import { useState } from 'react';
-import { DEFAULT_WORLD_CONFIG, SIGIL_IDS, SIGILS, type SigilId, type SigilSpec, type WorldConfig, type WorldSize, type WorldSummary } from '@qh/contracts';
+import {
+  DEFAULT_WORLD_CONFIG,
+  SIGIL_IDS,
+  SIGILS,
+  type SigilId,
+  type SigilSpec,
+  type WorldConfig,
+  type WorldSize,
+  type WorldSummary,
+} from '@qh/contracts';
 import { api, ApiError } from '../api/http.js';
 import { navigate } from '../app/router.js';
 
@@ -37,7 +47,14 @@ export function NewWorldWizard() {
   const [busy, setBusy] = useState(false);
 
   const sigil: SigilSpec = sigilKind === 'glyph' ? { kind: 'glyph', id: glyph } : { kind: 'custom', cells };
-  const customError = sigilKind === 'custom' ? (cells.length < 6 ? 'Choose at least 6 cells.' : cells.length > 12 ? 'Choose at most 12 cells.' : null) : null;
+  const customError =
+    sigilKind === 'custom'
+      ? cells.length < 6
+        ? 'Choose at least 6 cells.'
+        : cells.length > 12
+          ? 'Choose at most 12 cells.'
+          : null
+      : null;
 
   function toggleCell(c: number, r: number) {
     setCells((prev) => {
@@ -78,7 +95,7 @@ export function NewWorldWizard() {
 
   return (
     <form className="qh-panel wide" onSubmit={create} aria-labelledby="new-world-title">
-      <h1 id="new-world-title">Make a world</h1>
+      <SkyTitle id="new-world-title">Make a world</SkyTitle>
       {error ? (
         <div className="qh-error" role="alert">
           {error}
@@ -91,23 +108,37 @@ export function NewWorldWizard() {
         </div>
         <div className="qh-field">
           <label htmlFor="world-seed">Seed</label>
-          <input id="world-seed" type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) >>> 0)} />
+          <input
+            id="world-seed"
+            type="number"
+            value={seed}
+            onChange={(e) => setSeed(Number(e.target.value) >>> 0)}
+          />
         </div>
         <div className="qh-field">
           <label htmlFor="world-size">Size</label>
           <select id="world-size" value={size} onChange={(e) => setSize(e.target.value as WorldSize)}>
-            <option value="S">Small (64×64)</option>
-            <option value="M">Medium (96×96)</option>
-            <option value="L">Large (128×128)</option>
+            <option value="S">Small · a compact island</option>
+            <option value="M">Medium · room for villages</option>
+            <option value="L">Large · a wide island</option>
           </select>
         </div>
       </div>
 
+      <p className="qh-hint">
+        A seed shapes the land. Use the same number and size to begin on the same island.
+      </p>
       <h2>Your sigil</h2>
-      <p className="qh-hint">It is drawn in the stars and laid in the riverbed. Choose a glyph, or draw your own on the grid.</p>
+      <p className="qh-hint">
+        It is drawn in the stars and laid in the riverbed. Choose a glyph, or draw your own on the grid.
+      </p>
       <div className="qh-sigils" role="radiogroup" aria-label="Sigil glyph">
         {SIGIL_IDS.map((id) => (
-          <label key={id} className={`qh-sigil${sigilKind === 'glyph' && glyph === id ? ' selected' : ''}`} title={id}>
+          <label
+            key={id}
+            className={`qh-sigil${sigilKind === 'glyph' && glyph === id ? ' selected' : ''}`}
+            title={id}
+          >
             <input
               type="radio"
               name="sigil"
@@ -165,7 +196,7 @@ export function NewWorldWizard() {
             checked={noWonders}
             onChange={(e) => setNoWonders(e.target.checked)}
           />{' '}
-          No wonders (miracles stay off)
+          No wonders. Leave weather, healing and harvests to the island.
         </label>
         <label className="qh-check">
           <input
@@ -174,23 +205,28 @@ export function NewWorldWizard() {
             checked={worldNotPeople}
             onChange={(e) => setWorldNotPeople(e.target.checked)}
           />{' '}
-          World, not people (never touch a person)
+          Protect free will. Change the world without touching anyone directly.
         </label>
       </div>
 
-      <h2>The tempter</h2>
+      <h2>The Murmur</h2>
       <div className="qh-row">
         <label className="qh-check">
-          <input type="checkbox" checked={murmurOn} onChange={(e) => setMurmurOn(e.target.checked)} /> Let the Murmur
-          whisper
+          <input type="checkbox" checked={murmurOn} onChange={(e) => setMurmurOn(e.target.checked)} /> Let the
+          Murmur whisper
         </label>
         <div className="qh-field">
           <label htmlFor="murmur-name">Its name</label>
-          <input id="murmur-name" type="text" value={murmurName} onChange={(e) => setMurmurName(e.target.value)} />
+          <input
+            id="murmur-name"
+            type="text"
+            value={murmurName}
+            onChange={(e) => setMurmurName(e.target.value)}
+          />
         </div>
         <label className="qh-check">
-          <input type="checkbox" checked={memoryDecay} onChange={(e) => setMemoryDecay(e.target.checked)} /> Stories
-          decay over generations
+          <input type="checkbox" checked={memoryDecay} onChange={(e) => setMemoryDecay(e.target.checked)} />{' '}
+          Stories decay over generations
         </label>
       </div>
 
