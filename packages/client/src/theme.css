@@ -453,3 +453,4 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-forecast :is(th,td){text-align:left;padding:5px 2px;border-bottom:1px solid #b2976344}
 .qh-sky-icon{display:inline-grid;place-items:center;background:#215359;color:#ffe8aa;border-radius:8px;width:27px;height:27px;font:19px/1 system-ui}
 .qh-drawer .qh-voice[data-murmur=true],.qh-voice[data-murmur=true] .qh-panel-head h2{color:#fff4fc}
+.qh-drawer [data-testid=murmur-panel] :is(.qh-murmur-state,.qh-murmur-whisper p,.qh-whisper-status){color:#fff2cd}
