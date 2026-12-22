@@ -34,6 +34,9 @@ export interface RunnerHost {
 /** C-SPEED: real time one turn of the timer may take, so requests, the page and Pause are answered in between. */
 const TURN_MS = 80;
 
+/** C-TALK: only the Creator's own words ask for these, so their answers may land while the world is paused. */
+const CONVERSATION: ReadonlySet<MindRequest['kind']> = new Set(['REPLY', 'COMPILE', 'MURMUR_CHAT']);
+
 /**
  * Paces one world: convert elapsed real time into ticks, step in chunks, persist snapshots and events,
  * and hand events to subscribers. Never waits for anything.
@@ -179,6 +182,7 @@ export class WorldRunner {
       if (perSecond === 0) {
         this.lastPumpMs = nowMs;
         this.tickAcc = 0;
+        this.answerWhilePaused(nowMs);
         return 0;
       }
       const elapsedS = Math.max(0, (nowMs - this.lastPumpMs) / 1000);
@@ -268,19 +272,40 @@ export class WorldRunner {
       if (created >= this.sim.tick && created >= 0) this.deferredResults.push(result);
       else ready.push(result);
     }
-    for (const result of ready) {
-      // Late results for requests that already expired are ignored.
-      if (!this.sim.state.mindRequests.some((r) => r.id === result.requestId)) continue;
-      const events = this.sim.applyMindResult(result);
-      this.host.db
-        .prepare('UPDATE mind_log SET applied_tick = ? WHERE world_id = ? AND request_id = ?')
-        .run(this.sim.tick, this.id, result.requestId);
-      this.createdTickById.delete(result.requestId);
-      if (events.length > 0) {
-        this.persistEvents(events);
-        for (const l of this.listeners) l(events);
-      }
+    for (const result of ready) this.applyMind(result);
+  }
+
+  private applyMind(result: MindResult): void {
+    // Late results for requests that already expired are ignored.
+    if (!this.sim.state.mindRequests.some((r) => r.id === result.requestId)) return;
+    const events = this.sim.applyMindResult(result);
+    this.host.db
+      .prepare('UPDATE mind_log SET applied_tick = ? WHERE world_id = ? AND request_id = ?')
+      .run(this.sim.tick, this.id, result.requestId);
+    this.createdTickById.delete(result.requestId);
+    if (events.length > 0) {
+      this.persistEvents(events);
+      for (const l of this.listeners) l(events);
     }
+  }
+
+  /**
+   * C-TALK: time stands still, but people and the Murmur still answer the Creator. Every other result waits for the
+   * next game hour. The snapshot is replaced in the same commit, so a restart keeps what was said and never repeats it.
+   */
+  private answerWhilePaused(nowMs: number): void {
+    const mind = this.host.mind;
+    if (!mind || !this.sim.state.mindRequests.some((r) => CONVERSATION.has(r.kind))) return;
+    this.feedPacing(nowMs);
+    this.host.db.tx(() => {
+      this.submitMinds(nowMs);
+      const inHand = [...mind.drainResults(this.id), ...this.deferredResults];
+      this.deferredResults = inHand.filter((r) => !CONVERSATION.has(r.kind));
+      const answers = inHand.filter((r) => CONVERSATION.has(r.kind));
+      if (answers.length === 0) return;
+      for (const answer of answers) this.applyMind(answer);
+      this.snapshot('talk');
+    });
   }
 
   private submitMinds(nowMs: number): void {

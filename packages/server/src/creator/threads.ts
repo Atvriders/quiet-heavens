@@ -1,4 +1,4 @@
-import type { MessageView, ThreadView } from '@qh/contracts';
+import { MESSAGE_MAX, type MessageView, type ThreadView } from '@qh/contracts';
 import { canReach, murmurPressure, requestMurmurChat, whisperHistoryFor } from '@qh/sim';
 import type { Db } from '../db/db.js';
 import { insertCreatorMessage } from '../world/durability.js';
@@ -223,6 +223,7 @@ export class ThreadService {
     const runner = this.runner(worldId);
     const text = typeof body.text === 'string' ? body.text.trim() : '';
     if (!text) throw new ThreadError('invalid_input', 'A message needs text.');
+    if (text.length > MESSAGE_MAX) throw new ThreadError('invalid_input', `A message can have at most ${MESSAGE_MAX} characters.`);
     const kind = body.kind === 'commandment' ? 'commandment' : 'speech';
     const factId =
       typeof body.factId === 'number' && Number.isInteger(body.factId) ? body.factId : null;

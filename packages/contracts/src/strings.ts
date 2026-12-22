@@ -33,6 +33,9 @@ export function t(key: StringKey): string {
   return STRINGS[key];
 }
 
+/** C-TALK: the longest message the Creator can send. The page's box and the server use the same number. */
+export const MESSAGE_MAX = 2000;
+
 /** C-TEXT: at most `max` characters. What is too long ends after a whole word, with "…" to say so. */
 export function clipText(text: string, max: number): string {
   const whole = text.trim();

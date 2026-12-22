@@ -83,7 +83,10 @@ export async function registerThreadRoutes(app: FastifyInstance): Promise<void> 
       }
       const threadId = Number(req.params.tid);
       try {
-        return threads().post(req.params.id, threadId, (req.body ?? {}) as Record<string, unknown>);
+        const message = threads().post(req.params.id, threadId, (req.body ?? {}) as Record<string, unknown>);
+        // C-TALK: a world nobody has started yet has to wake up to answer.
+        registry.get(req.params.id)?.start();
+        return message;
       } catch (err) {
         return send(reply, err);
       }
