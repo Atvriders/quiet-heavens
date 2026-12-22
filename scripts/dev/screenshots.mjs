@@ -192,18 +192,16 @@ async function main() {
       await page.keyboard.press('5');
       await page.waitForTimeout(700);
     }
+    const paused = page.getByTestId('autopause-go');
+    if (await paused.isVisible()) await paused.click();
     await page.getByTitle('Pause (Space)').click();
-    const ap = page.getByTestId('autopause');
-    if (await ap.isVisible().catch(() => false)) {
-      await ap.getByRole('button', { name: 'Dismiss' }).click();
-    }
 
-    // Pass one year as an age so the Chronicle and long-run panels have history.
+    // Give the settlement a history before showing the panels.
     await page.evaluate(async (wid) => {
       const res = await fetch(`/api/worlds/${wid}/control`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ fastForwardYears: 1 }),
+        body: JSON.stringify({ fastForwardYears: 12 }),
       });
       if (!res.ok) throw new Error(`fast-forward failed: ${res.status}`);
     }, worldId);

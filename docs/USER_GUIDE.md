@@ -40,9 +40,17 @@ closes after the first birth, so shape the founding generation before then.
 
 ## The world screen
 
-The map is the world. People and places are marked on it. A hint under the map shows the living
-population and reminds you that clicking a person watches them, while clicking empty ground shapes a
-new person.
+The island fills the window. Drag it to look around, scroll or pinch to zoom, and press **M** to return
+to the meadow. **Home** shows the whole island. The tools sit on the left or along the bottom on a
+small screen. A panel opens over the map so the clock stays in reach.
+
+Click a person to watch them. Repeated clicks on the same spot select people standing together.
+At night a number on a hut tells you how many people are sleeping inside. Click the hut to visit them.
+Click empty ground to shape a person.
+
+Speech appears on cream paper, thoughts have dashed edges, and prayers have gold lettering.
+Hover, focus or tap to read a long message. When the village is busy, the person you selected gets
+space first. Dots over a head mean another person is speaking.
 
 ![World view](img/03-world.png)
 

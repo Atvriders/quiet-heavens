@@ -15,7 +15,9 @@ All new artwork consists of original drawing instructions under the repository's
 | `wildlife.ts` | Original deer, goat and wolf silhouettes with articulated necks and legs |
 | `architecture.ts`, `structures.ts` | Isometric walls, roof facets, boats, objects, construction frames, damage marks and footprints for 23 types |
 | `atmosphere.ts`, `murmur.ts` | Calendar lighting, masked light near fires, weather particles, the world's star field, the Murmur and the Herald |
-| `scene.ts`, `island.ts`, `Stage.ts` | Optional display data, interpolation, crowds, selection, camera control, depth ordering and the PixiJS lifecycle |
+| `scene.ts`, `island.ts`, `Stage.ts` | Round 4 scene updates, interpolation, crowds, selection, camera control, depth ordering and the PixiJS lifecycle |
+| `depth.ts`, `readability.ts` | Stable depth ordering, harvest stages, rider grouping and free ground for animals |
+| `bubbles.ts` | Speaker priority, head clearance and collision checks against the visible controls |
 
 ## Using the map
 
@@ -24,11 +26,11 @@ All new artwork consists of original drawing instructions under the repository's
 - Click a person to inspect them. Click again where figures overlap to cycle through candidates. Double-click a person for a close view.
 - Follow a person from the inspector. Reduced motion makes camera changes immediate, removes idle motion and shortens the visual movement of effects.
 
-The camera and hit testing use CSS pixels. The renderer uses a separate resolution for the backing canvas. Shared-tile offsets affect drawing and picking only. The terrain cache covers the viewport with a margin. A bounded cache stores scenery, structures and distant or resting figures. A large move fades between endpoints so that people never glide across the whole island.
+The camera and hit testing use CSS pixels. The renderer uses a separate resolution for the backing canvas. Shared-tile offsets affect drawing and picking only. The terrain cache covers the viewport with a margin. A 16 million pixel cache holds reusable drawings including the phases of walking and working. A second cache holds up to 12 million pixels of scenery at device resolution. Both discard the least recently used images first. Ordering by projected foot height on every frame lets a walker pass behind a tree and in front of a hut. Moving the camera never changes a tile's hit coordinates. A large move fades between endpoints so that people never glide across the whole island.
 
 ## Data boundary
 
-The stage is a read-only consumer. The only UI connection added is forwarding messages from the existing world socket. The original DOM pins, speech bubbles and notices remain in place.
+The stage is a read-only consumer. The socket provides the scene. The page uses projected heads and the bounds of its floating controls to place up to six speech bubbles. A selected speaker takes priority. The renderer shows the number asleep on the door of a hut and lets a player select the people inside. The clock changes the direction of shadows. Only lit structures and actual wildfires illuminate the night, and the star field is reflected on open water.
 
 The client uses the v1.3 SceneMsg and SceneRows contract. A full scene after hello replaces all prior detail even while paused. Deltas replace complete rows by ID, remove listed IDs and replace wildfires when provided. Without scene data each herd has a single representative, personal clothing colours remain visible, and fire pits stay unlit. Unaffiliated buildings use ochre trim.
 

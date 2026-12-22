@@ -64,6 +64,8 @@ proxies, and passphrase recovery, see [docs/OPERATIONS.md](docs/OPERATIONS.md).
   over generations.
 - Watch a living island: people are born, learn, form bonds, split into peoples, build, argue,
   pray, and die. Click a person to inspect their needs, mind, beliefs, culture, and memories.
+- Drag the map or pinch to zoom. **Home** shows the island and **M** returns to the meadow.
+  Select someone to keep their words in view. Tap a speech bubble to read the whole line.
 - Shape a new person on empty ground, with a name and a place in the world.
 - Speak through **The Voice** as meaning, by speech or commandment. Switch to **Messenger** mode to
   speak only through a chosen person — an irreversible choice for that age.
