@@ -88,8 +88,9 @@ export function addItemForce(state: WorldState, h: Human, item: ItemKind, gained
   else h.inventory.push({ item, qty, acquiredTick: state.tick });
 }
 
+/** A relic is never used up or thrown away. */
 export function removeItem(h: Human, item: ItemKind, qty = 1): boolean {
-  const slot = h.inventory.find((i) => i.item === item);
+  const slot = h.inventory.find((i) => i.item === item && !i.relic);
   if (!slot || slot.qty < qty) return false;
   slot.qty -= qty;
   if (slot.qty <= 0) h.inventory = h.inventory.filter((s) => s !== slot);

@@ -1,7 +1,7 @@
 import { ROLES, Rng, TICKS_PER_DAY, calendarAt } from '@qh/contracts';
 import type { HuntState, KingdomState, WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
-import { ageOf, clamp01 } from '../humans/model.js';
+import { ageOf, clamp01, moveIn } from '../humans/model.js';
 import { NUTRITION } from '../humans/items.js';
 import { emit } from '../core/events.js';
 import { createMindRequest } from '../mind/triggers.js';
@@ -474,10 +474,7 @@ export function takeTribute(state: WorldState, priest: Human): Human | null {
   const temple = temples.sort(
     (a, b) => maxDist(a.x, a.y, oldX, oldY) - maxDist(b.x, b.y, oldX, oldY) || a.id - b.id,
   )[0];
-  if (temple) {
-    person.x = temple.x;
-    person.y = temple.y;
-  }
+  if (temple) moveIn(person, temple.x, temple.y);
   person.action = null;
   person.path = null;
   person.pathIndex = 0;
@@ -988,10 +985,7 @@ export function huntDaily(state: WorldState, _dayIndex: number): void {
         target.statusSinceTick = state.tick;
         delete target.servantUntilTick;
         const settlement = mainSettlementFor(state, hunt.kingdomPeopleId);
-        if (settlement) {
-          target.x = settlement.x;
-          target.y = settlement.y;
-        }
+        if (settlement) moveIn(target, settlement.x, settlement.y);
         target.action = null;
         target.path = null;
         target.pathIndex = 0;

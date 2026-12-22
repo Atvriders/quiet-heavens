@@ -2,6 +2,7 @@ import { Rng, type MemoryItem, type MindRequest, type PersonContext } from '@qh/
 import { loadCorpus } from './corpus.js';
 import { relationshipOf } from './features.js';
 import { canSpeakOf, knownTo, needsOf } from './known.js';
+import { intentionsFor } from './plans.js';
 import { profileGroup, profileOf } from './profiles.js';
 import { capitalizeSentences, expandGrammar, fillSlots, fixDoubledArticles, slotsIn } from './grammar.js';
 import { matches, scoreFragment, select } from './select.js';
@@ -748,42 +749,4 @@ export function topicsAvailable(view: EcoWorldView, rng: Rng): string[] {
     }
   }
   return shuffled;
-}
-
-/** PLAN intentions from Layer-1 utility, habits, role, weather and era. */
-export function intentionsFor(view: EcoWorldView, rng: Rng): Array<{ action: string; target: null; when: string; why: string }> {
-  const out: Array<{ action: string; target: null; when: string; why: string }> = [];
-  const when = ['morning', 'midday', 'afternoon', 'evening', 'night'];
-  const add = (action: string, why: string) => {
-    if (out.length < 5) out.push({ action, target: null, when: when[out.length] ?? 'any', why });
-  };
-  switch (view.need) {
-    case 'hungry':
-      add('FORAGE', 'food comes first');
-      add('EAT', 'fill the belly');
-      break;
-    case 'thirsty':
-      add('DRINK', 'the river is close');
-      break;
-    case 'tired':
-      add('REST', 'the body asks for rest');
-      add('SLEEP', 'sleep comes early');
-      break;
-    case 'cold':
-      add('GATHER_WOOD', 'the fire must not die');
-      add('WARM', 'warmth before work');
-      break;
-    case 'lonely':
-      add('TALK', 'a word with someone');
-      break;
-    case 'afraid':
-      add('WARM', 'stay near the fire');
-      break;
-    default:
-      // With every need met, the island itself is the day's work.
-      add('EXPLORE', 'the island is not yet known');
-  }
-  if (out.length === 0) add('WANDER', 'see what the day brings');
-  if (rng.next() < 0.3) add('TALK', 'words are cheap and good');
-  return out;
 }

@@ -2,7 +2,7 @@ import { calendarAt, Rng, TICKS_PER_DAY } from '@qh/contracts';
 import { emit } from '../core/events.js';
 import type { ExodusState, WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
-import { ageOf } from '../humans/model.js';
+import { ageOf, moveIn } from '../humans/model.js';
 import { respectOf } from '../social/relationships.js';
 import { siteScore } from './siteSearch.js';
 import { foundPeople } from './peoples.js';
@@ -448,11 +448,7 @@ export function arriveExodus(state: WorldState, ex: ExodusState): void {
     .filter((h): h is Human => h !== undefined);
   const leader = members.find((h) => h.id === ex.leaderId) ?? members[0];
   if (!leader) return;
-  for (const h of members) {
-    h.x = ex.toX;
-    h.y = ex.toY;
-    h.action = null;
-  }
+  for (const h of members) moveIn(h, ex.toX, ex.toY);
   for (const herd of state.herds) {
     if (ex.goatHerdIds.includes(herd.id)) {
       herd.x = ex.toX;

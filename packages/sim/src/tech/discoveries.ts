@@ -1,10 +1,12 @@
 import type { Discovery } from '@qh/contracts';
-import { DISCOVERIES, Rng } from '@qh/contracts';
+import { DISCOVERIES, Rng, TICKS_PER_DAY } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import type { Human } from '../humans/model.js';
 import { round3 } from '../humans/model.js';
 import { firstHumanWithin } from '../social/spatial.js';
+import { humanById } from '../core/humansIndex.js';
+import { minuteOfDay } from '../humans/days.js';
 
 export type TriggerKind =
   | 'flint'
@@ -148,10 +150,10 @@ export function groupKnowledge(state: WorldState, peopleId?: number): Discovery[
   return [...set];
 }
 
-/** Teaching: p = 0.5 + 0.3·curiosity (+0.2 parent → child). */
+/** Teaching: p = 0.5 + 0.3·curiosity of the one who learns (+0.2 parent → child) (C-ACTIONS). */
 export function teachChance(teacher: Human, student: Human): number {
   const parent = student.parents.includes(teacher.id);
-  return 0.5 + 0.3 * teacher.traits.curiosity + (parent ? 0.2 : 0);
+  return 0.5 + 0.3 * student.traits.curiosity + (parent ? 0.2 : 0);
 }
 
 export function tryTeach(state: WorldState, teacher: Human, student: Human): Discovery | null {
@@ -194,17 +196,29 @@ export function gainSkill(h: Human, skill: keyof Human['skills']): void {
   h.skills[skill] = round3(h.skills[skill] + 0.01 * (1 - h.skills[skill] / 100) * 100 * 0.01);
 }
 
+/** What a household has put by: all that its members carry, since there is no storehouse yet. */
+function storesOf(state: WorldState, h: Human): number {
+  const members = state.households.find((x) => x.id === h.householdId)?.memberIds ?? [h.id];
+  let stored = 0;
+  for (const id of members) {
+    const m = id === h.id ? h : humanById(state, id);
+    if (m?.alive) for (const i of m.inventory) stored += i.qty;
+  }
+  return stored;
+}
+
 /** Daily triggers that have no action call site (spring, winter, storage...). */
 export function dailyTriggers(state: WorldState, h: Human, season: 'spring' | 'summer' | 'autumn' | 'winter', goatsNear: boolean): void {
   if (season === 'spring') tryDiscover(state, h, 'spring', {});
   if (season === 'winter' && h.needs.warmth < 30 && h.inventory.some((i) => i.item === 'reeds')) tryDiscover(state, h, 'winter', {});
   if (goatsNear) tryDiscover(state, h, 'goat_days', {});
-  const stored = h.inventory.reduce((s, i) => s + i.qty, 0);
-  if (stored >= 20) tryDiscover(state, h, 'storage', {});
-  if (h.action === null && (h.inventory.some((i) => i.item === 'stone' || i.item === 'wood'))) tryDiscover(state, h, 'idle', {});
+  if (storesOf(state, h) >= 20) tryDiscover(state, h, 'storage', {});
+  // C-DAYS §9: idle is whoever sat about in the daytime; at midnight, when this is rolled, everybody is asleep.
+  const idle = h.action === null || h.recentActions.some((a) => a.kind === 'SIT' && a.tick >= state.tick - TICKS_PER_DAY && minuteOfDay(a.tick) < 17 * 60);
+  if (idle && (h.inventory.some((i) => i.item === 'stone' || i.item === 'wood'))) tryDiscover(state, h, 'idle', {});
   // C-TECH WRITING: holding a story of importance >= 8 as messenger, priest or
   // elder, idle with stone or clay (the mind's `idea` gives the x5 boost).
-  if (h.action === null && (state.messengerId === h.id || h.roles.includes('messenger') || h.roles.includes('priest') || h.roles.includes('elder'))) {
+  if (idle && (state.messengerId === h.id || h.roles.includes('messenger') || h.roles.includes('priest') || h.roles.includes('elder'))) {
     const holdsWeighty = state.stories.some((st) => st.importance >= 8 && st.versions.some((v) => v.holderId === h.id));
     const hasStoneOrClay = h.inventory.some((i) => i.qty > 0 && (i.item === 'stone' || i.item === 'clay'));
     if (holdsWeighty && hasStoneOrClay) tryDiscover(state, h, 'idle_office', {});

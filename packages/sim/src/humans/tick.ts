@@ -5,8 +5,8 @@ import { emit } from '../core/events.js';
 import type { Human } from './model.js';
 import { ageOf, clamp100, round3, stageFor } from './model.js';
 import { tickNeeds, checkDeath, moodOf, tileEnvAt, hasCloak, isAsleep, effectiveTemp, type NeedContext } from './needs.js';
-import { tickAction, isWaterTile, startAction, canStart } from './actions.js';
-import { careTargetFor, decide, isNightTick, nearestNode, nearestWater, FOOD_NODE_KINDS } from './utility.js';
+import { tickAction, isWaterTile, startAction } from './actions.js';
+import { careTargetFor, decide, isNightTick, nearestNode, nearestWater, wakeInEmergency, FOOD_NODE_KINDS } from './utility.js';
 import { checkHabits } from './habits.js';
 import { lifeDaily, kill, careTick } from './life.js';
 import { pathFinderFor } from './path.js';
@@ -47,8 +47,7 @@ const dayCache = new WeakMap<WorldState, { tick: number; day: ReturnType<typeof 
 function dayOf(state: WorldState) {
   const hit = dayCache.get(state);
   if (hit && hit.tick === state.tick) return hit.day;
-  const dayIndex = Math.floor(state.tick / TICKS_PER_DAY);
-  const day = weatherDay(state, dayIndex);
+  const day = weatherDay(state, calendarAt(state.tick).dayIndex);
   dayCache.set(state, { tick: state.tick, day });
   return day;
 }
@@ -82,7 +81,6 @@ const EMPTY_EVENTS: SimEvent[] = [];
 export function humanTick(state: WorldState, h: Human): SimEvent[] {
   if (!h.alive) return EMPTY_EVENTS;
   const day = dayOf(state);
-  const dayIndex = Math.floor(state.tick / TICKS_PER_DAY);
   const tempC = tempAt(state, h.x, h.y);
   const night = isNightTick(state.tick);
   const env = tileEnvAt(state, h.x, h.y);
@@ -99,6 +97,9 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
   if (tempC < 0) h.needs.safety = clamp100(h.needs.safety - 0.1);
   tickNeeds(state, h, ctx);
   if (state.tick - h.birthTick < 6 * 120 * TICKS_PER_DAY) careTick(state, h);
+
+  // C-ACTIONS: only an emergency wakes a sleeper.
+  if (h.action?.kind === 'SLEEP' && state.tick % 6 === 0) wakeInEmergency(state, h);
 
   // Last-resort survival before anything else: thirst outranks habits and work.
   if (!h.action && h.needs.hydration < 30) {
@@ -122,11 +123,7 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
   }
   if (!h.action) {
     const habit = checkHabits(state, h);
-    if (habit && canStart(state, h, habit.kind, habit.target)) {
-      startAction(state, h, habit.kind, habit.target);
-    } else {
-      decide(state, h);
-    }
+    if (!habit || !startAction(state, h, habit.kind, habit.target)) decide(state, h);
   }
   if (h.action) tickAction(state, h, (hh, to) => walk(state, hh, to));
   // C-AWARE: the two quiet chances — the dry riverbed and the peak.
@@ -158,7 +155,6 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
       state.rng.life = rng.s;
     }
   }
-  void dayIndex;
   void effectiveTemp;
   void ageOf;
   void stageFor;

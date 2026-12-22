@@ -3,7 +3,7 @@ import { emit } from '../core/events.js';
 import type { PersecutionState } from '../core/state.js';
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
-import { ageOf, clamp100 } from '../humans/model.js';
+import { ageOf, clamp100, moveIn } from '../humans/model.js';
 import { setFollowerStatus } from '../ages/follow.js';
 import { getRegardRaw, invalidateRespect } from '../social/relationships.js';
 import { isPriest } from './priests.js';
@@ -482,8 +482,7 @@ function moveToMessengerHousehold(state: WorldState, h: Human): void {
   }
   if (!target.memberIds.includes(h.id)) target.memberIds.push(h.id);
   h.householdId = target.id;
-  h.x = msger.x;
-  h.y = msger.y;
+  moveIn(h, msger.homeX, msger.homeY);
 }
 
 /** C-PERSECUTION §Recant: recant / stand / flee effects. */

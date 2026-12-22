@@ -152,8 +152,9 @@ function moodNumber(h: Human): number {
 }
 
 export function planText(h: Human): string | null {
-  if (h.planSteps.length === 0) return null;
-  return h.planSteps
+  const ahead = h.planSteps.filter((s) => s.fate !== 'done' && s.fate !== 'dropped');
+  if (ahead.length === 0) return null;
+  return ahead
     .map((s) => `${s.when}: ${s.action}${s.target ? ` at ${describeTarget(s.target)}` : ''}`)
     .join('; ');
 }

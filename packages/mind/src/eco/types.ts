@@ -81,4 +81,6 @@ export interface EcoWorldView {
   /** C-ECO-R4 §7: discoveries named by what is happening here, and all that the speaker can talk about (absent: anything) */
   named: ReadonlySet<string>;
   known?: ReadonlySet<string>;
+  /** C-DAYS §4: how much of each thing they carry */
+  carries?: Readonly<Record<string, number>>;
 }

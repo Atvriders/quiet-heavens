@@ -96,8 +96,10 @@ export function humanDetail(state: WorldState, h: Human): HumanDetail {
 
 function planFor(state: WorldState, h: Human): HumanDetail['plan'] {
   if (h.planSteps.length === 0) return null;
-  const steps = h.planSteps.map((s) => (s.target ? `${s.when}: ${s.action}` : `${s.when}: ${s.action}`));
-  const first = h.planSteps[0]!;
+  // C-DAYS §4: the whole day's plan, with what has become of each step so far.
+  const fate = { begun: ' (now)', done: ' (done)', dropped: ' (not today)' };
+  const steps = h.planSteps.map((s) => `${s.when}: ${s.action}${s.fate ? fate[s.fate] : ''}`);
+  const first = h.planSteps.find((s) => !s.fate || s.fate === 'begun') ?? h.planSteps.at(-1)!;
   return {
     summary: first.why && first.why.trim() ? clipText(first.why, 160) : `${first.action} first`,
     steps,

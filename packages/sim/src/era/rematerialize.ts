@@ -1,4 +1,4 @@
-import { clipText, BIOMES, Rng, TICKS_PER_YEAR, type MindRequest, type Role, type Sex } from '@qh/contracts';
+import { clipText, BIOMES, Rng, TICKS_PER_YEAR, type Discovery, type ItemKind, type MindRequest, type Role, type Sex } from '@qh/contracts';
 import { createStructure, type StructureState } from '../build/basic.js';
 import type { HouseholdState, PeopleState, SettlementState, StoryState, WorldState } from '../core/state.js';
 import { fidelity as fidelityOf } from '../story/fidelity.js';
@@ -66,6 +66,21 @@ const HUT_OFFSETS = ringOffsets(34);
 export const ERA_SITE_PEOPLE = 50;
 /** C-ERA-R4 §3: roots in hand for each person of 3 or more when an era ends; they do not spoil, and they last about three days. */
 export const ERA_FOOD_IN_HAND = 8;
+
+const MADE_THINGS: ReadonlyArray<[Discovery, ItemKind[]]> = [
+  ['STONE_TOOLS', ['stone_knife', 'axe']],
+  ['BASKETRY', ['basket']],
+  ['POTTERY', ['pot']],
+  ['WEAVING', ['cloak']],
+];
+/** C-DAYS §3: what people who live somewhere have: food, some wood and stones, and what their people knows how to make. */
+function belongings(age: number, knowledge: readonly Discovery[]): Array<[ItemKind, number]> {
+  if (age < 3) return [];
+  const food: Array<[ItemKind, number]> = [['roots', ERA_FOOD_IN_HAND]];
+  if (age < 12) return food;
+  const made = MADE_THINGS.flatMap(([discovery, items]) => (knowledge.includes(discovery) ? items : []));
+  return [...food, ['wood', 4], ['stone', 2], ...made.map((item): [ItemKind, number] => [item, 1])];
+}
 
 // ---- phonology check (C-LEXICON): every syllable is CV / CVC / V / VC ---------
 
@@ -452,7 +467,7 @@ export function rematerialize(state: WorldState, model: EraModelState): Remateri
       h.traits = traitRoll(rng);
       // knowledge: the people's known discoveries
       h.knowledge = [...agg.knowledge];
-      if (d.ageYears >= 3) h.inventory.push({ item: 'roots', qty: ERA_FOOD_IN_HAND, acquiredTick: state.tick });
+      for (const [item, qty] of belongings(d.ageYears, h.knowledge)) h.inventory.push({ item, qty, acquiredTick: state.tick });
       // lexicon from the people's words, kept inside its phonology
       const lex: Record<string, string> = {};
       for (const concept of Object.keys(people.lexicon).sort()) {

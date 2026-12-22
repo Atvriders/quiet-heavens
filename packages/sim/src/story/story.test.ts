@@ -245,7 +245,7 @@ describe('P5.2 evening tales (C-HABITS)', () => {
       litUntilTick: 1000,
       data: {},
     } as never);
-    sim.state.tick = 110; // evening: minuteOf(110) = 1100 -> 18:20
+    sim.state.tick = 74; // evening: 18:20
     teller.needs.satiety = 90;
     return { sim, teller, listener };
   }
@@ -271,7 +271,7 @@ describe('P5.2 evening tales (C-HABITS)', () => {
     expect(told).toBe(0);
     // outside the window: midday
     const b = storySetup();
-    b.sim.state.tick = 60; // minuteOf(60) = 600 -> 10:00
+    b.sim.state.tick = 24; // 10:00
     told = 0;
     for (let i = 0; i < 50; i++) if (checkHabits(b.sim.state, b.teller)?.kind === 'TELL_STORY') told++;
     expect(told).toBe(0);

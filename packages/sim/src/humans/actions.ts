@@ -39,11 +39,12 @@ import { createMindRequest } from '../mind/triggers.js';
 import type { CovenantRule } from '@qh/contracts';
 import type { ActionInstance, Human, PlanStep, TargetRef } from './model.js';
 import { clamp100, round3, stageAtLeast, stageFor, ageOf } from './model.js';
-import { addItem, addItemForce, bestFood, countItem, haveAll, NUTRITION, RAW, removeItem, takeAll } from './items.js';
+import { addItem, addItemForce, bestFood, carriedUnits, carryCapacity, countItem, haveAll, NUTRITION, RAW, removeItem, takeAll } from './items.js';
 import { STRUCTURE_DEFS, createStructure, type StructureKind, type StructureState, recordBurnedStructure } from '../build/basic.js';
-import { makeIll } from './needs.js';
-import { tryDiscover } from '../tech/discoveries.js';
-import { tryConversation } from '../social/relationships.js';
+import { injure, makeIll } from './needs.js';
+import { tryDiscover, tryTeach } from '../tech/discoveries.js';
+import { getRegardRaw, keepCompany } from '../social/relationships.js';
+import { armful, openGround, sleepsOn, standClear } from './days.js';
 import { biomeNameOf, pathFinderFor } from './path.js';
 
 /** Which tile an action happens at (null = where you stand). */
@@ -202,21 +203,40 @@ export const CRAFT_RECIPES: Record<string, { needs: Array<{ item: ItemKind; qty:
   cloak: { needs: [{ item: 'reeds', qty: 6 }], discovery: 'WEAVING', ticks: 6 },
 };
 
-export const CRAFT_TICKS = 24;
+const RECIPES = Object.entries(CRAFT_RECIPES) as Array<[ItemKind, (typeof CRAFT_RECIPES)[string]]>;
+/** C-DAYS §3: the first thing they know how to make, can pay for and do not have. */
+function toMake(h: Human): (typeof RECIPES)[number] | null {
+  return (
+    RECIPES.find(
+      ([item, recipe]) => (!recipe.discovery || hasDiscovery(h, recipe.discovery)) && countItem(h, item) === 0 && haveAll(h, recipe.needs),
+    ) ?? null
+  );
+}
+
+/** C-DAYS §3: who knows neither fire nor stone tools yet can knock stones together and see what comes of it. */
+function canTryThingsOut(h: Human): boolean {
+  return (countItem(h, 'flint') > 0 || countItem(h, 'stone') >= 2) && !(hasDiscovery(h, 'FIRE') && hasDiscovery(h, 'STONE_TOOLS'));
+}
+/** Chances of finding something out in one go at it. */
+const TRIES = 3;
+
+export const CRAFT_TICKS = 12;
 
 export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   MOVE: { minStage: 'infant', requires: () => true, duration: () => 0, work: () => 0 },
-  WANDER: { minStage: 'child', requires: () => true, duration: () => 6, work: () => 6 },
-  EXPLORE: { minStage: 'child', requires: () => true, duration: () => 30, work: () => 30 },
+  // C-DAYS §2: the time goes into the walk; with nowhere to go, into looking around.
+  WANDER: { minStage: 'child', requires: () => true, duration: () => 6, work: (_s, _h, t) => (t ? 2 : 6) },
+  EXPLORE: { minStage: 'child', requires: () => true, duration: () => 30, work: (_s, _h, t) => (t ? 6 : 30) },
   CLIMB: { minStage: 'child', requires: (s) => s.map!.landmarks.some((l) => l.kind === 'summit' || l.kind === 'old_road'), duration: () => 6, work: () => 6 },
   CROSS: { minStage: 'child', requires: (s, h) => crossAllowed(s, h), duration: () => 4, work: () => 4 },
   FLEE: { minStage: 'child', requires: () => true, duration: () => 6, work: () => 6 },
   MIGRATE: { minStage: 'adult', requires: () => false, duration: () => 0, work: () => 0 },
   DRINK: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 3, range: 1 },
-  EAT: { minStage: 'child', requires: (_s, h) => bestFood(h) !== null, duration: () => 1, work: () => 6 },
-  SLEEP: { minStage: 'infant', requires: () => true, duration: () => 1, work: () => 48 },
+  EAT: { minStage: 'child', requires: (_s, h) => bestFood(h) !== null, duration: () => 1, work: () => 3 },
+  // C-DAYS §1: in under the roof or up to the fire, and then until they have slept enough (see tickAction).
+  SLEEP: { minStage: 'infant', requires: () => true, duration: () => 1, work: () => 48, range: 1 },
   REST: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 6 },
-  SIT: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 6 },
+  SIT: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 6, range: 2 },
   // C-SURVIVAL §6: step in under the roof (a roof shelters one tile around it; a fire warms two).
   WARM: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 6, range: 1 },
   FORAGE: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 12, range: 1 },
@@ -240,7 +260,7 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   GATHER_STONE: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 12, range: 1 },
   GATHER_REEDS: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 12, range: 1 },
   GATHER_CLAY: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 12, range: 1 },
-  CRAFT: { minStage: 'child', requires: (_s, h) => Object.values(CRAFT_RECIPES).some((r) => haveAll(h, r.needs)), duration: () => CRAFT_TICKS, work: () => CRAFT_TICKS },
+  CRAFT: { minStage: 'child', requires: (_s, h) => toMake(h) !== null || canTryThingsOut(h), duration: () => CRAFT_TICKS, work: () => CRAFT_TICKS },
   // C-STRUCTURES: work counts builder-ticks; one BUILD stint is at most 30 (see tickBuild).
   BUILD: { minStage: 'adult', requires: (s, h, t) => hasBuildWork(s, h, t), duration: () => 1, work: () => 30, range: 1 },
   REPAIR: { minStage: 'child', requires: (s) => s.structures.some((x) => x.builtTick !== null && x.condition < 60), duration: () => 1, work: () => 12, range: 1 },
@@ -292,7 +312,8 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
     work: () => 1,
     range: 1,
   },
-  TALK: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 2, range: 2 },
+  // C-DAYS §6: an hour, so that the hourly CONVERSE trigger finds them together and gives them something to say.
+  TALK: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 6, range: 2 },
   TEACH: { minStage: 'adult', requires: (s, h) => h.knowledge.length > 0, duration: () => 1, work: () => 6, range: 2 },
   TELL_STORY: { minStage: 'adult', requires: (s) => s.stories.length > 0, duration: () => 1, work: () => 8, range: 3 },
   PLAY: { minStage: 'infant', requires: () => true, duration: () => 1, work: () => 6, range: 3 },
@@ -311,8 +332,9 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
     range: 1,
   },
   PRAY: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 6, range: 2 },
-  WORSHIP: { minStage: 'child', requires: (s, h) => ritualSiteFor(s, h, 2) !== null, duration: () => 1, work: () => 6, range: 2 },
-  OFFER: { minStage: 'child', requires: (s, h) => ritualSiteFor(s, h, 2) !== null, duration: () => 1, work: () => 2, range: 2 },
+  // C-HABITS: from up to ten tiles away, when there is a site to walk to.
+  WORSHIP: { minStage: 'child', requires: (s, h, t) => ritualSiteFor(s, h, t ? 10 : 2) !== null, duration: () => 1, work: () => 6, range: 2 },
+  OFFER: { minStage: 'child', requires: (s, h, t) => ritualSiteFor(s, h, t ? 10 : 2) !== null, duration: () => 1, work: () => 2, range: 2 },
   PREACH: { minStage: 'adult', requires: () => true, duration: () => 1, work: () => 8, range: 4 },
   PROPHESY: { minStage: 'adult', requires: () => true, duration: () => 1, work: () => 8, range: 4 },
   OBSERVE_SKY: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 12 },
@@ -367,6 +389,8 @@ export function startAction(state: WorldState, h: Human, kind: ActionKind, targe
   const rule = ACTION_RULES[kind];
   const work = rule.work(state, h, target);
   h.action = { kind, target, startedTick: state.tick, durationTicks: work, data: {} };
+  // C-DAYS §4: the step of the plan they were at is done with.
+  for (const step of h.planSteps) if (step.fate === 'begun') step.fate = 'done';
   h.recentActions.push({ kind, tick: state.tick });
   h.actionCounts[kind] = (h.actionCounts[kind] ?? 0) + 1;
   if (h.recentActions.length > 40) h.recentActions.shift();
@@ -464,9 +488,22 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
     }
     return { kind: a.kind, target: a.target, completed: false };
   }
+  // They are there: the way is behind them.
+  h.path = null;
+  h.pathIndex = 0;
+  // C-DAYS §7: having got there, they take a place of their own beside whoever is there already.
+  if (a.data?.settled !== 1 && a.kind !== 'MOVE' && a.kind !== 'FLEE') {
+    const site = a.kind === 'BUILD' && !rawDest ? structureNeedingWork(state, h) : null;
+    standClear(state, h, site ? [site.x, site.y] : rawDest, range);
+    (a.data ??= {}).settled = 1;
+  }
   // C-STRUCTURES: building accrues one builder-tick per tick worked.
   if (a.kind === 'BUILD') return tickBuild(state, h, a);
   if (a.kind === 'REPAIR') return tickRepair(state, h, a);
+  if (a.kind === 'SLEEP') {
+    if (sleepsOn(state, h)) return { kind: a.kind, target: a.target, completed: false };
+    a.durationTicks = 1;
+  }
   a.durationTicks -= 1;
   if (a.durationTicks > 0) return { kind: a.kind, target: a.target, completed: false };
   h.action = null;
@@ -559,6 +596,20 @@ function adjacentNodes(state: WorldState, h: Human, kinds: string[]): Array<{ id
   return nodesWithinRadius(state, h.x, h.y, 1, kinds);
 }
 
+/** What they came for, if there is any left of it; else the first of its kind beside them. */
+function nodeAtHand(state: WorldState, h: Human, target: TargetRef | null, kinds: string[]): WorldState['nodes'][number] | undefined {
+  const near = adjacentNodes(state, h, kinds) as WorldState['nodes'];
+  return near.find((n) => target?.kind === 'node' && n.id === target.id && n.qty > 0) ?? near[0];
+}
+
+/** C-DAYS §3: takes from the place what they carry home, and says how much that was. */
+function gather(state: WorldState, h: Human, item: ItemKind, node: WorldState['nodes'][number] | undefined): number {
+  const pieces = armful(h, item, node?.qty ?? 0);
+  if (node) node.qty = Math.max(0, node.qty - pieces);
+  addItem(state, h, item, pieces);
+  return pieces;
+}
+
 function oneOf<T>(arr: T[], r: number): T | undefined {
   if (arr.length === 0) return undefined;
   return arr[Math.min(arr.length - 1, Math.floor(r * arr.length))];
@@ -580,6 +631,14 @@ function crossAllowed(s: WorldState, h: Human): boolean {
       Math.max(Math.abs(r.x - h.x), Math.abs(r.y - h.y)) <= 2 &&
       map.riverMask[r.y * map.size + r.x] === 1,
   );
+}
+
+const beside = (h: Human, o: Human): boolean => Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 3;
+
+/** The person an act is aimed at, if they are still there. */
+function personAt(state: WorldState, h: Human, target: TargetRef | null): Human | undefined {
+  const o = target?.kind === 'human' && target.id !== undefined ? humanById(state, target.id) : undefined;
+  return o && o.alive && o.id !== h.id && beside(h, o) ? o : undefined;
 }
 
 export function completeAction(state: WorldState, h: Human, kind: ActionKind, target: TargetRef | null): void {
@@ -609,9 +668,8 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       }
       break;
     }
-    case 'SLEEP':
     case 'REST': {
-      h.needs.energy = clamp100(h.needs.energy + (kind === 'SLEEP' ? 60 : 20));
+      h.needs.energy = clamp100(h.needs.energy + 20);
       break;
     }
     case 'SIT': {
@@ -636,8 +694,9 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
         node.qty = Math.max(0, node.qty - 1);
         const item = node.kind === 'berry_bush' ? 'berries' : node.kind === 'fruit_tree' ? 'fruit' : node.kind === 'wild_grain' ? 'grain' : node.kind === 'roots' ? 'roots' : 'eggs';
         // C-MIRACLES: a blessed season gives half again.
-        const qty = Math.ceil((4 + Math.floor(h.skills.foraging / 25)) * harvestMultiplier(state, h));
-        addItem(state, h, item as ItemKind, qty);
+        const plenty = Math.ceil((8 + Math.floor(h.skills.foraging / 25)) * harvestMultiplier(state, h));
+        // C-DAYS §3: nobody throws a stone away for a ninth handful of berries; four always fit.
+        addItem(state, h, item as ItemKind, Math.min(plenty, Math.max(4, carryCapacity(h) - carriedUnits(h))));
         h.skills.foraging = Math.min(100, h.skills.foraging + 0.25);
         h.needs.satiety = clamp100(h.needs.satiety + 5);
       }
@@ -678,42 +737,31 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       }
       break;
     }
-    case 'GATHER_WOOD': {
-      const node = adjacentNodes(state, h, ['timber'])[0];
-      const qty = node && node.qty > 0 ? 2 : 0;
-      if (node && qty > 0) node.qty = Math.max(0, node.qty - qty);
-      addItem(state, h, 'wood', qty || 1);
+    case 'GATHER_WOOD':
+      gather(state, h, 'wood', nodeAtHand(state, h, target, ['timber']));
       break;
-    }
     case 'GATHER_STONE': {
-      const node = adjacentNodes(state, h, ['stone', 'flint'])[0];
-      const item: ItemKind = node?.kind === 'flint' ? 'flint' : 'stone';
-      if (node) node.qty = Math.max(0, node.qty - 1);
-      addItem(state, h, item, 1);
-      tryDiscover(state, h, 'flint', {});
+      const node = nodeAtHand(state, h, target, ['stone', 'flint']);
+      const pieces = gather(state, h, node?.kind === 'flint' ? 'flint' : 'stone', node);
+      for (let i = 0; i < pieces; i++) tryDiscover(state, h, 'flint', {});
       break;
     }
-    case 'GATHER_REEDS': {
-      const node = adjacentNodes(state, h, ['reeds'])[0];
-      if (node) node.qty = Math.max(0, node.qty - 2);
-      addItem(state, h, 'reeds', 2);
+    case 'GATHER_REEDS':
+      gather(state, h, 'reeds', nodeAtHand(state, h, target, ['reeds']));
       break;
-    }
-    case 'GATHER_CLAY': {
-      const node = adjacentNodes(state, h, ['clay'])[0];
-      if (node) node.qty = Math.max(0, node.qty - 1);
-      addItem(state, h, 'clay', 1);
+    case 'GATHER_CLAY':
+      gather(state, h, 'clay', nodeAtHand(state, h, target, ['clay']));
       break;
-    }
     case 'CRAFT': {
-      for (const [item, recipe] of Object.entries(CRAFT_RECIPES)) {
-        if (!haveAll(h, recipe.needs)) continue;
-        if (recipe.discovery && !hasDiscovery(h, recipe.discovery)) continue;
+      const making = toMake(h);
+      if (making) {
+        const [item, recipe] = making;
         takeAll(h, recipe.needs);
-        addItemForce(state, h, item as ItemKind, 1);
+        addItemForce(state, h, item, 1);
         h.skills.crafting = Math.min(100, h.skills.crafting + 0.5);
         tryDiscover(state, h, item === 'pot' ? 'clay' : 'flint', {});
-        break;
+      } else if (canTryThingsOut(h)) {
+        for (let i = 0; i < TRIES; i++) tryDiscover(state, h, 'flint', {});
       }
       break;
     }
@@ -735,7 +783,7 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
           tryDiscover(state, h, 'flint', {});
         }
       } else if (removeItem(h, 'wood', 1)) {
-        const created = createStructure(state, 'fire_pit', h.x, h.y, h.id);
+        const created = createStructure(state, 'fire_pit', ...openGround(state, h, 'fire'), h.id);
         created.progress = 100;
         created.builtTick = state.tick;
         created.litUntilTick = state.tick + 36;
@@ -937,6 +985,7 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
     case 'SIT_BY_WATER': {
       h.emotionBias = Math.min(20, h.emotionBias + 2);
       h.needs.social = clamp100(h.needs.social + 3);
+      tryDiscover(state, h, 'drink', {}); // C-ACTIONS: whoever sits by the water may see how to fish
       break;
     }
     case 'PLAY': {
@@ -966,22 +1015,30 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       break;
     }
     case 'TALK': {
-      const t =
-        state.humans.find((o) => o.id === (target?.kind === 'human' ? target.id : -1) && o.alive) ??
-        state.humans.find((o) => o.id !== h.id && o.alive && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 3);
-      if (t && tryConversation(state, h, t).spoke) break;
-      if (t && t.alive) {
-        const gain = 0.2 + 0.8 * h.traits.sociability;
-        h.needs.social = clamp100(h.needs.social + 15 * gain);
-        t.needs.social = clamp100(t.needs.social + 15 * gain);
-        h.skills.speaking = Math.min(100, h.skills.speaking + 0.2);
-        emit(state, 'speech', {
-          speakerId: h.id,
-          toIds: [t.id],
-          english: `Good to see you, ${t.name}.`,
-          native: '(gestures)',
-        });
+      // C-DAYS §6: this is the company; the words come from the CONVERSE scene (C-SOCIAL).
+      const other = personAt(state, h, target) ?? state.humans.find((o) => o.id !== h.id && o.alive && beside(h, o));
+      if (!other) break;
+      keepCompany(state, h, other);
+      h.skills.speaking = Math.min(100, h.skills.speaking + 0.2);
+      break;
+    }
+    case 'TEACH': {
+      const student =
+        personAt(state, h, target) ??
+        state.humans.find((o) => o.id !== h.id && o.alive && ageOf(o, state.tick) >= 6 && beside(h, o) && h.knowledge.some((d) => !o.knowledge.includes(d)));
+      if (student) tryTeach(state, h, student);
+      break;
+    }
+    case 'ARGUE':
+    case 'FIGHT': {
+      const other = personAt(state, h, target);
+      if (!other) break;
+      for (const [a, b] of [[h, other], [other, h]] as const) {
+        const regard = getRegardRaw(state, a.id, b.id);
+        regard.affinity = round3(Math.max(-100, regard.affinity - 10));
       }
+      // A quarrel hurts; it does not kill.
+      if (kind === 'FIGHT') injure(other, Math.min(5 + rnd() * 15, Math.max(0, other.needs.health - 10)));
       break;
     }
     case 'EXPLORE': {
@@ -990,6 +1047,7 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       break;
     }
     case 'WANDER': {
+      if (target) break;
       const dx = Math.floor(rnd() * 3) - 1;
       const dy = Math.floor(rnd() * 3) - 1;
       moveTo(state, h, h.x + dx, h.y + dy);
@@ -1040,6 +1098,16 @@ function canPayFor(h: Human, s: StructureState): boolean {
   return haveAll(h, s.data.brush === 1 ? [{ item: 'wood', qty: 6 }] : STRUCTURE_DEFS[s.kind].needs);
 }
 
+/** C-DAYS §3: the people whose homes are within eight tiles of here have fewer than one such roof for every five of them. */
+function wantsRoof(state: WorldState, h: Human, kinds: readonly StructureKind[]): boolean {
+  const around = (x: number, y: number) => Math.max(Math.abs(x - h.x), Math.abs(y - h.y)) <= 8;
+  let people = 0;
+  for (const o of state.humans) if (o.alive && (o.id === h.id || around(o.homeX, o.homeY))) people++;
+  let roofs = 0;
+  for (const s of state.structures) if (kinds.includes(s.kind) && s.condition > 0 && around(s.x, s.y)) roofs++;
+  return roofs * 5 < people;
+}
+
 function shelterPlan(state: WorldState, h: Human): { kind: StructureKind; brush: boolean } | null {
   let kind: StructureKind | null = null;
   let brush = false;
@@ -1053,14 +1121,19 @@ function shelterPlan(state: WorldState, h: Human): { kind: StructureKind; brush:
     !isWaterTile(state, h.x, h.y)
   ) {
     kind = 'ship';
-  } else if (hasDiscovery(h, 'HUT') && haveAll(h, STRUCTURE_DEFS.hut.needs)) kind = 'hut';
-  else if (hasDiscovery(h, 'SHELTER') && haveAll(h, STRUCTURE_DEFS.lean_to.needs)) kind = 'lean_to';
+  } else if (hasDiscovery(h, 'HUT') && haveAll(h, STRUCTURE_DEFS.hut.needs) && wantsRoof(state, h, ['hut'])) kind = 'hut';
   // Where reeds do not grow nearby, a brush lean-to is woven from wood alone.
-  else if (hasDiscovery(h, 'SHELTER') && countItem(h, 'wood') >= 6) {
+  else if (hasDiscovery(h, 'SHELTER') && countItem(h, 'wood') >= 6 && wantsRoof(state, h, ['lean_to', 'hut'])) {
     kind = 'lean_to';
-    brush = true;
+    brush = !haveAll(h, STRUCTURE_DEFS.lean_to.needs);
   }
   return kind === null ? null : { kind, brush };
+}
+
+/** C-DAYS §3: there is something to build beside them, or a roof is missing where they live. */
+export function hasBuildingToDo(state: WorldState, h: Human): boolean {
+  if (structureNeedingWork(state, h)) return true;
+  return Math.max(Math.abs(h.homeX - h.x), Math.abs(h.homeY - h.y)) <= 4 && shelterPlan(state, h) !== null;
 }
 
 /** Start a new shelter at the builder's feet when the materials allow (SHELTER/HUT); materials are paid on the first work tick. */
@@ -1068,13 +1141,13 @@ export function beginShelter(state: WorldState, h: Human): StructureState | null
   const plan = shelterPlan(state, h);
   if (!plan) return null;
   const { kind, brush } = plan;
-  const created = createStructure(state, kind, h.x, h.y, h.id);
+  const created = createStructure(state, kind, ...openGround(state, h, 'roof'), h.id);
   if (brush) {
     created.condition = 70;
     created.data.brush = 1;
   }
-  h.homeX = h.x;
-  h.homeY = h.y;
+  h.homeX = created.x;
+  h.homeY = created.y;
   return created;
 }
 

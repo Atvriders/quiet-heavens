@@ -31,6 +31,8 @@ export interface PlanStep {
   source: 'llm' | 'template';
   /** the mind's one-line reason, shown in the inspector */
   why?: string;
+  /** C-DAYS §4: what became of it; nothing yet while it is still to come. Steps stay in the plan until midnight. */
+  fate?: 'begun' | 'done' | 'dropped';
 }
 
 export interface InventorySlot {
@@ -128,6 +130,8 @@ export interface Human {
   lod: Lod;
   planSteps: PlanStep[];
   forcedAction: ActionKind | null;
+  /** C-DAYS §4: what the decided act is aimed at, when the mind said so */
+  forcedTarget?: TargetRef | null;
   belief: BeliefState;
   alive: boolean;
   deathTick: number | null;
@@ -275,4 +279,15 @@ export function moodWord(m: number): string {
   if (m >= 55) return 'steady';
   if (m >= 40) return 'low';
   return 'wretched';
+}
+
+/** C-DAYS §8: they live here from now on. Every move for good goes through this, or they would walk back to their old home in the evening. */
+export function moveIn(h: Human, x: number, y: number): void {
+  h.x = x;
+  h.y = y;
+  h.homeX = x;
+  h.homeY = y;
+  h.action = null;
+  h.path = null;
+  h.pathIndex = 0;
 }

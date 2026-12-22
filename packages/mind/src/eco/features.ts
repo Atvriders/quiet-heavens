@@ -122,6 +122,11 @@ export function needOf(person: PersonContext): string {
   return 'content';
 }
 
+/** "wood (3), stone_knife (1)" as numbers. */
+function carriesOf(inventoryText: string): Record<string, number> {
+  return Object.fromEntries([...inventoryText.matchAll(/(\w+) \((\d+)\)/g)].map((m) => [m[1]!, Number(m[2])]));
+}
+
 export function moodBandOf(person: PersonContext): string {
   if (person.mood >= 30) return 'happy';
   if (person.mood >= -10) return 'steady';
@@ -323,6 +328,7 @@ export function extractFeatures(
     situation: typeof req.payload.situation === 'string' && req.payload.situation ? req.payload.situation : undefined,
     named,
     known: knownTo(person, named),
+    carries: person ? carriesOf(person.inventoryText) : {},
   };
   // the voice name is per people, never global
   if (slots.voice_name !== undefined) slots.voice_name = view.voiceName;
