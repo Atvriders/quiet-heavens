@@ -1,4 +1,4 @@
-import { phrase, sentence } from './words.js';
+import { phrase } from './words.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CovenantRule, LedgerEntry, PrayerView } from '@qh/contracts';
 import { api } from '../api/http.js';
@@ -146,7 +146,7 @@ export function LedgerPanel({ worldId, onClose }: { worldId: string; onClose: ()
       <ol>
         {entries.map((e) => (
           <li key={e.seq} data-testid="ledger-row" data-kind={e.kind}>
-            {sentence(phrase(e.summary))}
+            {phrase(e.summary)}
           </li>
         ))}
       </ol>

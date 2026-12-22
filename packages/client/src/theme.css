@@ -362,3 +362,4 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
  .qh-world .qh-toasts {bottom:125px}
  .qh-playing>.qh-firmament {z-index:42}
 }
+[data-testid="ledger-row"]::first-letter{text-transform:uppercase}
