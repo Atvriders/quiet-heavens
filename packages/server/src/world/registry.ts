@@ -357,9 +357,15 @@ export class WorldRunner {
     void reason;
   }
 
-  /** Public wrapper for events produced outside the pump (e.g. a new human). */
+  /**
+   * For what the Creator does outside the pump: a new person, a miracle, a vow. C-RESTART §3: it is saved at once, so a
+   * crash never takes it back.
+   */
   recordEvents(events: SimEvent[]): void {
-    this.persistEvents(events);
+    this.host.db.tx(() => {
+      this.persistEvents(events);
+      if (!this.eraRunning) this.snapshot('act');
+    });
     // Tell the WebSocket hub too, so paused worlds still update (for example
     // the P12.1 Interventions counter after a miracle).
     if (events.length > 0) for (const l of this.listeners) l(events);

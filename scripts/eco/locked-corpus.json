@@ -26,6 +26,7 @@
  "packages/mind/src/r4/speech.test.ts": "a7005d2e72ae46c1b096ab09d316a9d8ef044bb066712b5780c9c0828e90bad5",
  "packages/server/src/r4/autopause.test.ts": "72bcc292c2ff4ae966156dedee8cd1fe7d966635a47b522bef11b30923d14380",
  "packages/server/src/r4/recent-lines.test.ts": "cf02b69087e9792d2ca6b4810929621e7c844bd13dec8fbf235d319c426706fe",
+ "packages/server/src/r4/restart.test.ts": "d58270ce582a38add9aee2724a8cb5319bba91603875b83eada76a44781ac22a",
  "packages/server/src/r4/speed.test.ts": "6db538dcc069bf76440b9331d6842641090d95a9039fa6ed938af121da2c4727",
  "packages/sim/src/r4/after-era.test.ts": "a96131e486c4c33f704b079ee36dc85dd4afc2614afabca9ef64266bdc82e3bd",
  "packages/sim/src/r4/kingdoms.test.ts": "79c865521628c7ae8e261c982011fab7b6f282661d06f1aca36fbd3111c50a3f",
