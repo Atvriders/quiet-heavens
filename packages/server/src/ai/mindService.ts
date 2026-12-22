@@ -50,10 +50,12 @@ export interface MindServiceDeps {
   adapters?: () => Adapters;
 }
 
+type Memories = ReturnType<typeof retrieve>;
+
 interface Pending {
   worldId: string;
   req: MindRequest;
-  completion: CompletionRequest;
+  memories: Memories;
 }
 
 /**
@@ -95,7 +97,7 @@ export class MindService {
           const p = this.pending.get(req.id);
           if (p) {
             this.pending.delete(req.id);
-            this.pushTemplate(p.worldId, p.req, p.completion);
+            this.pushEco(p.worldId, p.req, p.memories);
           }
         },
       },
@@ -175,7 +177,7 @@ export class MindService {
   }
 
   /** The full Eco engine (C-ECO), falling back to the P-TEMPLATES stub: schema-valid output with no model call. */
-  private pushEco(worldId: string, req: MindRequest, memories: ReturnType<typeof retrieve>): void {
+  private pushEco(worldId: string, req: MindRequest, memories: Memories): void {
     try {
       if (this.engine === undefined) this.engine = new EcoEngine();
       if (this.engine === null) throw new Error('no corpus');
@@ -270,14 +272,15 @@ export class MindService {
     const person = req.persons[0];
     const memories = person ? retrieve(this.store(worldId), person.id, req.memoryQuery, lod) : [];
     // C-SPEED: Eco reads the request itself, so no prompt is built for it.
-    if (route.provider === 'eco') {
+    // C-ECO-R4 §9: it also stands in for a tier without a working key.
+    if (route.status !== 'ok') {
       this.pushEco(worldId, req, memories);
       return;
     }
     const intrusive = typeof req.payload.intrusive === 'string' ? req.payload.intrusive : null;
     const heraldIdea = typeof req.payload.heraldIdea === 'string' ? req.payload.heraldIdea : null;
     const completion = renderRequest(req, memories, { model: route.model, intrusive, heraldIdea });
-    this.pending.set(req.id, { worldId, req, completion });
+    this.pending.set(req.id, { worldId, req, memories });
 
     const provider = route.provider;
     this.governor.submit({ ...req, model: route.model, provider }, async () => {
@@ -288,7 +291,7 @@ export class MindService {
         first = await adapter.complete(completion, new AbortController().signal);
       } catch (err) {
         this.pending.delete(req.id);
-        this.pushTemplate(worldId, req, completion);
+        this.pushEco(worldId, req, memories);
         throw err;
       }
       usage = sumUsage(usage, first.usage);
@@ -315,7 +318,7 @@ export class MindService {
         this.pushResult(worldId, req, outcome.value, 'llm');
         return { ok: true, usage, model: route.model, provider };
       }
-      this.pushTemplate(worldId, req, completion);
+      this.pushEco(worldId, req, memories);
       const error: GovernorError = lastRefusal ? 'refusal' : (outcome.error as GovernorError);
       return { ok: false, error, usage, model: route.model, provider };
     });
