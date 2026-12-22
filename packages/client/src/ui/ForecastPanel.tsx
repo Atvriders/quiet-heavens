@@ -2,7 +2,24 @@ import { useEffect, useState } from 'react';
 import type { WeatherDay } from '@qh/contracts';
 import { api } from '../api/http.js';
 
-const SKY: Record<string, string> = { clear: 'clear', cloudy: 'cloudy', overcast: 'overcast', fog: 'fog', rain: 'rain', storm: 'storm', snow: 'snow' };
+const icons: Record<string, string> = {
+  clear: '☀',
+  cloudy: '⛅',
+  overcast: '☁',
+  fog: '≋',
+  rain: '☂',
+  storm: 'ϟ',
+  snow: '❄',
+};
+const SKY: Record<string, string> = {
+  clear: 'clear',
+  cloudy: 'cloudy',
+  overcast: 'overcast',
+  fog: 'fog',
+  rain: 'rain',
+  storm: 'storm',
+  snow: 'snow',
+};
 
 export function ForecastPanel({ worldId, onClose }: { worldId: string; onClose: () => void }) {
   const [days, setDays] = useState<WeatherDay[] | null>(null);
@@ -39,8 +56,13 @@ export function ForecastPanel({ worldId, onClose }: { worldId: string; onClose: 
             {days.map((d) => (
               <tr key={d.dayIndex} data-testid="forecast-row">
                 <td>{d.dayIndex + 1}</td>
-                <td>{SKY[d.sky] ?? d.sky}</td>
-                <td>{d.wind}</td>
+                <td>
+                  <span aria-hidden="true" className="qh-sky-icon">
+                    {icons[d.sky]}
+                  </span>{' '}
+                  {SKY[d.sky] ?? d.sky}
+                </td>
+                <td>{{ N: 'North', E: 'East', S: 'South', W: 'West' }[d.wind]}</td>
                 <td>
                   {Math.round(d.tMinC)}–{Math.round(d.tMaxC)}°
                 </td>

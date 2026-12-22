@@ -70,15 +70,16 @@ export function VowsPanel({
           Close
         </button>
       </header>
+      <p>These promises limit what you can do. Your people still decide how to respond.</p>
       <ul className="qh-vows">
         <li>
           <strong>Words only.</strong> You act only by text.
         </li>
         <li>
-          <strong>Their minds are theirs.</strong> No puppeting.
+          <strong>Their minds are theirs.</strong> You can ask someone to act. They decide whether to listen.
         </li>
         <li>
-          <strong>The open Ledger.</strong> Every act is logged and can&apos;t be removed.
+          <strong>The open Ledger.</strong> Every act stays in the Ledger.
         </li>
         <li>
           <label className="qh-check">
@@ -89,11 +90,11 @@ export function VowsPanel({
               disabled={busy}
               onChange={(e) => void setVow('noWonders', e.target.checked)}
             />{' '}
-            No wonders. Miracles stay off.
+            No wonders. Rain, calm, healing and harvest blessings are unavailable while you keep this vow.
           </label>
           {!noWonders ? (
             <p className="qh-hint" data-testid="vow-broken">
-              This vow is broken; the Ledger records it.
+              You broke this vow. The Ledger records when you did.
             </p>
           ) : null}
         </li>
@@ -102,6 +103,7 @@ export function VowsPanel({
             <input
               type="checkbox"
               data-testid="vow-world-not-people"
+              title="You can change the weather but cannot heal a person directly."
               checked={worldNotPeople}
               disabled={busy}
               onChange={(e) => void setVow('worldNotPeople', e.target.checked)}

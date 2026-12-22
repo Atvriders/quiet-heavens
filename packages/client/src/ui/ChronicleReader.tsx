@@ -89,19 +89,21 @@ export function ChronicleReader({ worldId, onClose }: { worldId: string; onClose
       {loading && entries.length === 0 ? <p className="qh-sub">Reading the chronicle…</p> : null}
       {!loading && entries.length === 0 && !error ? (
         <p className="qh-sub" data-testid="chronicle-empty">
-          The chronicle is empty. Seasons and ages will be written here.
+          The first chapter will appear when a season or an age ends.
         </p>
       ) : null}
       <ol className="qh-chronicle-list">
-        {entries.map((e) => (
-          <li key={e.id} className="qh-chronicle-entry" data-testid="chronicle-entry" data-scope={e.scope}>
-            <h3>{phrase(e.title)}</h3>
-            <p className="qh-sub">
-              Years {e.fromYear}–{e.toYear} · {e.scope === 'world' ? 'the world' : 'a people'}
-            </p>
-            <p>{phrase(e.text)}</p>
-          </li>
-        ))}
+        {[...entries]
+          .sort((a, b) => b.toYear - a.toYear || b.id - a.id)
+          .map((e) => (
+            <li key={e.id} className="qh-chronicle-entry" data-testid="chronicle-entry" data-scope={e.scope}>
+              <h3>{phrase(e.title)}</h3>
+              <p className="qh-sub">
+                Years {e.fromYear}–{e.toYear} · {e.scope === 'world' ? 'the world' : 'a people'}
+              </p>
+              <p>{phrase(e.text)}</p>
+            </li>
+          ))}
       </ol>
       {!exhausted && entries.length > 0 ? (
         <button

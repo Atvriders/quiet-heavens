@@ -1,3 +1,4 @@
+import { SignPicture } from './SignPicture.js';
 import { phrase } from './words.js';
 import { useEffect, useState } from 'react';
 import type { SignObjectView } from '@qh/contracts';
@@ -43,7 +44,11 @@ export function SignsPanel({
           Close
         </button>
       </header>
-      {objects.length === 0 ? <p className="qh-hint">Nothing with a history to move yet.</p> : null}
+      {objects.length === 0 ? (
+        <p className="qh-hint">
+          When a stone or object acquires a history, you can place it elsewhere as a sign.
+        </p>
+      ) : null}
       <ul className="qh-signs-list">
         {objects.map((object) => (
           <li key={`${object.kind}-${object.id}`}>
@@ -54,7 +59,11 @@ export function SignsPanel({
               data-sign-kind={object.kind}
               onClick={() => onPick(object)}
             >
-              {phrase(object.label)}
+              <SignPicture object={object} />
+              <span>
+                {phrase(object.label)}
+                <small>{object.facts.length ? phrase(object.facts[0]!) : 'Read its history'}</small>
+              </span>
             </button>
           </li>
         ))}

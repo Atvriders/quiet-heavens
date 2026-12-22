@@ -1,114 +1,175 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
+import { plot, type Point } from './panels.js';
+import { useNames } from './names.js';
+import { awareness } from './words.js';
 
-interface Point {
-  dayIndex: number;
-  value: number;
+const metrics = ['faith', 'awareness', 'population'] as const;
+type Metric = (typeof metrics)[number];
+const labels = { faith: 'Faith', awareness: 'Awareness', population: 'Population' };
+const colours = { faith: '#256156', awareness: '#86467a', population: '#93551d' };
+
+function Trend({ points, metric, personal }: { points: Point[]; metric: Metric; personal: boolean }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const end = points.at(-1);
+  const max =
+    metric === 'population'
+      ? points.reduce((v, p) => Math.max(v, p.value), 1)
+      : personal && metric === 'awareness'
+        ? 3
+        : 100;
+  const path = plot(points, max);
+  const p = points[hover ?? -1] ?? end;
+  const value = (n: number) =>
+    personal && metric === 'awareness' ? awareness[n] : Math.round(n) + (metric === 'population' ? '' : '%');
+  const colour = colours[metric],
+    label = personal && metric === 'population' ? 'Recorded presence' : labels[metric];
+  return (
+    <section className="qh-trend">
+      <h3>{label}</h3>
+      {p ? (
+        <p data-testid={metric === 'faith' && !personal && !path.length ? 'faith-point' : undefined}>
+          Day {p.dayIndex + 1} · <b>{value(p.value)}</b>
+        </p>
+      ) : null}
+      {!path.length ? (
+        <p className="qh-sub">
+          {p ? 'The next day will show the first change.' : 'The first reading comes at midnight.'}
+        </p>
+      ) : (
+        <svg
+          viewBox="0 0 320 120"
+          role="img"
+          aria-label={label + ' over ' + path.length + ' days'}
+          tabIndex={0}
+          onPointerMove={(e) => {
+            const box = e.currentTarget.getBoundingClientRect(),
+              x = ((e.clientX - box.left) * 320) / box.width;
+            let closest = 0;
+            for (const [i, dot] of path.entries())
+              if (Math.abs(dot.x - x) < Math.abs(path[closest]!.x - x)) closest = i;
+            setHover(closest);
+          }}
+          onPointerLeave={() => setHover(null)}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+              e.preventDefault();
+              setHover((i) =>
+                Math.max(
+                  0,
+                  Math.min(path.length - 1, (i ?? path.length - 1) + (e.key === 'ArrowLeft' ? -1 : 1)),
+                ),
+              );
+            }
+          }}
+        >
+          <path d="M36 10V94H305M36 10H305M36 52H305" stroke="#af9d77" fill="none" strokeWidth=".8" />
+          <g fill="#5a462d" fontSize="11">
+            <text x="31" y="14" textAnchor="end">
+              {max}
+            </text>
+            <text x="31" y="97" textAnchor="end">
+              0
+            </text>
+            <text x="36" y="111">
+              Day {points[0]!.dayIndex + 1}
+            </text>
+            <text x="305" y="111" textAnchor="end">
+              Day {end!.dayIndex + 1}
+            </text>
+          </g>
+          <path
+            d={path.map((dot, i) => (i ? 'L' : 'M') + dot.x.toFixed(1) + ' ' + dot.y.toFixed(1)).join(' ')}
+            fill="none"
+            strokeWidth="2.4"
+            stroke={colour}
+            data-testid={(personal ? 'human-' : '') + metric + '-line'}
+          />
+          {path.map((dot, i) =>
+            i === hover || i === path.length - 1 || path.length < 32 ? (
+              <circle
+                key={i}
+                cx={dot.x}
+                cy={dot.y}
+                r={i === hover ? 4 : 2.7}
+                fill={colour}
+                data-testid={(personal ? 'human-' : '') + metric + '-point'}
+              />
+            ) : null,
+          )}
+        </svg>
+      )}
+    </section>
+  );
 }
-
-function coords(points: Point[], width = 240, height = 60): Array<[number, number]> {
-  if (points.length === 0) return [];
-  const maxDay = Math.max(1, points[points.length - 1]!.dayIndex);
-  const maxValue = Math.max(1, ...points.map((p) => p.value));
-  return points.map((p) => [
-    (p.dayIndex / maxDay) * (width - 4) + 2,
-    height - 2 - (p.value / maxValue) * (height - 4),
-  ]);
-}
-
-function line(points: Point[], width = 240, height = 60): string {
-  if (points.length === 0) return '';
-  const maxDay = Math.max(1, points[points.length - 1]!.dayIndex);
-  const maxValue = Math.max(1, ...points.map((p) => p.value));
-  return points
-    .map((p, i) => {
-      const x = (p.dayIndex / maxDay) * (width - 4) + 2;
-      const y = height - 2 - (p.value / maxValue) * (height - 4);
-      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
-}
-
-/** C-API stats: faith and awareness over the days that have passed. */
 export function Charts({
   worldId,
   humanId,
   onClose,
 }: {
-  onClose: () => void;
   worldId: string;
   humanId: number | null;
+  onClose: () => void;
 }) {
-  const [worldFaith, setWorldFaith] = useState<Point[]>([]);
-  const [humanFaith, setHumanFaith] = useState<Point[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
+  const [personal, setPersonal] = useState(false);
+  const scope = personal && humanId !== null ? 'human:' + humanId : 'world';
+  const name = useNames(worldId, [humanId]);
+  const [series, setSeries] = useState<{ scope: string; rows: Point[][] }>();
+  const [error, setError] = useState(false);
   useEffect(() => {
-    let cancelled = false;
+    let gone = false;
     const load = async () => {
       try {
-        const w = await api.get<Point[]>(`/worlds/${worldId}/stats/series?metric=faith&scope=world`);
-        if (cancelled) return;
-        setWorldFaith(w);
-        if (humanId !== null) {
-          const h = await api.get<Point[]>(
-            `/worlds/${worldId}/stats/series?metric=faith&scope=human:${humanId}`,
-          );
-          if (!cancelled) setHumanFaith(h);
-        } else {
-          setHumanFaith([]);
+        const rows = await Promise.all(
+          metrics.map((metric) =>
+            api.get<Point[]>('/worlds/' + worldId + '/stats/series?metric=' + metric + '&scope=' + scope),
+          ),
+        );
+        if (!gone) {
+          setSeries({ scope, rows });
+          setError(false);
         }
-      } catch (err) {
-        if (!cancelled) setError((err as Error).message);
+      } catch {
+        if (!gone) setError(true);
       }
     };
     void load();
-    const timer = setInterval(() => void load(), 5000);
+    const timer = setInterval(load, 5000);
     return () => {
-      cancelled = true;
+      gone = true;
       clearInterval(timer);
     };
-  }, [worldId, humanId]);
-
+  }, [worldId, scope]);
   return (
     <section className="qh-panel" data-testid="charts-panel" aria-label="Charts">
       <header className="qh-panel-head">
-        <h2>Faith</h2>
+        <h2>Charts</h2>
         <button type="button" className="qh-small" onClick={onClose}>
           Close
         </button>
       </header>
-      <svg viewBox="0 0 240 60" width="240" height="60" role="img" aria-label="World faith over time">
-        <path
-          d={line(worldFaith)}
-          fill="none"
-          stroke="var(--qh-accent, #c9a227)"
-          strokeWidth="1.5"
-          data-testid="faith-line"
-        />
-        {coords(worldFaith).map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r={2} fill="var(--qh-accent, #c9a227)" data-testid="faith-point" />
-        ))}
-      </svg>
-      {humanId !== null ? (
-        <svg
-          viewBox="0 0 240 60"
-          width="240"
-          height="60"
-          role="img"
-          aria-label="This person's faith over time"
-        >
-          <path
-            d={line(humanFaith)}
-            fill="none"
-            stroke="#7aa2f7"
-            strokeWidth="1.5"
-            data-testid="human-faith-line"
-          />
-        </svg>
-      ) : null}
-      {worldFaith.length === 0 ? <p className="qh-hint">No day has closed yet.</p> : null}
-      {error ? <p className="qh-error">{error}</p> : null}
+      {humanId != null && (
+        <div className="qh-scopes">
+          <button aria-pressed={scope === 'world'} onClick={() => setPersonal(false)}>
+            World
+          </button>
+          <button aria-pressed={scope !== 'world'} onClick={() => setPersonal(true)}>
+            {name(humanId)}
+          </button>
+        </div>
+      )}
+      <p className="qh-hint">
+        A reading at each midnight. Point to the line or use the arrow keys to read a day.
+      </p>
+      {error ? (
+        <p>Could not read the history. Trying again shortly.</p>
+      ) : series?.scope === scope ? (
+        metrics.map((metric, i) => (
+          <Trend key={scope + metric} metric={metric} personal={scope !== 'world'} points={series.rows[i]!} />
+        ))
+      ) : (
+        <p>Reading the days…</p>
+      )}
     </section>
   );
 }

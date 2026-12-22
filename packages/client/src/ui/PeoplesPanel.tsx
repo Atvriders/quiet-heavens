@@ -1,3 +1,4 @@
+import { languageMatrix } from './panels.js';
 import { useEffect, useState } from 'react';
 import type { PeopleView } from '@qh/contracts';
 import { api } from '../api/http.js';
@@ -21,6 +22,7 @@ export function PeoplesPanel({ worldId, onClose }: { worldId: string; onClose: (
     };
   }, [worldId]);
 
+  const cells = languageMatrix(peoples ?? []);
   return (
     <section className="qh-panel wide" data-testid="peoples-panel" aria-label="Peoples">
       <header className="qh-panel-head">
@@ -32,7 +34,9 @@ export function PeoplesPanel({ worldId, onClose }: { worldId: string; onClose: (
       {peoples === null ? (
         <p className="qh-sub">Listening for peoples…</p>
       ) : peoples.length === 0 ? (
-        <p className="qh-sub">No peoples yet.</p>
+        <p className="qh-sub">
+          As families settle and build a shared language, their peoples will appear here.
+        </p>
       ) : (
         <>
           <ul className="qh-peoples">
@@ -45,7 +49,7 @@ export function PeoplesPanel({ worldId, onClose }: { worldId: string; onClose: (
                 />
                 <strong>{p.name}</strong> <span className="qh-sub">({p.gloss})</span>
                 <span className="qh-people-stats">
-                  {p.population} people · faith {Math.round(p.faith)} · awareness {p.awareness}
+                  {p.population} people · faith {Math.round(p.faith)}% · awareness {Math.round(p.awareness)}%
                   {p.settlements.length > 0 ? ` · ${p.settlements.map((s) => s.name).join(', ')}` : ''}
                   {p.kingdom ? (
                     <span data-testid="people-kingdom">
@@ -58,30 +62,35 @@ export function PeoplesPanel({ worldId, onClose }: { worldId: string; onClose: (
               </li>
             ))}
           </ul>
-          <h3>Understanding across tongues</h3>
-          <table className="qh-intelligibility" data-testid="intelligibility-matrix">
-            <thead>
-              <tr>
-                <th scope="col">People</th>
-                {peoples.map((p) => (
-                  <th key={p.id} scope="col">
-                    {p.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {peoples.map((p) => (
-                <tr key={p.id}>
-                  <th scope="row">{p.name}</th>
-                  {peoples.map((q) => {
-                    const cell = p.intelligibility.find((c) => c.peopleId === q.id);
-                    return <td key={q.id}>{Math.round((cell?.value ?? 0) * 100)}%</td>;
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {cells.length > 0 ? (
+            <>
+              <h3>Understanding across tongues</h3>
+              <div className="qh-matrix">
+                <table className="qh-intelligibility" data-testid="intelligibility-matrix">
+                  <thead>
+                    <tr>
+                      <th scope="col">People</th>
+                      {peoples.map((p) => (
+                        <th key={p.id} scope="col">
+                          {p.name}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {peoples.map((p, i) => (
+                      <tr key={p.id}>
+                        <th scope="row">{p.name}</th>
+                        {peoples.map((q, j) => (
+                          <td key={q.id}>{cells[i]?.[j]}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : null}
         </>
       )}
     </section>

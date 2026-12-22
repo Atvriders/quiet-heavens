@@ -1,3 +1,5 @@
+import { Portrait } from './Portrait.js';
+import { Followers } from './PanelPeople.js';
 import { useEffect, useRef, useState } from 'react';
 import type { AgeState, HumanView, HuntView } from '@qh/contracts';
 import { api, ApiError } from '../api/http.js';
@@ -46,7 +48,8 @@ export function MessengerPanel({
   }, [worldId]);
   const living = humans.filter((h) => h.alive);
   const pending = pendingId === null ? null : (living.find((h) => h.id === pendingId) ?? null);
-  const messenger = age?.messengerId === null ? null : (living.find((h) => h.id === age?.messengerId) ?? null);
+  const messenger =
+    age?.messengerId === null ? null : (living.find((h) => h.id === age?.messengerId) ?? null);
   const locked = age?.messengerId !== null && age?.messengerId !== undefined && age.endTick === null;
 
   async function chooseMode(mode: 'anyone' | 'messenger') {
@@ -72,11 +75,7 @@ export function MessengerPanel({
       onAge(next);
       setPendingId(null);
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : 'That person cannot be the messenger.',
-      );
+      setError(err instanceof ApiError ? err.message : 'That person cannot be the messenger.');
       setPendingId(null);
     } finally {
       setBusy(false);
@@ -117,11 +116,12 @@ export function MessengerPanel({
         Age {age ? age.index + 1 : 1}
         {messenger ? ` · messenger: ${messenger.name}` : ' · no messenger yet'}
       </p>
+      {messenger && <Followers world={worldId} leader={messenger} people={living} />}
       <section aria-label="Hunts" data-testid="hunts-section">
         <h3>Hunt</h3>
         {hunts.length === 0 ? (
           <p className="qh-sub" data-testid="hunt-state" data-active="false">
-            No hunt is underway.
+            No hunt is underway. If a king sends searchers, their target will appear here.
           </p>
         ) : (
           <ul className="qh-hunts">
@@ -161,6 +161,7 @@ export function MessengerPanel({
                   setPendingId(h.id);
                 }}
               >
+                <Portrait person={h} size={36} />
                 {h.name}
               </button>
             </li>

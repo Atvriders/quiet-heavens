@@ -1,3 +1,5 @@
+import { Portrait } from './Portrait.js';
+import { useRoster } from './names.js';
 import { useState } from 'react';
 import type { HeraldView, HumanView } from '@qh/contracts';
 import { api } from '../api/http.js';
@@ -25,7 +27,8 @@ export function HeraldPanel({
   const created = herald?.created ?? false;
   const pending = herald?.pending ?? null;
   const last = herald?.last ?? null;
-  const who = (id: number) => humans.find((h) => h.id === id)?.name ?? `person ${id}`;
+  const person = useRoster(worldId, [pending?.targetId ?? null, last?.targetId ?? null], humans);
+  const who = (id: number) => person(id)?.name ?? 'someone';
 
   async function create() {
     setBusy(true);
@@ -71,30 +74,33 @@ export function HeraldPanel({
       {!created ? (
         <>
           <p className="qh-hint">
-            A Herald carries one idea a night to one sleeping mind. It can only be made where
-            wonders are allowed.
+            A Herald carries one idea a night to one sleeping mind. It can only be made where wonders are
+            allowed.
           </p>
-          <button
-            type="button"
-            data-testid="create-herald"
-            disabled={busy}
-            onClick={() => void create()}
-          >
+          <button type="button" data-testid="create-herald" disabled={busy} onClick={() => void create()}>
             Make the Herald
           </button>
         </>
       ) : (
         <>
           <p className="qh-hint" data-testid="herald-created">
-            The Herald is listening.
+            The Herald carries one idea each night into a sleeping mind.
           </p>
           {pending ? (
             <p className="qh-hint" data-testid="herald-pending">
-              For {who(pending.targetId)} at 22:00: “{pending.text}”
+              For {who(pending.targetId)} at 22:00 · “{pending.text}”
             </p>
           ) : (
             <div className="qh-field">
               <label htmlFor="herald-target">Who receives the idea</label>
+              <div className="qh-picker">
+                {living.map((h) => (
+                  <button key={h.id} aria-pressed={targetId === h.id} onClick={() => setTargetId(h.id)}>
+                    <Portrait person={h} size={40} />
+                    {h.name}
+                  </button>
+                ))}
+              </div>
               <select
                 id="herald-target"
                 data-testid="herald-target"
@@ -116,20 +122,14 @@ export function HeraldPanel({
                 placeholder="Gather wood by the river."
                 onChange={(e) => setText(e.target.value)}
               />
-              <button
-                type="button"
-                data-testid="send-idea"
-                disabled={busy}
-                onClick={() => void send()}
-              >
+              <button type="button" data-testid="send-idea" disabled={busy} onClick={() => void send()}>
                 Give the idea
               </button>
             </div>
           )}
           {last ? (
             <p className="qh-hint" data-testid="herald-last">
-              Last night: {who(last.targetId)} — “{last.text}” —{' '}
-              {last.perceived ? 'heard' : 'did not hear'}
+              Last night: {who(last.targetId)} — “{last.text}” — {last.perceived ? 'heard' : 'did not hear'}
             </p>
           ) : null}
         </>

@@ -1,3 +1,6 @@
+import { useContext } from 'react';
+import { Village } from './Portrait.js';
+import { SignPicture } from './SignPicture.js';
 import { phrase } from './words.js';
 import { useState } from 'react';
 import type { SignObjectView, WorldSummary } from '@qh/contracts';
@@ -29,6 +32,7 @@ export function ObjectInspector({
   onClose: () => void;
   onMoved: () => void;
 }) {
+  const { stage } = useContext(Village);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const noWonders = world?.vows.noWonders ?? true;
@@ -58,8 +62,11 @@ export function ObjectInspector({
         ×
       </button>
       <header>
+        <SignPicture object={object} />
         <h2 data-testid="object-name">{phrase(object.label)}</h2>
-        <p className="qh-sub">Its place on the island</p>
+        <button type="button" className="qh-small" onClick={() => stage?.centreOn(object.x, object.y)}>
+          Show on the map
+        </button>
       </header>
       <section aria-label="Facts and stories">
         <h3>History</h3>

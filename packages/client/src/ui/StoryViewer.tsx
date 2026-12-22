@@ -37,11 +37,14 @@ export function StoryViewer({ worldId, onClose }: { worldId: string; onClose: ()
       {stories === null ? (
         <p className="qh-sub">Gathering stories…</p>
       ) : stories.length === 0 ? (
-        <p className="qh-sub">No stories yet.</p>
+        <p className="qh-sub">
+          When someone passes on a story, you can compare each telling with the first one here.
+        </p>
       ) : (
         stories.map((story) => (
           <article key={story.id} className="qh-story" data-testid="story-block">
-            <h3>{story.originalText}</h3>
+            <h3>First telling</h3>
+            <blockquote>{story.originalText}</blockquote>
             <ul className="qh-story-versions">
               {story.versions.map((v, i) => (
                 <li key={`${v.holderId}-${i}`} data-testid="story-version" className="qh-story-version">
@@ -51,6 +54,13 @@ export function StoryViewer({ worldId, onClose }: { worldId: string; onClose: ()
                     {v.written ? ' · written' : ''}
                   </span>
                   <p>{v.text}</p>
+                  <small>
+                    {v.text === story.originalText
+                      ? 'The words are unchanged.'
+                      : v.written
+                        ? 'Written in different words.'
+                        : 'Retold in different words.'}
+                  </small>
                   <div
                     className="qh-fidelity"
                     role="progressbar"

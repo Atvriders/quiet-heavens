@@ -1,3 +1,4 @@
+import { PanelFace } from './PanelPeople.js';
 import { useNames } from './names.js';
 import { useEffect, useState } from 'react';
 import type { MurmurView } from '@qh/contracts';
@@ -49,7 +50,8 @@ export function MurmurPanel({
             {data.awake ? 'awake' : 'asleep'}
           </p>
           <p className="qh-sub" data-testid="murmur-pressure">
-            Pressure {Math.round(data.pressure)} · {data.whispersToday} whisper
+            Faith lost to whispers over 30 days · {Math.round(data.pressure)} out of 100 ·{' '}
+            {data.whispersToday} whisper
             {data.whispersToday === 1 ? '' : 's'} today
           </p>
           <button type="button" className="qh-small" data-testid="open-murmur-thread" onClick={onOpenThread}>
@@ -72,13 +74,16 @@ export function MurmurPanel({
                     >
                       {w.perceived ? 'perceived' : 'dissolved'}
                     </span>{' '}
+                    <PanelFace world={worldId} id={w.targetId} />
                     <span className="qh-sub">to {w.targetName ?? nameOf(w.targetId)}</span>
                     <p>{w.text}</p>
                     <span className="qh-sub" data-testid="whisper-faith">
-                      faith {Math.round(w.faithBefore ?? 0)}
-                      {w.faithAfter10d !== undefined && w.faithAfter10d !== null
-                        ? ` → ${Math.round(w.faithAfter10d)}`
-                        : ' → …'}
+                      {w.faithBefore == null
+                        ? 'Earlier faith unknown'
+                        : 'Earlier faith ' + Math.round(w.faithBefore) + '%'}
+                      {w.faithAfter10d == null
+                        ? ' · check again after ten days'
+                        : ' · ten days later ' + Math.round(w.faithAfter10d) + '%'}
                     </span>
                   </li>
                 ))

@@ -408,3 +408,48 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-voice[data-murmur=true],.qh-voice[data-murmur=true] .qh-panel-head{background:#29253d;color:#faf1ff}
 .qh-voice[data-murmur=true] :is(h2,.qh-voice-typing,.qh-check){color:#f5e7ff}
 .qh-voice[data-murmur=true] .qh-voice-theirs{background:#57456a;color:white;border-color:#987eb4}
+
+/* Reading and comparing a village's records */
+.qh-world .qh-drawer>.qh-panel{color:#3e3222;font-size:15px;line-height:1.45;scrollbar-width:thin}
+.qh-drawer .qh-panel-head h2,.qh-forecast-head h2{font:600 24px/1.2 Georgia,serif;color:#273d38}
+.qh-drawer h3{font:600 18px/1.2 Georgia,serif;margin:14px 0 7px;color:#4b3721}
+.qh-drawer :is(.qh-sub,.qh-hint){font-size:14px;line-height:1.45;color:#5a4931}
+.qh-drawer blockquote{margin:10px 0;padding:8px 12px;background:#fffae9;border-left:3px solid #96612a;font:italic 17px/1.4 Georgia,serif}
+.qh-drawer :is(.qh-prayer,.qh-rule,.qh-people-row,.qh-trend,.qh-murmur-whisper,.qh-vows li) {background:#fff9e99c;border:1px solid #b5a17082;border-radius:11px;padding:12px;margin-bottom:10px}
+.qh-drawer :is(.qh-chronicle-list,.qh-vows,.qh-peoples,.qh-story-versions,.qh-signs-list,.qh-ledger-day ol,.qh-hunts,.qh-murmur-whispers){list-style:none;padding:0;margin:8px 0}
+.qh-drawer .qh-check{cursor:pointer}.qh-drawer .qh-check input{width:17px;height:17px;vertical-align:middle;accent-color:#175d58}
+.qh-drawer .qh-signs-list button{background:#fff8e3;color:#402d20;border:1px solid #ab935c;padding:9px 11px;text-align:left;display:flex;align-items:center;gap:12px;width:100%;margin-bottom:9px;font-size:15px}
+.qh-drawer .qh-signs-list button:hover{background:#f1e5be}
+.qh-sign-picture{flex:none;width:55px;height:55px}
+.qh-signs-list small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#615032;margin-top:3px;font-size:13px}
+.qh-inspector .qh-sign-picture{width:82px;height:82px}
+.qh-drawer .qh-picker{display:flex;gap:6px;overflow:auto;padding:4px 1px 12px;scrollbar-width:thin}
+.qh-picker button,.qh-scopes button{background:#fff9e9;color:#392d1c;border:1px solid #a48d5c;padding:8px 10px;font-size:14px}
+.qh-picker button[aria-pressed=true],.qh-scopes button[aria-pressed=true]{color:white;background:#235b54}
+.qh-picker button{display:grid;gap:6px;justify-items:center} .qh-scopes{display:flex;gap:5px}
+.qh-ledger-day h3{font-size:16px;border-bottom:1px solid #bea879;padding-bottom:6px}
+.qh-ledger-day li{border-left:2px solid #b7a16c;padding:6px 10px;margin:0 0 5px 5px;background:#fffee952}
+.qh-trend svg {width:100%;display:block;cursor:crosshair;touch-action:pan-y}
+.qh-trend h3,.qh-trend p{margin:0 0 5px}
+.qh-people-stats{display:block;margin-top:6px}
+.qh-hue-chip{display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:7px;vertical-align:middle;border:1px solid #402a1c50}
+.qh-matrix{overflow:auto}.qh-intelligibility{border-collapse:collapse}
+.qh-intelligibility :is(td,th){padding:6px 8px;border-bottom:1px solid #b6a270}
+.qh-story-versions{display:grid;gap:10px}
+.qh-story-version{border-top:1px solid #b7a16c;padding-top:8px}
+.qh-fidelity{height:5px;border-radius:4px;background:#50351826;margin:6px 0 0;overflow:hidden}
+.qh-fidelity span{display:block;height:100%;background:#24645b}
+.qh-story-version p{margin:6px 0;font:16px/1.4 Georgia,serif}
+.qh-chronicle-entry{border-top:1px solid #a9894d;margin-top:16px}
+.qh-chronicle-entry h3{font-size:21px}.qh-chronicle-entry p:last-child{font:17px/1.51 Georgia,serif;white-space:pre-line}
+.qh-chronicle-entry p:last-child::first-letter{font-size:1.55em;color:#82531b}
+.qh-drawer [data-testid=murmur-panel],.qh-drawer [data-testid=murmur-panel] .qh-panel-head{background:#2e2841;color:#f5e5ff}
+.qh-drawer [data-testid=murmur-panel] :is(h2,h3,.qh-sub,.qh-hint){color:#e6d7f8}
+.qh-drawer .qh-murmur-whisper{background:#483858;color:#fcf8ff}
+.qh-drawer .qh-murmur-whisper .qh-portrait{float:right}
+.qh-forecast-head{position:sticky;top:0;background:var(--qh-parchment);z-index:2}
+.qh-world .qh-forecast{padding:0 13px 12px}
+.qh-forecast table{width:100%;border-collapse:collapse;font-size:13px}
+.qh-forecast :is(th,td){text-align:left;padding:5px 2px;border-bottom:1px solid #b2976344}
+.qh-sky-icon{display:inline-grid;place-items:center;background:#215359;color:#ffe8aa;border-radius:8px;width:27px;height:27px;font:19px/1 system-ui}
+.qh-drawer .qh-voice[data-murmur=true],.qh-voice[data-murmur=true] .qh-panel-head h2{color:#fff4fc}
