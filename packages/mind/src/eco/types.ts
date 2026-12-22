@@ -1,4 +1,5 @@
 import type { MindKind } from '@qh/contracts';
+import type { RecentLines } from './recent.js';
 
 export type EcoPart =
   | 'opener' | 'core' | 'followup' | 'echo' | 'ground' | 'situation' | 'line' | 'thought' | 'prayer' | 'memory'
@@ -65,7 +66,8 @@ export interface EcoWorldView {
   /** P8.6: living names, landmarks and concept nouns the Creator message names */
   creatorEntities: string[];
   slots: Record<string, string>;
-  recentFragments: string[];
+  /** C-ECO-R4 §5: which written lines were used lately, and by whom */
+  recent: RecentLines;
   /** lines these people have already said; never repeat one verbatim */
   recentLines: string[];
   /** the people's voice name for the Creator ("Voice", "Maker", …) */

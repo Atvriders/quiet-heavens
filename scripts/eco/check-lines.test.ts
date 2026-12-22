@@ -1,11 +1,11 @@
-// LOCKED FILE (Quiet Heavens round 3, written by Claude 2026-12-19; round 2 version 2026-12-18). Copy it into the repo byte-for-byte.
+// LOCKED FILE (Quiet Heavens round 4, written by Claude 2026-12-21; earlier versions: rounds 2 and 3). Copy it into the repo byte-for-byte.
 // Proves scripts/eco/check-lines.mjs can pass and can fail (START_HERE §1 rule 2), and gates the real corpus.
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { checkCorpus, checkRecords, checkRound3, derives, hygiene, loadCorpus, TICS } from './check-lines.mjs';
+import { checkCorpus, checkRecords, checkRound3, derives, hygiene, loadCorpus, TIC_STARTS, TICS } from './check-lines.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CORPUS_DIR = path.join(ROOT, 'packages/mind/eco/corpus');
@@ -40,31 +40,22 @@ const slotValue = (n: string): string => SLOTS[n] ?? (n.startsWith('native:') ? 
 const slotsOf = (f: Fragment): Record<string, string> =>
   Object.fromEntries([...f.text.matchAll(/\{([a-z_]+(?::[A-Z_]+)?)\}/g)].map((m) => [m[1]!, slotValue(m[1]!)]));
 
-const NAMES = new Set(['Ash', 'Dune', 'Lin', 'Kai', 'Sky-that-speaks']);
-/** What a correct round-2 engine does: one #rule# choice, slot fill, capitalised sentence starts, voice, clip. */
+/** What a correct round-4 engine does: one #rule# choice, slot fill, capitalised sentence starts, voice. It never cuts. */
 function render(f: Fragment, r: () => number): string {
   const pick = <T,>(xs: T[]): T => xs[Math.floor(r() * xs.length)]!;
   let t = f.text.replace(/#([a-z0-9_]+)#/g, (all, n: string) => (corpus.grammar[n]?.length ? pick(corpus.grammar[n]!) : all));
   t = t.replace(/\{([a-z_]+(?::[A-Z_]+)?)\}/g, (_a, n: string) => slotValue(n));
   t = t.replace(/(^|[.!?]\s+)([a-z])/g, (_a, p: string, c: string) => p + c.toUpperCase());
-  if (r() < 0.3 && t.length > 48 && t.includes(', ')) {
-    const first = t.slice(0, t.indexOf(', ')).trim();
-    if (first.split(' ').length >= 3) t = `${first}.`;
-  }
-  if (r() < 0.15 && t.split(' ').length > 3) {
-    const [w0, ...rest] = t.split(' ');
-    const bare = w0!.replace(/[^A-Za-z']/g, '');
-    const isName = NAMES.has(bare) || bare === 'I';
-    const lead = isName ? w0! : `${w0!.charAt(0).toLowerCase()}${w0!.slice(1)}`;
+  const first = t.split(/\s+/)[0]!;
+  if (r() < 0.15 && t.split(/\s+/).length >= 4 && TIC_STARTS.has(first.toLowerCase()) && /^[^!?]*\./.test(t)) {
     const tic = pick(TICS);
-    t = [`${tic[0]!.toUpperCase()}${tic.slice(1)},`, lead, ...rest].join(' ');
+    const lead = /^I('|$)/.test(first) ? t : `${t.charAt(0).toLowerCase()}${t.slice(1)}`;
+    t = `${tic[0]!.toUpperCase()}${tic.slice(1)}, ${lead}`;
   }
   const mood = r();
-  if (mood < 0.1) t = t.endsWith('.') ? `${t.slice(0, -1)}…` : /[!?…]$/.test(t) ? t : `${t}…`;
-  else if (mood < 0.2 && t.endsWith('.')) t = `${t.slice(0, -1)}!`;
-  const max = pick([20, 20, 12, 7]);
-  const words = t.split(/\s+/);
-  return words.length <= max ? t : `${words.slice(0, max).join(' ').replace(/[.,;:!?…]+$/, '')}…`;
+  if (mood < 0.1) return t.endsWith('.') ? `${t.slice(0, -1)}…` : /[!?…]$/.test(t) ? t : `${t}…`;
+  if (mood < 0.2 && t.endsWith('.')) return `${t.slice(0, -1)}!`;
+  return t;
 }
 
 const spoken = [...corpus.fragments.values()].filter(
@@ -83,6 +74,12 @@ describe('check-lines: it passes real corpus lines', () => {
     const { violations } = checkRecords(records, corpus) as { violations: Array<Violation & { part?: string; fragment?: string }> };
     const provenance = violations.filter((v) => v.rule.startsWith('P'));
     expect(provenance.slice(0, 5)).toEqual([]);
+  }, 120_000);
+
+  test('every written line without a slot or rule derives from itself', () => {
+    const plain = [...corpus.fragments.values()].filter((f) => !/[{#]/.test(f.text));
+    expect(plain.length).toBeGreaterThan(3000);
+    expect(plain.filter((f) => !derives(f.text, f, corpus.grammar, {})).map((f) => f.text)).toEqual([]);
   }, 120_000);
 
   test('a two-fragment reply joined by one space passes', () => {
@@ -127,7 +124,7 @@ describe('check-lines: it fails what v1.0.0 shipped', () => {
   test('a word-chain line claimed by a real fragment is a P4 violation', () => {
     const f = [...corpus.fragments.values()].find((x) => x.kind === 'CONVERSE_SCENE')!;
     const { violations } = checkRecords([{ kind: 'CONVERSE_SCENE', text: WORD_CHAINS[0], parts: [{ fragmentId: f.id, text: WORD_CHAINS[0], slots: SLOTS }] }], corpus) as { violations: Violation[] };
-    expect(violations.map((v) => v.rule)).toContain('P4 part does not come from its fragment');
+    expect(violations.map((v) => v.rule)).toContain('P4 part is not its whole fragment');
   });
 
   test('the v1.0.0 reply defects fail hygiene', () => {
@@ -149,7 +146,7 @@ describe('check-lines: it fails what v1.0.0 shipped', () => {
     ], corpus) as { violations: Violation[] };
     const rules = violations.map((v) => v.rule);
     expect(rules).toContain('P1 no provenance (parts missing)');
-    expect(rules).toContain('P2 text is not the parts joined by single spaces');
+    expect(rules).toContain('P2 text is not the whole parts joined by single spaces');
     if (corpus.fragments.get('scene.converse_scene.opener.1')?.text.includes('{')) expect(rules).toContain('P5 slot values not recorded');
   });
 
@@ -208,12 +205,80 @@ describe('check-lines round 3: what v1.1.0 shipped fails', () => {
       expect(rules).toEqual(expect.arrayContaining([
         'C6 sentence in more than 2 fragments', 'C7 4-word ending in more than 4 fragments',
         'C8 reply claims a personal event without a situation condition',
-        'C9 not a round-3 written fragment (old generated lines must be removed)',
+        'C9 not a hand-written fragment of round 3 or 4',
       ]));
       expect(rules.filter((r) => r.startsWith('C8'))).toHaveLength(1); // the gated copy (r2) passes
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('check-lines round 4: what v1.2.0 shipped fails', () => {
+  type Part = { fragmentId: string; text: string; slots: Record<string, string> };
+  const rulesFor = (records: unknown[]): string[] =>
+    (checkRecords(records, corpus) as { violations: Violation[] }).violations.map((v) => v.rule);
+  const startingWith = (start: string): Fragment => {
+    const f = spoken.find((x) => x.text.startsWith(start));
+    if (!f) throw new Error(`no fragment starts with "${start}"`);
+    return f;
+  };
+  const say = (f: Fragment, text: string): { kind: string; text: string; parts: Part[] } =>
+    ({ kind: f.kind, text, parts: [{ fragmentId: f.id, text, slots: slotsOf(f) }] });
+  const CUT = 'P4 part is not its whole fragment';
+
+  test('a line cut after its first clause, or clipped with "…", fails; the whole line passes', () => {
+    const f = startingWith('Turn from the gods I can touch, after you');
+    expect(rulesFor([say(f, f.text)])).toEqual([]);
+    expect(rulesFor([say(f, 'Turn from the gods I can touch.')])).toContain(CUT);
+    expect(rulesFor([say(f, `${f.text.split(' ').slice(0, 7).join(' ')}…`)])).toContain(CUT);
+  });
+
+  test('every way of shortening a line fails, for 300 real lines', () => {
+    const r = rng(20261221);
+    const passed: string[] = [];
+    for (let i = 0; i < 300; i += 1) {
+      const f = spoken[Math.floor(r() * spoken.length)]!;
+      const words = render(f, () => 0.99).split(/\s+/);
+      if (words.length < 5) continue;
+      const keep = 3 + Math.floor(r() * (words.length - 4));
+      const start = words.slice(0, keep).join(' ').replace(/[.,;:!?…]+$/, '');
+      for (const text of [`${start}.`, `${start}…`, `${start}!`, words.slice(1).join(' ')]) {
+        if (!rulesFor([say(f, text)]).includes(CUT)) passed.push(`${f.id}: ${text}`);
+      }
+    }
+    expect(passed).toEqual([]);
+  }, 120_000);
+
+  test('a unit that drops one of its parts, or shows less than they say, fails', () => {
+    const f = startingWith('Turn from the gods I can touch, after you');
+    const whole = say(f, f.text);
+    expect(rulesFor([{ ...whole, text: 'Turn from the gods I can touch' }])).toContain('P2 text is not the whole parts joined by single spaces');
+  });
+
+  test('a filler word may only open a plain statement', () => {
+    const plain = spoken.find((f) => /^The [a-z ]+\.$/.test(f.text) && f.text.split(' ').length >= 4)!;
+    const lead = `${plain.text.charAt(0).toLowerCase()}${plain.text.slice(1)}`;
+    expect(rulesFor([say(plain, `Mind you, ${lead}`)])).toEqual([]);
+    expect(rulesFor([say(plain, `Truly, ${lead}`)])).toContain(CUT); // not one of the seven filler words
+    const order = spoken.find((f) => /^Keep [a-z ]+\.$/.test(f.text))!;
+    expect(rulesFor([say(order, `Well, ${order.text.charAt(0).toLowerCase()}${order.text.slice(1)}`)])).toContain(CUT); // "Well, keep the fire."
+  });
+
+  test('lines heard again too soon fail (F1, F2); the same lines spread out pass', () => {
+    const lines = spoken.filter((f) => f.kind === 'CONVERSE_SCENE' && !f.text.includes('{') && !f.text.includes('#')).slice(0, 300);
+    expect(lines).toHaveLength(300);
+    const at = (f: Fragment, tick: number, speakerId: number) => ({ ...say(f, f.text), tick, speakerId });
+    // 600 lines: every line twice, 600 ticks (four days) apart, by two people. Nobody hears one twice within 3 days.
+    const spread = lines.flatMap((f, i) => [at(f, i * 2, 1), at(f, i * 2 + 600, 2)]);
+    expect(rulesFor(spread)).toEqual([]);
+    // The same 600 lines, the second time one day later: F1. By the same person: F2.
+    const F1 = 'F1 more than 1% of spoken lines were already said in the last 3 days';
+    const F2 = 'F2 more than 1% of spoken lines were already said by the same person in the last 30 days';
+    expect(rulesFor(lines.flatMap((f, i) => [at(f, i * 2, 1), at(f, i * 2 + 144, 2)]))).toEqual([F1]);
+    expect(rulesFor(lines.flatMap((f, i) => [at(f, i * 2, 1), at(f, i * 2 + 600, 1)]))).toEqual([F2]);
+    // Under 500 spoken lines there is too little to judge.
+    expect(rulesFor(lines.slice(0, 200).flatMap((f, i) => [at(f, i, 1), at(f, i + 1, 1)]))).toEqual([]);
   });
 });
 

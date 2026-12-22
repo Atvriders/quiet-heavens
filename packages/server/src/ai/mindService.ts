@@ -18,25 +18,10 @@ import {
   type PostCheckContext,
   type ProviderAdapter,
 } from '@qh/mind';
-import { EcoEngine, extractFeatures } from '@qh/mind';
+import { EcoEngine, RecentUse, extractFeatures } from '@qh/mind';
 import type { Db } from '../db/db.js';
 import { CallLedger } from './ledger.js';
 import { SqliteMemoryStore } from './memoryRepo.js';
-
-const FRESHNESS_TICKS = 30 * 144;
-
-/** Every fragmentId recorded in an Eco output's additive provenance parts. */
-function collectFragmentIds(value: unknown, out: Set<string> = new Set()): Set<string> {
-  if (Array.isArray(value)) {
-    for (const v of value) collectFragmentIds(v, out);
-  } else if (value && typeof value === 'object') {
-    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      if (k === 'fragmentId' && typeof v === 'string') out.add(v);
-      else collectFragmentIds(v, out);
-    }
-  }
-  return out;
-}
 
 const ZERO_USAGE: CompletionUsage = {
   inputTokens: 0,
@@ -88,11 +73,8 @@ export class MindService {
   private settingsSignature = '';
   private engine: EcoEngine | null | undefined;
   private seeds = new Map<string, number>();
-  /** C-ECO-R3 §5b: fragment uses per world within the last 30 days (freshness). */
-  private recentFragments = new Map<
-    string,
-    Array<{ personId: number | null; peopleId: number | null; fragmentId: string; tick: number }>
-  >();
+  /** C-ECO-R4 §5: who said which written line lately, per world. */
+  private recent = new Map<string, RecentUse>();
 
   constructor(private deps: MindServiceDeps) {
     this.ledger = new CallLedger(deps.db);
@@ -186,51 +168,24 @@ export class MindService {
     });
   }
 
-  /**
-   * The template fallback of P-TEMPLATES: schema-valid output with no model
-   * call (until P3.8 replaces the Eco stub with the full engine).
-   */
-  /** The full Eco engine (C-ECO), falling back to the P-TEMPLATES stub. */
-  /** Attach the p:/people: freshness keys for this request's speaker (C-ECO-R3 §5b). */
-  private attachRecent(worldId: string, req: MindRequest): MindRequest {
-    const cutoff = req.createdTick - FRESHNESS_TICKS;
-    const entries = (this.recentFragments.get(worldId) ?? []).filter((e) => e.tick >= cutoff);
-    this.recentFragments.set(worldId, entries);
-    if (entries.length === 0) return req;
-    const first = req.subjects[0];
-    const belief = (req.payload.belief ?? {}) as { peopleId?: number };
-    const peopleId = typeof belief.peopleId === 'number' ? belief.peopleId : null;
-    const ids = new Set<string>();
-    for (const e of entries) {
-      if (first !== undefined && e.personId === first) ids.add(`p:${e.fragmentId}`);
-      if (peopleId !== null && e.peopleId === peopleId) ids.add(`people:${e.fragmentId}`);
-    }
-    if (ids.size === 0) return req;
-    return { ...req, payload: { ...req.payload, recentFragments: [...ids] } };
+  private recentUse(worldId: string): RecentUse {
+    let r = this.recent.get(worldId);
+    if (!r) this.recent.set(worldId, (r = new RecentUse()));
+    return r;
   }
 
-  private recordRecent(worldId: string, req: MindRequest, output: unknown): void {
-    const first = req.subjects[0];
-    if (first === undefined) return;
-    const ids = collectFragmentIds(output);
-    if (ids.size === 0) return;
-    const belief = (req.payload.belief ?? {}) as { peopleId?: number };
-    const peopleId = typeof belief.peopleId === 'number' ? belief.peopleId : null;
-    const list = this.recentFragments.get(worldId) ?? [];
-    for (const fragmentId of ids) list.push({ personId: first, peopleId, fragmentId, tick: req.createdTick });
-    this.recentFragments.set(worldId, list.slice(-8000));
-  }
-
+  /** The full Eco engine (C-ECO), falling back to the P-TEMPLATES stub: schema-valid output with no model call. */
   private pushEco(worldId: string, req: MindRequest, memories: ReturnType<typeof retrieve>): void {
     try {
       if (this.engine === undefined) this.engine = new EcoEngine();
       if (this.engine === null) throw new Error('no corpus');
-      const withRecent = this.attachRecent(worldId, req);
-      const view = extractFeatures(withRecent, memories, this.seeds.get(worldId) ?? 1);
-      const output = this.engine.complete(withRecent, memories, view);
+      const recent = this.recentUse(worldId);
+      const view = extractFeatures(req, memories, this.seeds.get(worldId) ?? 1, recent.view(req));
+      const output = this.engine.complete(req, memories, view);
       const checked = SCHEMAS[req.kind].safeParse(output);
       if (checked.success) {
-        this.recordRecent(worldId, req, checked.data);
+        // C-ECO-R4 §5: from the engine's own answer; the schema drops `parts`, so checked.data names no lines.
+        recent.record(req, output);
         this.pushResult(worldId, req, checked.data, 'template');
         return;
       }

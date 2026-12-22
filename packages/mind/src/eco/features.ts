@@ -2,6 +2,7 @@ import { understandIntent } from './nlu/intent.js';
 import { TICKS_PER_DAY } from '@qh/contracts';
 import type { MemoryItem, MindRequest, PersonContext } from '@qh/contracts';
 import type { EcoWorldView } from './types.js';
+import { NOTHING_RECENT, type RecentLines } from './recent.js';
 import { profileOf } from './profiles.js';
 import { entitiesIn } from './nlu/entities.js';
 
@@ -238,6 +239,7 @@ export function extractFeatures(
   req: MindRequest,
   memories: readonly MemoryItem[],
   worldSeed: number,
+  recent: RecentLines = NOTHING_RECENT,
 ): EcoWorldView {
   const person = req.persons[0] ?? null;
   const belief = (req.payload.belief ?? {}) as BeliefPayload;
@@ -311,7 +313,7 @@ export function extractFeatures(
     creatorMessage,
     creatorEntities: creatorEntitiesOf(req, creatorMessage),
     slots,
-    recentFragments: Array.isArray(req.payload.recentFragments) ? (req.payload.recentFragments as string[]) : [],
+    recent,
     recentLines: Array.isArray(req.payload.recentLines) ? (req.payload.recentLines as string[]) : [],
     voiceName: voiceNameFor(peopleName, peopleId),
     exampleWords: Array.isArray(req.payload.exampleWords) ? (req.payload.exampleWords as string[]) : [],

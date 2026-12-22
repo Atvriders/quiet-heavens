@@ -18,6 +18,7 @@ export * from './eco/corpus.js';
 export * from './eco/features.js';
 export * from './eco/profiles.js';
 export * from './eco/grammar.js';
+export * from './eco/recent.js';
 export * from './eco/select.js';
 export * from './eco/voice.js';
 export * from './eco/tags.js';

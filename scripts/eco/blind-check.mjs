@@ -287,7 +287,6 @@ for (let i = 0; i < 40; i++) {
       entityLandmarks: ['Violet Tree', 'White Stone'],
       contact: i < 20 ? 'new' : 'known',
       recentLines: [],
-      recentFragments: [],
       exampleWords: ['ash', 'birch', 'cedar', 'dune'],
     },
     memoryQuery: '',
