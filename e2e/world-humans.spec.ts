@@ -60,7 +60,11 @@ test.describe.serial('people', () => {
     await page.getByRole('button', { name: 'Follow' }).click();
     await expect(page.getByRole('button', { name: 'Stop following' })).toBeVisible();
 
-    // Death auto-pauses the world and raises a toast.
+    // Death auto-pauses the world and raises a toast. Only a death may do so here: anything else that is news
+    // (a prayer, a discovery) could stop the world a moment before it.
+    const { ui } = (await (await request.get(`${BASE}/api/settings`)).json()) as { ui: { autoPause: Record<string, boolean> } };
+    const onlyDeath = Object.fromEntries(Object.keys(ui.autoPause).map((trigger) => [trigger, trigger === 'death']));
+    expect((await request.put(`${BASE}/api/settings`, { headers: { origin: BASE }, data: { ui: { autoPause: onlyDeath } } })).ok()).toBeTruthy();
     await request.post(`${BASE}/api/worlds/${worldId}/control`, { data: { speed: 5 } });
     const killed = await request.post(`${BASE}/api/test/worlds/${worldId}/kill/${ash.id}`);
     expect(killed.status()).toBe(204);
@@ -75,5 +79,6 @@ test.describe.serial('people', () => {
       .toContain('false');
     await expect(page.getByTestId('autopause')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId('toast').filter({ hasText: 'died' }).first()).toBeVisible();
+    expect((await request.put(`${BASE}/api/settings`, { headers: { origin: BASE }, data: { ui: { autoPause: ui.autoPause } } })).ok()).toBeTruthy();
   });
 });

@@ -61,6 +61,10 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
     const unsubscribeEra = runner.onEra((fraction, year) => {
       send({ t: 'era', fraction, year });
     });
+    // C-AUTOPAUSE: the page hears about every change of speed, and why when the world paused itself.
+    const unsubscribeSpeed = runner.onSpeed((speed, pausedBy) => {
+      send({ t: 'speed', speed, pausedBy });
+    });
     let lastDelta = 0;
     let lastStats = 0;
     let lastWeatherSent = '';
@@ -112,7 +116,6 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
           ev.type === 'human.born' ||
           ev.type === 'human.died' ||
           ev.type === 'human.discovered' ||
-          ev.type === 'autopause' ||
           ev.type === 'era.started' ||
           ev.type === 'era.finished'
         ) {
@@ -229,6 +232,7 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
     socket.on('close', () => {
       unsubscribe();
       unsubscribeEra();
+      unsubscribeSpeed();
     });
     },
   );

@@ -77,6 +77,7 @@ export type SimEvent =
   | E<'memory.write', { humanId: number; kind: MemoryKind; text: string; importance: number; people: number[]; tags: string[]; core: boolean }>
   | E<'mind.expired', { requestId: string; kind: MindKind }>
   | E<'chronicle.written', { id: number; tickFrom: number; tickTo: number; scope: 'world' | 'people'; peopleId: number | null; fromYear: number; toYear: number; title: string; text: string; source: 'llm' | 'template' }>
+  // r4: no longer sent. Pauses are decided by the server and travel with the speed (C-AUTOPAUSE, news.ts).
   | E<'autopause', { reason: string }>;
 type E<T extends string, P> = { seq: number; tick: number; type: T } & P;
 

@@ -4,6 +4,7 @@ import {
   calendarAt,
   type MindRequest,
   type MindResult,
+  type PauseNews,
   type SimEvent,
   type SpeedIndex,
   type WorldConfig,
@@ -14,6 +15,7 @@ import type { CreatorMessageInput, Human } from '@qh/sim';
 import type { Db } from '../db/db.js';
 import type { MindService } from '../ai/mindService.js';
 import { insertWorldFile } from '../export/import.js';
+import { pauseFor } from './autoPause.js';
 import { pruneRetention, replayUndeliveredCreatorMessages } from './durability.js';
 import { newWorldId } from './ids.js';
 
@@ -46,6 +48,9 @@ export class WorldRunner {
   private lastPumpMs: number;
   private listeners: Array<(events: SimEvent[]) => void> = [];
   private eraListeners: Array<(fraction: number, year: number) => void> = [];
+  private speedListeners: Array<(speed: SpeedIndex, pausedBy: PauseNews | null) => void> = [];
+  /** C-AUTOPAUSE: why the world stopped itself; null once it runs again. */
+  pausedBy: PauseNews | null = null;
   /** true while an era (fast-forward) is running; the pump is frozen */
   eraRunning = false;
   private lastSnapshotDay = -1;
@@ -83,9 +88,29 @@ export class WorldRunner {
   setSpeed(speed: SpeedIndex): void {
     // Snapshot when pausing (C-SIM autosave on pause).
     if (speed === 0 && this.speed !== 0) this.snapshot('pause');
+    const changed = speed !== this.speed;
     this.speed = speed;
+    if (speed !== 0) this.pausedBy = null;
     this.lastPumpMs = this.host.now();
     this.tickAcc = 0;
+    if (changed) for (const l of this.speedListeners) l(speed, this.pausedBy);
+  }
+
+  /** C-WS: every change of speed, whoever made it, with the reason when the world paused itself. */
+  onSpeed(cb: (speed: SpeedIndex, pausedBy: PauseNews | null) => void): () => void {
+    this.speedListeners.push(cb);
+    return () => {
+      this.speedListeners = this.speedListeners.filter((l) => l !== cb);
+    };
+  }
+
+  /** C-AUTOPAUSE: stop the running world when something the player chose to be told about has happened. */
+  private pauseForNews(events: readonly SimEvent[]): void {
+    if (this.speed === 0 || this.eraRunning || !this.host.settings) return;
+    const news = pauseFor(this.sim.state, events, this.host.settings().ui.autoPause);
+    if (!news) return;
+    this.pausedBy = { ...news, resumeSpeed: this.speed };
+    this.setSpeed(0);
   }
 
   onEvents(cb: (events: SimEvent[]) => void): () => void {
@@ -175,11 +200,11 @@ export class WorldRunner {
       // C-SPEED: everything one pump writes is one commit, not one per thought, reply and event.
       this.host.db.tx(() => {
         while (remaining > 0) {
+          // Mind results only land on game-hour boundaries (C-SIM).
+          if (this.speed !== 0 && this.sim.tick % 6 === 0) this.applyMinds();
           // Pause or a speed change must land promptly, not after the whole
           // catch-up chunk: the chunk can be a second of max-speed ticks.
           if (this.speed === 0) break;
-          // Mind results only land on game-hour boundaries (C-SIM).
-          if (this.sim.tick % 6 === 0) this.applyMinds();
           const chunk = Math.min(remaining, 6 - (this.sim.tick % 6));
           const events = this.sim.step(chunk);
           this.persistEvents(events);
@@ -269,7 +294,6 @@ export class WorldRunner {
 
   /** C-LOD inputs: FOCAL caps, request rate and projected spend. */
   private pacingAt = 0;
-  private pausedByPrayer = false;
   private pacingVals = {
     maxFocal: 0,
     maxActive: 0,
@@ -523,7 +547,6 @@ export class WorldRunner {
               'open',
               JSON.stringify(this.contextFor(h)),
             );
-            this.pausedByPrayer = true;
           }
         }
         // A reply is a message row plus its Ledger entry, in the same write.
@@ -610,10 +633,7 @@ export class WorldRunner {
         }
       }
     });
-    if (this.pausedByPrayer) {
-      this.pausedByPrayer = false;
-      if (this.host.settings?.().ui.autoPause.prayer) this.setSpeed(0);
-    }
+    this.pauseForNews(events);
   }
 
   /** The midnight faith rows for the day that just ended (C-FAITH). */
@@ -707,6 +727,8 @@ export class WorldRunner {
       dayOfSeason: cal.dayOfSeason,
       speed: this.speed,
       running: this.speed > 0,
+      // ext: r4 C-AUTOPAUSE
+      pausedBy: this.pausedBy,
       population: stats.population,
       eraRunning: this.eraRunning,
       murmurAwake: this.sim.views.murmur().awake,

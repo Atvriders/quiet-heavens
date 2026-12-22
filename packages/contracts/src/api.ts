@@ -3,6 +3,7 @@ import type { HumanDetail, HumanView } from './human.js';
 import type { Calendar, Season, SpeedIndex } from './time.js';
 import type { WorldSize, WeatherNow, StaticMap, AgeState } from './world.js';
 import type { ProviderId, PresetId, Settings } from './settings.js';
+import type { PauseNews } from './news.js';
 import type { Tier } from './mind.js';
 
 export interface WorldSummary {
@@ -21,6 +22,8 @@ export interface WorldSummary {
   };
   /** ext: r3 C-INTERVENTIONS — the world view counter (also in StatsView) */
   interventions: number;
+  /** ext: r4 C-AUTOPAUSE — why the world paused itself; null when it is running or the player paused it */
+  pausedBy: PauseNews | null;
 }
 export interface ThreadView {
   id: number; kind: 'humans' | 'murmur'; participants: Array<{ id: number; name: string; alive: boolean }>;
@@ -94,7 +97,8 @@ export type SettingsView = Settings & { keys: Record<Exclude<ProviderId, 'eco'>,
 export type SettingsInput = {
   ai?: Partial<Omit<Settings['ai'], 'budget' | 'prices'>> & { budget?: Partial<Settings['ai']['budget']>;
     prices?: Settings['ai']['prices']; key?: { provider: Exclude<ProviderId, 'eco'>; apiKey: string } };
-  network?: Partial<Settings['network']>; ui?: Partial<Settings['ui']>;
+  network?: Partial<Settings['network']>;
+  ui?: Partial<Omit<Settings['ui'], 'autoPause'>> & { autoPause?: Partial<Settings['ui']['autoPause']> };
 };
 
 export interface StatsView { tick: number; calendar: Calendar; faith: number; awareness: number; population: number;
