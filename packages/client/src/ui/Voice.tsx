@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Portrait, Village } from './Portrait.js';
+import { coveredRects } from './Drawer.js';
+import { actions, sentence } from './words.js';
+import { useContext, useLayoutEffect, useCallback, useEffect, useRef, useState } from 'react';
 import { MESSAGE_MAX, type MessageView, type ThreadView } from '@qh/contracts';
 import { api } from '../api/http.js';
 import { replyTypingDelayMs } from './typingDelay.js';
@@ -20,6 +23,22 @@ export function Voice({
   typingDelay?: boolean;
   onClose: () => void;
 }) {
+  const { people, stage } = useContext(Village);
+  const human = murmur ? undefined : people.find((p) => p.id === humanId);
+  const history = useRef<HTMLDivElement>(null);
+  const heroId = human?.id;
+  useLayoutEffect(() => {
+    if (!stage || heroId == null) return;
+    const frame = () => stage.frameSpeaker(heroId, coveredRects());
+    frame();
+    const observer = new ResizeObserver(frame);
+    for (const el of document.querySelectorAll('.qh-world,.qh-dock,.qh-drawer,.qh-inspector,.qh-timebar'))
+      observer.observe(el);
+    return () => {
+      observer.disconnect();
+      stage.frameSpeaker(null);
+    };
+  }, [stage, heroId]);
   const [thread, setThread] = useState<ThreadView | null>(null);
   const [messages, setMessages] = useState<MessageView[]>([]);
   const [text, setText] = useState('');
@@ -36,8 +55,7 @@ export function Voice({
   const revealAt = useRef<Map<number, number>>(new Map());
   const delayNewReplies = useRef(false);
   const lastSendAt = useRef<number | null>(null);
-  const isHumanReply = (m: MessageView): boolean =>
-    m.author.kind === 'human' && m.kind === 'reply';
+  const isHumanReply = (m: MessageView): boolean => m.author.kind === 'human' && m.kind === 'reply';
   const revealTimeFor = (text: string): number => {
     const base = lastSendAt.current ?? Date.now();
     return Math.max(Date.now(), base + replyTypingDelayMs(text));
@@ -48,9 +66,9 @@ export function Voice({
       const threads = await api.get<ThreadView[]>(`/worlds/${worldId}/threads`);
       const mine = murmur
         ? (threads.find((t) => t.kind === 'murmur') ?? null)
-        : (humanId !== null
+        : ((humanId !== null
             ? threads.find((t) => t.participants.some((p) => p.id === humanId))
-            : threads[0]) ?? null;
+            : threads[0]) ?? null);
       setThread(mine);
       if (!mine) {
         setMessages([]);
@@ -110,8 +128,8 @@ export function Voice({
     return () => clearInterval(timer);
   }, [thread, load]);
 
-  const send = async () => {
-    if (!text.trim() || busy) return;
+  const send = async (line = text) => {
+    if (!line.trim() || busy) return;
     setBusy(true);
     setHoldTyping(true);
     setError(null);
@@ -122,11 +140,13 @@ export function Voice({
       if (!target) {
         target = murmur
           ? await api.post<ThreadView>(`/worlds/${worldId}/threads`, { murmur: true })
-          : await api.post<ThreadView>(`/worlds/${worldId}/threads`, { humanIds: humanId !== null ? [humanId] : [] });
+          : await api.post<ThreadView>(`/worlds/${worldId}/threads`, {
+              humanIds: humanId !== null ? [humanId] : [],
+            });
         setThread(target);
       }
       await api.post<MessageView>(`/worlds/${worldId}/threads/${target.id}/messages`, {
-        text: text.trim(),
+        text: line.trim(),
         kind: commandment ? 'commandment' : 'speech',
       });
       setText('');
@@ -143,9 +163,7 @@ export function Voice({
   const visibleMessages = messages.filter(
     (m) => !(isHumanReply(m) && (revealAt.current.get(m.id) ?? 0) > now),
   );
-  const delaying = messages.some(
-    (m) => isHumanReply(m) && (revealAt.current.get(m.id) ?? 0) > now,
-  );
+  const delaying = messages.some((m) => isHumanReply(m) && (revealAt.current.get(m.id) ?? 0) > now);
 
   useEffect(() => {
     if (pending === 0 && !holdTyping && !delaying) return;
@@ -154,34 +172,88 @@ export function Voice({
     return () => clearInterval(timer);
   }, [pending, holdTyping, delaying]);
 
+  useLayoutEffect(() => {
+    const el = history.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [visibleMessages.length, pending, delaying, holdTyping]);
   return (
-    <aside className="qh-panel qh-voice" data-testid="voice-drawer" aria-label="The Voice">
+    <aside
+      className="qh-panel qh-voice"
+      data-murmur={murmur}
+      data-testid="voice-drawer"
+      aria-label="The Voice"
+    >
       <header className="qh-panel-head">
-        <h2>{murmur ? 'The Murmur' : 'The Voice'}</h2>
+        {human ? (
+          <div className="qh-identity">
+            <Portrait person={human} size={52} />
+            <div>
+              <h2>{human.name}</h2>
+              <p>{human.action ? sentence(actions[human.action]) : 'At ease'}</p>
+            </div>
+          </div>
+        ) : (
+          <h2>{murmur ? 'The Murmur' : 'The Voice'}</h2>
+        )}
         <button type="button" className="qh-small" onClick={onClose} data-testid="voice-close">
           Close
         </button>
       </header>
-      <div className="qh-voice-messages" data-testid="voice-messages">
-        {visibleMessages.length === 0 && !delaying ? <p className="qh-hint">Nothing said yet.</p> : null}
+      <div ref={history} aria-live="polite" className="qh-voice-messages" data-testid="voice-messages">
+        {!visibleMessages.length &&
+          !pending &&
+          !busy &&
+          !delaying &&
+          !holdTyping &&
+          (human && !commandment ? (
+            <div className="qh-suggestions">
+              <p>Ask {human.name} a question or write your own.</p>
+              {[
+                'What is your name?',
+                'How are you?',
+                'What are you doing?',
+                'Are you hungry?',
+                'Where are you?',
+                'What do you need?',
+                'What are you afraid of?',
+              ].map((line) => (
+                <button type="button" key={line} onClick={() => void send(line)}>
+                  {line}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p>
+              {murmur
+                ? 'Speak into the quiet to hear the Murmur.'
+                : commandment
+                  ? 'Give a commandment in your own words.'
+                  : 'Choose a person on the island to speak to them.'}
+            </p>
+          ))}
         {visibleMessages.map((m) => (
           <p
             key={m.id}
             data-testid="voice-message"
             className={m.author.kind === 'creator' ? 'qh-voice-mine' : 'qh-voice-theirs'}
           >
-            <strong>{m.author.kind === 'creator' ? 'You' : m.author.kind === 'human' ? m.author.name : 'Murmur'}:</strong>{' '}
+            <strong>
+              {m.author.kind === 'creator' ? 'You' : m.author.kind === 'human' ? m.author.name : 'Murmur'}:
+            </strong>{' '}
             {m.text}
             {m.author.kind === 'human' && m.native ? (
-              <em className="qh-native" data-testid="voice-native"> {m.native.startsWith('(') ? m.native : `(${m.native})`}</em>
+              <em className="qh-native" data-testid="voice-native">
+                {' '}
+                {m.native.startsWith('(') ? m.native : `(${m.native})`}
+              </em>
             ) : null}
           </p>
         ))}
         {pending > 0 || holdTyping || delaying ? (
           <p className="qh-voice-typing" data-testid="voice-typing">
-            {thread?.kind === 'murmur'
-              ? 'the Murmur is answering…'
-              : `${thread?.participants.map((p) => p.name).join(', ')} ${pending === 1 ? 'is' : 'are'} answering…`}
+            {murmur
+              ? 'The Murmur is stirring…'
+              : (human?.name ?? thread?.participants[0]?.name ?? 'Someone') + ' is thinking…'}
           </p>
         ) : null}
       </div>
@@ -199,11 +271,22 @@ export function Voice({
         onChange={(e) => setText(e.target.value)}
         maxLength={MESSAGE_MAX}
         data-testid="voice-text"
-        rows={2}
+        rows={3}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            void send();
+          }
+        }}
         placeholder="Speak, and it will be heard."
         aria-label="Speak to them"
       />
-      <button type="button" onClick={() => void send()} disabled={busy} data-testid="voice-send">
+      <button
+        type="button"
+        onClick={() => void send()}
+        disabled={busy || !text.trim() || (!murmur && humanId === null)}
+        data-testid="voice-send"
+      >
         Send
       </button>
       {error ? (

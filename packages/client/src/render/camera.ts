@@ -84,3 +84,33 @@ export class Camera {
     }
   }
 }
+
+/** Find the largest useful opening between the edges of the floating panels.
+ * All coordinates here are CSS pixels, including on high-density touch screens. */
+export function cameraSeat(
+  w: number,
+  h: number,
+  covers: { left: number; top: number; width: number; height: number }[],
+): XY {
+  const xs = [0, w, ...covers.flatMap((r) => [r.left, r.left + r.width])].filter((x) => x >= 0 && x <= w);
+  const ys = [0, h, ...covers.flatMap((r) => [r.top, r.top + r.height])].filter((y) => y >= 0 && y <= h);
+  let best = 0,
+    seat: XY = [w / 2, h / 2];
+  for (const left of xs)
+    for (const right of xs) {
+      if (right <= left) continue;
+      const column = covers.filter((r) => r.left < right && r.left + r.width > left);
+      for (const top of ys)
+        for (const bottom of ys) {
+          if (bottom <= top || column.some((r) => r.top < bottom && r.top + r.height > top)) continue;
+          const width = right - left,
+            height = bottom - top;
+          const score = width * height * Math.min(1, width / 120, height / 180);
+          if (score > best) {
+            best = score;
+            seat = [(left + right) / 2, (top + bottom) / 2];
+          }
+        }
+    }
+  return seat;
+}

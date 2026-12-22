@@ -625,7 +625,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
       {panel ? (
         <Drawer key={panel}>
           {panel === 'voice' ? (
-            <Voice
+            <Voice key={voiceMurmur?'murmur':selected??humans[0]?.id??'empty'}
               worldId={worldId}
               humanId={selected ?? humans[0]?.id ?? null}
               murmur={voiceMurmur}

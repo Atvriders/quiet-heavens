@@ -13,7 +13,7 @@ import {
   type StructureView,
   type WeatherNow,
 } from '@qh/contracts';
-import { Camera, foot } from './camera.js';
+import { Camera, foot, cameraSeat } from './camera.js';
 import { Island } from './island.js';
 import { prefersReducedMotion } from './murmur.js';
 import { interpolate } from './scene.js';
@@ -32,6 +32,7 @@ export class Stage {
   private ready = false;
   private onTile?: (x: number, y: number) => void;
   private onHuman?: (id: number) => void;
+  private speakerFrame?: { id: number; seat: XY };
   private selected: number | null = null;
   private followed: number | null = null;
   private tick = 0;
@@ -89,12 +90,13 @@ export class Stage {
           dt = clamp(now - this.lastFrame, 1, 90);
         this.lastFrame = now;
         const cam = this.camera;
-        const track = this.island.tracks.get(this.followed ?? -1);
+        const track = this.island.tracks.get(this.speakerFrame?.id ?? this.followed ?? -1);
+        const [focusX, focusY] = this.speakerFrame?.seat ?? [cam.width / 2, cam.height / 2];
         if (track && !this.pointers.size) {
           const p = interpolate(track, now, this.reduced);
           const a = this.reduced ? 1 : 1 - Math.exp(-dt / 145);
-          cam.x += (cam.width / 2 - cam.scale * p.x - cam.x) * a;
-          cam.y += (cam.height / 2 - cam.scale * (p.y - 12) - cam.y) * a;
+          cam.x += (focusX - cam.scale * p.x - cam.x) * a;
+          cam.y += (focusY - cam.scale * (p.y - (this.speakerFrame ? 21 : 12)) - cam.y) * a;
         }
         cam.update(dt, this.reduced);
         const system = this.app.renderer.canvasContext;
@@ -314,6 +316,17 @@ export class Stage {
   }
   onHumanClick(cb: (id: number) => void) {
     this.onHuman = cb;
+  }
+  frameSpeaker(id: number | null, covered: DOMRect[] = []) {
+    this.speakerFrame = undefined;
+    if (id == null) return;
+    const cam = this.camera;
+    const seat = cameraSeat(cam.width, cam.height, covered);
+    this.speakerFrame = { id, seat };
+    const p = this.island?.tracks.get(id);
+    if (!p) return;
+    const z = clamp(cam.scale, 2.55, 3.15);
+    cam.focus(p.x + (cam.width / 2 - seat[0]) / z, p.y - 21 + (cam.height / 2 - seat[1]) / z, z);
   }
   appearanceFor(h: HumanView) {
     const scene = this.island?.scene,

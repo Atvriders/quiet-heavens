@@ -378,7 +378,7 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-person-actions button:first-child{background:#175d58;color:#fffcf1}
 .qh-person section{margin-top:15px;padding-top:12px;border-top:1px solid #725d372e}
 .qh-person h3{margin:0 0 8px;font-size:18px}
-.qh-person .qh-need span{width:77px}.qh-person .qh-need b{width:26px;text-align:right;font-variant-numeric:tabular-nums}
+.qh-person .qh-need span{width:77px}.qh-person .qh-need b{min-width:4ch;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 .qh-person .qh-bar{height:7px}
 .qh-person .qh-bar i{background:#34716d}.qh-person .qh-bar-low i{background:#af7129}.qh-person .qh-bar-critical i{background:#a44231}
 .qh-connections{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:6px}
@@ -387,3 +387,24 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-abilities,.qh-person .qh-traits{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(141px,1fr));gap:4px 14px}
 .qh-abilities li,.qh-person .qh-traits li{display:flex;justify-content:space-between;gap:4px;font-size:13px}
 .qh-person .qh-memories,.qh-person .qh-thoughts{padding-left:17px}
+
+/* Conversation */
+.qh-drawer>.qh-voice{display:grid;grid-template-rows:auto minmax(88px,1fr) auto auto auto;gap:8px;padding:0 15px 14px}
+.qh-voice .qh-panel-head{margin-bottom:0;padding:12px 1px}
+.qh-voice .qh-identity p{font:14px/1.3 system-ui;color:#684f2d}
+.qh-voice-messages{overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:9px;min-height:0;padding:3px;scrollbar-width:thin}
+.qh-voice-messages p{line-height:1.42;font-size:15px;margin:0}
+.qh-voice-messages>p[data-testid]{flex:none;max-width:90%;padding:10px 13px;white-space:pre-wrap}
+.qh-voice-mine{align-self:flex-end;background:#245853;color:#fffcf0;border-radius:15px 15px 3px}
+.qh-voice-theirs{align-self:flex-start;background:#fffae9;color:#3a281f;border:1px solid #cfb992;border-radius:15px 15px 15px 3px}
+.qh-native{display:block;font-size:13px;margin-top:5px}
+.qh-suggestions{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.qh-suggestions p{width:100%;margin:5px 0 9px}
+.qh-suggestions button{font-size:13px;padding:7px 10px;border-radius:16px;color:#16423d;border:1px solid #739485;background:#f6f6e4}
+.qh-suggestions button:hover{background:#deede0}
+.qh-voice textarea{box-sizing:border-box;width:100%;min-height:79px;padding:8px 11px;resize:vertical;font:16px/1.35 system-ui;background:#fffdf3;color:#30241d;border:1px solid #927858;border-radius:9px}
+.qh-voice .qh-check{display:flex;align-items:center;gap:7px;font-size:14px}
+.qh-voice-typing{font-style:italic;color:#67492c}
+.qh-voice[data-murmur=true],.qh-voice[data-murmur=true] .qh-panel-head{background:#29253d;color:#faf1ff}
+.qh-voice[data-murmur=true] :is(h2,.qh-voice-typing,.qh-check){color:#f5e7ff}
+.qh-voice[data-murmur=true] .qh-voice-theirs{background:#57456a;color:white;border-color:#987eb4}
