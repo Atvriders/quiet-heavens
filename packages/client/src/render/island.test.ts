@@ -1,0 +1,92 @@
+import { calendarAt, type HumanView, type WeatherNow } from '@qh/contracts';
+import { describe, expect, it } from 'vitest';
+import { Camera, foot, iso } from './camera.js';
+import { interpolate, Scene, spread, trackTo } from './scene.js';
+import { sampler } from './paint.js';
+import { sunlight } from './atmosphere.js';
+import { riverBand } from './terrain.js';
+
+describe('isometric camera', () => {
+  it('keeps the same tile under the pointer across a continuous zoom and resize', () => {
+    expect(iso(3, 1)).toEqual([64, 64]);
+    expect(foot(3, 1)).toEqual([64, 80]);
+    const camera = new Camera();
+    camera.size = 128;
+    camera.resize(1280, 521);
+    camera.fit();
+    camera.pan(39, -24);
+    const p = camera.project(45, 51);
+    camera.zoom(p.x, p.y, 2.5);
+    for (let frame = 0; frame < 80; frame++) {
+      camera.update(16, false);
+      expect(camera.project(45, 51).x).toBeCloseTo(p.x, 5);
+      expect(camera.project(45, 51).y).toBeCloseTo(p.y, 5);
+    }
+    camera.resize(1440, 673);
+    camera.zoom(123, 345, 2);
+    camera.update(0, true);
+    for (let i = 0; i < 128; i++) {
+      const { x, y } = camera.project(i, 127 - i);
+      expect(camera.tile(x, y)).toEqual([i, 127 - i]);
+    }
+    expect(camera.tile(camera.x, camera.y - 1)).toBeNull();
+  });
+});
+
+describe('crowds and movement', () => {
+  it('uses distinct, stable places even when 34 people share a tile', () => {
+    const humans = Array.from({ length: 34 }, (_, id) => ({ id, x: 10, y: 8, alive: true }) as HumanView);
+    const positions = spread(humans);
+    const anchors = new Set([...positions.values()].map(({ x, y }) => [x, y].join()));
+    expect(anchors.size).toBe(34);
+    expect(positions).toEqual(spread(humans.reverse()));
+    expect(humans.every((h) => h.x === 10 && h.y === 8)).toBe(true);
+  });
+  it('resumes at the last visible position and fades large jumps in place', () => {
+    const start = trackTo(undefined, 0, 0, 0, 200, 1);
+    const walk = trackTo(start, 32, 16, 200, 200, -1);
+    expect(interpolate(walk, 300)).toMatchObject({ x: 16, y: 8, facing: 1, alpha: 1 });
+    const turn = trackTo(walk, -32, 16, 300, 200, 1);
+    expect(interpolate(turn, 300)).toMatchObject({ x: 16, y: 8, facing: -1 });
+    const jump = trackTo(turn, 800, 600, 500, 200, 1);
+    expect(interpolate(jump, 575).x).toBe(-32);
+    expect(interpolate(jump, 600).alpha).toBe(0);
+    expect(interpolate(jump, 625).x).toBe(800);
+    expect(interpolate(jump, 501, true)).toMatchObject({ x: 800, y: 600, alpha: 1, step: 0 });
+  });
+});
+
+describe('read-only scene details', () => {
+  it('merges changes and removals, resets omitted data on reconnect', () => {
+    const scene = new Scene();
+    scene.merge({
+      full: true,
+      people: [{ id: 5, mood: 70 }],
+      structures: [{ id: 2, peopleId: 9, lit: true }],
+      wildfires: [{ x: 1, y: 1 }],
+    });
+    scene.merge({ full: false, people: [{ id: 5, mood: 80 }], removed: { structures: [2] } });
+    expect(scene.people.get(5)?.mood).toBe(80);
+    expect(scene.structures.size).toBe(0);
+    expect(scene.wildfires).toHaveLength(1);
+    scene.merge({ full: true, herds: [{ id: 4, size: 3 }] });
+    expect(scene.people.size).toBe(0);
+    expect(scene.wildfires).toEqual([]);
+    expect(scene.herds.get(4)?.size).toBe(3);
+  });
+  it('reveals the river signature below a quarter and hides flooded fords', () => {
+    expect([0.24, 0.25, 0.85, 0.86].map(riverBand)).toEqual(['dry', 'flow', 'flow', 'flood']);
+  });
+  it('follows the game clock and keeps scenery independent of the simulation RNG', () => {
+    const light = (tick: number) => {
+      const cal = calendarAt(tick);
+      return sunlight(cal, { isNight: cal.isNight, day: { wind: 'W' } } as WeatherNow);
+    };
+    expect(light(0).warmth).toBeGreaterThan(light(36).warmth);
+    expect(light(36).night).toBe(0);
+    expect(light(103).night).toBe(1);
+    const a = sampler(99),
+      b = sampler(99);
+    expect([a(), a(), a()]).toEqual([b(), b(), b()]);
+  });
+});

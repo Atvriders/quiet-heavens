@@ -98,6 +98,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
       const ws = new WorldSocket(worldId);
       socket.current = ws;
       ws.subscribe((msg: WorldSocketMessage) => {
+        s.receive(msg);
         if (msg.t === 'hello') {
           const hello = msg as unknown as { world: WorldSummary; map: StaticMap; stats: StatsView; dyn: { animals: AnimalView[]; weather: WeatherNow; humans?: HumanView[]; structures?: StructureView[]; murmur?: MurmurView; age?: AgeState; pressure?: PressureView } };
           setWorld(hello.world);

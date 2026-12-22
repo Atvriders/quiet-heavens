@@ -1,387 +1,341 @@
-// The eval-free polyfills: the app's CSP forbids unsafe-eval (O-FIRSTRUN §7).
+// Pixi's eval-free implementation is needed by the self-hosted CSP.
 import 'pixi.js/unsafe-eval';
-import { Application, Container, Graphics } from 'pixi.js';
-import { BIOMES, type AnimalView, type HumanView, type MurmurView, type StaticMap, type StructureView, type WeatherNow } from '@qh/contracts';
-import { actionGlyph, clothingColor, figureScale, hairColor, skinColor } from './humans.js';
-import { structureAlpha, structureLook } from './structures.js';
-import { dissolveAlpha, dissolveRadius, MURMUR_VIOLET, prefersReducedMotion, rippleAlpha, rippleLifetimeMs, rippleRadius } from './murmur.js';
+import { Application, RenderContainer, type CanvasRenderer } from 'pixi.js';
+import {
+  calendarAt,
+  type AnimalView,
+  type HumanView,
+  type MessageView,
+  type SimEvent,
+  type MurmurView,
+  type StaticMap,
+  type StructureView,
+  type WeatherNow,
+} from '@qh/contracts';
+import { Camera, foot } from './camera.js';
+import { Island } from './island.js';
+import { prefersReducedMotion } from './murmur.js';
+import { interpolate, type SceneMessage } from './scene.js';
+import { clamp, type XY } from './paint.js';
 
-export const TILE_W = 64;
-export const TILE_H = 32;
+export { iso, TILE_W, TILE_H } from './camera.js';
 
-const COLORS: Record<string, number> = {
-  ocean: 0x101f3a, shallows: 0x22496b, beach: 0xd6c69a, grass: 0x7f9a5a, forest: 0x4f7a4c,
-  dense_forest: 0x345c3d, scrub: 0x969a66, desert: 0xceb87c, hills: 0x8c8578, mountain: 0x787468,
-  peak: 0xe4e4e8, river: 0x4a7ba8, ford: 0x7aa6c4, lake: 0x3c6f9e, marsh: 0x5c7c5c,
-};
-
-export function iso(sx: number, sy: number): [number, number] {
-  return [(sx - sy) * (TILE_W / 2), (sx + sy) * (TILE_H / 2)];
-}
-
-/** The Pixi world stage: terrain, water, animals, landmarks, weather. */
+/** Pixi owns the canvas, timing and resize lifecycle. The custom vector pass
+ * also works on hosts with WebGL disabled. There are no image or font fetches. */
 export class Stage {
-  private app = new Application();
-  private world = new Container();
-  private terrain = new Graphics();
-  private animals = new Graphics();
-  private humans = new Graphics();
-  private selection = new Graphics();
-  private landmarks = new Graphics();
-  private structures = new Graphics();
-  private murmurLayer = new Graphics();
-  private ripples: Array<{ x: number; y: number; perceived: boolean; startedAt: number }> = [];
-  private murmurData: MurmurView | null = null;
-  private structuresData: StructureView[] = [];
-  private weatherFx = new Graphics();
-  private nightOverlay = new Graphics();
-  private droughtOverlay = new Graphics();
-  private map: StaticMap | null = null;
-  private weather: WeatherNow | null = null;
-  private animalsData: AnimalView[] = [];
-  private humansData: HumanView[] = [];
-  private selectedId: number | null = null;
-  private followedId: number | null = null;
-  private onTile: ((x: number, y: number) => void) | null = null;
-  private onHuman: ((id: number) => void) | null = null;
-  private downAt: { x: number; y: number } | null = null;
-  private drag: { x: number; y: number; wx: number; wy: number } | null = null;
-  private rainPhase = 0;
-  private destroyed = false;
+  private app = new Application<CanvasRenderer>();
+  private camera = new Camera();
+  private island?: Island;
+  private life = new AbortController();
+  private resize?: ResizeObserver;
+  private ready = false;
+  private onTile?: (x: number, y: number) => void;
+  private onHuman?: (id: number) => void;
+  private selected: number | null = null;
+  private followed: number | null = null;
+  private tick = 0;
+  private reduced = false;
+  private lastFrame = 0;
+  private firstGroup = true;
+  private dragged = false;
+  private pointers = new Map<number, XY>();
 
-  async mount(host: HTMLElement): Promise<void> {
-    await this.app.init({ background: '#0b0f1f', resizeTo: host, antialias: true, resolution: window.devicePixelRatio || 1 });
-    if (this.destroyed) {
-      this.app.destroy();
+  async mount(host: HTMLElement) {
+    const signal = this.life.signal;
+    await this.app.init({
+      preference: 'canvas',
+      width: host.clientWidth,
+      height: host.clientHeight,
+      autoDensity: true,
+      resolution: Math.min(window.devicePixelRatio || 1, 2),
+      background: '#194f66',
+      autoStart: false,
+    });
+    if (signal.aborted) {
+      this.app.destroy(true);
       return;
     }
-    host.appendChild(this.app.canvas);
-    this.app.stage.addChild(this.world);
-    this.world.addChild(this.terrain, this.landmarks, this.structures, this.animals, this.humans, this.selection, this.murmurLayer, this.weatherFx, this.nightOverlay, this.droughtOverlay);
-    this.app.ticker.add(() => this.animate());
+    this.ready = true;
     const canvas = this.app.canvas;
-    canvas.addEventListener('pointerdown', (e) => {
-      this.drag = { x: e.clientX, y: e.clientY, wx: this.world.x, wy: this.world.y };
-      this.downAt = { x: e.clientX, y: e.clientY };
-    });
-    canvas.addEventListener('click', (e) => {
-      if (!this.downAt) return;
-      const moved = Math.hypot(e.clientX - this.downAt.x, e.clientY - this.downAt.y);
-      this.downAt = null;
-      if (moved > 6 || !this.map) return;
-      const tile = this.tileAt(e.clientX, e.clientY);
-      if (!tile) return;
-      const picked = this.humansData.find((h) => h.x === tile[0] && h.y === tile[1]);
-      if (picked) this.onHuman?.(picked.id);
-      else this.onTile?.(tile[0], tile[1]);
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!this.drag) return;
-      this.world.x = this.drag.wx + (e.clientX - this.drag.x);
-      this.world.y = this.drag.wy + (e.clientY - this.drag.y);
-    });
-    window.addEventListener('pointerup', () => (this.drag = null));
+    canvas.style.touchAction = 'none';
+    canvas.style.cursor = 'grab';
+    canvas.setAttribute(
+      'aria-label',
+      'Island. Drag to pan. Scroll to zoom. Home shows the island. M returns to the meadow.',
+    );
+    host.appendChild(canvas);
+    const size = () => {
+      if (!host.clientWidth || !host.clientHeight) return;
+      this.camera.resize(host.clientWidth, host.clientHeight);
+      this.app.renderer.resize(host.clientWidth, host.clientHeight);
+    };
+    size();
+    this.resize = new ResizeObserver(size);
+    this.resize.observe(host);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.reduced = prefersReducedMotion();
+    motion.addEventListener(
+      'change',
+      () => {
+        this.reduced = motion.matches;
+      },
+      { signal },
+    );
+    this.app.stage.addChild(
+      new RenderContainer(() => {
+        if (!this.island) return;
+        const now = performance.now(),
+          dt = clamp(now - this.lastFrame, 1, 90);
+        this.lastFrame = now;
+        const cam = this.camera;
+        const track = this.island.tracks.get(this.followed ?? -1);
+        if (track && !this.pointers.size) {
+          const p = interpolate(track, now, this.reduced);
+          const a = this.reduced ? 1 : 1 - Math.exp(-dt / 145);
+          cam.x += (cam.width / 2 - cam.scale * p.x - cam.x) * a;
+          cam.y += (cam.height / 2 - cam.scale * (p.y - 12) - cam.y) * a;
+        }
+        cam.update(dt, this.reduced);
+        const system = this.app.renderer.canvasContext;
+        const ctx = system.activeContext as unknown as CanvasRenderingContext2D;
+        ctx.save();
+        const dpr = system.activeResolution;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        this.island.draw(ctx, cam, now, this.reduced, calendarAt(this.tick), dpr);
+        ctx.restore();
+      }),
+    );
+    this.controls(canvas, signal);
+    this.app.start();
+  }
+
+  private controls(canvas: HTMLCanvasElement, signal: AbortSignal) {
+    const cam = this.camera;
+    const relative = (e: MouseEvent): XY => {
+      const rect = canvas.getBoundingClientRect();
+      return [e.clientX - rect.left, e.clientY - rect.top];
+    };
+    const hit = (x: number, y: number) =>
+      this.island?.atPoint((x - cam.x) / cam.scale, (y - cam.y) / cam.scale, cam.scale);
+    const pointers = this.pointers;
+    let distance = 0;
+    canvas.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.button !== 0) return;
+        distance = 0;
+        pointers.set(e.pointerId, relative(e));
+        this.dragged = pointers.size > 1;
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = 'grabbing';
+      },
+      { signal },
+    );
+    canvas.addEventListener(
+      'pointermove',
+      (e) => {
+        const last = pointers.get(e.pointerId);
+        const [x, y] = relative(e);
+        if (!last) {
+          canvas.style.cursor = hit(x, y) != null ? 'pointer' : 'grab';
+          return;
+        }
+        const [u, v] = last;
+        distance += Math.hypot(x - u, y - v);
+        if (distance > 5) this.dragged = true;
+        const second = [...pointers.entries()].find(([id]) => id !== e.pointerId)?.[1];
+        pointers.set(e.pointerId, [x, y]);
+        if (second) {
+          const [a, b] = second;
+          cam.zoom(
+            (x + a) / 2,
+            (y + b) / 2,
+            Math.hypot(x - a, y - b) / Math.max(1, Math.hypot(u - a, v - b)),
+          );
+        } else if (this.dragged) cam.pan(x - u, y - v);
+      },
+      { signal },
+    );
+    canvas.addEventListener(
+      'pointerup',
+      (e) => {
+        if (!pointers.delete(e.pointerId)) return;
+        canvas.style.cursor = 'grab';
+        if (this.dragged || e.detail > 1) return;
+        const [x, y] = relative(e);
+        const picked = hit(x, y);
+        if (picked != null) {
+          this.onHuman?.(picked);
+          return;
+        }
+        const tile = cam.tile(x, y);
+        if (tile) this.onTile?.(...tile);
+      },
+      { signal },
+    );
+    canvas.addEventListener('lostpointercapture', (e) => pointers.delete(e.pointerId), { signal });
     canvas.addEventListener(
       'wheel',
       (e) => {
+        if (!this.island) return;
         e.preventDefault();
-        const factor = e.deltaY < 0 ? 1.1 : 0.9;
-        const next = Math.min(3, Math.max(0.4, this.world.scale.x * factor));
-        this.world.scale.set(next);
+        cam.zoom(
+          ...relative(e),
+          Math.exp(clamp(-e.deltaY * (e.deltaMode === 0 ? 0.002 : 0.04), -0.45, 0.45)),
+        );
       },
-      { passive: false },
+      { passive: false, signal },
+    );
+    canvas.addEventListener(
+      'dblclick',
+      (e) => {
+        const [x, y] = relative(e);
+        const target = this.island?.tracks.get(hit(x, y) ?? -1);
+        if (target) cam.focus(target.x, target.y - 19, 4.3);
+      },
+      { signal },
+    );
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (
+          !this.island ||
+          e.defaultPrevented ||
+          e.ctrlKey ||
+          e.metaKey ||
+          e.altKey ||
+          (e.target as Element | null)?.closest?.('input,textarea,select,[contenteditable], [role="dialog"]')
+        )
+          return;
+        const { meadow } = this.island.land.map;
+        switch (e.code) {
+          case 'Home':
+          case 'Digit0':
+            cam.focus(0, cam.size * 16, cam.overview);
+            break;
+          case 'KeyM': {
+            const [x, y] = foot(...meadow);
+            cam.focus(x, y - 18, 1.95);
+            break;
+          }
+          case 'Equal':
+          case 'NumpadAdd':
+            cam.zoom(cam.width / 2, cam.height / 2, 1.32);
+            break;
+          case 'Minus':
+          case 'NumpadSubtract':
+            cam.zoom(cam.width / 2, cam.height / 2, 1 / 1.32);
+            break;
+          case 'ArrowLeft':
+            cam.pan(72, 0);
+            break;
+          case 'ArrowRight':
+            cam.pan(-72, 0);
+            break;
+          case 'ArrowUp':
+            cam.pan(0, 72);
+            break;
+          case 'ArrowDown':
+            cam.pan(0, -72);
+            break;
+          default:
+            return;
+        }
+        e.preventDefault();
+      },
+      { signal },
     );
   }
 
-  setMap(map: StaticMap): void {
-    this.map = map;
-    this.drawTerrain();
-    this.drawLandmarks();
-    this.centre();
-    this.drawNight();
-  }
-
-  setWeather(w: WeatherNow): void {
-    this.weather = w;
-    this.drawNight();
-    this.droughtOverlay.clear();
-    if (w.day.regime === 'drought' || w.day.regime === 'dry') {
-      this.droughtOverlay.rect(-5000, -5000, 10000, 10000).fill({ color: 0x8a6a2a, alpha: 0.10 });
+  receive(msg: Record<string, unknown>) {
+    if (msg.t === 'hello') this.tick = (msg.world as { tick: number }).tick ?? 0;
+    if (msg.t === 'stats') this.tick = (msg.stats as { tick: number }).tick;
+    if (msg.t === 'delta' && typeof msg.tick === 'number') this.tick = msg.tick;
+    if (msg.t === 'event') this.island?.event(msg.event as SimEvent, performance.now());
+    if (msg.t === 'chat') {
+      const { author, status } = msg.message as MessageView;
+      if (author.kind === 'human' && status === 'delivered') {
+        this.island?.speak(author.humanId, performance.now());
+      }
     }
-    void this.weatherFx;
+    if (msg.t === 'scene') this.island?.scene.merge(msg as unknown as SceneMessage);
   }
-
-  setMurmur(view: MurmurView | null): void {
-    this.murmurData = view;
-  }
-
-  /** P6.4: a whisper just landed on this target (Creator-only ripple or dissolve). */
-  murmurWhisper(targetId: number, perceived: boolean): void {
-    const h = this.humansData.find((x) => x.id === targetId && x.alive);
-    if (!h) return;
-    this.ripples.push({ x: h.x, y: h.y, perceived, startedAt: performance.now() });
-    if (this.ripples.length > 12) this.ripples = this.ripples.slice(-12);
-  }
-
-  setStructures(list: StructureView[]): void {
-    this.structuresData = list;
-    this.drawStructures();
-  }
-
-  setHumans(list: HumanView[]): void {
-    this.humansData = list;
-    this.drawHumans();
-    if (this.followedId !== null) {
-      const f = list.find((h) => h.id === this.followedId);
-      if (f) this.centreOn(f.x, f.y);
+  setMap(map: StaticMap) {
+    const fresh = !this.island || this.island.land.map.seed !== map.seed || this.camera.size !== map.size;
+    this.island = new Island(map);
+    this.island.selected = this.selected;
+    this.island.followed = this.followed;
+    this.camera.size = map.size;
+    if (fresh) {
+      this.firstGroup = true;
+      this.centre();
     }
   }
-
-  select(id: number | null): void {
-    this.selectedId = id;
-    this.drawHumans();
+  setWeather(w: WeatherNow) {
+    if (this.island) this.island.weather = w;
   }
-
-  follow(id: number | null): void {
-    this.followedId = id;
+  setMurmur(view: MurmurView | null) {
+    if (this.island) this.island.murmur = view;
   }
-
-  onTileClick(cb: (x: number, y: number) => void): void {
+  murmurWhisper(targetId: number, perceived: boolean) {
+    this.island?.spark({ targetId, type: perceived ? 'ripple' : 'dissolve', start: performance.now() });
+  }
+  setStructures(list: StructureView[]) {
+    if (this.island) this.island.structures = list;
+  }
+  setAnimals(list: AnimalView[]) {
+    this.island?.herds(list, performance.now());
+  }
+  setHumans(list: HumanView[]) {
+    const island = this.island;
+    if (!island) return;
+    island.people(list, performance.now());
+    if (this.firstGroup && island.humans.length) {
+      this.firstGroup = false;
+      const p = island.humans.find((h) => h.id === this.selected) ?? island.humans[0]!;
+      const [x, y] = foot(p.x, p.y);
+      this.camera.scale = island.humans.length > 16 ? 1.12 : 1.95;
+      this.camera.centre(x, y - 18);
+    }
+  }
+  select(id: number | null) {
+    this.selected = id;
+    if (this.island) this.island.selected = id;
+  }
+  follow(id: number | null) {
+    this.followed = id;
+    if (this.island) this.island.followed = id;
+  }
+  onTileClick(cb: (x: number, y: number) => void) {
     this.onTile = cb;
   }
-
-  onHumanClick(cb: (id: number) => void): void {
+  onHumanClick(cb: (id: number) => void) {
     this.onHuman = cb;
   }
-
-  /** Screen point → tile coordinates (inverse of the isometric projection). */
-  /** Canvas-relative pixels of a tile centre (for DOM bubbles over the map). */
   screenFor(tx: number, ty: number): { x: number; y: number } | null {
-    if (!this.map) return null;
-    const [ix, iy] = iso(tx + 0.5, ty + 0.5);
-    return {
-      x: this.world.x + ix * this.world.scale.x,
-      y: this.world.y + iy * this.world.scale.y,
-    };
+    if (!this.island) return null;
+    // Older overlays pass tile centres, whereas speech bubbles use tile indices.
+    return this.camera.project(Math.floor(tx), Math.floor(ty));
   }
-
-  tileAt(clientX: number, clientY: number): [number, number] | null {
-    if (!this.map) return null;
+  tileAt(clientX: number, clientY: number): XY | null {
+    if (!this.island || !this.ready) return null;
     const rect = this.app.canvas.getBoundingClientRect();
-    const wx = (clientX - rect.left - this.world.x) / this.world.scale.x;
-    const wy = (clientY - rect.top - this.world.y) / this.world.scale.y;
-    const x = Math.floor(wx / TILE_W + wy / TILE_H);
-    const y = Math.floor(wy / TILE_H - wx / TILE_W);
-    if (x < 0 || y < 0 || x >= this.map.size || y >= this.map.size) return null;
-    return [x, y];
+    return this.camera.tile(clientX - rect.left, clientY - rect.top);
   }
-
-  centreOn(tx: number, ty: number): void {
-    const [cx, cy] = iso(tx, ty);
-    this.world.x = this.app.renderer.width / 2 - cx * this.world.scale.x;
-    this.world.y = this.app.renderer.height / 2 - cy * this.world.scale.y;
+  centreOn(tx: number, ty: number) {
+    this.camera.centre(...foot(tx, ty));
   }
-
-  setAnimals(list: AnimalView[]): void {
-    this.animalsData = list;
-    this.drawAnimals();
+  centre() {
+    if (this.island) this.camera.fit();
   }
-
-  centre(): void {
-    if (!this.map) return;
-    const n = this.map.size;
-    const [cx, cy] = iso(n / 2, n / 2);
-    this.world.x = this.app.renderer.width / 2 - cx * this.world.scale.x;
-    this.world.y = this.app.renderer.height / 2 - cy * this.world.scale.y;
+  destroy() {
+    if (this.life.signal.aborted) return;
+    this.life.abort();
+    this.resize?.disconnect();
+    if (this.ready) this.app.destroy(true, { children: true });
+    this.ready = false;
+    this.island = undefined;
   }
-
-  private drawTerrain(): void {
-    if (!this.map) return;
-    const map = this.map;
-    const biomes = Uint8Array.from(atob(map.biomes), (c) => c.charCodeAt(0));
-    const elevation = Uint8Array.from(atob(map.elevation), (c) => c.charCodeAt(0));
-    this.terrain.clear();
-    for (let y = 0; y < map.size; y++) {
-      for (let x = 0; x < map.size; x++) {
-        const name = BIOMES[biomes[y * map.size + x] ?? 0] ?? 'ocean';
-        const base = COLORS[name] ?? 0x333333;
-        const shade = 0.72 + 0.45 * ((elevation[y * map.size + x] ?? 0) / 255);
-        const color = shadeColor(base, shade);
-        const [sx, sy] = iso(x, y);
-        this.terrain
-          .poly([sx, sy - TILE_H / 2, sx + TILE_W / 2, sy, sx, sy + TILE_H / 2, sx - TILE_W / 2, sy])
-          .fill({ color });
-      }
-    }
-    this.terrain.poly([]);
-  }
-
-  private drawLandmarks(): void {
-    if (!this.map) return;
-    this.landmarks.clear();
-    for (const l of this.map.landmarks) {
-      const [x, y] = iso(l.x, l.y);
-      this.landmarks.poly([x, y - 14, x + 12, y, x, y + 14, x - 12, y]).fill({ color: 0xe0c372, alpha: 0.95 });
-      this.landmarks.circle(x, y - 18, 3).fill({ color: 0xfff2c0 });
-    }
-    for (const [fx, fy] of this.map.fords) {
-      const [x, y] = iso(fx, fy);
-      this.landmarks.poly([x, y - 6, x + 10, y, x, y + 6, x - 10, y]).fill({ color: 0xe8f4ff, alpha: 0.9 });
-    }
-    const [mx, my] = iso(this.map.meadow[0], this.map.meadow[1]);
-    this.landmarks.circle(mx, my, 5).fill({ color: 0xc4553a, alpha: 0.9 });
-  }
-
-  private drawHumans(): void {
-    this.humans.clear();
-    this.selection.clear();
-    for (const h of this.humansData) {
-      if (!h.alive) continue;
-      const [x, y] = iso(h.x, h.y);
-      const s = figureScale(h);
-      const skin = skinColor(h);
-      const hair = hairColor(h);
-      const cloth = clothingColor(h);
-      // body
-      this.humans.ellipse(x, y - 6 * s, 4 * s, 6.5 * s).fill({ color: cloth });
-      // head + hair
-      this.humans.circle(x, y - 14 * s, 3.2 * s).fill({ color: skin });
-      this.humans.ellipse(x, y - 16.4 * s, 3.2 * s, 1.8 * s).fill({ color: hair });
-      // legs
-      this.humans.rect(x - 2.4 * s, y - 1, 1.6 * s, 4 * s).fill({ color: 0x3b332c });
-      this.humans.rect(x + 0.8 * s, y - 1, 1.6 * s, 4 * s).fill({ color: 0x3b332c });
-      if (h.id === this.selectedId) {
-        this.selection.ellipse(x, y + 2, 11, 6).stroke({ color: 0xffe9a8, width: 2 });
-        this.selection.circle(x, y - 26, 2).fill({ color: 0xffe9a8 });
-      }
-      if (h.id === this.followedId) {
-        this.selection.ellipse(x, y + 2, 15, 8).stroke({ color: 0x8fd7ff, width: 1.5 });
-      }
-      void actionGlyph;
-    }
-  }
-
-  private drawStructures(): void {
-    this.structures.clear();
-    for (const s of this.structuresData) {
-      const [x, y] = iso(s.x, s.y);
-      const look = structureLook(s.kind);
-      const alpha = structureAlpha(s);
-      switch (look.shape) {
-        case 'round':
-          this.structures.ellipse(x, y - 2, look.sx, look.sy).fill({ color: look.color, alpha });
-          break;
-        case 'triangle':
-          this.structures
-            .poly([x, y - look.sy * 1.8, x + look.sx, y, x - look.sx, y])
-            .fill({ color: look.color, alpha });
-          break;
-        case 'diamond':
-          this.structures
-            .poly([x, y - look.sy, x + look.sx, y, x, y + look.sy, x - look.sx, y])
-            .fill({ color: look.color, alpha });
-          break;
-        case 'line':
-          this.structures.rect(x - look.sx / 2, y - look.sy / 2, look.sx, look.sy).fill({ color: look.color, alpha });
-          break;
-        default:
-          this.structures.rect(x - look.sx / 2, y - look.sy, look.sx, look.sy).fill({ color: look.color, alpha });
-      }
-    }
-  }
-
-  private drawAnimals(): void {
-    this.animals.clear();
-    for (const a of this.animalsData) {
-      const [x, y] = iso(a.x, a.y);
-      const color = a.kind === 'deer' ? 0xc9a06a : a.kind === 'goat' ? 0xdedad0 : 0x8b8f96;
-      this.animals.circle(x, y - 4, 3).fill({ color });
-    }
-  }
-
-  private drawNight(): void {
-    this.nightOverlay.clear();
-    if (!this.weather) return;
-    if (this.weather.isNight) {
-      this.nightOverlay.rect(-5000, -5000, 10000, 10000).fill({ color: 0x060a1e, alpha: 0.38 });
-      if (this.map) {
-        for (const s of this.map.stars.slice(0, 220)) {
-          const x = (s.x - 0.5) * this.app.renderer.width * 1.6;
-          const y = (s.y - 0.5) * this.app.renderer.height * 1.6;
-          this.nightOverlay.circle(x, y, s.sigil ? 1.8 : 0.9).fill({ color: s.sigil ? 0xfff0b0 : 0xdfe6ff, alpha: 0.9 });
-        }
-      }
-    }
-  }
-
-  private animate(): void {
-    this.drawMurmur();
-    const sky = this.weather?.day.sky;
-    this.weatherFx.clear();
-    if (sky === 'rain' || sky === 'storm' || sky === 'snow') {
-      this.rainPhase = (this.rainPhase + 1) % 1000;
-      const w = this.app.renderer.width;
-      const h = this.app.renderer.height;
-      const snow = sky === 'snow';
-      const color = snow ? 0xffffff : 0x9cc4ee;
-      for (let i = 0; i < 90; i++) {
-        const x = ((i * 97 + this.rainPhase * (snow ? 1 : 9)) % (w + 40)) - 20;
-        const y = ((i * 53 + this.rainPhase * (snow ? 2 : 14)) % (h + 40)) - 20;
-        if (snow) this.weatherFx.circle(x, y, 1.8).fill({ color, alpha: 0.7 });
-        else this.weatherFx.rect(x, y, 1, 10).fill({ color, alpha: 0.55 });
-      }
-    }
-    if (sky === 'fog') {
-      this.weatherFx.rect(-5000, -5000, 10000, 10000).fill({ color: 0xcfd6dc, alpha: 0.12 });
-    }
-    if (sky === 'storm' && Math.random() < 0.02) {
-      this.weatherFx.rect(-5000, -5000, 10000, 10000).fill({ color: 0xffffff, alpha: 0.18 });
-    }
-  }
-
-  /** P6.4: the violet shadow near its current target, and each whisper's ripple or dissolve. */
-  private drawMurmur(): void {
-    this.murmurLayer.clear();
-    const now = performance.now();
-    const reduced = prefersReducedMotion();
-    const recent = this.murmurData?.recent ?? [];
-    const last = recent[recent.length - 1];
-    if (this.murmurData?.awake && last) {
-      const target = this.humansData.find((h) => h.id === last.targetId && h.alive);
-      if (target) {
-        const [x, y] = iso(target.x + 0.3, target.y + 0.3);
-        const sway = reduced ? 0 : Math.sin(now / 900) * 1.5;
-        this.murmurLayer.ellipse(x + sway, y - 2, 9, 5).fill({ color: MURMUR_VIOLET, alpha: 0.28 });
-        this.murmurLayer.circle(x + sway, y - 5, 2).fill({ color: MURMUR_VIOLET, alpha: 0.55 });
-      }
-    }
-    this.ripples = this.ripples.filter((r) => now - r.startedAt < rippleLifetimeMs(r.perceived));
-    for (const r of this.ripples) {
-      const age = now - r.startedAt;
-      const [x, y] = iso(r.x, r.y);
-      if (r.perceived) {
-        const alpha = rippleAlpha(age, reduced);
-        if (alpha > 0) this.murmurLayer.circle(x, y, rippleRadius(age, reduced)).stroke({ color: MURMUR_VIOLET, width: 2, alpha });
-      } else {
-        const alpha = dissolveAlpha(age, reduced);
-        if (alpha > 0) this.murmurLayer.circle(x, y, dissolveRadius(age, reduced)).fill({ color: MURMUR_VIOLET, alpha });
-      }
-    }
-  }
-
-  destroy(): void {
-    this.destroyed = true;
-    try {
-      this.app.destroy(true);
-    } catch {
-      /* already gone */
-    }
-  }
-}
-
-function shadeColor(color: number, factor: number): number {
-  const r = Math.min(255, Math.round(((color >> 16) & 0xff) * factor));
-  const g = Math.min(255, Math.round(((color >> 8) & 0xff) * factor));
-  const b = Math.min(255, Math.round((color & 0xff) * factor));
-  return (r << 16) | (g << 8) | b;
 }

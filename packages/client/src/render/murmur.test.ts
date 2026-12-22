@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DISSOLVE_MS,
-  MURMUR_VIOLET,
-  MURMUR_VIOLET_CSS,
+  MURMUR_INK,
   RIPPLE_MS,
   dissolveAlpha,
   dissolveRadius,
@@ -12,9 +11,14 @@ import {
 } from './murmur.js';
 
 describe('P6.4 murmur rendering', () => {
-  it('uses the C-THEME violet', () => {
-    expect(MURMUR_VIOLET).toBe(0x6b4fa3);
-    expect(MURMUR_VIOLET_CSS).toBe('#6b4fa3');
+  it('keeps the violet shadow and its brighter ripple distinct from the Herald', () => {
+    expect(MURMUR_INK.shadow).toBe('#6b4fa3');
+    expect(MURMUR_INK.rim).not.toBe(MURMUR_INK.shadow);
+    for (const ink of Object.values(MURMUR_INK)) {
+      const blue = parseInt(ink.slice(5, 7), 16);
+      expect(blue).toBeGreaterThan(parseInt(ink.slice(1, 3), 16));
+      expect(blue).toBeGreaterThan(parseInt(ink.slice(3, 5), 16));
+    }
   });
 
   it('a perceived whisper ripples outward and fades to nothing', () => {

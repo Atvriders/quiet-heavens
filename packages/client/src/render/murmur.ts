@@ -1,8 +1,7 @@
 /** P6.4 Creator-only Murmur rendering helpers (violet shadow, ripple, dissolve). */
 
-/** C-THEME --qh-murmur as a Pixi colour. */
-export const MURMUR_VIOLET = 0x6b4fa3;
-export const MURMUR_VIOLET_CSS = '#6b4fa3';
+/** A bright rim separates the translucent violet from dark water. */
+export const MURMUR_INK = { shadow: '#6b4fa3', rim: '#ce8bff', light: '#922edaaf' };
 export const RIPPLE_MS = 1600;
 export const DISSOLVE_MS = 1200;
 
