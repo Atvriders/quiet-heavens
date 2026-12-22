@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { NOTHING_RECENT, type RecentLines } from './recent.js';
 import { freshness, scoreFragment } from './select.js';
 import type { EcoFragment } from './types.js';
 
@@ -13,16 +14,15 @@ const fragment: EcoFragment = {
   weight: 2,
 };
 
-describe('P11.3 freshness (C-ECO-R3 §5b)', () => {
+describe('freshness (C-ECO-R4 §5)', () => {
   it('a fragment used by the people within 30 days scores x 0.1', () => {
-    // Own use stays x 0.1; people use is now x 0.1 (was x 0.3).
-    expect(freshness(fragment, [`p:${fragment.id}`])).toBeCloseTo(0.1, 12);
-    expect(freshness(fragment, [`people:${fragment.id}`])).toBeCloseTo(0.1, 12);
-    expect(freshness(fragment, [])).toBe(1);
+    const people: RecentLines = { ...NOTHING_RECENT, people: (id) => id === fragment.id };
+    expect(freshness(fragment, people)).toBeCloseTo(0.1, 12);
+    expect(freshness({ ...fragment, id: 'another.fragment' }, people)).toBe(1);
+    expect(freshness(fragment, NOTHING_RECENT)).toBe(1);
     const feat = { topic: 'weather', stanceBand: 'neutral' };
-    const full = scoreFragment(fragment, feat, []);
+    const full = scoreFragment(fragment, feat, NOTHING_RECENT);
     expect(full).not.toBeNull();
-    expect(scoreFragment(fragment, feat, [`people:${fragment.id}`])).toBeCloseTo(full! * 0.1, 12);
-    expect(scoreFragment(fragment, feat, [`p:${fragment.id}`])).toBeCloseTo(full! * 0.1, 12);
+    expect(scoreFragment(fragment, feat, people)).toBeCloseTo(full! * 0.1, 12);
   });
 });

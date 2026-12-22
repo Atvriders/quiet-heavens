@@ -1,4 +1,4 @@
-import type { MindRequest } from '@qh/contracts';
+import type { MindRequest, PersonFacts } from '@qh/contracts';
 
 /**
  * The kind-specific inputs carried in `MindRequest.payload`, as the sim builds
@@ -30,6 +30,8 @@ export interface ReplyPayload {
   verification?: { fact: string; status: 'true' | 'pending' } | null;
   /** group thread: "{otherNames} also felt it." */
   otherNames?: string[];
+  /** ext: r4 C-ASK: what is true about the listener, so that nothing has to be invented when the message asks */
+  facts?: PersonFacts;
 }
 export interface NamePayload {
   nameQuestion: string;

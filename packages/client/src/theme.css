@@ -160,6 +160,10 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .qh-ai-mode { color: var(--qh-faith); }
 .qh-view-toggles { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 20px 0; max-width: 100%; }
 .qh-creator-bar { overflow-x: auto; }
+/* C-PAGE-R4: why the world stopped, what is new, and the prayer it stopped for */
+.qh-autopause { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 20px 4px; }
+.qh-toasts { padding: 8px 20px 0; }
+.qh-prayer-open { border-left: 3px solid var(--qh-gold); padding-left: 12px; }
 .qh-thoughts li, .qh-memories li { font-size: 13px; color: var(--qh-parchment-2); }
 .qh-card-tiers { display: block; font-size: 11px; opacity: 0.75; }
 .qh-check { display: block; margin: 4px 0; }

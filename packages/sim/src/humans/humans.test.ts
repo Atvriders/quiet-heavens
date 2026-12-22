@@ -7,7 +7,7 @@ import { tickNeeds, checkDeath, moodOf, effectiveTemp } from './needs.js';
 import { decide, isNightTick, nearestWater } from './utility.js';
 import { PathFinder } from './path.js';
 import { lifeDaily, annualHazard, kinOf, kinshipAllowed } from './life.js';
-import { ensureTie, getRegard, respectOf, socialHourly, tryConversation } from '../social/relationships.js';
+import { ensureTie, getRegard, keepCompany, respectOf, socialHourly } from '../social/relationships.js';
 import { DISCOVERY_DEFS, tryDiscover, tryTeach, teachChance, groupKnowledge } from '../tech/discoveries.js';
 import { checkHabits, minuteOf } from './habits.js';
 
@@ -256,10 +256,10 @@ describe('P2.5 utility AI', () => {
   });
 
   it('night is defined by the clock', () => {
-    expect(isNightTick(0)).toBe(true);
-    expect(isNightTick(50)).toBe(false);
-    expect(isNightTick(130)).toBe(true);
-    expect(minuteOf(130)).toBe(1300);
+    expect(isNightTick(0)).toBe(false); // the world begins at 06:00
+    expect(isNightTick(50)).toBe(false); // 14:20
+    expect(isNightTick(130)).toBe(true); // 03:40
+    expect(minuteOf(130)).toBe(220);
   });
 
   it('plan steps bias the choice', () => {
@@ -328,14 +328,15 @@ describe('P2.7 social basics', () => {
     expect(getRegard(sim.state, a.id, b.id).affinity).toBeGreaterThan(40);
   });
 
-  it('conversation respects the three-day cooldown', () => {
+  it('an hour in company does both of them good', () => {
     const sim = makeSim();
     const a = human(sim, spawn(sim, 'Ash', 'F'));
     const b = human(sim, spawn(sim, 'Birch', 'M', 1));
-    expect(tryConversation(sim.state, a, b).spoke).toBe(true);
-    expect(tryConversation(sim.state, a, b).spoke).toBe(false);
-    sim.state.tick += 3 * TICKS_PER_DAY;
-    expect(tryConversation(sim.state, a, b).spoke).toBe(true);
+    a.needs.social = b.needs.social = 50;
+    keepCompany(sim.state, a, b);
+    expect([a.needs.social, b.needs.social]).toEqual([65, 65]);
+    expect(ensureTie(sim.state, a.id, b.id).familiarity).toBe(2);
+    expect(getRegard(sim.state, b.id, a.id)).toMatchObject({ affinity: 2, lastTalkTick: sim.state.tick });
   });
 
   it('regard is directed and respectOf is the mean of others', () => {
@@ -377,7 +378,7 @@ describe('P2.8 discoveries', () => {
     const sim = makeSim();
     const a = human(sim, spawn(sim, 'Ash', 'F'));
     const b = human(sim, spawn(sim, 'Birch', 'M', 1));
-    a.traits.curiosity = 0.5;
+    b.traits.curiosity = 0.5;
     expect(teachChance(a, b)).toBeCloseTo(0.65, 5);
     b.parents = [a.id, null];
     expect(teachChance(a, b)).toBeCloseTo(0.85, 5);
@@ -408,7 +409,7 @@ describe('P2.10 habits', () => {
     h.needs.energy = 90;
     let nights = 0;
     for (let d = 0; d < 200; d++) {
-      sim.state.tick = d * TICKS_PER_DAY + 123; // 20:30
+      sim.state.tick = d * TICKS_PER_DAY + 87; // 20:30
       h.action = null;
       h.needs.energy = 90;
       const choice = checkHabits(sim.state, h);
@@ -419,7 +420,7 @@ describe('P2.10 habits', () => {
     h.traits.curiosity = 0.3;
     let low = 0;
     for (let d = 0; d < 200; d++) {
-      sim.state.tick = d * TICKS_PER_DAY + 123;
+      sim.state.tick = d * TICKS_PER_DAY + 87;
       h.action = null;
       if (checkHabits(sim.state, h)?.kind === 'OBSERVE_SKY') low++;
     }

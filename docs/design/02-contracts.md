@@ -1231,6 +1231,8 @@ Per people *p*, stepped **per season**, with streams `era` and `weather`:
 
 Text contrast is ≥ 4.5:1 in every combination the UI uses (checked by axe in e2e).
 
+**Art** (ext: r4): pictures may be drawn by hand or by a tool. They are original, stored in the repository and served by the game itself: no other site, no CDN.
+
 ## C-STRINGS (fixed UI copy)
 
 | Key | Text |
@@ -1244,7 +1246,6 @@ Text contrast is ≥ 4.5:1 in every combination the UI uses (checked by axe in e
 | error.vow_no_wonders | You vowed: no wonders. |
 | ai.eco | Eco (no AI, no cost) |
 | ai.preset.* | Rich (Claude Opus 5.5) · Balanced (Opus 5.5 + Haiku 5.5) · DeepSeek · Trio (Opus + Haiku + DeepSeek) · Eco (no AI, no cost) · Custom |
-| ledger.vows | The Vows |
 
 ## C-EVENTS (→ `packages/contracts/src/events.ts`; extend with `// ext:`)
 
@@ -1738,10 +1739,720 @@ CREATE TABLE mind_log (world_id TEXT NOT NULL, request_id TEXT NOT NULL, kind TE
 
 | Target | Value |
 |---|---|
-| Sim, 30 humans + 200 animals, M map, AI excluded | ≥ 2,400 ticks/s single thread on the dev box |
+| Sim, 30 humans + 200 animals, M map, AI excluded | ≥ 2,400 ticks/s single thread on the dev box; the test asks for half of it on GitHub's machines (r4) |
 | Sim, 300 humans | ≥ 600 ticks/s |
 | Era 500 years, ≤ 10 peoples | < 120 s CPU |
 | WS | ≤ 5 deltas/s, typical message ≤ 64 KB |
 | Server RSS, 3 worlds loaded | < 1 GB |
 | DB growth | < 50 MB per 100 game years after pruning |
 | Client | no long task > 200 ms during 10 s at 20× with 60 humans (Playwright long-task observer) |
+
+---
+
+# Round 2 contracts (added 2026-12-18)
+
+These sections are locked in the same way as the rest of this file. Types are extended additively and marked `// ext: r2`.
+
+## C-ECO-R2 (written sentences only)
+
+1. **Provenance.**
+   - Every displayed Eco unit (scene line, turn, reply, prayer, thought, whisper, Murmur-chat line, reaction line, chronicle and biography sentence) is one corpus fragment, or whole fragments joined with single spaces.
+   - Each fragment is rendered only by: one `#rule#` choice per rule reference, `{slot}` fills, sentence-start capitalisation, the voice rules (§3) and clipWords.
+   - The Eco result records `parts: Array<{ fragmentId: string; text: string; slots: Record<string, string> }>` (ext: r2).
+2. **Corpus rules** (enforced by `scripts/eco/check-lines.mjs`, locked):
+   - C1: no clause after a sentence end (`".,"`, `".;"`).
+   - C2: at least 2 written words in every sentence fragment; frames wrapping `{text}` are exempt.
+   - C3: at most 2 `#rule#` per fragment, and never two in a row.
+   - C4: unique ids. C5: no unknown rules.
+   - G1: no rule option contains a rule. G2: at most 60 options per rule.
+3. **Voice** (replaces the post-processing in C-ECO step 5):
+   - **Tic:** p 0.08 with ≥ 4 words; a sentence-opening `"<Tic>, "`. Lowercase the old first word only if it is a function word.
+   - **Anxious:** p 0.25; a final "." becomes "…", and a line with no final mark gets "…".
+   - **Sociable:** p 0.2; a final "." becomes "!".
+   - **Terse:** the first clause (≥ 3 words) kept and ended with ".".
+   - **Clip:** a line clipped by the stage limit ends with "…".
+4. **Variety, honestly.**
+   - The C-ECO thresholds are unchanged.
+   - Selection prefers fragments the speaker and listener haven't used in 30 days (the existing recentFragments penalty).
+   - If distinct-2 stays < 0.6 with the written corpus after 3 recorded rounds of corpus growth, it is a Known failure with its measured value. It is never met by changing displayed text.
+5. **Hygiene of displayed text** (check-lines H0–H7): no glued clause, no lowercase sentence start, no run-on "… us You …", no doubled space, no space before punctuation, no doubled article ("the the"), no stacked end marks.
+
+## C-CONTEST (named-day prophecies)
+
+```ts
+// ext: r2 — Prophecy gains:
+//   kind: … | 'rain_on'          (rain falls on the named day; checked against the weather table)
+//   exactDay?: boolean; contesterId?: number | null; witnessIds?: number[] (cap 200)
+```
+
+1. **Naming a day.**
+   - A messenger holding a told, unexpired `future_weather` fact (C-REVELATION) about rain PROPHESIES it as `rain_on` with `exactDay: true`, the first time ≥ 3 adults are within 6 tiles.
+   - Eco: p 0.8 per such occasion. FOCAL/ACTIVE: their PLAN may choose it.
+   - Any adult may also claim `rain_on` (a guess). Priests in a drought keep their C-HABITS `rain_within` claims.
+2. **Contest.**
+   - Who: a priest of another deity, or a prophet with ≥ 1 fulfilled prophecy, who hears an `exactDay` claim (within 6 tiles, or by story within 1 day).
+   - FOCAL/ACTIVE: DECIDE `contest_prophecy` (P-DECIDE). Eco: contest with p = clamp(0.3 + 0.4·pride + 0.3·[own prophecy pending or failed within 30 days], 0, 0.95).
+   - Effect: event `prophecy.contested {prophecyId, contesterId}`. At most one contester per prophecy (the first).
+3. **Witnesses:** everyone within 8 tiles of the claim or of the contest, plus anyone who hears its story before `dueTick`. They are stored in `witnessIds`.
+4. **Resolution** (in addition to C-RELIGION), at `dueTick`. The winner is the claimant if fulfilled, otherwise the contester (if any).
+   - **Every witness:**
+     - respect(winner) +10 extra, respect(loser) −15 extra;
+     - a memory with importance 8 ("I remember who named the day").
+   - **If the claimant is the current messenger and it was fulfilled:**
+     - each witness who isn't a follower gets one DECIDE `follow_messenger` (Eco: p_follow + 0.25, once per prophecy);
+     - witnesses' devotion to the contester's deity −0.1;
+     - trustInVoice +0.1 for witnesses who had heard the message.
+   - **Offerings:** for 60 days, a witness's OFFER probability toward the loser's deity is × 0.5.
+5. **Telling the day is information, not a miracle.** It is allowed under "No wonders" and logged like any revelation.
+
+## C-PERSECUTION (the tally, marked doors, burnings)
+
+```ts
+// ext: r2
+export interface Persecution { id: number; persecutorId: number; counterId: number | null; targets: number[];
+  done: number[]; startedTick: number; endedTick: number | null;
+  endReason: 'list_done' | 'persecutor_dead' | 'targets_gone' | 'timeout' | null }
+// ACTION_KINDS gains 'MARK_DOOR' and 'BURN' (ext: r2). FollowerStatus gains 'recanted' (ext: r2).
+```
+
+1. **Trigger** (checked daily for each priest or chief P).
+   - **Conditions:**
+     - offerings P received in the last 30 days ≤ 0.6 × those in days 31–60;
+     - the current messenger has ≥ 3 living followers within 30 tiles of P's main worship site or settlement;
+     - no persecution by P is running.
+   - **Decision:**
+     - FOCAL/ACTIVE: DECIDE `persecute`.
+     - Eco: p 0.05 per day (0.1 if P perceived a `make_it_cost` whisper in the last 7 days), and only if P's pride ≥ 0.4 or anger is in P's recent emotions.
+2. **The tally.**
+   - **Counter:** someone in P's people must know COUNTING; the counter is the one with the highest affinity to P (P themself if they know it). With no counter, there is no persecution.
+   - **Targets:** living followers known to P's people, meaning they preached, were seen at preaching, or were witnessed following.
+   - **Order:** by stake, highest first, ties by id. stake = 3·[owns a dwelling] + 2·[owns a raft, pen or granary] + 1·(household members who aren't followers) + 2·[role ferryman, healer, farmer, hunter or carver].
+   - Emits `persecution.list`.
+3. **Marking** (at most one target per night, at 22:00).
+   - **Agents:** up to 4 adults with devotion ≥ 0.5 to P's deity and affinity(P) ≥ 20, nearest first.
+   - The agents walk to the next target's dwelling and MARK_DOOR (1 tick): `persecution.marked`.
+   - **Effect on the target and their household:** an emotion of fear, a memory with importance 8, and a DECIDE `recant_or_stand` within 1 game day.
+4. **Burning.**
+   - **When:** two nights after marking, if the target is still a follower.
+   - **Who and what:** the agents BURN the target's highest-stake structure (dwelling > raft > pen > granary). BURN needs FIRE known by an agent and takes 2 ticks.
+   - **Effect:**
+     - the condition drops to 0 and the structure collapses; the items stored in it are lost;
+     - event `persecution.burned`;
+     - witnesses within 10 tiles get a REACT with salience 8.
+   - **Defence:** a kin adult with affinity ≥ 60 may DEFEND (C-MOB rule 4; Eco p 0.3). If they defend, the burning is put off by one night with p 0.5.
+5. **Violence.** If the target is the age's first follower or holds the ferryman role, P INCITEs a mob against them the next night with p 0.5, and C-MOB applies. A death is logged and goes into the Chronicle.
+6. **Fear.** Each non-follower who witnessed a marking or burning in the last 60 days has p_follow × 0.5.
+7. **End:** `persecution.ended` when every target is done, recanted, dead or gone; when P dies; when the targets left (C-EXODUS); or after 120 days.
+8. **The Creator sees it all** (events, Ledger) and can't stop it: the vows hold. With "No wonders" off, the C-MIRACLES remain available.
+
+### Recant or stand
+- **The decision:** DECIDE `recant_or_stand` with the options recant, stand and flee.
+- **Eco rule:**
+  - p_recant = clamp(0.2 + 0.4·fear + 0.1·stake + 0.2·[a household member isn't a follower] − 0.35·trustInVoice − 0.3·faith/100 − 0.2·[holds a relic], 0.05, 0.95);
+  - otherwise flee with p 0.15 (move to the messenger's household);
+  - otherwise stand.
+- **Recant:**
+  - status becomes `recanted` (`follower.changed`);
+  - the person goes to P's site and OFFERs if they hold food;
+  - devotion to P's deity +0.2; P's respect from witnesses +5;
+  - they are removed from the tally and their property is spared;
+  - a memory with importance 9;
+  - Eco can't make them a follower again for 1 year.
+- **Stand:**
+  - still a follower; respect +10 from every other follower;
+  - a memory with importance 9;
+  - p_recant at a later marking −0.15.
+
+## C-EXODUS (and hidden water)
+
+1. **Water facts** (C-REVELATION, ext: r2: `HiddenFact.kind` gains `'water'`).
+   - **Placement** (worldgen, stream `facts`):
+     - in each desert or scrub cluster of ≥ 30 tiles, with p 0.7, a `water` fact on the tile north of a stone node or rock (its noon shadow);
+     - at least one in the largest such cluster if the island has any desert.
+   - **Text:** "water lies under the rock; dig at the foot of its noon shadow". It is revealed by DIG.
+   - **When revealed:** the tile becomes a permanent water source (DRINK there), and WELL can be built on it.
+2. **Structure `well`** (C-STRUCTURES, ext: r2).
+   - Requires a revealed water tile; no technology; work 12 ticks.
+   - Effect: a permanent water source, drinkable and reachable from adjacent tiles. Decay 0.1%/day.
+3. **Trigger.**
+   - **Who decides:** the messenger, or, if dead, the most respected follower: DECIDE `lead_exodus` (Eco p 0.4/day).
+   - **When:**
+     - a follower's dwelling burned or a follower died to a mob in the last 10 days;
+     - and either the leader holds a told `water` fact, or the Creator sent the leader a message containing a compass direction in the last 3 days.
+4. **Destination.**
+   - The told water fact's tile.
+   - Otherwise, the best tile by the C-GROUPS site score with distance ≥ 25 from every settlement of every people. Add +30 when within ±45° of a direction the Creator named.
+5. **Who goes.**
+   - Each follower decides `join_exodus`. Eco: go if (marked, burned, or kin of someone going) with p 0.85, otherwise p 0.4.
+   - Minors follow their mother; recanted people never go.
+   - Each goer takes their goats (a pen's herd follows) and what they carry.
+6. **Travel.**
+   - MIGRATE as a group.
+   - In desert or scrub in summer, they move only between 20:00 and 07:00 and REST by day within 2 tiles of shade (a stone node or a tree).
+   - Thirst ×1.5 by day in the desert.
+7. **Arrival.**
+   - At a water fact they DIG first, which reveals it (`revelation.verified` for whoever was told).
+   - They BUILD a well, then found a settlement (C-GROUPS).
+   - If the group has adults from more than one people, or is led by the messenger, a new people forms with a forked lexicon and a NAME job.
+   - Events: `exodus.departed`, `exodus.arrived`.
+8. **Skills travel with people.** A discovery known only by those left behind isn't known in the new people until someone rediscovers it or is taught it (C-TECH).
+
+## C-RELICS
+
+```ts
+// ext: r2 — Item gains:
+//   relic?: { kind: 'stone' | 'tool'; label: string; storyId: number | null; giverId: number | null;
+//             holders: number[] }
+```
+
+1. **Stone chips.** When an inscribed stele, or an idol whose story a follower holds, is broken, burned or left behind by an exodus, the first follower within 6 tiles takes a chip (Eco p 0.9). It is labelled "a chip of {object name}" and linked to that story.
+2. **Parting tools.** At an exodus departure, or on a parent's deathbed, a parent may GIVE a child the tool they used most (Eco p 0.5). It is labelled "{giver}'s {tool}".
+3. **Effects while held:**
+   - the holder's retelling of the linked story has no fidelity loss (C-STORY);
+   - the holder's p_recant −0.2;
+   - at death the relic passes to the closest kin (C-LIFE inheritance), and `holders` grows.
+4. **Era:** each people keeps a count of relics per linked story through a fast-forward.
+
+## C-HAVEN (a world for the faithful dead)
+
+```ts
+// ext: r2
+export interface HavenLink { havenWorldId: string; parentWorldId: string; humanIds: number[]; grantedTick: number }
+// WorldConfig gains kind?: 'world' | 'haven' and parentWorldId?: string (ext: r2)
+```
+
+1. **Who can receive one:** a dead messenger, and the dead followers of that messenger's age. Each person is in at most one haven, and each messenger has at most one haven.
+2. **Grant.**
+   - The dead person's inspector shows "Give them a haven". The Creator picks companions from the eligible dead (up to 12).
+   - `POST /api/worlds/:id/havens {humanIds}` → 201 `{havenWorldId}`. The Ledger records `haven.granted`.
+   - In the original world nobody comes back: nothing changes there.
+3. **The haven world.**
+   - **Identity:** a new world with `kind: 'haven'`, named "Haven of {name}", with seed = hash(parent seed, humanId), size S.
+   - **Rules:**
+     - no Murmur, no droughts in its weather table, no wolves;
+     - memory decay off, aging off, births off, creation closed;
+     - address mode "anyone"; the vows are inherited.
+   - **The people:**
+     - each is re-created as an adult at min(age at death, 35);
+     - they keep their name, sex, traits and profile;
+     - their top 20 memories by importance become core memories;
+     - their relationships with each other are kept;
+     - faith = max(faith, 80), trustInVoice = max(trust, 0.8), and their conception of the Creator is copied.
+   - **The place:** they start together in a meadow by a spring, one hut per former household.
+4. **Use.** It appears in the Worlds list marked "Haven" and is linked from the dead person's inspector. It runs like any world, and the Creator can talk with its people. A haven can't grant havens.
+
+## C-MURMUR (ext: r2)
+- **A ninth Eco tactic, `make_it_cost`:**
+  - **Target:** a priest or chief whose offerings fell by ≥ 40% while the messenger gained followers.
+  - **Whispers:** urge a tally and a lesson by fear, written as original lines (≥ 4 per situation).
+  - **Effect:** perceiving one doubles that person's persecution chance for 7 days (C-PERSECUTION rule 1).
+- The coverage minimum becomes 9 tactics × 4 situations, ≥ 4 each.
+
+## Round 2 events (ext: r2; add to `WorldEvent`)
+```ts
+  | E<'prophecy.contested', { prophecyId: number; contesterId: number }>
+  | E<'persecution.list', { persecutionId: number; persecutorId: number; counterId: number | null; targetIds: number[] }>
+  | E<'persecution.marked', { persecutionId: number; targetId: number; structureId: number }>
+  | E<'persecution.burned', { persecutionId: number; targetId: number; structureId: number }>
+  | E<'persecution.ended', { persecutionId: number; reason: 'list_done' | 'persecutor_dead' | 'targets_gone' | 'timeout' }>
+  | E<'exodus.departed', { leaderId: number; memberIds: number[]; toX: number; toY: number }>
+  | E<'exodus.arrived', { leaderId: number; memberIds: number[]; settlementId: number | null; peopleId: number | null }>
+  | E<'relic.made', { itemId: number; holderId: number; label: string }>
+  | E<'haven.granted', { havenWorldId: string; humanIds: number[] }>
+```
+
+---
+
+# Round 3 contracts (added 2026-12-19)
+
+Locked like the rest of this file. Types extend additively and are marked `// ext: r3`.
+
+## C-ECO-R3 (hand-written speech)
+
+1. **The corpus.**
+   - The files in `round3/locked/packages/mind/eco/corpus/` (`r3-*.yaml`, hand-written by Claude) replace **every** fragment of these kinds and parts: CONVERSE_SCENE opener/beat/response/closer, CONVERSE_TURN line, REPLY (all parts), PLAN prayer, MURMUR_PLAN whisper and MURMUR_CHAT line.
+   - Delete the old fragments of those kinds: `scene-r2.yaml`, the matching parts of `scene.yaml`, the REPLY parts of `reply.yaml`, the prayers in `plan.yaml`, `whisper.yaml` and `murmur-chat.yaml`. Keep CONVERSE_SCENE memory, PLAN thought and every other kind.
+   - The r3 files are locked: never edit them. `scripts/eco/locked-corpus.test.ts` checks their hashes.
+   - The `r3-15-events-e4.yaml` file adds REACT, CHRONICLE and DECIDE text for the round-3 events.
+   - **Loading.** The corpus loader reads **every** `*.yaml` in the corpus folder (grammar first). The fixed `FILES`
+     list in `corpus.ts` goes: it would ignore the r3 files and crash on a deleted one.
+   - **Building.** The mind build clears `dist/eco/corpus` before copying. `cpSync` never removes stale files, so a deleted
+     `scene-r2.yaml` would otherwise still ship and still be selected.
+2. **No generators.** Every corpus script that writes lines (`generate-*`, `author-*`, `grow-*`, `finish-*`, `fix-event-frames`) is deleted. `scripts/eco/no-generators.test.ts` (locked) fails if one comes back or if any source writes into the corpus folder.
+3. **Validator changes** (`validateCorpus.ts`):
+   - REPLY openers are keyed by `profile` only: 12 profiles × ≥ 6.
+   - New REPLY `situation` part: 8 situations × ≥ 4.
+   - Cores stay 17 intents × 4 contacts ≥ 4, and follow-ups 12 × 5 ≥ 2.
+   - REPLY ground, thought, memory and insight parts are no longer used: remove them.
+   - `MODERN_BLOCKLIST` drops `king`, `queen` and `kingdom` (kingdoms exist, C-KINGDOM). Every other minimum is unchanged.
+4. **The reply composer.**
+   - **Parts:** a reply is a **core** (intent × contact), plus at most **one** of these, in priority order:
+     1. a **situation** line, when the speaker has a situation (§5), with p 0.5;
+     2. an **echo**, when the Creator's message names a person, landmark, place or deity. `{entities}` holds those **names only**, joined with "and"; concept keywords are never echoed;
+     3. a **follow-up** (profile × faith band), with p 0.4.
+   - **Opener:** a short reply opener (profile) is put first with p 0.35.
+   - **Length:** at most 3 sentences and 200 characters. Never clip: drop optional parts until it fits.
+   - **No memories:** a reply never pastes in memory, event or story text.
+5. **Situations** (feature `situation`, the most recent that applies, absent when none):
+   - `marked`: their door was marked in the last 60 days;
+   - `burned`: their home was burned in the last 120 days;
+   - `exiled`: they live in a settlement founded by an exodus;
+   - `persecuted`: they are on a running tally;
+   - `haven`: they live in a haven world;
+   - `witnessed_sign`: they saw a sign in the last 30 days;
+   - `servant`: status `servant` or `temple_servant`;
+   - `hunted`: they are the target of a running hunt.
+   
+   A fragment with `when.situation` matches only that situation. check-lines C8 fails any REPLY that claims such an event without one.
+5b. **Scene shape and freshness.**
+   - A scene opens with an opener with p 0.6, and ends with a closer with p 0.5: people often just start or stop.
+   - Freshness: a fragment used by anyone of the speaker's people in the last 30 days scores × 0.1 (was × 0.3); own use stays × 0.1.
+   - Claude measured these three changes on the seed-1 30-day world with the r3 corpus:
+     - distinct-2 0.33 → 0.39;
+     - exact-repeat share 44% → 39%;
+     - per-person repeats 10 → 4;
+     - no line used more than 4 times.
+6a. **Exclamations.**
+   - The sociable "!" (C-ECO-R2 §3) applies only to openers and closers, or to fragments tagged `joy` or `hope`.
+   - Musing, doubtful or sad lines keep their full stop: "…if that means anything!" read wrong in Claude's sample.
+6b. **Slot values in speech are lowercase common words.** `{achievement}` and `{discovery}` read "farming", never "FARMING".
+6. **Voice:** a tic is a sentence-opening `"<Tic>, "`. Lowercase the old first word unless it is "I" or a name (a slot-filled name). check-lines H8 fails "Maybe, Keep…".
+7. **Speech never uses `{event}` or `{story_excerpt}`.** These slots hold memory sentences. They stay for REFLECT, REACT memory and the Chronicle.
+8. **Variety is reported, not gated** (a contract change by Claude, the contract's author, 2026-12-19).
+   - **Why:** the C-ECO figures "< 5% repeated anywhere", "distinct-2 ≥ 0.6" and "grounding ≥ 70%" were written in v1 without measuring what hand-written lines can reach. A 30-day, 6-person world speaks about 1,900 conversation lines; under 5% repeats would need about as many distinct lines in a few busy cells.
+   - **What the figures did:** round 1 met them with word salad, and round 2 with generated combinations.
+   - **From round 3:**
+     - repetition (per person and anywhere), variety and grounding are **measured and reported** in every phase report and in ROUND3_REPORT.md, but are not pass/fail gates;
+     - the Eco quality gate is structural (`eco:check` with check-lines C1–C9 and H0–H8, held-out understanding ≥ 85%) plus a person reading the 40 samples: Claude at review, or the paid blind check if the owner approves it.
+   - **Baseline** (Claude's measurement, r3 corpus, v1.1.0 engine plus §5b): distinct-2 0.39, repeats 39%, conversation grounding 35%.
+
+## C-INTERVENTIONS (world, not people)
+
+- **New vow `worldNotPeople`** (ext: r3; default off; switching it is logged as a vow change). While it is on, a miracle that targets a person (`heal`) is refused with 409 `vow_world_not_people`. Changing the world stays allowed: rain, calm, bless harvest, signs and the Herald.
+- **Counter:** `WorldView.interventions: number` (ext: r3).
+  - +1 for each miracle, each sign, the Herald's creation, and each Herald idea delivered. Messages are not interventions.
+  - Shown in the stats bar as "Interventions N". Each one is a Ledger entry: event `intervention.counted {kind, refId}`.
+
+## C-SIGNS (moving a thing)
+
+1. **When it's allowed:** only while `vows.noWonders` is false.
+2. **The act:**
+   - The Creator picks a movable object with a history: an idol, a stele, a relic item, or a stone node that holds a hidden fact. They also pick a destination tile on land or in the shallows.
+   - `POST /api/worlds/:id/signs {objectId, x, y}` → 201. It emits `sign.moved {objectId, fromX, fromY, toX, toY}`, a Ledger entry, and interventions +1.
+   - The object keeps all its facts and stories.
+3. **Recognition.** Anyone within 3 tiles who knows the object (saw it before, holds a story or fact about it, or knows its flaw) gets REACT `sign_seen` (salience 9) and a memory with importance 9.
+   - If they prayed for a sign in the last 30 days, or hold a story of the voice: trustInVoice +0.3 and faith +10.
+   - If their awareness level is ≥ 1 (C-AWARE): awareness +1.
+   - Someone who doesn't know the object sees only "a stone where none was" (REACT salience 3).
+
+## C-HERALD
+
+1. **Creation:**
+   - The Creator may create the Herald once per world, while `noWonders` is false. Event `herald.created`; interventions +1.
+   - The Murmur learns of it: its next MURMUR_CHAT reply uses intent `greeting` with `heraldKnown: true` available to the corpus.
+2. **An idea.**
+   - Each night the Creator may give the Herald one idea (≤ 20 words, the Creator's own text) and one target (any living person).
+   - `POST /api/worlds/:id/herald {targetId, text}`.
+   - At 22:00 the Herald delivers it, and interventions +1.
+3. **Perception** (stream `herald`): p = clamp(0.3 + 0.3·curiosity + 0.2·[need or mood band low or worse] + 0.2·(1 − pressure/100), 0.05, 0.95).
+   - **Perceived:**
+     - an `intrusive` memory with importance 7, "An idea came in the night: <text>", with no source;
+     - injected into the next mind request as "An idea came to you in the night: …";
+     - Eco: DECIDE `accept_idea` with p = clamp(0.2 + 0.3·curiosity + 0.2·influence + 0.2·[the idea names an action they can do], 0, 0.9). On accept, the idea's command (parsed like a Creator `command`) becomes a PLAN intention.
+   - **Not perceived:** event `herald.dissolved`.
+4. **The Herald adds nothing.** It has no body, no voice of its own and no corpus of its own. Its text is exactly the Creator's.
+
+## C-CANON (recitation, copies, a closed canon, rescue)
+
+1. **Recitation** (C-HABITS ext: r3 `recitation`).
+   - **Condition:** a settlement holds an inscribed stele of a dead messenger's message, or of a Creator message.
+   - **The gathering:** at dawn, adults within 10 tiles gather (p 0.5 each) and hear it read. This emits `recitation`, at most once per settlement per day.
+   - **Effect:** attendees' fidelity for that inscription's story is set to 1.0.
+2. **Copies.**
+   - **Making one:** someone who knows WRITING may COPY an inscription onto a `tablet` (artifact, ext: r3).
+   - **Fidelity:** f = parent fidelity − 0.03 − 0.05·(1 − diligence). Dropped or swapped words follow C-STORY.
+   - **Checking it:** CHECK_COPY (ext: r3 action) compares a tablet with its original within 2 tiles.
+     - If they differ: event `copy_error_found`, curiosity +0.05 for the checker, respect +5 from witnesses, and the copy is corrected to 1.0.
+     - A clean check emits nothing.
+3. **A closed canon.**
+   - **When:** ≥ 60% of a people's adults hold a dead messenger's story with fidelity ≥ 0.8, and its elder or priest has devotion ≥ 0.6 to that story. Those people get belief `voiceFinished: true` (ext: r3).
+   - **The challenge:** when a new messenger preaches to them, each elder gets DECIDE `denounce_messenger` (Eco p = clamp(0.3 + 0.4·pride + 0.2·devotion, 0, 0.95)).
+   - **Denounced:**
+     - event `messenger_denounced`;
+     - listeners' p_follow × 0.3 for 60 days;
+     - one witness may INCITE a mob against the messenger (C-MOB) with p 0.3.
+4. **Rescue.**
+   - **Trigger:** a mob forms against a messenger or a follower.
+   - **Who:** people within 10 tiles who have affinity ≥ 30 to the target, or who witnessed the target's verified truth (a copy check or a sign), or who are servants. Each gets DECIDE `rescue_messenger` (Eco p 0.15, at most 3 rescuers).
+   - **Effect:** rescuers pull the target away, and the mob disperses with reason `target_gone` (ext: r3 dispersal reason). Event `rescued`.
+
+## C-KINGDOM (kings, servants, tribute, missionaries, a hunt)
+
+1. **A kingdom.**
+   - **When:** a people has population ≥ 60, its chief has passed from parent to child at least twice, and a founder's tomb exists.
+   - **Effect:** the chief becomes `king` (roleWeight 1.2), and succession goes to the king's eldest living child. Event `kingdom.founded`; the people's name may gain a NAME job.
+   - **Divine right:** if the founding ancestor heard the voice, the house claims "the voice speaks through this house". Subjects' p_follow for any messenger is then × 0.5 unless the king follows.
+2. **Servants.**
+   - **Who can be made servants:** a people within 25 tiles of a kingdom, whose population is < 0.4 × the kingdom's.
+   - **When:** during scarcity (the kingdom's foodSecurity < 0.5) or a feud. The king may DECIDE `make_servants` (Eco p 0.02 per day).
+   - **What it means:** that people's adults get status `servant` (ext: r3):
+     - the food, wood and stone they gather go to the kingdom's store;
+     - they don't MIGRATE away (Eco);
+     - their affinity to the kingdom's people −20.
+   
+   Event `made_servants`. It ends if the kingdom's population falls below 30.
+3. **Tribute of persons.**
+   - **Who decides:** a priest who perceived a Murmur `fear` whisper in the last 30 days, with pride ≥ 0.5 and devotion ≥ 0.7, may DECIDE `take_tribute` at the start of spring (Eco p 0.3).
+   - **Effect:** one young adult (16–25) from the poorest household of the priest's people becomes a `temple_servant` (ext: r3). They live and work at the temple and are not harmed.
+   - Event `taken_to_serve`. Witnesses feel fear; the household grieves.
+4. **Missionaries.**
+   - **When:** another people's faith in the voice is ≥ 30% and differs from the claim of a king or priest. That king or priest may DECIDE `send_missionary` (Eco p 0.05 per season).
+   - **What happens:** an adult with devotion ≥ 0.6 travels to that people's main settlement and PREACHes their version. Event `missionary_preached`.
+   - **Effect on listeners:** devotion to the missionary's deity or claim +0.05 (p by affinity). Followers of the current messenger are unaffected.
+5. **A hunt.**
+   - **Trigger:** when a messenger preaches within 10 tiles of the king's settlement against the king's claim.
+   - **The decision:** the king may DECIDE `hunt_fugitive` (Eco p 0.5). Up to 6 loyal adults search for up to 30 days. Event `hunt.started`.
+   - **Punishment:** each day, households within 6 tiles of the messenger's last sighting, and known followers' households, are punished with p 0.3: their adults become servants for one season. Event `household_punished`.
+   - **Hiding:** a follower or sympathiser may DECIDE `hide_messenger` (Eco p = clamp(0.2 + 0.4·affinity/100 + 0.2·faith/100, 0, 0.9)). A hidden messenger is not found that day.
+   - **End:** event `hunt.ended {reason: 'found' | 'timeout' | 'king_dead'}`. If found, the messenger is taken to the king's settlement as a servant, not killed.
+6. **The Creator cannot move a person** while `worldNotPeople` is on, and never moves one without `noWonders` off. The Creator can only advise, through words or the Herald.
+
+## C-STRUCTURES (ext: r3)
+
+| Kind | Requires | Materials | Work | Effects | Decay %/day |
+|---|---|---|---|---|---|
+| ship | CARVING + RAFT | wood 80, reeds 20 | 240 (multi-builder) | Built on land. When water reaches its tile it floats and carries up to 30 people (the flood comes in a later round) | 0.05 |
+| tablet (artifact) | WRITING | clay 2 | 6 + COPY | A portable copy of an inscription (C-CANON) | 0.02 |
+
+Completing a ship emits the usual structure-built event; its REACT class is `ship_built`.
+
+**Corpus mapping (r3).** The locked `r3-15-events-e4.yaml` supplies REACT `line`/`memory` and CHRONICLE `sentence`
+fragments for these 11 classes:
+- `sign_seen`, `herald_idea` (a perceived Herald idea), `recitation`, `copy_error_found`, `messenger_denounced`;
+- `missionary_preached`, `taken_to_serve`, `made_servants`, `household_punished`, `rescued`, `ship_built`.
+
+It also supplies DECIDE `reason` fragments for `denounce_messenger`, `hide_messenger`, `rescue_messenger`,
+`accept_idea`, `send_missionary` and `take_tribute`. `make_servants` and `hunt_fugitive` use the existing profile
+reasons.
+
+Add the 11 classes to the event-class map and to `CHRONICLE_EVENT_TYPES`.
+
+## Round 3 events (ext: r3; add to `WorldEvent`)
+```ts
+  | E<'intervention.counted', { kind: 'miracle' | 'sign' | 'herald' | 'herald_idea'; refId: number }>
+  | E<'sign.moved', { objectId: number; fromX: number; fromY: number; toX: number; toY: number }>
+  | E<'herald.created', {}>
+  | E<'herald.delivered', { targetId: number; perceived: boolean }>
+  | E<'recitation', { settlementId: number; storyId: number; attendeeIds: number[] }>
+  | E<'copy_error_found', { checkerId: number; tabletId: number }>
+  | E<'messenger_denounced', { elderId: number; messengerId: number }>
+  | E<'rescued', { targetId: number; rescuerIds: number[] }>
+  | E<'kingdom.founded', { peopleId: number; kingId: number }>
+  | E<'made_servants', { kingdomPeopleId: number; servantPeopleId: number }>
+  | E<'taken_to_serve', { priestId: number; personId: number }>
+  | E<'missionary_preached', { missionaryId: number; peopleId: number }>
+  | E<'hunt.started', { kingId: number; targetId: number }>
+  | E<'household_punished', { householdIds: number[]; huntId: number }>
+  | E<'hunt.ended', { huntId: number; reason: 'found' | 'timeout' | 'king_dead' }>
+```
+
+---
+
+# Round 4 contracts (added 2026-12-22)
+
+Locked like the rest of this file. The tests in the `r4` folders of the packages check them. Types extend additively and
+are marked `// ext: r4`. Where a rule here differs from an older one, this one wins; the older rules it replaces are listed
+at the end.
+
+## C-SURVIVAL (people keep themselves alive)
+
+On v1.2.0, 37 of 48 founders were dead by day 60 of their first season. These were code faults, not hard needs.
+
+1. **Routes.** A stored route leaves out the start tile and includes the goal. The same route walked backwards therefore drops its own start and ends on the new goal.
+2. **Stuck walks.** A walk that has not moved the walker for 6 ticks is dropped, so the person chooses again.
+3. **BUILD needs something to build:** a well site, work beside the builder that is paid for or can be paid for, or a shelter they know how to build and can pay for. A lean-to costs 6 wood and 4 reeds, or 6 wood alone ("brush"). A BUILD with nothing to build ends at once.
+4. **A roof near home.** Someone with warmth below 75 who knows SHELTER, and has no lean-to or hut within 12 tiles of home, gathers wood to 6 and then builds one.
+5. **Unchanged:** the C-NEEDS rates, and FIRE stays a discovery.
+6. **A warm place** is the nearer of a lit fire and a roof; a fire may be up to 6 tiles further, because it warms faster. WARM has range 1: a person steps in under the roof. When freezing, they go to a warm place within 10 tiles, else light a fire where they stand if they can.
+7. **Your own hearth.** The habit `keeping_fire` tends the fire pit within 3 tiles of home, not the first one in the world. With none there, it lights one beside home when warmth is below 80, or when no fire pit stands within 12 tiles of home.
+8. **Small children.** People feed their own household's babies first, wherever they are, when food or water is below 70. They help a neighbour's only within 8 tiles and below 40.
+9. **Buildings are not walls.** Huts, shrines and tombs can be walked through. In v1.2.0 they became walls after a restart. A ford closes when the river level is **above** 0.85; v1.2.0 had this the wrong way round.
+10. **Weakened people** (health below 45) eat and drink to 65 before they rest, because health only comes back above 50 food and 50 water.
+11. **Acceptance:** 24 worlds of two founders, left alone: at least 45 of 48 alive on day 60 and on day 120. Measured: 48.
+
+## C-ERA-R4 (a village survives a time skip)
+
+On v1.2.0 most of a village died within weeks of every era.
+
+1. **What winters teach.** During an era, a people without SHELTER learns it in its first winter, and one without FIRE with p 0.5 per year. Both are written to the era history.
+2. **Homes for everyone.** When an era ends, a people lives in ceil(population ÷ 50) settlements (`ERA_SITE_PEOPLE`), with new ones placed by the site search until each has about 50 people or the island has no room. Households fill them evenly. Every settlement has a name in the people's language, never one already in use; none is called "a new settlement".
+3. **Belongings.** Nobody starts again with empty hands. From age 12 a person has 8 roots (`ERA_FOOD_IN_HAND`), 4 wood, 2 stones and one of each thing their people know how to make: knife and axe, basket, pot, cloak. Children of 3 to 11 have 8 roots.
+4. **Acceptance:** in four worlds, at least 95 of 100 people alive a season after a 60-year era, and nobody dead of thirst. A village also lives through its first whole winter (`winter.test.ts`). Measured over a full year: 422 people became 435 after 60-year eras, and 1,800 became 1,851 after 180 years.
+
+## C-KINGDOM-R4 (kingdoms can happen)
+
+On v1.2.0 no world ever founded one.
+
+1. **Who leads.**
+   - Roles are chosen every 120 days, which is one year. v1.2.0 used 360 days, so "yearly" meant every third year.
+   - After a chief dies, the chief's grown children count 1.5 times (`HEIR_BONUS`) in the next choice.
+   - A ruler from another family does not reset the count of parent-to-child passings.
+2. **Time skips carry the ruling houses** (`era/chiefs.ts`):
+   - each year of rule adds a parent-to-child passing with p 0.02;
+   - a people of 60 or more that knows TOMBS has built a tomb for its founder;
+   - the new chief wears an old kingdom's crown;
+   - servitude of people long dead is over.
+3. **One people, one crown.** A people has at most one kingdom. The crown goes to the king's eldest living child, else to the most influential adult. A kingdom ends when its people is gone.
+4. **Servants live too.** They keep what they live on: 8 units of food and 6 wood (`SERVANT_KEEPS`). What they gather beyond that, and all stone, goes to the kingdom's store. In v1.2.0 everything went there, nobody ever takes from it, and 9 of 10 servants starved within twenty days.
+5. **Measured** over 24 worlds: 0 kingdoms after 60 years, 5 after 120, 15 after 180.
+
+## C-RELICS-R4 (a relic stays)
+
+A relic is never used up, burned, eaten or thrown away: `removeItem` passes it over, also when its holder needs room or a stone. In v1.2.0 a village lost two or three of its twenty in 40 days.
+
+## C-NLU-R4 (messages are understood from examples)
+
+The old ordered patterns got 40% of 1,659 varied messages right. They are gone.
+
+1. **What it learns from:** `packages/mind/eco/nlu/intent-examples.yaml` (1,659 messages, at least 90 for each of the 17 kinds) and `word-groups.yaml` (30 groups). Both are locked and hand-written.
+2. **How:** `src/eco/nlu/intent.ts` (locked) trains a small word-based reader when the server starts, in about half a second, offline, with no AI. The same files always give the same reader.
+3. **Unsure:** below confidence 0.3 the message is `unclear`, and people say that they didn't follow.
+4. **One reader everywhere:** `intentOf` calls it for people, the Murmur and the reports.
+5. **The build** copies `eco/nlu` to `dist/eco/nlu`, as it does the corpus.
+6. **Never** add a fixture or held-out message to the examples, and never edit them to pass a test.
+
+## C-ECO-R4 (speech that fits)
+
+1. **A line is said whole or not at all.** No voice shortens a line, and nothing is clipped to a length. A single line has at most 160 characters and a reply at most 200; a longer choice is passed over.
+2. **Ages.** Babies say at most 4 words, children 7 and adolescents 12, chosen from lines that fit. Babies and children use the lines written for them (`when.stage`). They answer with the core alone, and a baby says nothing when something happens. Thoughts, memories and insights have no word limit.
+3. **Temperament is a preference.** Quiet, brave and diligent people, and one in five of the rest, prefer lines of up to 8 words (longer ones × 0.3). Feelings follow temperament, so brave people seldom speak of fear and gentle people seldom of anger (the table in `voice.ts`).
+4. **Tics.** `"<Tic>, "` with p 0.08, only before a plain statement of 4 or more words that starts with a word in `TIC_STARTS`. Never before a question, an order, a name or an interjection. The tics are: well, so, still, you see, look, listen, mind you.
+5. **No repeats** (`src/eco/recent.ts`, one per world, kept by the server from the engine's own answer).
+   - A person does not say a line again within 30 days.
+   - Nobody of their people says it within 3 days, and it scores × 0.1 for 30 days.
+   - When every fitting line was used, an optional part is left out, and a required part takes the line used longest ago.
+   - Over 500 or more spoken lines, at most 1% may be heard again within 3 days, and at most 1% from the same person within 30 days. `eco:check` fails above that (F1 and F2).
+6. **Replies.** An unclear message that names somebody gets a line about them (`echo`); nothing is added to an unclear reply. Reply openers say which kinds of message they suit.
+7. **People talk about what they know** (`src/eco/known.ts`).
+   - A request carries `PersonContext.peopleKnowledge`: every discovery that somebody alive in that people knows.
+   - A line that mentions fire, a roof, fish, a pot, writing and so on is offered only when the speaker's people know one of the discoveries it depends on. What the event, the Creator's message or the things close by name can always be talked about.
+   - The Murmur's whispers follow the same rule, using what anybody alive knows (`payload.known`).
+   - A request without `peopleKnowledge` is not filtered.
+8. **The corpus** is locked, rounds 3 and 4 together (`scripts/eco/locked-corpus.json`). `check-lines.mjs` (v4) also fails any shortened line.
+9. **The Eco engine stands in whenever no AI can answer:** no key yet, a failed call, two unusable answers in a row, or a spent budget. In v1.2.0 an old stub answered instead: nobody replied, no commandment became a rule, the Murmur was silent, and everybody thought "The day is mine to use."
+10. **Twelve characters, all of them reachable.** `profileOf` (`src/eco/profiles.ts`) reads the simulation's own trait words and ranks them in the order they are given. When none stands out, the person is quiet or balanced. In v1.2.0 five of the twelve never appeared.
+
+## C-MURMUR-R4 (the Murmur has moods)
+
+1. **It does not repeat itself.** It gets its own last 10 replies and avoids them. It has at least 3 lines for each kind of message in each of its 5 moods, and 5 more per mood that fit any message.
+2. **Its mood moves.** With p 0.6 a message pulls it to the mood in `MOOD_PULL`: threats and orders to defiant; praise, greetings and small talk to amused; questions and signs to curious; comfort and apologies to weary; claims to be the maker to cold. Otherwise it keeps its mood. In v1.2.0 it never left "cold".
+3. **Whispers.** It gets its last 30 whispers and avoids them. A whisper is at most 30 words; one that is longer with its facts filled in is not chosen, and nothing is cut.
+4. **The Herald is news once.** Only its next answer after the Herald is made speaks of it (`murmur.heraldNews`). In v1.2.0 it greeted the Herald for ever.
+
+## C-SPEED (top speed runs, and Pause answers at once)
+
+After an era, v1.2.0 crawled at top speed (6 days in 66 seconds with 30 people), and the server could stop answering for 9 seconds or more.
+
+1. **One commit per pump.** Everything one turn of the timer writes is one transaction.
+2. **A turn has 80 ms** (`TURN_MS`). It always does at least one game hour; what it didn't reach waits for the next turn. Requests, the page and Pause are answered in between.
+3. **SQLite:** `synchronous = NORMAL`, `wal_autocheckpoint = 4000`, and prepared statements are reused.
+   - **The trade-off:** a power cut may lose the last moments. A crash of the app loses nothing, and a world resumes from its last snapshot anyway.
+4. **Eco builds no prompt.** The Eco branch comes before `renderRequest`.
+5. **Acceptance** (12 people with Eco minds, a new world): at top speed the server answers within half a second, and Pause lands at once.
+6. **Measured** with one server on one computer, Eco minds, after a 60-year era:
+
+   | | v1.2.0 | Now |
+   |---|---|---|
+   | Lived at top speed | 30 people: 6 days in 66 s | 73 people: 46 days in 40 s; 131 people: 18 days in 40 s |
+   | Any answer of the server meanwhile | up to 9.4 s | mostly 0.1–0.2 s, at worst 1.5 s |
+   | Pause | up to 39 s | 0.13 s with 79 people; about 0.3 s with 300, at worst 1 s |
+
+   What is left of the waiting is mostly the save, which grows with the number of people.
+
+## C-AUTOPAUSE (the game says why it stopped)
+
+In v1.2.0 the page stopped the world for every birth and death by a rule of its own, most switches did nothing, and time could stop while the play button stayed lit.
+
+1. **The server decides**, in one place: `packages/server/src/world/autoPause.ts`. The page never pauses by itself. The event `autopause` is no longer sent.
+2. **What is news:**
+
+   | Trigger (`ui.autoPause`) | When |
+   |---|---|
+   | `prayer` | a prayer to the Creator, unless another one from the last 30 days is still waiting |
+   | `death` | every death while 20 or fewer live; after that only a messenger, chief, king, priest or prophet |
+   | `split` | a people parts from another |
+   | `awareness` | someone sees further than anyone else alive |
+   | `follower` | the messenger's 1st, 2nd, 3rd, 10th, 25th, 50th, 100th and 250th follower; each person counts once |
+   | `whisper` | someone heard the Murmur; once in 30 days |
+   | `discovery` | nobody else alive knows it |
+   | `birth` | every birth; this one is **off** by default |
+
+   When several happen in the same hour, the first in this table is shown.
+3. **The player is told.** `PauseNews {trigger, tick, humanId, prayerId, text, resumeSpeed}` in `packages/contracts/src/news.ts`. It travels in:
+   - `WorldSummary.pausedBy`, so in `hello.world` and `GET /worlds/:id`;
+   - the WebSocket message `{t: 'speed', speed, pausedBy}`, now sent on **every** change of speed, whoever made it.
+
+   It is null while the world runs or when the player paused it.
+4. **The sentence** comes from `newsText(event, nameOf)`: "Ash prayed to you.", "Cedar has died of thirst.", "Ash has worked out how to make fire." It uses names, never ids. The page's notices use the same function.
+5. Nothing that happens during a time skip pauses the world.
+6. **The world stops at the tick of its reason,** not at the end of the hour, and nothing that a mind has answered lands after that.
+7. **One switch at a time.** `PUT /api/settings` may carry a single switch of `ui.autoPause`; the others keep their values.
+8. **Measured,** with all switches as they come: 9 pauses in the first 122 days of a new world, and 7 in 40 days of a village of 78, every one with its reason. v1.2.0 stopped 25 times in 29 days.
+
+## C-TEXT (nothing is cut inside a word)
+
+`clipText(text, max)` in `packages/contracts/src/strings.ts` ends a long text after a whole word and adds "…". Memories, quotes, life stories and the inbox use it. Never use `.slice(0, n)` on text that somebody will read.
+
+## C-TALK (people answer while the game is paused)
+
+In v1.2.0 a paused world was silent: a message written during a pause, or in a world that had never been started, got no answer.
+
+1. **What may land while time stands still:** the results of `REPLY`, `COMPILE` and `MURMUR_CHAT` (`CONVERSATION` in `registry.ts`). Only the Creator's own words ask for these. Every other result waits for the next game hour, and no time passes.
+2. **Each answer is saved with a snapshot in the same commit,** so a restart keeps what was said and nobody answers twice.
+3. **The timer runs for every world:** from the first message in a new world, and for all worlds when the server starts.
+4. **A message has at most 2,000 characters** (`MESSAGE_MAX` in `strings.ts`, for the page's box and the server alike). A longer one gets status 400, `invalid_input`: "A message can have at most 2000 characters." In v1.2.0 one very long message could stop the server for ten seconds.
+
+## C-ASK (a plain question gets a plain answer)
+
+In v1.2.0 an Eco world dodged every plain question: "How old are you?" got "Since you ask, I'm content, and nobody else has noticed." The game knows the answer.
+
+1. **What counts as a plain question** (`asksIn` in `packages/mind/src/eco/ask.ts`): name, age, hunger, thirst, tiredness, cold, illness, fear, loneliness, what they need, what they are doing, where they are and live, partner, children, parents, siblings, family, friends, rivals, somebody by name and where that one is, mood, their people and how many they are, food, what they can do, pregnancy.
+   - The whole sentence has to be that question, or a part of it between commas, "and" or "or". Greetings, the person's own name and small words don't matter: "Hi Ash, are you still very hungry today, my child?" is one, "Are you hungry for the truth?" is not.
+   - Before a question mark, the words that people leave out are filled in: "Hungry?", "Need anything?", "Any children?", "And your mother?". Without the mark only "you hungry" and what starts with "any", "need", "got" or "everything" is read that way; "Good." and "Sleep well, Ash." ask nothing.
+   - "Tell me about yourself." asks for the name and the age.
+   - At most three count in one message. What else the message says is understood by itself (C-NLU-R4) and gets its answer after them.
+2. **What is true** (`factsFor` in `packages/sim/src/creator/facts.ts`): every `REPLY` request carries `payload.facts` (`PersonFacts` in `mind.ts`), read from the world when the message arrives. Reading changes nothing.
+   - A friend has affinity 30 or more, a rival −20 or less. Family is neither.
+   - Of two people with one name, the living one is meant, then the closer one.
+3. **The answer** (`answersTo`, then `reply` in `engine.ts`): `ASK_STATES` lists, for every question, everything that can be true. A need below 30 is "yes", below 55 "some", else "no".
+   - Each of these has at least 3 written lines (`REPLY/answer`): one of a single sentence, and one that a child can say.
+   - Whoever hears the voice for the first time starts with a line of surprise (`REPLY/surprise`). After a single answer comes, with p 0.3, a word about being asked (`REPLY/aside`), never after a line that ends with a question.
+   - All of it together keeps to 3 sentences and 200 characters. Babies babble.
+   - A request without `facts` is answered as before.
+4. **An AI model is told the same,** in one line of the prompt (P-REPLY, `factsText`), so it doesn't have to invent it.
+
+## C-RESTART (a crash does not break a world)
+
+A world goes on from its last snapshot. In v1.2.0, if a message had been answered since then, the server crashed every time that world was played again.
+
+1. **What was written about the lost time is taken back** before the world goes on: people's and the Murmur's messages, events, prayers, memories and ledger rows after the snapshot. The Creator's own messages and commandments stay and take effect again. A haven's people keep the memories of their old life.
+2. **An answer the AI had already given is used again,** for the message it belongs to and not by its number, so nothing is paid for twice.
+3. **What the Creator does is saved at once,** in the same commit: a person shaped, a miracle, a sign, the Herald, a vow, the messenger, a prayer put away. In v1.2.0 the people shaped in a world that had not been started yet were gone after a crash.
+
+## C-VIEW-R4 (what a picture needs)
+
+For the graphics of a later release. The page must also work without it.
+
+1. **The message** is `SceneMsg` in `packages/contracts/src/scene.ts`, which describes every field. It only reads the world.
+2. **When:** whole after `hello`, then at most once a second with only what changed. A row is always complete and replaces the row with its id. `removed` lists ids; `wildfires` has none and is always the whole list.
+3. **A pause shows the final state.** When the speed becomes 0, `delta`, `stats` and `scene` are sent at once, with the tick at which the world stopped.
+4. **Nothing is lost:** `delta` goes out at most five times a second, `stats`, `scene` and `ai` at most once, and the last one of a burst is always sent (`ws/atMost.ts`).
+5. **Events** go to the page as they happen when their type is in `PAGE_EVENT_TYPES` (46 types).
+
+## C-DAYS (people live their day)
+
+In v1.2.0 people were alive but did not live: they slept by day, hardly walked, stood in heaps, and took no notice of what they had planned. These rules are in `packages/sim/src/humans/days.ts` unless another file is named.
+
+### 1. One clock
+
+- Night is 21:00 to 06:00 by the clock the player sees (`START_MINUTE_OF_DAY`). In v1.2.0 the body's clock ran six hours behind it.
+- Sleep lasts until energy is 95 and, at night, until a rising time between 05:30 and 06:50; the diligent rise first. By day people get up as soon as they are rested. Thirst below 15, hunger below 10 or warmth below 15 wakes a sleeper who can do something about it.
+- A bed is the nearest roof within 12 tiles, else a burning fire, else where they are.
+
+### 2. Going places
+
+- `EXPLORE` walks to a tile they have not seen, 6 to 12 tiles from home (children 2 to 6), near enough to be home by 18:00. Nobody goes when it is below 5 °C.
+- Newcomers look around: +30 until they have been out twice.
+
+### 3. Enough is enough
+
+- **People gather only what they have a use for** (`GATHERING`): 8 wood; 2 stones, or 4 when they know writing; 2 flint while there is an edge to make or to find out about; 4 reeds, or 6 for a cloak; 3 clay for a pot.
+- **One walk brings home all they still want,** with room left for a day's food (8 units). For wood they go when half of it is gone. They choose among the 8 nearest places within 14 tiles that hold enough.
+- **`FORAGE`** brings 8 units and up to 4 more with skill, half again in a blessed season, but no more than they can carry (at least 4). It takes one unit from the plant.
+- **`CRAFT`** makes only what they know, can pay for and don't have. Who does not know both fire and stone tools can try things out: three chances each time.
+- **A new roof** is wanted where there is less than one for every five people within 8 tiles.
+
+### 4. What is planned and decided is done
+
+- A plan's steps are followed in their order (`followPlan` in `utility.ts`), each from its part of the day on and at its own target, after needs, the way home and sleep. A step that can't be done is dropped, and so is the day's work that is left at 18:00.
+- `PlanStep.fate` is `begun`, `done` or `dropped`. The inspector shows " (now)", " (done)" or " (not today)".
+- What a mind decides in `REACT` and `REPLY` is done to the one it named (`Human.forcedTarget`), not to the nearest.
+- **Without a model** (`eco/plans.ts`), a plan puts first what presses, then 1 to 3 wishes that suit the person's character, age, season, weather, knowledge and belongings.
+
+### 5. Not the same thing all day
+
+- Each time something has been done since midnight, it is worth 4 less, and `EXPLORE` 12 less. Sitting in the evening costs nothing.
+- From 17:00 people sit together round the nearest hearth within 12 tiles of home: 26, plus up to 8 for the sociable.
+
+### 6. Company
+
+- `TALK` lasts an hour and does both of them good: social +15, familiarity +2, affinity +2. What they say is the conversation scene's; there is no canned sentence.
+- `TEACH` teaches. `ARGUE` and `FIGHT` cost both 10 affinity. A fight also injures by 5 to 20, never below health 10.
+
+### 7. A place of one's own
+
+- Who settles down where somebody already is, or on a hearth, takes a free tile beside them, or else on the other side of what they came for, at most two tiles away.
+- What people set up stands on dry ground of its own (`openGround`): a roof where they stand or beside them, a fire beside them and never under anybody. Two buildings never share a tile.
+
+### 8. Whoever moves away stays there
+
+- `moveIn` gives a new home to everybody who moves: a couple (one home for both), a split, an exodus, a persecuted household. A child's home is its mother's. In v1.2.0 whoever had left walked back the first evening.
+
+### 9. Habits get their roll
+
+- A habit that rolls at one moment of the day waits up to 120 minutes for somebody who is busy then.
+- A habit that is due once a day acts once a day.
+- People who know fire keep a hearth: `keeping_fire` runs from 18:00 to 06:00.
+
+### Measured, with Eco minds
+
+| | v1.2.0 | Now: 8 new worlds, 60 days | Now: 4 villages after 60 years, 20 days |
+|---|---|---|---|
+| Alive | 64 → 20 and 401 → 253 | 64 → 64 | 405 → 405 |
+| Asleep | 62% at 09:00, 12% at 22:00 | 87–100% from 22:00 to 05:00, nobody from 08:00 to 20:00 | the same |
+| Tiles walked a day | 4.9 and 12.4 | 29 | 29 |
+| Sharing a tile by day | 73% and 78% | 2% | 9% |
+| Kinds of acts a day | 4.1 and 4.5 | 6.6 | 6.9 |
+| Within 3 tiles of a hearth in the evening | 32% and 25% | 82% | 92% |
+
+## C-PAGE-R4 (the page says why it stopped)
+
+In v1.2.0 the page stopped the world by a rule of its own, its banner said "Paused: death.", and "Dismiss" hid the banner but left the world standing.
+
+1. **The banner** (`ui/PauseBanner.tsx`, `data-testid="autopause"`) shows while `pausedBy` is not null and the speed is 0: "Paused: " and then its text. It has these buttons:
+   - `autopause-go` "Go on": sets the speed to `resumeSpeed`. **Space** does the same;
+   - `autopause-open` "Read the prayer", only when `prayerId` is set: opens the Prayers panel at that prayer (`aria-current="true"`);
+   - `autopause-stop` "Don't stop for this again": sets `ui.autoPause[trigger]` to false through `PUT /api/settings`, then goes on.
+
+   It comes back after a reload, because `hello.world` carries `pausedBy`, and it goes away when the speed rises above 0, whoever raised it.
+2. **The page never pauses the world by itself,** and it shows only the speed the server tells it (`hello` and `speed`), never the one that was just asked for. A request the server turns down is shown in a line of its own (`data-testid="refused"`).
+3. **Settings:** a section "When the game pauses by itself", with one switch for each of the 8 triggers (`data-testid="autopause-<trigger>"`), saved with the page's button.
+4. **Notices** (`data-testid="toast"`) are for births, deaths, discoveries and new peoples. They use `newsText` with names and never show an id. The page keeps every name it has seen, so somebody who has just died still has one.
+   - `human.discovered` carries `first` (`// ext: r4`): nobody else alive knew it. Being taught sends the same event with `first: false`, and is no news.
+5. **Prayers:** the button `prayer-answer` "Answer" opens the Voice with the person who prayed.
+6. **Two panels, two names.** The panel that lists the Creator's acts is **The Ledger** (button "Ledger", heading "The Ledger", with one line under it: "Everything you have done here, in order."). "The Vows" stays the name of the panel with the vows. The string `ledger.vows` is gone.
+7. **Peoples** have their own colours: `hue` is a number of degrees from 0 to 360, used as it is.
+8. **The message box** in `Voice.tsx` takes at most `MESSAGE_MAX` characters.
+
+## Older rules replaced in round 4
+
+| Older rule | Now |
+|---|---|
+| C-ECO step 5 and C-ECO-R2 §3: terse people stop after a clause; lines are clipped to the age's word count | C-ECO-R4 §1–§3 |
+| C-ECO-R3 §5b, freshness (own use × 0.1, people's use × 0.1) | C-ECO-R4 §5 |
+| C-ECO-R3 §6, the tic list and where tics may go | C-ECO-R4 §4 |
+| C-ECO-R3 §8, repetition "reported, not gated" | gated, C-ECO-R4 §5 |
+| C-ECO, the ordered intent patterns | C-NLU-R4 |
+| C-HERALD §1, "its next MURMUR_CHAT reply uses intent greeting" | C-MURMUR-R4 §4 |
+| C-HABITS `keeping_fire`; C-ACTIONS ranges and conditions of BUILD and WARM | C-SURVIVAL §3, §6, §7; C-DAYS §9 |
+| C-UTILITY: the plan's bonus, the scores of work, company and exploring; the night | C-DAYS §1–§5 |
+| C-ACTIONS: SLEEP, EXPLORE, WANDER, TALK, TEACH, ARGUE, FIGHT, CRAFT, and what FORAGE and the GATHER acts bring | C-DAYS §1–§6 |
+| C-HABITS: when a roll at one moment or once a day is made | C-DAYS §9 |
+| C-KINGDOM §2: all that servants gather goes to the store | C-KINGDOM-R4 §4 |
+| C-MIND: every result lands on a game hour | C-TALK §1, for the three kinds named there |
+| C-WS: `stats` once a second, `delta` five times a second, nothing while paused | C-VIEW-R4 §3 and §4 |
+| C-ROLES, the yearly choice of roles | C-KINGDOM-R4 §1 |
+| C-ERA, rematerialization | C-ERA-R4 |
+| C-EVENTS `autopause`; C-SETTINGS auto-pause; C-WS `speed` | C-AUTOPAUSE |
+| C-STRINGS `ledger.vows`: the Ledger under the heading "The Vows" | C-PAGE-R4 §6 |
+| C-THEME: no art files at all | art may be drawn by hand or by a tool, original, stored in the repository and served by the game itself; no other site, no CDN |

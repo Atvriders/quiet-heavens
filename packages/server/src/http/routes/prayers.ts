@@ -59,7 +59,7 @@ export async function registerPrayerRoutes(app: FastifyInstance): Promise<void> 
       deps.db
         .prepare("UPDATE prayers SET status = 'dismissed' WHERE world_id = ? AND id = ?")
         .run(req.params.id, prayerId);
-      runner.sim.resolvePrayer(prayerId, 'dismissed');
+      runner.recordEvents(runner.sim.resolvePrayer(prayerId, 'dismissed'));
       return reply.status(204).send();
     },
   );

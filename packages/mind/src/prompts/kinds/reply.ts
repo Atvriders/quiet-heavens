@@ -1,4 +1,5 @@
 import { fill, joinLines } from '../fill.js';
+import { factsText } from '../../facts.js';
 import type { ReplyPayload } from '../payloads.js';
 
 /** P-REPLY (03-prompts.md). The voice is never attributed to anyone. */
@@ -6,7 +7,7 @@ export const REPLY_TEMPLATE = `The voice that is not a sound has come into you. 
 {groupText}
 {priorContactText}
 {verificationText}
-Answer it, in your own way. You may ask, thank, doubt, refuse, or stay silent in your answer ("..." is allowed). Say what you now think the voice is, and whether you will tell others.
+{factsLine}Answer it, in your own way. You may ask, thank, doubt, refuse, or stay silent in your answer ("..." is allowed). Say what you now think the voice is, and whether you will tell others.
 Answer in JSON: {SCHEMA_HINT}`;
 
 export function groupText(otherNames: readonly string[] | undefined): string {
@@ -33,6 +34,7 @@ export function replyBlock(hint: string, p: Partial<ReplyPayload>): string {
     groupText: groupText(p.otherNames),
     priorContactText: priorContactText(p.priorContacts),
     verificationText: verificationText(p.verification),
+    factsLine: p.facts ? `${factsText(p.facts)}\n` : '',
     SCHEMA_HINT: hint,
   });
 }

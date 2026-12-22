@@ -1,11 +1,12 @@
 import { TRAITS, type PersonContext, type TraitName } from '@qh/contracts';
 
+/** The words a temperament text uses for each trait: the simulation's ("very hardworking, rarely afraid") and the corpus's. */
 const WORD: Record<TraitName, string> = {
   curiosity: 'curious',
-  diligence: 'diligent',
+  diligence: 'diligent|hardworking',
   sociability: 'sociable',
-  empathy: 'gentle',
-  anxiety: 'anxious',
+  empathy: 'gentle|kind',
+  anxiety: 'anxious|afraid',
   pride: 'proud',
   courage: 'brave',
 };
@@ -20,15 +21,17 @@ export function profileOf(person: PersonContext | null, traits?: Partial<Record<
     // PersonContext carries the temperament as prose; use its words when present.
     const words = person.traitsText.toLowerCase();
     for (const trait of TRAITS) {
-      const w = WORD[trait];
-      if (new RegExp(`\\b(very )?${w}\\b`).test(words)) t[trait] = /very /.test(words) ? 0.85 : 0.7;
-      if (new RegExp(`rarely ${w}`).test(words)) t[trait] = 0.2;
+      const found = new RegExp(`(very |rarely )?\\b(?:${WORD[trait]})\\b`).exec(words);
+      if (!found) continue;
+      // The text names the most marked trait first, so of two that are "very", the first is the stronger.
+      t[trait] = found[1] === 'rarely ' ? 0.2 : (found[1] === 'very ' ? 0.85 : 0.7) - found.index / 10_000;
     }
   }
   const ranked = TRAITS.map((trait) => ({ trait, value: t[trait] ?? 0.5 })).sort(
     (a, b) => b.value - a.value || TRAITS.indexOf(a.trait) - TRAITS.indexOf(b.trait),
   );
   const [first, second] = ranked;
+  if (first!.value < 0.6) return (t.sociability ?? 0.5) <= 0.35 ? 'quiet' : 'balanced';
   const top = first!.trait;
   const secondTrait = second!.trait;
   const has = (a: TraitName, b?: TraitName) =>
@@ -42,9 +45,7 @@ export function profileOf(person: PersonContext | null, traits?: Partial<Record<
   if (has('anxiety')) return 'anxious';
   if (has('sociability')) return 'sociable';
   if (has('diligence')) return 'diligent';
-  if (has('courage')) return 'brave';
-  if ((t.sociability ?? 0.5) <= 0.35) return 'quiet';
-  return 'balanced';
+  return 'brave';
 }
 
 export const PROFILES = [

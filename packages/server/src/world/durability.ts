@@ -1,4 +1,4 @@
-import { calendarAt, DAYS_PER_YEAR, TICKS_PER_DAY, TICKS_PER_YEAR, type MindRequest, type MindResult } from '@qh/contracts';
+import { clipText, calendarAt, DAYS_PER_YEAR, TICKS_PER_DAY, TICKS_PER_YEAR, type MindRequest } from '@qh/contracts';
 import { murmurPressure, requestMurmurChat, whisperHistoryFor } from '@qh/sim';
 import type { CreatorMessageInput } from '@qh/sim';
 import type { Db } from '../db/db.js';
@@ -12,6 +12,8 @@ import type { WorldRunner } from './registry.js';
  * After a restore, every Creator message whose reply had not landed at or
  * before the snapshot tick is delivered again: its reply is reused from
  * mind_log when it is already there, otherwise it is requested again.
+ * C-RESTART: everything else written about the time after the snapshot is
+ * removed first, because that time now happens again, differently.
  */
 
 export interface CreatorMessageInsert {
@@ -55,7 +57,7 @@ export function insertCreatorMessage(db: Db, input: CreatorMessageInsert): numbe
       seq,
       input.tick,
       input.kind === 'commandment' ? 'covenant.commandment' : 'creator.message',
-      input.text.slice(0, 120),
+      clipText(input.text, 120),
       JSON.stringify({
         threadId: input.threadId,
         messageId: id,
@@ -109,28 +111,38 @@ function murmurHistory(db: Db, runner: WorldRunner, threadId: number, upToId: nu
     .join('\n');
 }
 
-/** A finished mind_log row the replay can reuse instead of calling a provider. */
-function loggedResult(db: Db, worldId: string, req: MindRequest): MindResult | null {
-  const row = db
-    .prepare('SELECT output_json, source FROM mind_log WHERE world_id = ? AND request_id = ?')
-    .get(worldId, req.id) as { output_json: string; source: string } | undefined;
-  if (!row) return null;
-  let output: unknown;
-  try {
-    output = JSON.parse(row.output_json) as unknown;
-  } catch {
-    return null;
+/** A finished answer from the lost time, reused for the message it belongs to instead of calling a provider again. */
+interface LostAnswer {
+  kind: string;
+  output_json: string;
+  source: string;
+  created_tick: number;
+}
+
+/**
+ * C-RESTART: takes back what was written after the snapshot and returns the
+ * logged answers, oldest first. Request numbers start again at the snapshot's,
+ * so a logged row past it says nothing about the new request with its number.
+ */
+function takeBackLostTime(db: Db, runner: WorldRunner, snapshotTick: number): LostAnswer[] {
+  const { id } = runner;
+  const { mindSeq, config } = runner.sim.state;
+  for (const [table, also] of [
+    ['messages', "AND author <> 'creator'"],
+    ['ledger', "AND kind NOT IN ('creator.message', 'covenant.commandment')"],
+    ['events', ''],
+    ['prayers', ''],
+    // The people of a haven brought their memories along, with the dates of their old world.
+    ...(config.kind === 'haven' ? [] : [['memories', '']]),
+  ] as Array<[string, string]>) {
+    db.prepare(`DELETE FROM ${table} WHERE world_id = ? AND tick > ? ${also}`).run(id, snapshotTick);
   }
-  if (output === null || output === undefined) return null;
-  return {
-    requestId: req.id,
-    worldId,
-    kind: req.kind,
-    ok: true,
-    source: row.source === 'llm' ? 'llm' : 'template',
-    output,
-    memoriesWritten: [],
-  };
+  const number = "CAST(substr(request_id, instr(request_id, ':') + 1) AS INTEGER)";
+  const lost = db
+    .prepare(`SELECT kind, output_json, source, created_tick FROM mind_log WHERE world_id = ? AND ${number} > ? ORDER BY ${number}`)
+    .all(id, mindSeq) as unknown as LostAnswer[];
+  db.prepare(`DELETE FROM mind_log WHERE world_id = ? AND ${number} > ?`).run(id, mindSeq);
+  return lost.filter((a) => a.output_json !== 'null');
 }
 
 /**
@@ -140,6 +152,7 @@ function loggedResult(db: Db, worldId: string, req: MindRequest): MindResult | n
  */
 export function replayUndeliveredCreatorMessages(db: Db, runner: WorldRunner, snapshotTick: number): number {
   const rows = undeliveredCreatorMessages(db, runner.id, snapshotTick);
+  const lost = takeBackLostTime(db, runner, snapshotTick);
   for (const row of rows) {
     const thread = db
       .prepare('SELECT id, kind, participants_json FROM threads WHERE world_id = ? AND id = ?')
@@ -175,9 +188,23 @@ export function replayUndeliveredCreatorMessages(db: Db, runner: WorldRunner, sn
     const resubmit: MindRequest[] = [];
     for (const req of created) {
       runner.trackRecoveredRequest(req);
-      const logged = loggedResult(db, runner.id, req);
-      if (logged) runner.recoverMindResult(logged);
-      else resubmit.push(req);
+      // Asked when the message was sent, or by an earlier restart from this same snapshot.
+      const at = lost.findIndex((a) => a.kind === req.kind && (a.created_tick === row.tick || a.created_tick === snapshotTick));
+      const [answer] = at < 0 ? [] : lost.splice(at, 1);
+      if (answer) {
+        db.prepare(
+          'INSERT INTO mind_log (world_id, request_id, kind, output_json, source, created_tick, applied_tick) VALUES (?, ?, ?, ?, ?, ?, NULL)',
+        ).run(runner.id, req.id, req.kind, answer.output_json, answer.source, req.createdTick);
+        runner.recoverMindResult({
+          requestId: req.id,
+          worldId: runner.id,
+          kind: req.kind,
+          ok: true,
+          source: answer.source === 'llm' ? 'llm' : 'template',
+          output: JSON.parse(answer.output_json) as unknown,
+          memoriesWritten: [],
+        });
+      } else resubmit.push(req);
     }
     if (resubmit.length > 0) runner.mind?.submit(runner.id, resubmit);
   }

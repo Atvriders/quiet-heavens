@@ -28,6 +28,26 @@ function gridOf(state: WorldState): Grid {
   return g;
 }
 
+/** C-DAYS §7: somebody takes the tile beside them. Whoever looks for a place later in the same tick sees them there. */
+export function stepAside(state: WorldState, h: Human, x: number, y: number): void {
+  const { cells } = gridOf(state);
+  const [cx, cy] = [Math.floor(h.x / GRID_CELL), Math.floor(h.y / GRID_CELL)];
+  // They may have walked a step since the index was made, so it can still have them in a cell next to this one.
+  for (let i = -1; i <= 1; i++) {
+    for (let j = -1; j <= 1; j++) {
+      const cell = cells.get(cellKey(cx + i, cy + j));
+      const at = cell ? cell.indexOf(h) : -1;
+      if (at >= 0) cell!.splice(at, 1);
+    }
+  }
+  h.x = x;
+  h.y = y;
+  const key = cellKey(Math.floor(x / GRID_CELL), Math.floor(y / GRID_CELL));
+  const cell = cells.get(key);
+  if (cell) cell.push(h);
+  else cells.set(key, [h]);
+}
+
 /** Visit living humans within Chebyshev `radius` of h (excluding h). */
 export function forEachHumanWithin(
   state: WorldState,

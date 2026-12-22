@@ -2,6 +2,71 @@
 
 All notable releases of Quiet Heavens are recorded here.
 
+## 1.3.0
+
+Released as the annotated tag `v1.3.0` (image `ghcr.io/atvriders/quiet-heavens:1.3.0`).
+
+This release repairs what players ran into in 1.2.0. Worlds, settings and exports from earlier versions keep working.
+
+### People live
+
+- **They stay alive:** they no longer stand still on the way to water, build only what they can pay for, keep a
+  fire of their own, sleep under a roof near home and feed their small children first. In 24 test worlds all 48
+  founders were alive after a year; in 1.2.0 most were dead within two months.
+- **After a time skip** a people lives in settlements of about fifty with names of their own, knows how to build a
+  roof, and starts with tools and some food in hand. Most of a village used to die within weeks.
+- **One clock:** people sleep from about nine in the evening until dawn. Their bodies used to run six hours
+  behind the sky.
+- **Their day:** they explore, gather only what they have a use for, sit round the hearth in the evening, teach,
+  quarrel and mourn, and stand on ground of their own instead of in a heap.
+- **Plans are followed:** each step from its part of the day on, at its own place; the inspector shows which one is
+  under way, done or dropped.
+- **Whoever moves away stays there,** instead of walking back the first evening.
+- **Kingdoms** can now be founded, one to a people, and carry on through a time skip. Servants keep what they live on.
+- **Relics** are never used up or thrown away.
+
+### Speech and understanding
+
+- **Messages are understood from 1,659 written examples,** offline and without AI. An unclear message gets an honest
+  "I don't follow you".
+- **Plain questions get true answers:** a name, an age, a family, what somebody needs, does or feels. Without an AI
+  nobody used to answer them; an AI mind now gets the same facts and no longer has to invent them.
+- **Whole lines:** nobody is cut off any more. Babies, children and adolescents have lines of their own.
+- **Hardly a line twice:** a person does not repeat a line within a month, nor does their people within three days.
+- **What people know:** nobody speaks of fire, fish or writing before their people have worked it out.
+- **Twelve characters** in Eco, all of them reachable; five of them never appeared before.
+- **The Murmur** has moods that move with what you write, avoids its last replies and whispers, and greets the
+  Herald once instead of for ever.
+- **1,331 new written fragments;** the corpus now has 7,298.
+
+### The game
+
+- **People answer while the world is paused.**
+- **Eco stands in** whenever no AI can answer: without a key, after a failed call, or when the budget is spent.
+  A stub used to answer instead, so nobody replied at all.
+- **Automatic pauses** are decided by the server alone. A banner says what happened, with buttons to go on, to read
+  the prayer, and to stop pausing for that kind of news. Settings has a switch for each of the eight kinds.
+- **Prayers** can be answered from the inbox.
+- **The Vows and the Ledger** are two panels with two names.
+- **A message** can have up to 2,000 characters.
+- **Text is never cut inside a word,** and notices use names.
+
+### Speed and safety
+
+- **Max speed runs** in a village too, and Pause works at once. The server used to stop answering for seconds.
+- **A crash or a power cut no longer breaks a world.** If somebody had answered you since the last save, 1.2.0 stopped
+  every time that world was played. Such worlds play on.
+- **An answer that an AI had already given is used again** after a restart, so nothing is paid for twice.
+
+### API and tests
+
+- **WebSocket:** `speed` is sent on every change and carries `pausedBy`; `hello.world.pausedBy` does too; the event
+  `autopause` is gone. A new read-only message `scene` describes buildings, objects, animals, ships and fires for
+  the coming graphics. A paused world sends its final state at once.
+- **Settings:** a single switch of `ui.autoPause` can be sent; the others keep their values.
+- **Events:** `human.discovered` carries `first`.
+- **Tests:** 838 unit tests in 164 files and 23 browser tests; types and lint clean. The new ones fail on the code of 1.2.0.
+
 ## 1.2.0
 
 Released as the annotated tag `v1.2.0` (image `ghcr.io/atvriders/quiet-heavens:1.2.0`).

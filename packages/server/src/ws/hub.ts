@@ -1,10 +1,14 @@
 import type { FastifyInstance } from 'fastify';
 import websocket from '@fastify/websocket';
-import type { ServerMsg } from '@qh/contracts';
+import { PAGE_EVENT_TYPES, type ServerMsg } from '@qh/contracts';
 import { originAllowed } from '../auth/origin.js';
 import { sessionFromRequest } from '../http/security.js';
+import { atMost } from './atMost.js';
+import { SceneFeed } from './sceneFeed.js';
 
-/** /ws?world=<id>: hello, deltas (≤5/s), stats (≤1/s), events, speed and chat relays. */
+const PAGE_EVENTS: ReadonlySet<string> = new Set(PAGE_EVENT_TYPES);
+
+/** /ws?world=<id>: hello, deltas (≤5/s), stats and scene (≤1/s), events, speed and chat relays. */
 export async function registerWsHub(app: FastifyInstance): Promise<void> {
   await app.register(websocket);
   const deps = app.qhDeps;
@@ -58,66 +62,60 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
     });
     if (runner.mind) send({ t: 'ai', status: runner.mind.status() });
 
+    // The page's picture of the world. Each part has its own pace, and the last one sent is always the true one.
+    let lastWeatherSent = '';
+    let lastAiJson = '';
+    const delta = atMost(200, () => {
+      const dyn = runner.sim.views.dynamicSnapshot();
+      const weatherKey = JSON.stringify(dyn.weather);
+      send({
+        t: 'delta',
+        tick: runner.sim.tick,
+        humans: dyn.humans,
+        animals: dyn.animals,
+        structures: dyn.structures,
+        pressure: dyn.pressure,
+        ...(weatherKey !== lastWeatherSent ? { weather: dyn.weather } : {}),
+      });
+      lastWeatherSent = weatherKey;
+    });
+    const stats = atMost(1000, () => send({ t: 'stats', stats: runner.sim.views.stats() }));
+    // C-VIEW-R4: whole after hello, then only what changed.
+    const feed = new SceneFeed();
+    const scene = atMost(1000, () => {
+      const msg = feed.next(runner.sim.tick, runner.sim.views.scene());
+      if (msg) send(msg);
+    });
+    scene.now();
+    // AI status on change (C-WS).
+    const ai = atMost(1000, () => {
+      if (!runner.mind) return;
+      const status = runner.mind.status();
+      const json = JSON.stringify(status);
+      if (json === lastAiJson) return;
+      lastAiJson = json;
+      send({ t: 'ai', status });
+    });
+
     const unsubscribeEra = runner.onEra((fraction, year) => {
       send({ t: 'era', fraction, year });
     });
-    let lastDelta = 0;
-    let lastStats = 0;
-    let lastWeatherSent = '';
-    let lastAiSent = 0;
-    let lastAiJson = '';
+    // C-AUTOPAUSE: the page hears about every change of speed, and why when the world paused itself.
+    const unsubscribeSpeed = runner.onSpeed((speed, pausedBy) => {
+      send({ t: 'speed', speed, pausedBy });
+      // A game hour passes in 2.5 ms at top speed: when the world has come to rest, show it as it stands.
+      if (speed === 0) setImmediate(() => [delta, stats, scene].forEach((part) => part.now()));
+    });
     const unsubscribe = runner.onEvents((events) => {
-      const now = Date.now();
-      if (now - lastDelta >= 200) {
-        lastDelta = now;
-        const dyn = runner.sim.views.dynamicSnapshot();
-        const weatherKey = JSON.stringify(dyn.weather);
-        send({
-          t: 'delta',
-          tick: runner.sim.tick,
-          humans: dyn.humans,
-          animals: dyn.animals,
-          structures: dyn.structures,
-          pressure: dyn.pressure,
-          ...(weatherKey !== lastWeatherSent ? { weather: dyn.weather } : {}),
-        });
-        lastWeatherSent = weatherKey;
-      }
-      if (now - lastStats >= 1000) {
-        lastStats = now;
-        send({ t: 'stats', stats: runner.sim.views.stats() });
-      }
-      // AI status on change, at most once a second (C-WS).
-      if (runner.mind && now - lastAiSent >= 1000) {
-        const ai = runner.mind.status();
-        const json = JSON.stringify(ai);
-        if (json !== lastAiJson) {
-          lastAiSent = now;
-          lastAiJson = json;
-          send({ t: 'ai', status: ai });
-        }
-      }
+      for (const part of [delta, stats, scene, ai]) part.soon();
       for (const ev of events) {
         // P7.7: choosing a messenger changes StatsView.followers (null -> count)
         // even while the world is paused, so push stats right away. The same
         // goes for the P12.1 Interventions counter.
         if (ev.type === 'messenger.chosen' || ev.type === 'intervention.counted') {
-          send({ t: 'stats', stats: runner.sim.views.stats() });
+          stats.now();
         }
-        if (
-          ev.type === 'speech' ||
-          ev.type === 'thought' ||
-          ev.type === 'whisper' ||
-          ev.type === 'prayer' ||
-          ev.type === 'human.born' ||
-          ev.type === 'human.died' ||
-          ev.type === 'human.discovered' ||
-          ev.type === 'autopause' ||
-          ev.type === 'era.started' ||
-          ev.type === 'era.finished'
-        ) {
-          send({ t: 'event', event: ev });
-        }
+        if (PAGE_EVENTS.has(ev.type)) send({ t: 'event', event: ev });
         // C-WS chat: the Creator's words and the answers they get.
         // C-WS prayer: the inbox hears about it the moment it is written.
         if (ev.type === 'prayer' && ev.to === 'creator' && typeof ev.prayerId === 'number') {
@@ -229,6 +227,8 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
     socket.on('close', () => {
       unsubscribe();
       unsubscribeEra();
+      unsubscribeSpeed();
+      for (const part of [delta, stats, scene, ai]) part.stop();
     });
     },
   );

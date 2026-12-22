@@ -1,9 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CovenantRule, LedgerEntry, PrayerView } from '@qh/contracts';
 import { api } from '../api/http.js';
 
-/** C-API prayers: the Creator's inbox. */
-export function PrayersInbox({ worldId }: { worldId: string }) {
+/** C-API prayers: the Creator's inbox. `openId` is the prayer the world stopped for. */
+export function PrayersInbox({
+  worldId,
+  openId = null,
+  onAnswer,
+}: {
+  worldId: string;
+  openId?: number | null;
+  onAnswer: (humanId: number) => void;
+}) {
   const [prayers, setPrayers] = useState<PrayerView[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,6 +29,13 @@ export function PrayersInbox({ worldId }: { worldId: string }) {
     return () => clearInterval(timer);
   }, [load]);
 
+  // Bring the prayer the world stopped for into view, once it is in the list.
+  const opened = useRef<HTMLElement | null>(null);
+  const listed = prayers.some((p) => p.id === openId);
+  useEffect(() => {
+    if (listed) opened.current?.scrollIntoView({ block: 'nearest' });
+  }, [listed, openId]);
+
   const dismiss = async (id: number) => {
     await api.post(`/worlds/${worldId}/prayers/${id}/dismiss`);
     await load();
@@ -31,11 +46,20 @@ export function PrayersInbox({ worldId }: { worldId: string }) {
       <h2>Prayers</h2>
       {prayers.length === 0 ? <p className="qh-hint">No one is asking.</p> : null}
       {prayers.map((p) => (
-        <article key={p.id} className="qh-prayer" data-testid="prayer-row">
+        <article
+          key={p.id}
+          ref={p.id === openId ? opened : null}
+          className={p.id === openId ? 'qh-prayer qh-prayer-open' : 'qh-prayer'}
+          aria-current={p.id === openId ? 'true' : undefined}
+          data-testid="prayer-row"
+        >
           <p>
             <strong>{p.humanName}</strong> ({p.context.needsText || 'content'}, {p.context.placeText})
           </p>
           <blockquote>{p.text}</blockquote>
+          <button type="button" className="qh-small" onClick={() => onAnswer(p.humanId)} data-testid="prayer-answer">
+            Answer
+          </button>{' '}
           <button type="button" className="qh-small" onClick={() => void dismiss(p.id)} data-testid="prayer-dismiss">
             Dismiss
           </button>
@@ -77,7 +101,7 @@ export function CovenantPanel({ worldId }: { worldId: string }) {
   );
 }
 
-/** C-API ledger: every act of the Creator, headed The Vows (design §10). */
+/** C-API ledger: every act of the Creator (design §10). The vows have a panel of their own. */
 export function LedgerPanel({ worldId }: { worldId: string }) {
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
   useEffect(() => {
@@ -87,8 +111,9 @@ export function LedgerPanel({ worldId }: { worldId: string }) {
       .catch(() => setEntries([]));
   }, [worldId]);
   return (
-    <section className="qh-panel" data-testid="ledger-panel" aria-label="The Vows">
-      <h2>The Vows</h2>
+    <section className="qh-panel" data-testid="ledger-panel" aria-label="The Ledger">
+      <h2>The Ledger</h2>
+      <p className="qh-hint">Everything you have done here, in order.</p>
       {entries.length === 0 ? <p className="qh-hint">Nothing yet.</p> : null}
       <ol>
         {entries.map((e) => (

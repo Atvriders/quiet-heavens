@@ -1,7 +1,7 @@
-// Type declarations for the locked round-2 check-lines gate so TypeScript
-// tests can import it without editing the locked .mjs file.
+// LOCKED FILE (Quiet Heavens round 4, 2026-12-21). Types for the locked check-lines gate. Copy it into the repo byte-for-byte.
 export const SENTENCE_KINDS: Set<string>;
 export const TICS: string[];
+export const TIC_STARTS: Set<string>;
 
 export interface CheckFragment {
   id: string;
@@ -22,6 +22,7 @@ export interface CheckCorpus {
 export function loadCorpus(dir: string): CheckCorpus;
 export function hygiene(text: string): string[];
 export function checkCorpus(corpus: CheckCorpus): Array<Record<string, unknown>>;
+export function checkRound3(corpus: CheckCorpus): Array<Record<string, unknown>>;
 export function derives(
   text: string,
   fragment: CheckFragment,
@@ -31,4 +32,8 @@ export function derives(
 export function checkRecords(
   records: unknown[],
   corpus: CheckCorpus,
-): { violations: Array<Record<string, unknown>>; perKind: Record<string, number> };
+): {
+  violations: Array<Record<string, unknown>>;
+  perKind: Record<string, number>;
+  repeats: { uses: number; within3DaysPct: number; ownWithin30DaysPct: number };
+};

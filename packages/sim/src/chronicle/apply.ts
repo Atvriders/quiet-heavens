@@ -1,4 +1,4 @@
-import type { ChronicleEntry } from '@qh/contracts';
+import { clipText, type ChronicleEntry } from '@qh/contracts';
 import { emit } from '../core/events.js';
 import type { WorldState } from '../core/state.js';
 
@@ -8,7 +8,7 @@ export interface ChronicleOutputLike {
 }
 
 /**
- * C-CHRONICLE: a validated CHRONICLE result becomes one chronicle entry and a
+ * P7.3: a validated CHRONICLE result becomes one chronicle entry and a
  * `chronicle.written` event (the server persists the row). Text is clamped to
  * the P-SCHEMAS limits (title 80, body 1200).
  */
@@ -21,8 +21,8 @@ export function applyChronicle(
   const fromYear = typeof payload.fromYear === 'number' ? payload.fromYear : 1;
   const toYear = typeof payload.toYear === 'number' ? payload.toYear : fromYear;
   const rawTitle = typeof out.title === 'string' ? out.title.trim() : '';
-  const title = (rawTitle || `Years ${fromYear}–${toYear}`).slice(0, 80);
-  const text = (typeof out.text === 'string' ? out.text.trim() : '').slice(0, 1200);
+  const title = clipText(rawTitle || `Years ${fromYear}–${toYear}`, 80);
+  const text = clipText(typeof out.text === 'string' ? out.text : '', 1200);
   if (!text) return null;
   const scope = payload.scope === 'people' ? 'people' : 'world';
   const peopleId = typeof payload.peopleId === 'number' ? payload.peopleId : null;

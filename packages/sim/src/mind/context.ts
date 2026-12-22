@@ -1,5 +1,4 @@
 import {
-  BIOMES,
   TRAITS,
   calendarAt,
   type Discovery,
@@ -16,6 +15,8 @@ import { intelligibility, sharedWords as sharedBetween } from '../lexicon/intell
 import { STRUCTURE_NAMES } from '../build/basic.js';
 import { weatherNow } from '../weather/now.js';
 import { forEachHumanWithin } from '../social/spatial.js';
+import { groupKnowledge } from '../tech/discoveries.js';
+import { placeFacts } from '../creator/facts.js';
 
 
 const TRAIT_WORD: Record<TraitName, string> = {
@@ -151,8 +152,9 @@ function moodNumber(h: Human): number {
 }
 
 export function planText(h: Human): string | null {
-  if (h.planSteps.length === 0) return null;
-  return h.planSteps
+  const ahead = h.planSteps.filter((s) => s.fate !== 'done' && s.fate !== 'dropped');
+  if (ahead.length === 0) return null;
+  return ahead
     .map((s) => `${s.when}: ${s.action}${s.target ? ` at ${describeTarget(s.target)}` : ''}`)
     .join('; ');
 }
@@ -208,15 +210,8 @@ function tempWord(t: number): string {
 }
 
 function placeText(state: WorldState, h: Human): string {
-  const biome = BIOMES[state.map!.biome[h.y * state.map!.size + h.x]!] ?? 'meadow';
-  let out = `the ${biome}`;
-  let best: { d: number; name: string } | null = null;
-  for (const l of state.map?.landmarks ?? []) {
-    const d = Math.max(Math.abs(l.x - h.x), Math.abs(l.y - h.y));
-    if (d <= 10 && (best === null || d < best.d)) best = { d, name: l.displayName };
-  }
-  if (best) out += ` near ${best.name}`;
-  return out;
+  const { biome, landmark } = placeFacts(state, h.x, h.y);
+  return `the ${biome.replace('_', ' ')}${landmark ? ` near ${landmark}` : ''}`;
 }
 
 function nearbyText(state: WorldState, h: Human): string {
@@ -319,6 +314,7 @@ export function personContext(state: WorldState, h: Human): PersonContext {
     sharedWords: sharedWordsFor(state, h),
     lifeSummary: h.lifeSummary.slice(0, 400),
     ideaHint: h.proxyIdea ?? null,
+    peopleKnowledge: groupKnowledge(state, h.peopleId),
   };
 }
 

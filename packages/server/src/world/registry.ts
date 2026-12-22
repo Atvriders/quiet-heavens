@@ -1,9 +1,11 @@
 import {
+  clipText,
   DEFAULT_WORLD_CONFIG,
   SPEED_TICKS_PER_SECOND,
   calendarAt,
   type MindRequest,
   type MindResult,
+  type PauseNews,
   type SimEvent,
   type SpeedIndex,
   type WorldConfig,
@@ -14,6 +16,7 @@ import type { CreatorMessageInput, Human } from '@qh/sim';
 import type { Db } from '../db/db.js';
 import type { MindService } from '../ai/mindService.js';
 import { insertWorldFile } from '../export/import.js';
+import { pauseFor } from './autoPause.js';
 import { pruneRetention, replayUndeliveredCreatorMessages } from './durability.js';
 import { newWorldId } from './ids.js';
 
@@ -27,6 +30,12 @@ export interface RunnerHost {
   /** the live settings, for auto-pause; absent means "never auto-pause" */
   settings?: () => { ui: { autoPause: Record<string, boolean> } };
 }
+
+/** C-SPEED: real time one turn of the timer may take, so requests, the page and Pause are answered in between. */
+const TURN_MS = 80;
+
+/** C-TALK: only the Creator's own words ask for these, so their answers may land while the world is paused. */
+const CONVERSATION: ReadonlySet<MindRequest['kind']> = new Set(['REPLY', 'COMPILE', 'MURMUR_CHAT']);
 
 /**
  * Paces one world: convert elapsed real time into ticks, step in chunks, persist snapshots and events,
@@ -43,6 +52,9 @@ export class WorldRunner {
   private lastPumpMs: number;
   private listeners: Array<(events: SimEvent[]) => void> = [];
   private eraListeners: Array<(fraction: number, year: number) => void> = [];
+  private speedListeners: Array<(speed: SpeedIndex, pausedBy: PauseNews | null) => void> = [];
+  /** C-AUTOPAUSE: why the world stopped itself; null once it runs again. */
+  pausedBy: PauseNews | null = null;
   /** true while an era (fast-forward) is running; the pump is frozen */
   eraRunning = false;
   private lastSnapshotDay = -1;
@@ -80,9 +92,29 @@ export class WorldRunner {
   setSpeed(speed: SpeedIndex): void {
     // Snapshot when pausing (C-SIM autosave on pause).
     if (speed === 0 && this.speed !== 0) this.snapshot('pause');
+    const changed = speed !== this.speed;
     this.speed = speed;
+    if (speed !== 0) this.pausedBy = null;
     this.lastPumpMs = this.host.now();
     this.tickAcc = 0;
+    if (changed) for (const l of this.speedListeners) l(speed, this.pausedBy);
+  }
+
+  /** C-WS: every change of speed, whoever made it, with the reason when the world paused itself. */
+  onSpeed(cb: (speed: SpeedIndex, pausedBy: PauseNews | null) => void): () => void {
+    this.speedListeners.push(cb);
+    return () => {
+      this.speedListeners = this.speedListeners.filter((l) => l !== cb);
+    };
+  }
+
+  /** C-AUTOPAUSE: stop the running world when something the player chose to be told about has happened. */
+  private pauseForNews(events: readonly SimEvent[]): void {
+    if (this.speed === 0 || this.eraRunning || !this.host.settings) return;
+    const news = pauseFor(this.sim.state, events, this.host.settings().ui.autoPause);
+    if (!news) return;
+    this.pausedBy = { ...news, resumeSpeed: this.speed };
+    this.setSpeed(0);
   }
 
   onEvents(cb: (events: SimEvent[]) => void): () => void {
@@ -138,8 +170,11 @@ export class WorldRunner {
     return this.summary();
   }
 
-  /** The pacing core. `nowMs` is injectable so tests can stall the clock. */
-  pump(nowMs: number = this.host.now()): number {
+  /**
+   * The pacing core. `nowMs` is injectable so tests can stall the clock. `turnMs` is the real time this call
+   * may spend; it always does at least one game hour, and what it didn't get to waits for the next turn.
+   */
+  pump(nowMs: number = this.host.now(), turnMs = Infinity): number {
     if (this.dispatching || this.eraRunning) return 0;
     this.dispatching = true;
     try {
@@ -147,6 +182,7 @@ export class WorldRunner {
       if (perSecond === 0) {
         this.lastPumpMs = nowMs;
         this.tickAcc = 0;
+        this.answerWhilePaused(nowMs);
         return 0;
       }
       const elapsedS = Math.max(0, (nowMs - this.lastPumpMs) / 1000);
@@ -164,22 +200,31 @@ export class WorldRunner {
       }
       let remaining = due;
       let total = 0;
+      const turnStart = performance.now();
       this.feedPacing(nowMs);
-      while (remaining > 0) {
-        // Pause or a speed change must land promptly, not after the whole
-        // catch-up chunk: the chunk can be a second of max-speed ticks.
-        if (this.speed === 0) break;
-        // Mind results only land on game-hour boundaries (C-SIM).
-        if (this.sim.tick % 6 === 0) this.applyMinds();
-        const chunk = Math.min(remaining, 6 - (this.sim.tick % 6));
-        const events = this.sim.step(chunk);
-        this.persistEvents(events);
-        for (const l of this.listeners) l(events);
-        this.submitMinds(nowMs);
-        this.feedPacing(nowMs);
-        remaining -= chunk;
-        total += chunk;
-      }
+      // C-SPEED: everything one pump writes is one commit, not one per thought, reply and event.
+      this.host.db.tx(() => {
+        while (remaining > 0) {
+          // Mind results only land on game-hour boundaries (C-SIM).
+          if (this.speed !== 0 && this.sim.tick % 6 === 0) this.applyMinds();
+          // Pause or a speed change must land promptly, not after the whole
+          // catch-up chunk: the chunk can be a second of max-speed ticks.
+          if (this.speed === 0) break;
+          const chunk = Math.min(remaining, 6 - (this.sim.tick % 6));
+          const events = this.sim.step(chunk);
+          this.persistEvents(events);
+          for (const l of this.listeners) l(events);
+          this.submitMinds(nowMs);
+          this.feedPacing(nowMs);
+          remaining -= chunk;
+          total += chunk;
+          if (performance.now() - turnStart >= turnMs) {
+            // The one-second cap above keeps this from piling up.
+            this.tickAcc += remaining;
+            break;
+          }
+        }
+      });
       this.ticksThisSecond += total;
       if (nowMs - this.secondMark >= 1000) {
         this.ticksThisSecond = total;
@@ -194,7 +239,7 @@ export class WorldRunner {
 
   start(): void {
     if (this.timer) return;
-    this.timer = setInterval(() => this.pump(), 100);
+    this.timer = setInterval(() => this.pump(this.host.now(), TURN_MS), 100);
     this.timer.unref?.();
   }
 
@@ -227,19 +272,40 @@ export class WorldRunner {
       if (created >= this.sim.tick && created >= 0) this.deferredResults.push(result);
       else ready.push(result);
     }
-    for (const result of ready) {
-      // Late results for requests that already expired are ignored.
-      if (!this.sim.state.mindRequests.some((r) => r.id === result.requestId)) continue;
-      const events = this.sim.applyMindResult(result);
-      this.host.db
-        .prepare('UPDATE mind_log SET applied_tick = ? WHERE world_id = ? AND request_id = ?')
-        .run(this.sim.tick, this.id, result.requestId);
-      this.createdTickById.delete(result.requestId);
-      if (events.length > 0) {
-        this.persistEvents(events);
-        for (const l of this.listeners) l(events);
-      }
+    for (const result of ready) this.applyMind(result);
+  }
+
+  private applyMind(result: MindResult): void {
+    // Late results for requests that already expired are ignored.
+    if (!this.sim.state.mindRequests.some((r) => r.id === result.requestId)) return;
+    const events = this.sim.applyMindResult(result);
+    this.host.db
+      .prepare('UPDATE mind_log SET applied_tick = ? WHERE world_id = ? AND request_id = ?')
+      .run(this.sim.tick, this.id, result.requestId);
+    this.createdTickById.delete(result.requestId);
+    if (events.length > 0) {
+      this.persistEvents(events);
+      for (const l of this.listeners) l(events);
     }
+  }
+
+  /**
+   * C-TALK: time stands still, but people and the Murmur still answer the Creator. Every other result waits for the
+   * next game hour. The snapshot is replaced in the same commit, so a restart keeps what was said and never repeats it.
+   */
+  private answerWhilePaused(nowMs: number): void {
+    const mind = this.host.mind;
+    if (!mind || !this.sim.state.mindRequests.some((r) => CONVERSATION.has(r.kind))) return;
+    this.feedPacing(nowMs);
+    this.host.db.tx(() => {
+      this.submitMinds(nowMs);
+      const inHand = [...mind.drainResults(this.id), ...this.deferredResults];
+      this.deferredResults = inHand.filter((r) => !CONVERSATION.has(r.kind));
+      const answers = inHand.filter((r) => CONVERSATION.has(r.kind));
+      if (answers.length === 0) return;
+      for (const answer of answers) this.applyMind(answer);
+      this.snapshot('talk');
+    });
   }
 
   private submitMinds(nowMs: number): void {
@@ -254,7 +320,6 @@ export class WorldRunner {
 
   /** C-LOD inputs: FOCAL caps, request rate and projected spend. */
   private pacingAt = 0;
-  private pausedByPrayer = false;
   private pacingVals = {
     maxFocal: 0,
     maxActive: 0,
@@ -317,9 +382,15 @@ export class WorldRunner {
     void reason;
   }
 
-  /** Public wrapper for events produced outside the pump (e.g. a new human). */
+  /**
+   * For what the Creator does outside the pump: a new person, a miracle, a vow. C-RESTART §3: it is saved at once, so a
+   * crash never takes it back.
+   */
   recordEvents(events: SimEvent[]): void {
-    this.persistEvents(events);
+    this.host.db.tx(() => {
+      this.persistEvents(events);
+      if (!this.eraRunning) this.snapshot('act');
+    });
     // Tell the WebSocket hub too, so paused worlds still update (for example
     // the P12.1 Interventions counter after a miracle).
     if (events.length > 0) for (const l of this.listeners) l(events);
@@ -492,7 +563,7 @@ export class WorldRunner {
             'INSERT INTO ledger (world_id, seq, tick, kind, summary, details_json) VALUES (?, ?, ?, ?, ?, ?)',
           ).run(this.id, seq, tick, ledgerKind, summary, JSON.stringify(p));
         }
-        // C-PRAYER: a prayer said to the Creator becomes an inbox row.
+        // C-DB: a prayer said to the Creator becomes an inbox row.
         if (type === 'prayer') {
           const p = payload as { prayerId: number | null; humanId: number; text: string; to: string | number };
           if (p.to === 'creator' && typeof p.prayerId === 'number') {
@@ -504,11 +575,10 @@ export class WorldRunner {
               p.prayerId,
               p.humanId,
               tick,
-              p.text.slice(0, 400),
+              clipText(p.text, 400),
               'open',
               JSON.stringify(this.contextFor(h)),
             );
-            this.pausedByPrayer = true;
           }
         }
         // A reply is a message row plus its Ledger entry, in the same write.
@@ -540,7 +610,7 @@ export class WorldRunner {
             seq,
             tick,
             'creator.reply',
-            p.text.slice(0, 120),
+            clipText(p.text, 120),
             JSON.stringify({ threadId: p.threadId, messageId: id, humanId: p.humanId }),
           );
         }
@@ -589,16 +659,13 @@ export class WorldRunner {
             seq,
             tick,
             'murmur.reply',
-            p.text.slice(0, 120),
+            clipText(p.text, 120),
             JSON.stringify({ threadId: p.threadId, messageId: id, mood: p.mood }),
           );
         }
       }
     });
-    if (this.pausedByPrayer) {
-      this.pausedByPrayer = false;
-      if (this.host.settings?.().ui.autoPause.prayer) this.setSpeed(0);
-    }
+    this.pauseForNews(events);
   }
 
   /** The midnight faith rows for the day that just ended (C-FAITH). */
@@ -692,6 +759,8 @@ export class WorldRunner {
       dayOfSeason: cal.dayOfSeason,
       speed: this.speed,
       running: this.speed > 0,
+      // ext: r4 C-AUTOPAUSE
+      pausedBy: this.pausedBy,
       population: stats.population,
       eraRunning: this.eraRunning,
       murmurAwake: this.sim.views.murmur().awake,

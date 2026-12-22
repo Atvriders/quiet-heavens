@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { MessageView, ThreadView } from '@qh/contracts';
+import { MESSAGE_MAX, type MessageView, type ThreadView } from '@qh/contracts';
 import { api } from '../api/http.js';
 import { replyTypingDelayMs } from './typingDelay.js';
 
@@ -173,7 +173,7 @@ export function Voice({
             <strong>{m.author.kind === 'creator' ? 'You' : m.author.kind === 'human' ? m.author.name : 'Murmur'}:</strong>{' '}
             {m.text}
             {m.author.kind === 'human' && m.native ? (
-              <em className="qh-native" data-testid="voice-native"> ({m.native})</em>
+              <em className="qh-native" data-testid="voice-native"> {m.native.startsWith('(') ? m.native : `(${m.native})`}</em>
             ) : null}
           </p>
         ))}
@@ -197,6 +197,7 @@ export function Voice({
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
+        maxLength={MESSAGE_MAX}
         data-testid="voice-text"
         rows={2}
         placeholder="Speak, and it will be heard."

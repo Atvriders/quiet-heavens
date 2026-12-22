@@ -26,11 +26,13 @@ describe('P5.1 wired through the sim', () => {
     h.knowledge.push('SHELTER');
     h.inventory.push({ item: 'wood', qty: 6, acquiredTick: 0 });
     h.inventory.push({ item: 'reeds', qty: 10, acquiredTick: 0 });
+    h.inventory.push({ item: 'berries', qty: 4, acquiredTick: 0 });
     h.needs.hydration = 80;
     h.needs.satiety = 80;
     h.needs.energy = 80;
     h.needs.warmth = 60;
-    sim.state.tick = 6 * 60; // midday
+    const noon = 2 * 144 + 36; // 12:00
+    sim.state.tick = noon;
     expect(decide(sim.state, h)).toBe(true);
     expect(h.action?.kind).toBe('BUILD');
     for (let i = 0; i < 6; i++) {
@@ -38,7 +40,7 @@ describe('P5.1 wired through the sim', () => {
       tickAction(sim.state, h, idle);
     }
     const s = sim.state.structures.find((x) => x.kind === 'lean_to');
-    expect(s?.builtTick).toBe(6 * 60 + 6);
+    expect(s?.builtTick).toBe(noon + 6);
     expect(s?.progress).toBe(100);
   });
 

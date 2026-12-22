@@ -11,6 +11,8 @@ export * from './belief.js';
 export * from './mind.js';
 export * from './events.js';
 export * from './settings.js';
+export * from './news.js';
+export * from './scene.js';
 export * from './api.js';
 export * from './ws.js';
 export * from './strings.js';

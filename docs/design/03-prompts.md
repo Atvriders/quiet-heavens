@@ -319,18 +319,33 @@ Answer in JSON: {SCHEMA_HINT}
 | follow_leader | "{leader} is leaving to make a new home. Will you go with them?" | go / stay |
 | keep_rule | "{ruleText}, but {temptationText}." | keep / break |
 | pray_to | "To whom do you turn?" | creator / deity ids / entombed ancestors |
+| contest_prophecy (r2) | "{claimant} says rain will fall on {dayText}, that day and no other. Will you say they are wrong, before everyone?" | contest / let_it_pass |
+| persecute (r2) | "Fewer offerings come to {deityName} since {messenger} named the day. {followerCount} now follow them. What will you do?" | make_a_list / wait / let_them_be |
+| recant_or_stand (r2) | "A mark was made on your door in the night. {persecutor} wants you to take back what you said about the voice." | recant / stand / flee |
+| lead_exodus (r2) | "{harmText} The voice spoke of {placeText}. Will you lead the ones who follow away, tonight?" | lead / stay |
+| join_exodus (r2) | "{leader} is leaving tonight for {placeText}, with those who follow. Will you go?" | go / stay |
+| accept_idea (r3) | "An idea came to you in the night: '{ideaText}'. Will you act on it?" | act / ignore |
+| denounce_messenger (r3) | "{messenger} says the voice speaks again, to them. Your people keep the old words. What do you tell them?" | denounce / listen / say_nothing |
+| rescue_messenger (r3) | "A crowd has {messenger} surrounded, stones in hand. You could pull them out." | rescue / stay_back |
+| make_servants (r3) | "Food is short. {peopleName} are few and close by. Will you put them to work for your house?" | make_servants / leave_them |
+| take_tribute (r3) | "Spring has come. Will you take a young one from {peopleName} to serve the temple?" | take / let_it_pass |
+| send_missionary (r3) | "{peopleName} believe the voice spoke to them. Will you send someone to tell them otherwise?" | send / let_them_be |
+| hunt_fugitive (r3) | "{messenger} is preaching against your house in your own streets. What will you do?" | hunt / ignore |
+| hide_messenger (r3) | "{messenger} needs somewhere to hide tonight, and the guards are searching." | hide / refuse |
 
 ### P-REPLY
 ```text
 The voice that is not a sound has come into you. It means: "{creatorMessage}"
 {priorContactText}
 {verificationText}
+{factsText}
 Answer it, in your own way. You may ask, thank, doubt, refuse, or stay silent in your answer ("..." is allowed). Say what you now think the voice is, and whether you will tell others.
 Answer in JSON: {SCHEMA_HINT}
 ```
 
 - `priorContactText` is "You have never heard it before." or a summary of earlier exchanges (newest 6, exact text).
 - `verificationText` is empty unless a told fact was verified ("Earlier it told you {fact}; it was true.") or is pending ("It told you {fact}; you have not checked.").
+- `factsText` (ext: r4, C-ASK §4) is one line with what the simulation knows: "True at this moment, if it asks: you are gathering wood; you live near the Elder Oak, under a roof; your partner: Briar; you have no children; closest to you: Cedar; your people are 23."
 - **Group thread.** One REPLY job per recipient, each with "{otherNames} also felt it."
 
 ### P-NAME
@@ -427,7 +442,7 @@ These rules are the **floor** of the Eco engine (C-ECO). They decide intentions,
 | CONVERSE_SCENE | 2 lines from a bank keyed by situation (greeting, water, food, weather, work, the voice if both know it, grief). Coins the first concept in [WATER, FOOD, HERE, FIRE, SUN, RAIN, TREE, RIVER, STONE, NIGHT, DAY, COME, GO, GOOD, NO, YES, NAME, CHILD, MOTHER, FATHER] that the people lacks. Outcome: affinity +2 each, memory "Talked with {name} about {topic}." importance 2. Line stance as PLAN. `storyTold` and `taught` follow C-HABITS (p 0.3 / 0.2). After the priority list is used up, coin a random missing concept (C-LEXICON). |
 | CONVERSE_TURN | Same banks, one line; end after 3 turns. |
 | REFLECT | Insight "Today I mostly {top action}."; lifeSummary appends a ≤ 60-char clause (trim the oldest clause past 400). signature: level ≥ 1 and u < 0.1·curiosity → `meaningful`; level 2 with ASTRONOMY and WRITING and u < 0.05 → `maker`. |
-| DECIDE | The Eco rule of the matching contract section (C-LIFE, C-MOB, C-MESSENGER, C-GROUPS); keep_rule: keep if diligence + faith/100 > 0.9. |
+| DECIDE | The Eco rule of the matching contract section (C-LIFE, C-MOB, C-MESSENGER, C-GROUPS, in round 2 C-CONTEST, C-PERSECUTION, C-EXODUS, and in round 3 C-HERALD, C-CANON, C-KINGDOM); keep_rule: keep if diligence + faith/100 > 0.9. |
 | REPLY | Pick by dominant trait. curiosity → "How do I know you are real?"; empathy → "Did you make the river too? Thank you."; anxiety → "Who are you? Do not hurt us."; pride → "I did not ask for you."; else "I hear you." stance = clamp(0.1 + 0.6·empathy − 0.3·pride − 0.2·anxiety + 0.2·trustInVoice, −1, 1). tellOthers = sociability > 0.5. |
 | NAME | Procedural word from the people's phonology; gloss "a name" (or the domain for a god). |
 | RETELL | Truncation algorithm from C-STORY. |

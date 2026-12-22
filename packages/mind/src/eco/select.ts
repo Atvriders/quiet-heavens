@@ -1,4 +1,5 @@
 import { Rng } from '@qh/contracts';
+import type { RecentLines } from './recent.js';
 import type { EcoFragment } from './types.js';
 
 /** How well a fragment's `when` conditions match the view (C-ECO step 2). */
@@ -20,21 +21,18 @@ export function specificity(when: EcoFragment['when']): number {
   return Math.pow(1.5, Math.max(0, conditions - 1));
 }
 
-/** C-ECO-R3 §5b: ×0.1 if this person OR anyone of their people used it in the last 30 days. */
-export function freshness(fragment: EcoFragment, recentFragments: readonly string[]): number {
-  const recent = new Set(recentFragments);
-  if (recent.has(`p:${fragment.id}`)) return 0.1;
-  if (recent.has(`people:${fragment.id}`)) return 0.1;
-  return 1;
+/** C-ECO-R4 §5: x0.1 when someone of the speaker's people used it in the last 30 days. */
+export function freshness(fragment: EcoFragment, recent: RecentLines): number {
+  return recent.people(fragment.id) ? 0.1 : 1;
 }
 
 export function scoreFragment(
   fragment: EcoFragment,
   features: Record<string, string | number | boolean>,
-  recentFragments: readonly string[],
+  recent: RecentLines,
 ): number | null {
   if (!matches(fragment.when, features)) return null;
-  return (fragment.weight || 1) * specificity(fragment.when) * freshness(fragment, recentFragments);
+  return (fragment.weight || 1) * specificity(fragment.when) * freshness(fragment, recent);
 }
 
 /** A weighted pick among eligible candidates, on the request's own RNG. */

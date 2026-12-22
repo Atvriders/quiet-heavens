@@ -4,9 +4,9 @@ import { hygiene } from '../../../../scripts/eco/check-lines.mjs';
 import { loadCorpus } from './corpus.js';
 import { EcoEngine } from './engine.js';
 import { extractFeatures } from './features.js';
-import { applyVoice, clipWords, stageLimit, type Voice } from './voice.js';
+import { applyVoice, canTakeTic, stageLimit, TICS, type Voice } from './voice.js';
 
-const TICS = ['Well', 'So', 'Still', 'You see', 'I think', 'Truly', 'Maybe'];
+const opening = (tic: string): string => tic.charAt(0).toUpperCase() + tic.slice(1);
 
 function fakeRng(values: number[]): Rng {
   let i = 0;
@@ -26,7 +26,7 @@ describe('P9.4 voice rules', () => {
         terse: i % 3 === 0,
         sociable: i % 2 === 0,
         anxious: i % 5 === 0,
-        tic: ['well', 'so', 'still', 'you see', 'I think', 'truly', 'maybe'][i % 7]!,
+        tic: TICS[i % TICS.length]!,
       });
       const base = `The river runs high near the old ford and the people watch the water${endings[i % endings.length]}`;
       const out = applyVoice(base, v, rng);
@@ -39,23 +39,25 @@ describe('P9.4 voice rules', () => {
     }
   });
 
-  it('after a tic the old first word is lowercased unless it is I or a name', () => {
+  it('a tic opens a plain statement only; its old first word is lowercased unless it is I (C-ECO-R4 §4)', () => {
     for (const tic of TICS) {
-      const lowerTic = tic.charAt(0).toLowerCase() + tic.slice(1);
-      const forced = voice({ tic: lowerTic });
-      const commonStart = applyVoice('Keep the fire alive tonight.', forced, fakeRng([0.01, 0.5, 0.5]));
-      expect(commonStart).toBe(`${tic}, keep the fire alive tonight.`);
-      const theStart = applyVoice('The river runs high tonight.', forced, fakeRng([0.01, 0.5, 0.5]));
-      expect(theStart).toBe(`${tic}, the river runs high tonight.`);
-      const iStart = applyVoice('I will go down to the river.', forced, fakeRng([0.01, 0.5, 0.5]));
-      expect(iStart).toBe(`${tic}, I will go down to the river.`);
-      const nameStart = applyVoice('Dune walks the river path.', forced, fakeRng([0.01, 0.5, 0.5]), { names: ['Dune'] });
-      expect(nameStart).toBe(`${tic}, Dune walks the river path.`);
-      const multi = applyVoice('The river runs high. Cedar walks home.', forced, fakeRng([0.01, 0.5, 0.5]));
-      expect(multi.indexOf(`${tic}, `)).toBe(0);
-      expect(multi.indexOf(`${tic}, `, 1)).toBe(-1);
+      const forced = voice({ tic });
+      const say = (text: string): string => applyVoice(text, forced, fakeRng([0.01, 0.5, 0.5]));
+      expect(say('The river runs high tonight.')).toBe(`${opening(tic)}, the river runs high tonight.`);
+      expect(say('I will go down to the river.')).toBe(`${opening(tic)}, I will go down to the river.`);
+      expect(say("I'm cold, and the fire is low.")).toBe(`${opening(tic)}, I'm cold, and the fire is low.`);
+      const multi = say('The river runs high. Cedar walks home.');
+      expect(multi).toBe(`${opening(tic)}, the river runs high. Cedar walks home.`);
+      // An order, a name, a question, an interjection, a short line or a cry stays as it was written.
+      for (const line of [
+        'Keep the fire alive tonight.', 'Dune walks the river path.', 'Who is going down to the river?', 'Hm, that is not mine.',
+        'The sky heard.', 'The river is rising, run!', 'You came all this way for that?',
+      ]) expect(say(line)).toBe(line);
     }
-    // 1,000 voiced lines with a tic forced: no H8 (capital in mid-sentence).
+    // The tic word is not said twice in one line ("Still, it is still raining.").
+    expect(canTakeTic('It is still raining on the hill.', 'still')).toBe(false);
+    expect(canTakeTic('Someone left the gate open again.', 'so')).toBe(true);
+    // 1,000 real lines with a tic forced: no H8 (capital in mid-sentence).
     const corpus = loadCorpus();
     const spoken = corpus.fragments.filter(
       (f) => ['CONVERSE_SCENE', 'CONVERSE_TURN', 'REPLY', 'PLAN', 'MURMUR_PLAN', 'MURMUR_CHAT'].includes(f.kind) && !f.text.includes('#'),
@@ -66,15 +68,17 @@ describe('P9.4 voice rules', () => {
       entities: 'Dune', need: 'food', weather: 'rain', season: 'spring', discovery: 'farming',
       creator_noun: 'river', deity: 'the River Mother', partner: 'Cedar', child: 'Tam', achievement: 'learned farming',
     };
+    let withTic = 0;
     for (let i = 0; i < 1000; i++) {
       const fragment = spoken[(i * 7) % spoken.length]!;
       let text = fragment.text.replace(/\{([a-z_]+)\}/g, (_a, n: string) => slots[n] ?? 'Dune');
       text = text.replace(/(^|[.!?]\s+)([a-z])/g, (_a: string, p: string, c: string) => p + c.toUpperCase());
-      const forcedVoice = voice({ tic: TICS[i % TICS.length]!.toLowerCase() });
-      const out = applyVoice(text, forcedVoice, fakeRng([0.01, 0.5, 0.5]), { names: Object.values(slots) });
+      const out = applyVoice(text, voice({ tic: TICS[i % TICS.length]! }), fakeRng([0.01, 0.5, 0.5]));
+      if (out !== text) withTic += 1;
       const h8 = hygiene(out).filter((h: string) => h.startsWith('H8'));
       expect(h8, out).toEqual([]);
     }
+    expect(withTic).toBeGreaterThan(200);
   });
 
   it('"!" only on openers, closers and joy/hope lines (C-ECO-R3 §6a)', () => {
@@ -125,19 +129,13 @@ describe('P9.4 voice rules', () => {
     expect(exclaims).toBeGreaterThan(0);
   });
 
-  it('clipped lines trail off with … and strip trailing punctuation first', () => {
-    const line = 'The river runs high, and the people watch the water.';
-    for (const max of [4, 7, 12, 20]) {
-      const out = clipWords(line, max);
-      if (line.split(/\s+/).length <= max) {
-        expect(out).toBe(line);
-      } else {
-        expect(out.endsWith('…')).toBe(true);
-        expect(out).not.toMatch(/[.,;:!?…]\s*…$/);
-        expect(out.split(/\s+/).length).toBeLessThanOrEqual(max);
-      }
-    }
-    expect(stageLimit('child')).toBe(7);
-    expect(clipWords('Short line.', 7)).toBe('Short line.');
+  it('word limits by age pick shorter lines; there is no function that cuts one (C-ECO-R4 §1, §2)', async () => {
+    expect([stageLimit('infant'), stageLimit('child'), stageLimit('adolescent')]).toEqual([4, 7, 12]);
+    expect(stageLimit('adult')).toBe(Infinity);
+    expect(stageLimit('elder')).toBe(Infinity);
+    expect(Object.keys(await import('./voice.js'))).not.toContain('clipWords');
+    // A terse voice says the whole line.
+    const line = 'Turn from the gods I can touch, after you left me talking to the air?';
+    expect(applyVoice(line, voice({ terse: true }), fakeRng([0.01, 0.01, 0.01]))).toBe(line);
   });
 });

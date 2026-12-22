@@ -7,7 +7,7 @@ import {
 } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
-import { fullNeeds } from '../humans/model.js';
+import { fullNeeds, moveIn } from '../humans/model.js';
 import { buildHuman } from '../humans/utility.js';
 import { createStructure } from '../build/basic.js';
 import { Sim } from '../sim.js';
@@ -231,8 +231,7 @@ export function populateHavenSim(state: WorldState, parentState: WorldState, hum
         .sort((a, b) => a.d - b.d || a.i - b.i)[0];
       const pos = near ? near.t : takeTile();
       if (near) free.splice(near.i, 1);
-      m.x = pos[0];
-      m.y = pos[1];
+      moveIn(m, pos[0], pos[1]);
     }
   }
 

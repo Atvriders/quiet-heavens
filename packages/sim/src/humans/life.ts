@@ -68,6 +68,8 @@ export function bondPair(state: WorldState, a: Human, b: Human): void {
     household = { id: state.households.length + 1, peopleId: a.peopleId, memberIds: [], homeStructureId: null, createdTick: state.tick };
     state.households.push(household);
   }
+  // C-DAYS §8: one household, one home.
+  [b.homeX, b.homeY] = [a.homeX, a.homeY];
   for (const p of [a, b]) {
     if (p.householdId !== household.id) {
       const old = state.households.find((hh) => hh.id === p.householdId);
@@ -124,8 +126,8 @@ export function giveBirth(state: WorldState, mother: Human): void {
       carerId: mother.id,
       householdId: mother.householdId,
       peopleId: mother.peopleId,
-      homeX: mother.x,
-      homeY: mother.y,
+      homeX: mother.homeX,
+      homeY: mother.homeY,
     };
     // buildHuman created its own id; put the human back with the intended id.
     state.humans.push(child);
@@ -257,7 +259,6 @@ export function kill(state: WorldState, h: Human, cause: import('@qh/contracts')
   h.deathCause = cause;
   h.action = null;
   emit(state, 'human.died', { humanId: h.id, cause });
-  emit(state, 'autopause', { reason: 'death' });
   // P6.1: living kin carry the loss (C-MURMUR perception strain).
   for (const o of state.humans) {
     if (o.alive && o.id !== h.id && kinOf(state, o, h) !== 'none') o.kinDeathTick = state.tick;

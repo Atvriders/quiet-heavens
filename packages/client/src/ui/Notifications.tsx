@@ -1,29 +1,30 @@
 import { useEffect, useState } from 'react';
-import type { SimEvent } from '@qh/contracts';
+import { newsText, type SimEvent } from '@qh/contracts';
 
-export interface Toast {
+type Tone = 'birth' | 'death' | 'discovery' | 'people';
+interface Toast {
   id: number;
   text: string;
-  tone: 'birth' | 'death' | 'discovery' | 'other';
+  tone: Tone;
 }
 
-const TONE_WORD: Record<Toast['tone'], string> = {
-  birth: 'A child is born',
+const TONE_WORD: Record<Tone, string> = {
+  birth: 'A birth',
   death: 'A death',
   discovery: 'A discovery',
-  other: 'News',
+  people: 'A new people',
 };
 
-/** Turns world events into short toasts (birth, death, discovery, auto-pause). */
-export function Notifications({
-  events,
-  autoPause,
-  onPaused,
-}: {
-  events: SimEvent[];
-  autoPause: Partial<Record<'birth' | 'death' | 'discovery', boolean>>;
-  onPaused: (reason: string) => void;
-}) {
+function toneOf(e: SimEvent): Tone | null {
+  if (e.type === 'human.born') return 'birth';
+  if (e.type === 'human.died') return 'death';
+  // Being taught is no discovery: only the first person alive to know something is news.
+  if (e.type === 'human.discovered') return e.first ? 'discovery' : null;
+  return e.type === 'people.founded' ? 'people' : null;
+}
+
+/** C-PAGE-R4 §4: the last few births, deaths, discoveries and new peoples, in a sentence with names. It never pauses the world. */
+export function Notifications({ events, nameOf }: { events: SimEvent[]; nameOf: (humanId: number) => string }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [seen, setSeen] = useState<number>(0);
 
@@ -31,20 +32,13 @@ export function Notifications({
     const fresh = events.filter((e) => e.seq > seen);
     if (fresh.length === 0) return;
     setSeen(fresh[fresh.length - 1]!.seq);
-    const next: Toast[] = [];
-    for (const e of fresh) {
-      if (e.type === 'human.born') next.push({ id: e.seq, text: `A child is born (${e.humanId})`, tone: 'birth' });
-      else if (e.type === 'human.died') next.push({ id: e.seq, text: `Someone has died (${e.cause})`, tone: 'death' });
-      else if (e.type === 'human.discovered') next.push({ id: e.seq, text: `They discovered ${e.discovery}`, tone: 'discovery' });
-      else if (e.type === 'autopause') onPaused(e.reason);
-    }
-    if (next.length > 0) {
-      setToasts((prev) => [...prev, ...next].slice(-4));
-      const wantsPause =
-        next.some((t) => (t.tone === 'birth' && autoPause.birth) || (t.tone === 'death' && autoPause.death) || (t.tone === 'discovery' && autoPause.discovery));
-      if (wantsPause) onPaused(next[0]!.tone);
-    }
-  }, [events, seen, autoPause, onPaused]);
+    const next = fresh.flatMap((e): Toast[] => {
+      const tone = toneOf(e);
+      const text = tone && newsText(e, nameOf);
+      return tone && text ? [{ id: e.seq, text, tone }] : [];
+    });
+    if (next.length > 0) setToasts((prev) => [...prev, ...next].slice(-4));
+  }, [events, seen, nameOf]);
 
   if (toasts.length === 0) return null;
   return (

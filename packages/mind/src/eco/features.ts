@@ -1,8 +1,12 @@
-import { TICKS_PER_DAY } from '@qh/contracts';
-import type { MemoryItem, MindRequest, PersonContext } from '@qh/contracts';
+import { understandIntent } from './nlu/intent.js';
+import { clipText, TICKS_PER_DAY } from '@qh/contracts';
+import type { MemoryItem, MindRequest, PersonContext, PersonFacts } from '@qh/contracts';
 import type { EcoWorldView } from './types.js';
+import { NOTHING_RECENT, type RecentLines } from './recent.js';
 import { profileOf } from './profiles.js';
 import { entitiesIn } from './nlu/entities.js';
+import { knownTo, namedIn } from './known.js';
+import { answersTo, asksIn, type EcoAnswer } from './ask.js';
 
 /**
  * C-ECO-R3 §4: echo entities are NAMES only — people, landmarks, places and
@@ -119,6 +123,11 @@ export function needOf(person: PersonContext): string {
   return 'content';
 }
 
+/** "wood (3), stone_knife (1)" as numbers. */
+function carriesOf(inventoryText: string): Record<string, number> {
+  return Object.fromEntries([...inventoryText.matchAll(/(\w+) \((\d+)\)/g)].map((m) => [m[1]!, Number(m[2])]));
+}
+
 export function moodBandOf(person: PersonContext): string {
   if (person.mood >= 30) return 'happy';
   if (person.mood >= -10) return 'steady';
@@ -173,111 +182,9 @@ export function faithBandOf(belief: BeliefPayload): string {
   return 'high';
 }
 
-/** Basic ordered intent rules; P4.9 broadens the pattern lists. */
+/** C-NLU-R4: what the Creator's message asks of the listener (see nlu/intent.ts). */
 export function intentOf(message: string): string {
-  const t = message.toLowerCase().trim();
-  if (!t) return 'unclear';
-  // A long stretch of abstraction with no second person and no question is
-  // understood only in part (C-ECO's in-character comprehension).
-  if (t.split(/\s+/).length > 18 && !/\byou\b/.test(t) && !/\?$/.test(t)) return 'unclear';
-  const rules: Array<[string, RegExp[]]> = [
-    ['apology', [/\bsorry\b/, /\bapologi[sz]e\b/, /\bforgive\b/, /\bpardon\b/, /\bregret\b/]],
-    ['comfort', [
-      /\b(do not|don't|dont) (be afraid|fear|worry)\b/,
-      /\b(fear not|be calm|be still|be at peace)\b/,
-      /\bnot alone\b/, /\bnot angry\b/, /\bi am with you\b/,
-      /\b(you are|feel|seems?) (sad|afraid|scared|worried|grieving|in pain)\b/,
-      /\bgrief\b/, /\bsad\b/, /\bcomfort\b/, /\bsoothe\b/,
-      /\byour (pain|grief|fear) will (ease|pass|end|heal)\b/,
-    ]],
-    ['greeting', [
-      /^\s*(hi|hello|hey|greetings|good (morning|afternoon|evening|day))\b/,
-      /\bi am here\b/, /\bdo you hear\b/, /\bcan you hear\b/, /\bhear me\b/,
-    ]],
-    ['praise_blessing', [
-      /\bwell done\b/, /\bpleased\b/, /\bbless(ed|ing)?\b/, /\byou are good\b/,
-      /\bthank(s| you)?\b/,
-      /\byou (have )?(done|did) (well|good|wonderfully|great|finely|enough)\b/,
-      /\b(wonderful|excellent|faithful|worthy)\b/, /\bpraise\b/,
-    ]],
-    ['rebuke_threat', [
-      /\bpunish\w*\b/, /\byou have failed\b/,
-      /\b(am|i'm|is) (angry|furious|wrathful|displeased)\b/,
-      /\b(angry|furious|wrathful)\b/,
-      /\bi will (send|smite|strike|curse|destroy|flood|punish|bring)\b/,
-      /\bif you (keep|continue|do not|don't|refuse)\b.*\b(will|punish|flood|wrath|destroy)\b/,
-      /\bkeep (fighting|lying|stealing|sinning|turning|refusing)\b/,
-      /\b(threat|warn)\b/,
-    ]],
-    ['other_gods', [
-      /\bother gods\b/, /\bidols?\b/, /\bother powers\b/,
-      /\b(spirit|spirits|god|gods|goddess|deity|deities|shrine|shrines)\b/,
-      /\bworship\b/, /\bbow to\b/, /\bcarved\b/,
-    ]],
-    ['test_of_faith', [
-      /\bwould you\b/, /^if i\b/, /\bif i asked\b/,
-      /\bdo you (trust|believe|love|follow|obey|serve) me\b/,
-      /\b(would|will) you\b.*\b(leave|go|follow|die|give|walk|stand|obey|trust|sacrifice)\b/,
-      /\benough to\b/,
-    ]],
-    ['revelation', [
-      /\bhidden\b/, /\binside\b/, /\bunder the\b/, /\bbeneath\b/, /\bunderneath\b/,
-      /\bburied\b/, /\bsecret\b/, /\breveal\b/, /\bstone that i should\b/,
-    ]],
-    ['ask_prayer_or_tell_others', [
-      /\bpray\w*\b/,
-      /\btell (them|the others|your|his|her|their|all|everyone|people|others|brothers|sisters|friends|neighbou?rs)\b/,
-      /\bspread the word\b/, /\bspread my\b/, /\bspeak of me\b/, /\bcall on me\b/,
-      /\bshare my words\b/,
-    ]],
-    ['commandment', [
-      /\bnever\b/, /\balways\b/, /\b(do not|don't|dont)\b/, /\bmust not\b/,
-      /\bmust never\b/, /\bshall not\b/, /\bshould not\b/, /\byou (must|shall|should)\b/,
-      /\bnot forget\b/, /\byou shall not\b/, /\bforbidden\b/,
-    ]],
-    ['command', [
-      /^\s*(go|take|bring|build|find|leave|come|make|tell me|gather|dig|lead|carry|keep|hold|walk|climb|fetch|cut|plant|clear|watch|stay|wait|give|put|set|open|close|call|follow|stand|sit|rise|speak|teach|show|guard|protect|share|help|send|choose|pick|fill|light|eat|drink|sleep|rest|run|return|search|look|listen|remember|forget|write|mark|carve|bury|hide|seek)\b/,
-    ]],
-    ['life_question', [
-      /\bhow are the\b/, /\bhow (is|are) your\b/,
-      /\b(food|partner|children|child|pain|hurt|ache|sick|health|body|back|family|home|harvest)\b/,
-      /\bdo you have (enough|any)\b/, /\bwhere does the pain\b/,
-      /\bdoes .* (still )?(hurt|ache)\b/,
-    ]],
-    ['small_talk', [
-      /\bhow are you\b/,
-      /\b(nice|good|fine|mild|lovely|bad|terrible|cold|warm|hot|cool) (weather|day|morning|evening)\b/,
-      /\bweather (is|today|looks)\b/, /\bdays grow\b/, /\bmild for the season\b/,
-      /\b(what|which) (songs?|music|games?|stories?|foods?)\b/,
-      /\b(sing|dance|play|hobby|favorite|favourite)\b/, /\bisn't it\b/,
-      /\bchat\b/, /\bsmall talk\b/,
-    ]],
-    ['origin_question', [
-      /\bwho (made|created|formed)\b/, /\bwho are you\b/, /\bwhere did\b/,
-      /\bwhere (do|does) .* come from\b/, /\bwhy is there\b/, /\bwhat is the meaning\b/,
-      /\bhow (do|did) (you think|you believe|.*people).*\b(began|begin|started|start|came|come|formed|created|made)\b/,
-      /\bhow (did|do) .*\b(begin|began|start|started|come from|form|formed|created|made)\b/,
-      /\bwhat (do you (believe|think)|do you think).*\b(made|created|formed|began|started)\b/,
-    ]],
-    ['prophecy', [
-      /\brain will\b/, /\bwind will\b/, /\bstorm will\b/, /\bweather will\b/,
-      /\bin \d+ (days|nights|weeks)\b/,
-      /\bbefore the (week|moon|morning|night|season|harvest)\b/,
-      /\bwill (rise|fall|stop|turn|come|end|break|return|begin|last)\b/,
-      /\b(rain|wind|storm|weather|sky|flood|winter|summer|season|sun|moon)\b.*\b(coming|approaching|tomorrow|soon|will)\b/,
-      /\b(coming|approaching)\b.*\b(tomorrow|soon|from the|within)\b/, /\btomorrow\b/,
-    ]],
-    ['identity_claim', [
-      /\bi am the (maker|one who|ground|light|creator|source|beginning)\b/,
-      /\bi'm the (maker|one who|ground|light|creator|source|beginning)\b/,
-      /\bi (made|shaped|created|formed|fashioned|built|set)\b/,
-      /\bmy hand\b.*\b(made|shaped|created|formed|fashioned|built|set)\b/,
-      /\byou were made\b/, /\bi am the one who\b/,
-    ]],
-  ];
-  for (const [intent, patterns] of rules) if (patterns.some((p) => p.test(t))) return intent;
-  if (/\?$/.test(t)) return 'origin_question';
-  return 'unclear';
+  return understandIntent(message);
 }
 
 /** What the Creator's message is about, as a noun slot. */
@@ -334,11 +241,23 @@ function hotTopicsOf(req: MindRequest, person: PersonContext | null, memories: r
   return out;
 }
 
+/** C-ASK: what the Creator plainly asks, and what is true. Babies do not answer questions. */
+function plainAnswers(req: MindRequest, person: PersonContext | null, message: string): { answers: EcoAnswer[]; restIntent: string } {
+  const facts = req.payload.facts as PersonFacts | undefined;
+  if (!facts || !person || person.stage === 'infant') return { answers: [], restIntent: '' };
+  const asked = asksIn(message, person.name, facts.about);
+  const before = Array.isArray(req.payload.priorContacts) ? (req.payload.priorContacts as string[]) : [];
+  const nameBefore = before.some((text) => asksIn(text, person.name).questions.some((q) => q.ask === 'name' || q.ask === 'self'));
+  const answers = answersTo(asked, person, facts, moodBandOf(person), nameBefore);
+  return { answers, restIntent: answers.length > 0 && /\S\s+\S/.test(asked.rest) ? intentOf(asked.rest) : '' };
+}
+
 /** Builds the read-only world view the engine may use (C-ECO pipeline step 1). */
 export function extractFeatures(
   req: MindRequest,
   memories: readonly MemoryItem[],
   worldSeed: number,
+  recent: RecentLines = NOTHING_RECENT,
 ): EcoWorldView {
   const person = req.persons[0] ?? null;
   const belief = (req.payload.belief ?? {}) as BeliefPayload;
@@ -375,10 +294,10 @@ export function extractFeatures(
     const discovery = person.knowledge[Math.abs(person.id * 13) % Math.max(1, person.knowledge.length)];
     if (discovery) slots.discovery = discovery.toLowerCase().replace(/_/g, ' ');
     const memory = memories[0]?.text;
-    if (memory) slots.event = memory.length > 70 ? `${memory.slice(0, 67)}…` : memory;
-    if (eventText) slots.event = eventText.length > 70 ? `${eventText.slice(0, 67)}…` : eventText;
+    if (memory) slots.event = clipText(memory, 70);
+    if (eventText) slots.event = clipText(eventText, 70);
     const told = typeof req.payload.tellerVersion === 'string' ? req.payload.tellerVersion : '';
-    if (told) slots.story_excerpt = told.length > 90 ? `${told.slice(0, 87)}…` : told;
+    if (told) slots.story_excerpt = clipText(told, 90);
     const noun = creatorNounOf(creatorMessage);
     if (noun) slots.creator_noun = noun;
   }
@@ -388,6 +307,7 @@ export function extractFeatures(
   }
   const peopleId = belief.peopleId ?? 1;
   const peopleName = person?.peopleName ?? 'the people';
+  const named = namedIn(eventText, creatorMessage, placeText, situation?.nearbyText ?? '');
   const view: EcoWorldView = {
     worldSeed,
     personId: person?.id ?? 0,
@@ -410,14 +330,18 @@ export function extractFeatures(
     intent: intentOf(creatorMessage),
     contact: typeof req.payload.contact === 'string' ? req.payload.contact : 'first',
     creatorMessage,
+    ...plainAnswers(req, person, creatorMessage),
     creatorEntities: creatorEntitiesOf(req, creatorMessage),
     slots,
-    recentFragments: Array.isArray(req.payload.recentFragments) ? (req.payload.recentFragments as string[]) : [],
+    recent,
     recentLines: Array.isArray(req.payload.recentLines) ? (req.payload.recentLines as string[]) : [],
     voiceName: voiceNameFor(peopleName, peopleId),
     exampleWords: Array.isArray(req.payload.exampleWords) ? (req.payload.exampleWords as string[]) : [],
     hotTopics: hotTopicsOf(req, person, memories),
     situation: typeof req.payload.situation === 'string' && req.payload.situation ? req.payload.situation : undefined,
+    named,
+    known: knownTo(person, named),
+    carries: person ? carriesOf(person.inventoryText) : {},
   };
   // the voice name is per people, never global
   if (slots.voice_name !== undefined) slots.voice_name = view.voiceName;

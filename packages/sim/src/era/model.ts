@@ -9,6 +9,7 @@ import {
 } from '@qh/contracts';
 import { AGE_LENGTH_TICKS, ageActive, endAge } from '../ages/ages.js';
 import type { PeopleState, SettlementState, WorldState } from '../core/state.js';
+import { UNNAMED_SETTLEMENT } from '../groups/peoples.js';
 import { findSplitSite } from '../groups/siteSearch.js';
 import { maxPeoples } from '../groups/tension.js';
 import { annualHazard } from '../humans/life.js';
@@ -37,6 +38,8 @@ export const ERA_DECADE_YEARS = 10;
 export const ERA_DRIFT_YEARS = 25;
 export const ERA_MERGE_BELOW = 4;
 export const ERA_REMATERIALIZE_MAX = 300;
+/** C-ERA-R4 §1: what a winter teaches, and the chance per year until it is known. */
+export const ERA_WINTER_CRAFTS: ReadonlyArray<[Discovery, number]> = [['SHELTER', 1], ['FIRE', 0.5]];
 export const ERA_FAMINE_FOODSEC = 0.3;
 export const ERA_PRIEST_SHARE = 0.05;
 export const ERA_IDOL_DEVSHARE = 0.05;
@@ -679,6 +682,13 @@ export function stepEraYear(
     } else {
       agg.phi = clamp(0.98 * agg.phi, 0, 1);
     }
+    // C-ERA-R4 §1: whoever comes through a winter has learned to build a roof, and before long to keep a fire.
+    const hearth = Rng.fromSeed(state.worldSeed >>> 0, `era-hearth|${agg.peopleId}|${year}`);
+    for (const [discovery, chance] of ERA_WINTER_CRAFTS) {
+      if (agg.knowledge.includes(discovery) || hearth.next() >= chance) continue;
+      agg.knowledge = sortKnowledge([...agg.knowledge, discovery]);
+      recordEraEvent(state, { type: 'technology', year, peopleId: agg.peopleId, discovery });
+    }
     // Prophets: a drought year with priests > 0, p 0.3.
     if (droughtDays > 0 && agg.priests > 0) {
       if (rng.next() < ERA_PROPHET_CHANCE) recordEraEvent(state, { type: 'prophet', year, peopleId: agg.peopleId });
@@ -746,7 +756,7 @@ export function stepEraYear(
           state.settlements.push({
             id: ++state.counters.settlement!,
             peopleId: agg.peopleId,
-            name: 'a new settlement',
+            name: UNNAMED_SETTLEMENT,
             x: site.x,
             y: site.y,
             foundedTick: virtualEndTick,

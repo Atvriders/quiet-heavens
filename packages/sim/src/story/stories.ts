@@ -1,3 +1,4 @@
+import { clipText } from '@qh/contracts';
 import type { MindRequest } from '@qh/contracts';
 import { emit } from '../core/events.js';
 import type { StoryState, WorldState } from '../core/state.js';
@@ -77,7 +78,7 @@ export function receiveStory(
   if (opts.memory !== false) {
     emitMemoryWrite(state, listener.id, {
       kind: 'story',
-      text: `Heard a story: "${text.slice(0, 200)}"`,
+      text: `Heard a story: "${clipText(text, 200)}"`,
       importance: STORY_MEMORY_IMPORTANCE,
       people: opts.fromId !== null ? [opts.fromId] : [],
       tags: ['story'],

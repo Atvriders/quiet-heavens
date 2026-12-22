@@ -5,7 +5,7 @@ import { requireSession } from '../security.js';
 
 const MIRACLES: MiracleKind[] = ['rain', 'calm', 'heal', 'bless_harvest'];
 
-/** C-API: miracles, address mode and the messenger (C-MIRACLES, C-VOWS, C-MESSENGER). */
+/** C-API: miracles, address mode and the messenger (C-MIRACLES, C-INTERVENTIONS, C-MESSENGER). */
 export async function registerCreatorActRoutes(app: FastifyInstance): Promise<void> {
   const deps = app.qhDeps;
   const registry = app.qhWorlds;

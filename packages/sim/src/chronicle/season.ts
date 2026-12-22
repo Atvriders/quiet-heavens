@@ -3,7 +3,7 @@ import type { WorldState } from '../core/state.js';
 import { createMindRequest } from '../mind/triggers.js';
 import { chronicleEventsText, type ChronicleEventView } from './text.js';
 
-/** C-CHRONICLE live: one CHRONICLE request per season (30 days). */
+/** The live chronicle: one CHRONICLE request per season (30 days). */
 export const SEASON_DAYS = 30;
 export const CHRONICLE_PRIORITY = 5;
 

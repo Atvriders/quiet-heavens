@@ -2,9 +2,6 @@ import { TICKS_PER_DAY, type RelationshipView } from '@qh/contracts';
 import type { WorldState, RegardState, TieState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { clamp100, round3 } from '../humans/model.js';
-import { emit } from '../core/events.js';
-import { lexOf } from '../lexicon/coin.js';
-import { renderNative } from '../lexicon/render.js';
 
 const PAIR_STRIDE = 10_000_000;
 function pairKey(from: number, to: number): number {
@@ -370,36 +367,16 @@ export function socialHourly(state: WorldState): void {
   }
 }
 
-export interface ConversationResult {
-  spoke: boolean;
-  social: number;
-  familiarity: number;
-}
-
-/** Simplified Eco template conversation (C-SOCIAL): social +15, familiarity +2. */
-export function tryConversation(state: WorldState, a: Human, b: Human): ConversationResult {
+/** C-DAYS §6: an hour in each other's company. What they say is the CONVERSE scene's. */
+export function keepCompany(state: WorldState, a: Human, b: Human): void {
   const tie = ensureTie(state, a.id, b.id);
-  const ra = getRegardRaw(state, a.id, b.id);
-  if (ra.lastTalkTick !== undefined && state.tick - ra.lastTalkTick < 3 * 144) {
-    return { spoke: false, social: 0, familiarity: 0 };
-  }
-  ra.lastTalkTick = state.tick;
-  getRegardRaw(state, b.id, a.id).lastTalkTick = state.tick;
   tie.familiarity = round3(Math.min(100, tie.familiarity + 2));
-  a.needs.social = clamp100(a.needs.social + 15);
-  b.needs.social = clamp100(b.needs.social + 15);
-  const ra2 = getRegardRaw(state, a.id, b.id);
-  const rb2 = getRegardRaw(state, b.id, a.id);
-  ra2.affinity = round3(Math.min(100, ra2.affinity + 2));
-  rb2.affinity = round3(Math.min(100, rb2.affinity + 2));
-  const english = `The river is high today, ${b.name}.`;
-  emit(state, 'speech', {
-    speakerId: a.id,
-    toIds: [b.id],
-    english,
-    native: renderNative(english, lexOf(state, a), [a.name, b.name]),
-  });
-  return { spoke: true, social: 15, familiarity: 2 };
+  for (const [one, other] of [[a, b], [b, a]] as const) {
+    one.needs.social = clamp100(one.needs.social + 15);
+    const regard = getRegardRaw(state, one.id, other.id);
+    regard.affinity = round3(Math.min(100, regard.affinity + 2));
+    regard.lastTalkTick = state.tick;
+  }
 }
 
 /** Relationship rows for the inspector. */

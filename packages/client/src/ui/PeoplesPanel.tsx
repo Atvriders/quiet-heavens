@@ -41,7 +41,7 @@ export function PeoplesPanel({ worldId, onClose }: { worldId: string; onClose: (
                 <span
                   className="qh-hue-chip"
                   aria-hidden="true"
-                  style={{ background: `hsl(${Math.round(p.hue * 360)} 55% 55%)` }}
+                  style={{ background: `hsl(${Math.round(p.hue)} 55% 55%)` }}
                 />
                 <strong>{p.name}</strong> <span className="qh-sub">({p.gloss})</span>
                 <span className="qh-people-stats">

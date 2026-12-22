@@ -1,3 +1,4 @@
+import { clipText } from '@qh/contracts';
 import type { MemoryKind } from '@qh/contracts';
 import { emit } from '../core/events.js';
 import type { WorldState } from '../core/state.js';
@@ -19,7 +20,7 @@ export function emitMemoryWrite(state: WorldState, humanId: number, mem: MemoryW
   emit(state, 'memory.write', {
     humanId,
     kind: mem.kind,
-    text: mem.text.slice(0, 280),
+    text: clipText(mem.text, 280),
     importance: Math.max(1, Math.min(10, Math.round(mem.importance))),
     people: mem.people ?? [],
     tags: mem.tags ?? [],

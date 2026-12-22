@@ -1,4 +1,5 @@
 import {
+  clipText,
   CONCEPTS,
   DEITY_DOMAINS,
   Rng,
@@ -342,8 +343,8 @@ function applyIdea(state: WorldState, h: Human, idea: { description: string; dis
 
 function applyPlan(state: WorldState, h: Human, out: PlanOutput, source: MindResult['source']): void {
   if (typeof out.thought === 'string' && out.thought.trim()) {
-    emit(state, 'thought', { humanId: h.id, text: out.thought.slice(0, 240) });
-    h.recentMoments = [...h.recentMoments, out.thought.slice(0, 240)].slice(-8);
+    emit(state, 'thought', { humanId: h.id, text: clipText(out.thought, 240) });
+    h.recentMoments = [...h.recentMoments, clipText(out.thought, 240)].slice(-8);
   }
   h.planSteps = out.intentions.slice(0, 5).map((i) => ({
     action: i.action,
@@ -358,15 +359,22 @@ function applyPlan(state: WorldState, h: Human, out: PlanOutput, source: MindRes
   applyTags(state, h, out.tags);
 }
 
+/** What a mind decides to do is done next, and to what it named (C-DAYS §4). */
+function resolveTo(state: WorldState, h: Human, act: ActOut | null): void {
+  if (!act) return;
+  h.forcedAction = act.action;
+  h.forcedTarget = resolveTarget(state, h, act.target);
+}
+
 function applyReact(state: WorldState, h: Human, out: ReactOutput): void {
   if (typeof out.thought === 'string' && out.thought.trim()) {
-    emit(state, 'thought', { humanId: h.id, text: out.thought.slice(0, 240) });
-    h.recentMoments = [...h.recentMoments, out.thought.slice(0, 240)].slice(-8);
+    emit(state, 'thought', { humanId: h.id, text: clipText(out.thought, 240) });
+    h.recentMoments = [...h.recentMoments, clipText(out.thought, 240)].slice(-8);
   }
   for (const s of out.says) say(state, h, [s.to], s.text);
   if (out.memory?.text) remember(state, h.id, out.memory, { kind: 'observation' });
   pray(state, h, out.prayer);
-  if (out.decision) h.forcedAction = out.decision.action;
+  resolveTo(state, h, out.decision);
   if (out.beliefUpdate?.conception) h.belief.conception = out.beliefUpdate.conception;
   if (out.beliefUpdate?.doubt) {
     h.belief.doubts = [...h.belief.doubts, out.beliefUpdate.doubt].slice(-5);
@@ -426,8 +434,8 @@ function applyTurn(state: WorldState, h: Human, payload: Record<string, unknown>
 
 function applyReflect(state: WorldState, h: Human, out: ReflectOutput): void {
   for (const insight of out.insights) remember(state, h.id, insight, { kind: 'reflection' });
-  if (out.lifeSummary.trim()) h.lifeSummary = out.lifeSummary.slice(0, 400);
-  if (out.conception.trim()) h.belief.conception = out.conception.slice(0, 200);
+  if (out.lifeSummary.trim()) h.lifeSummary = clipText(out.lifeSummary, 400);
+  if (out.conception.trim()) h.belief.conception = clipText(out.conception, 200);
   for (const d of out.doubts) {
     if (d.trim() && !h.belief.doubts.includes(d)) h.belief.doubts = [...h.belief.doubts, d].slice(-5);
   }
@@ -585,13 +593,13 @@ function applyReply(state: WorldState, h: Human, payload: Record<string, unknown
     native: renderNative(out.reply, lexOf(state, h), [h.name]),
   });
   if (typeof out.thought === 'string' && out.thought.trim()) {
-    emit(state, 'thought', { humanId: h.id, text: out.thought.slice(0, 240) });
+    emit(state, 'thought', { humanId: h.id, text: clipText(out.thought, 240) });
   }
   if (out.memory?.text) remember(state, h.id, out.memory, { kind: 'revelation', core: true });
-  if (out.conception.trim()) h.belief.conception = out.conception.slice(0, 200);
+  if (out.conception.trim()) h.belief.conception = clipText(out.conception, 200);
   h.belief.heardVoice = true;
   h.belief.firstHeardTick ??= state.tick;
-  if (out.willDo) h.forcedAction = out.willDo.action;
+  resolveTo(state, h, out.willDo);
   applyCoins(state, h, out.coin);
   applyTags(state, h, out.tags);
 }

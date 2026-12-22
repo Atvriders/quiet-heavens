@@ -64,6 +64,8 @@ runnerHost.mind = mind;
 app.qhThreads = new ThreadService(db, (id) => worlds.get(id) ?? undefined);
 runnerHost.settings = () => app.qhStore.get();
 worlds.loadAll();
+// C-TALK: paused worlds still answer the Creator, also what was asked before the restart.
+for (const world of worlds.list()) world.start();
 await registerSetupRoutes(app);
 await registerAuthRoutes(app);
 await registerSettingsRoutes(app);

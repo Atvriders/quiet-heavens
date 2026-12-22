@@ -453,18 +453,17 @@ describe('P12.3 C-HERALD: the Herald', () => {
       const result = results.filter((r) => r.kind === 'MURMUR_CHAT').at(-1)!;
       expect(result).toBeDefined();
       const reply = (result.output as { reply: string }).reply;
-      const corpus = loadCorpus();
-      const greetingLines = new Set(
-        corpus.fragments
-          .filter(
-            (f) =>
-              f.kind === 'MURMUR_CHAT' &&
-              f.when.mood === sim.state.murmur.mood &&
-              f.when.intent === 'greeting',
-          )
-          .map((f) => f.text),
+      // C-MURMUR-R4 §4: this one reply speaks of the Herald; once it is applied, the next answers the message.
+      const heraldLines = new Set(
+        loadCorpus().fragments.filter((f) => f.kind === 'MURMUR_CHAT' && f.when.heraldKnown === true).map((f) => f.text),
       );
-      expect(greetingLines.has(reply)).toBe(true);
+      expect(heraldLines.size).toBeGreaterThanOrEqual(15);
+      expect(heraldLines.has(reply), reply).toBe(true);
+      sim.state.mindRequests.push(after);
+      sim.applyMindResult(result);
+      t.threads.post(world.id, thread.id, { text: message });
+      const later = sim.state.mindRequests.filter((r) => r.kind === 'MURMUR_CHAT').at(-1)!;
+      expect(later.payload.heraldKnown).toBe(false);
     } finally {
       await t.close();
     }

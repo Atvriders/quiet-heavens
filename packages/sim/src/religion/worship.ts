@@ -11,7 +11,7 @@ export interface RitualSite {
 }
 
 /**
- * C-ACTION: a deity's idol, shrine or temple within range. Shrines and temples
+ * C-ACTIONS: a deity's idol, shrine or temple within range. Shrines and temples
  * have no deity of their own, so they serve the person's most-followed deity
  * (or the people's first).
  */

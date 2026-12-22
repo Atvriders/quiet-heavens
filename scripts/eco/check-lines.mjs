@@ -1,4 +1,4 @@
-// LOCKED FILE (Quiet Heavens round 3, written by Claude 2026-12-19; round 2 version 2026-12-18). Copy it into the repo byte-for-byte.
+// LOCKED FILE (Quiet Heavens round 4, written by Claude 2026-12-21; earlier versions: rounds 2 and 3). Copy it into the repo byte-for-byte.
 // Changing it needs a CONTRACT_CHANGE_REQUESTS.md entry first (START_HERE §1 rule 4); never edit it to get green.
 //
 // Why it exists: in v1.0.0 the Eco engine replaced every conversation line with word chains built from word lists
@@ -6,17 +6,21 @@
 // and every REPLY opener in the corpus had a clause glued on after its full stop ("…maker., and I stand as I am.").
 // This checker makes that impossible to repeat quietly:
 //
-//   1. Provenance: every displayed Eco sentence must come from a written corpus fragment through the engine's real
-//      steps only: one #rule# choice from grammar.yaml, {slot} fills, capitalised sentence starts, the round-2
-//      voice rules (see undoVoice) and clipWords. Text that no fragment can produce fails.
+//   1. Provenance: every displayed Eco sentence must be a WHOLE written corpus fragment, changed by the engine's real
+//      steps only: one #rule# choice from grammar.yaml, {slot} fills, capitalised sentence starts and the voice rules
+//      (see undoVoice). Text that no fragment can produce fails, and so does any shortened line: rounds 2 and 3 allowed
+//      "terse" people to stop after their first clause, which turned "Turn from the gods I can touch, after you left me
+//      talking to the air?" into "Turn from the gods I can touch." (R3-1).
 //   2. Hygiene on what players read: no clause glued after a sentence end (".," ".;"), no sentence starting in
 //      lowercase, no run-on "us You", no doubled spaces, no space before punctuation, no "the the".
 //   3. Corpus hygiene: the same checks on every corpus text, at least 2 written words per spoken fragment, at most
 //      two #rule# per fragment and never two in a row, no nested rules, unique ids.
 //   4. Round 3 (the corpus itself): in the kinds Claude rewrote by hand (conversation, replies, prayers, the Murmur), no
 //      sentence in more than 2 fragments (C6), no 4-word ending in more than 4 (C7), no reply that claims a personal
-//      event without a `situation` condition (C8), and only round-3 written fragments (C9). Round 2 shipped 1,428 scene
-//      fragments built from 682 sentences and 12 stock tails used 29 times each; C6/C7 make that fail.
+//      event without a `situation` condition (C8), and only hand-written fragments of rounds 3 and 4 (C9). Round 2 shipped
+//      1,428 scene fragments built from 682 sentences and 12 stock tails used 29 times each; C6/C7 make that fail.
+//   5. Round 4 (repeats, C-ECO-R4 §5): over a dump of 500 or more spoken lines, at most 1% were already said by anyone in
+//      the last 3 days (F1), and at most 1% by the same person in the last 30 days (F2). In v1.2.0 it was 16% and 9%.
 //
 // CLI:   node scripts/eco/check-lines.mjs --corpus packages/mind/eco/corpus [--lines <dump.jsonl>] [--require K1,K2]
 // Dump:  one JSON object per displayed unit, written by `node scripts/eco/quality.mjs --dump-lines <file>`:
@@ -24,15 +28,19 @@
 //         "parts":[{"fragmentId":"scene.converse_scene.opener.1","text":"<this fragment's displayed text>",
 //                   "slots":{"other":"Dune"}}]}
 //        `slots` holds the value used for every {slot} in that fragment (P5 fails a missing one).
-//        `text` must equal the parts' texts joined with single spaces (the composer may only join fragments),
-//        or a word-prefix of that join when the whole unit was clipped.
+//        `text` must equal the parts' texts joined with single spaces (the composer may only join whole fragments).
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 
-/** voice.ts TICS, copied: a tic may be inserted after the first word. */
-export const TICS = ['well', 'so', 'still', 'you see', 'I think', 'truly', 'maybe'];
+/** voice.ts TICS and TIC_STARTS, copied (C-ECO-R4 §4): "<Tic>, " may open a plain statement that starts with one of these words. */
+export const TICS = ['well', 'so', 'still', 'you see', 'look', 'listen', 'mind you'];
+export const TIC_STARTS = new Set(
+  ("i i'm i've i'll i'd we we're we've we'll you you're you've you'll he she they they're it it's this that that's these " +
+    "those there there's the a an my our your his her their some someone somebody something nobody nothing no every everyone " +
+    'everything most if when even').split(' '),
+);
 /** Kinds whose fragments are spoken or read as sentences (C2 needs >= 2 written words). */
 export const SENTENCE_KINDS = new Set([
   'CONVERSE_SCENE', 'CONVERSE_TURN', 'REPLY', 'PLAN', 'REACT', 'REFLECT', 'MURMUR_PLAN', 'MURMUR_CHAT',
@@ -115,20 +123,20 @@ export function checkCorpus(corpus) {
 /** Kinds and parts Claude rewrote by hand in round 3; C6–C9 apply to these. */
 export const ROUND3_REWRITTEN = new Set([
   'CONVERSE_SCENE/opener', 'CONVERSE_SCENE/beat', 'CONVERSE_SCENE/response', 'CONVERSE_SCENE/closer', 'CONVERSE_TURN/line',
-  'REPLY/core', 'REPLY/opener', 'REPLY/followup', 'REPLY/echo', 'REPLY/situation',
+  'REPLY/surprise', 'REPLY/answer', 'REPLY/aside', 'REPLY/core', 'REPLY/opener', 'REPLY/followup', 'REPLY/echo', 'REPLY/situation',
   'PLAN/prayer', 'MURMUR_PLAN/whisper', 'MURMUR_CHAT/line',
 ]);
 const PERSONAL_CLAIM = /\b(my|our) (door|house|home|hut|roof)\b[^.!?]*\b(marked|burn(ed|t|ing)?)\b|\b(marked|burned) (my|our) (door|house|home|hut|roof)\b|\bexiles?\b|\bin exile\b|\bthe tally\b|\bwhen the stones flew\b|\b(I|we) fled\b|\bhunt(s|ed|ing)? (for )?me\b|\bas (a|their) servants?\b|\bwe serve them\b|\bthis haven\b/i;
 const sentenceKey = (s) => s.toLowerCase().replace(/\{[a-z_:A-Z]+\}/g, '{}').replace(/#[a-z0-9_]+#/g, '#').replace(/[^a-z{}#' ]+/g, ' ').replace(/\s+/g, ' ').trim();
 
-/** Round-3 corpus rules over the hand-rewritten kinds (C6–C9). */
+/** Corpus rules over the hand-written kinds (C6–C9). */
 export function checkRound3(corpus) {
   const out = [];
   const bySentence = new Map();
   const byEnding = new Map();
   for (const f of corpus.fragments.values()) {
     if (!ROUND3_REWRITTEN.has(`${f.kind}/${f.part}`)) continue;
-    if (f.added !== 'r3') out.push({ rule: 'C9 not a round-3 written fragment (old generated lines must be removed)', id: f.id, text: f.text });
+    if (f.added !== 'r3' && f.added !== 'r4') out.push({ rule: 'C9 not a hand-written fragment of round 3 or 4', id: f.id, text: f.text });
     if (f.kind === 'REPLY' && PERSONAL_CLAIM.test(f.text) && !(f.when && f.when.situation)) {
       out.push({ rule: 'C8 reply claims a personal event without a situation condition', id: f.id, text: f.text });
     }
@@ -150,39 +158,19 @@ export function checkRound3(corpus) {
   return out;
 }
 
-/** Every word-prefix of a phrase, with and without the last word's trailing punctuation. */
-function wordPrefixes(phrase) {
-  const w = phrase.trim().split(/\s+/);
-  const out = new Set();
-  for (let i = 1; i <= w.length; i++) {
-    const p = w.slice(0, i).join(' ');
-    out.add(p);
-    out.add(p.replace(/[.,;:!?…"')]+$/, ''));
-  }
-  return [...out].filter(Boolean).sort((a, b) => b.length - a.length);
-}
-
-/** Regex source for a piece of fragment text: literals escaped, {slot} -> its recorded value (or any text when the
- * dump did not record it), #rule# -> (?:opt|opt). With `cutTail`, a slot or rule at the end of the piece may be
- * clipped to a word-prefix of its value (clipWords and the first-clause cut stop mid-phrase). */
-function pieceRegex(text, grammar, slots, depth = 0, cutTail = false) {
+/** Regex source for fragment text: literals escaped, {slot} -> its recorded value (or any text when the dump did not
+ * record it), #rule# -> (?:opt|opt). */
+function pieceRegex(text, grammar, slots, depth = 0) {
   let src = '';
   let last = 0;
-  const re = /\{([a-z_]+(?::[A-Z_]+)?)\}|#([a-z0-9_]+)#/g;
-  for (const m of text.matchAll(re)) {
+  for (const m of text.matchAll(/\{([a-z_]+(?::[A-Z_]+)?)\}|#([a-z0-9_]+)#/g)) {
     src += esc(text.slice(last, m.index));
-    const atEnd = !text.slice(m.index + m[0].length).replace(/[.,;:!?…"')]+$/, '').length;
-    const cutHere = cutTail && atEnd;
     if (m[1]) {
       const v = slots?.[m[1]];
-      if (typeof v !== 'string' || !v.trim()) src += '(.+?)';
-      else if (cutHere) src += `(?:${wordPrefixes(v).map(esc).join('|')})`;
-      else src += esc(v.trim());
+      src += typeof v !== 'string' || !v.trim() ? '(.+?)' : esc(v.trim());
     } else {
       const opts = (grammar[m[2]] ?? []).map(String);
-      if (!opts.length || depth >= 4) src += esc(m[0]);
-      else if (cutHere) src += `(?:${opts.flatMap(wordPrefixes).map(esc).join('|')})`;
-      else src += `(?:${opts.map((o) => pieceRegex(o, grammar, slots, depth + 1)).join('|')})`;
+      src += !opts.length || depth >= 4 ? esc(m[0]) : `(?:${opts.map((o) => pieceRegex(o, grammar, slots, depth + 1)).join('|')})`;
     }
     last = m.index + m[0].length;
   }
@@ -190,75 +178,74 @@ function pieceRegex(text, grammar, slots, depth = 0, cutTail = false) {
 }
 
 const compiled = new Map();
-/** {full, prefixes}: the full rendering, and every word-prefix of it (clip / first-clause cut) that keeps at least
- * two written words of the fragment, so a bare {slot} can never stand in for a whole line. */
-function fragmentRegexes(fragment, grammar, slots) {
+/** The whole fragment, rendered. There is no rule for part of one: a line is shown whole or not at all. */
+function fragmentRegex(fragment, grammar, slots) {
   const key = `${fragment.id}\u0000${JSON.stringify(slots ?? {})}`;
-  const hit = compiled.get(key);
-  if (hit) return hit;
-  const raw = fragment.text.trim().split(/\s+/);
-  const units = raw.map((u) => {
-    const full = pieceRegex(u, grammar, slots);
-    const bare = u.replace(/[.,;:!?…"')]+$/, '');
-    return {
-      full,
-      cut: bare && bare !== u ? pieceRegex(bare, grammar, slots, 0, true) : pieceRegex(u, grammar, slots, 0, true),
-      written: /[A-Za-z]/.test(u.replace(/\{[a-z_]+(?::[A-Z_]+)?\}/g, '').replace(/#[a-z0-9_]+#/g, '')) ? 1 : 0,
-    };
-  });
-  const prefixes = [];
-  let written = 0;
-  for (let k = 0; k < units.length; k++) {
-    written += units[k].written;
-    if (written < Math.min(2, units.reduce((n, u) => n + u.written, 0))) continue;
-    const head = units.slice(0, k).map((u) => u.full);
-    const tail = `(?:${units[k].full}|${units[k].cut})`;
-    prefixes.push(new RegExp(`^${[...head, tail].join('\\s+')}$`, 'si'));
+  let re = compiled.get(key);
+  if (!re) {
+    // Case-insensitive: the engine capitalises sentence starts, which may fall on a #rule# option or a slot value.
+    re = new RegExp(`^${fragment.text.trim().split(/\s+/).map((u) => pieceRegex(u, grammar, slots)).join('\\s+')}$`, 'si');
+    compiled.set(key, re);
   }
-  // Case-insensitive: the engine capitalises sentence starts, which may fall on a #rule# option or a slot value.
-  const out = { full: new RegExp(`^${units.map((u) => u.full).join('\\s+')}$`, 'si'), prefixes };
-  compiled.set(key, out);
-  return out;
+  return re;
 }
 
-/** Round-2 voice.ts rules (P9.4), undone: candidates for the text before voice and clipping.
- *    tic       "Well, " / "So, " / … prefixed (the old first letter lowercased only for a function word)
+/** voice.ts, undone: candidates for the text before the voice rules.
+ *    tic       "Well, " / "Mind you, " / … before a statement whose first word is in TIC_STARTS
  *    anxious   a final "." becomes "…" (or "…" is added when there is no final mark)
- *    sociable  a final "." becomes "!"
- *    terse     the first clause is kept and ends with "."
- *    clipped   a line cut by clipWords ends with "…" */
+ *    sociable  a final "." becomes "!" */
 function undoVoice(text) {
   const t = text.trim();
   const base = new Set([t]);
   for (const tic of TICS) {
     const pre = `${tic[0].toUpperCase()}${tic.slice(1)}, `;
-    if (t.startsWith(pre) && t.length > pre.length) base.add(t.slice(pre.length));
+    if (!t.startsWith(pre)) continue;
+    const rest = t.slice(pre.length);
+    if (TIC_STARTS.has(rest.split(/\s+/)[0].toLowerCase().replace('\u2019', "'"))) base.add(rest);
   }
   for (const b of [...base]) {
-    const core = b.replace(/[.!…]$/, '').trimEnd(); // "…", "!" and the terse "." all replace or follow a full stop
-    base.add(core);
-    base.add(`${core}.`);
+    if (/[…!]$/.test(b)) base.add(`${b.slice(0, -1)}.`);
+    if (b.endsWith('…')) base.add(b.slice(0, -1).trimEnd());
   }
   return [...base];
 }
 
-/** Can `text` be produced from this fragment by grammar + slots + voice + clipping? */
-/** The fragment's first two written words, lowercased: any derivation (full, or a prefix keeping >= 2 written
- * words) contains them, so a text without them is rejected before any regex is built. */
+/** The fragment's first two written words, lowercased: a text without them is rejected before any regex is built. Only the
+ * first run of letters counts ("Empty-handed" -> "empty"): earlier versions dropped the hyphen and rejected the line. */
 function leadWords(fragment) {
   return fragment.text.replace(SLOT, ' ').replace(RULE, ' ').split(/\s+/)
-    .map((w) => w.replace(/[^A-Za-z']/g, '').toLowerCase()).filter(Boolean).slice(0, 2);
+    .map((w) => (/[A-Za-z']+/.exec(w)?.[0] ?? '').toLowerCase()).filter(Boolean).slice(0, 2);
 }
 
+/** Is `text` this whole fragment, after grammar, slots and voice? */
 export function derives(text, fragment, grammar, slots) {
   const lower = text.toLowerCase();
   if (!leadWords(fragment).every((w) => lower.includes(w))) return false;
-  const { full, prefixes } = fragmentRegexes(fragment, grammar, slots);
-  for (const c of undoVoice(text)) {
-    if (full.test(c)) return true;
-    if (c.split(/\s+/).length >= 3 && prefixes.some((re) => re.test(c))) return true;
+  const whole = fragmentRegex(fragment, grammar, slots);
+  return undoVoice(text).some((c) => whole.test(c));
+}
+
+/** Kinds people say aloud, for F1 and F2. */
+const SPOKEN_KINDS = new Set(['CONVERSE_SCENE', 'CONVERSE_TURN', 'REPLY']);
+/** C-ECO-R4 §5: how much of what people say was heard again too soon. Shares of all spoken fragment uses, in percent. */
+export function repeatShares(records) {
+  const anyone = new Map();
+  const own = new Map();
+  let uses = 0;
+  let within3Days = 0;
+  let ownWithin30Days = 0;
+  for (const r of records.filter((x) => SPOKEN_KINDS.has(x.kind)).sort((a, b) => a.tick - b.tick)) {
+    for (const p of r.parts ?? []) {
+      const mine = `${r.speakerId}:${p.fragmentId}`;
+      uses += 1;
+      if (r.tick - (anyone.get(p.fragmentId) ?? -Infinity) <= 3 * 144) within3Days += 1;
+      if (r.tick - (own.get(mine) ?? -Infinity) <= 30 * 144) ownWithin30Days += 1;
+      anyone.set(p.fragmentId, r.tick);
+      own.set(mine, r.tick);
+    }
   }
-  return false;
+  const pct = (n) => (uses ? Math.round((n / uses) * 1000) / 10 : 0);
+  return { uses, within3DaysPct: pct(within3Days), ownWithin30DaysPct: pct(ownWithin30Days) };
 }
 
 export function checkRecords(records, corpus) {
@@ -274,8 +261,8 @@ export function checkRecords(records, corpus) {
     }
     const joined = r.parts.map((p) => String(p.text ?? '').trim()).join(' ');
     const shown = String(r.text ?? '').trim();
-    if (shown !== joined && !(joined.startsWith(`${shown} `) && shown.split(/\s+/).length >= 3)) {
-      out.push({ rule: 'P2 text is not the parts joined by single spaces', ...where, joined });
+    if (shown !== joined) {
+      out.push({ rule: 'P2 text is not the whole parts joined by single spaces', ...where, joined });
     }
     for (const p of r.parts) {
       const f = corpus.fragments.get(p.fragmentId);
@@ -287,11 +274,16 @@ export function checkRecords(records, corpus) {
       const missing = used.filter((n) => typeof p.slots?.[n] !== 'string');
       if (missing.length) out.push({ rule: 'P5 slot values not recorded', ...where, fragmentId: p.fragmentId, missing });
       else if (!derives(String(p.text ?? ''), f, corpus.grammar, p.slots)) {
-        out.push({ rule: 'P4 part does not come from its fragment', ...where, fragmentId: p.fragmentId, part: p.text, fragment: f.text });
+        out.push({ rule: 'P4 part is not its whole fragment', ...where, fragmentId: p.fragmentId, part: p.text, fragment: f.text });
       }
     }
   }
-  return { violations: out, perKind };
+  const repeats = repeatShares(records);
+  if (repeats.uses >= 500) {
+    if (repeats.within3DaysPct > 1) out.push({ rule: 'F1 more than 1% of spoken lines were already said in the last 3 days', ...repeats });
+    if (repeats.ownWithin30DaysPct > 1) out.push({ rule: 'F2 more than 1% of spoken lines were already said by the same person in the last 30 days', ...repeats });
+  }
+  return { violations: out, perKind, repeats };
 }
 
 function arg(name) {
@@ -305,10 +297,11 @@ function main() {
   const corpusViolations = checkCorpus(corpus);
   let recordViolations = [];
   let perKind = {};
+  let repeats;
   const linesFile = arg('lines');
   if (linesFile) {
     const records = readFileSync(linesFile, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
-    ({ violations: recordViolations, perKind } = checkRecords(records, corpus));
+    ({ violations: recordViolations, perKind, repeats } = checkRecords(records, corpus));
     for (const k of (arg('require') ?? '').split(',').filter(Boolean)) {
       if (!perKind[k]) recordViolations.push({ rule: `R1 no records of required kind ${k}` });
     }
@@ -316,7 +309,7 @@ function main() {
   const all = [...corpusViolations, ...recordViolations];
   const byRule = {};
   for (const v of all) byRule[v.rule] = (byRule[v.rule] ?? 0) + 1;
-  console.log(JSON.stringify({ fragments: corpus.fragments.size, records: perKind, violations: all.length, byRule }, null, 2));
+  console.log(JSON.stringify({ fragments: corpus.fragments.size, records: perKind, repeats, violations: all.length, byRule }, null, 2));
   for (const v of all.slice(0, 25)) console.log('VIOLATION', JSON.stringify(v));
   console.log(all.length === 0 ? 'CHECK-LINES OK' : `CHECK-LINES FAILED: ${all.length} violation(s)`);
   process.exit(all.length === 0 ? 0 : 1);

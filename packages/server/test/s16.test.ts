@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_WORLD_CONFIG, type MindRequest } from '@qh/contracts';
+import { DEFAULT_SETTINGS, DEFAULT_WORLD_CONFIG, type MindRequest } from '@qh/contracts';
 import { Sim } from '@qh/sim';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ensureServerBuild } from '../src/testing/buildOnce.js';
@@ -37,21 +37,27 @@ const REPLY_JSON = JSON.stringify({
 interface MockProvider {
   port: number;
   replyCalls: () => number;
+  /** keeps every answer back until release(), so a crash can come before it */
+  hold: () => void;
+  release: () => void;
   close: () => Promise<void>;
 }
 
 async function startMockProvider(): Promise<MockProvider> {
   let replyCalls = 0;
+  let released = Promise.resolve();
+  let release = () => {};
   const server: Server = createServer((req, res) => {
     const chunks: Buffer[] = [];
     req.on('data', (c: Buffer) => chunks.push(c));
-    req.on('end', () => {
+    req.on('end', async () => {
       const raw = Buffer.concat(chunks).toString('utf8');
       let userText = '';
       try {
         const body = JSON.parse(raw) as { messages?: Array<{ role: string; content: string }>; model?: string };
         userText = body.messages?.find((m) => m.role === 'user')?.content ?? '';
         if (userText.includes('Hear the river.')) replyCalls += 1;
+        await released;
         res.writeHead(200, { 'content-type': 'application/json' });
         res.end(
           JSON.stringify({
@@ -74,6 +80,10 @@ async function startMockProvider(): Promise<MockProvider> {
   return {
     port,
     replyCalls: () => replyCalls,
+    hold: () => {
+      released = new Promise((resolve) => (release = resolve));
+    },
+    release: () => release(),
     close: () =>
       new Promise<void>((resolve) => {
         server.closeAllConnections?.();
@@ -333,6 +343,9 @@ describe('P7.6 S16 crash recovery', () => {
     expect(setup.status, JSON.stringify(setup.body)).toBe(204);
     const cookie = setup.cookie!;
     expect(cookie.startsWith('qh_session=')).toBe(true);
+    // Nothing may pause the world (and so save it) but this test.
+    const autoPause = Object.fromEntries(Object.keys(DEFAULT_SETTINGS.ui.autoPause).map((k) => [k, false]));
+    expect((await api(s1.base, cookie, 'PUT', '/api/settings', { ui: { autoPause } })).status).toBe(200);
     const created = await api(s1.base, cookie, 'POST', '/api/worlds', {
       config: { ...DEFAULT_WORLD_CONFIG, seed: 5, size: 'S', name: 'S16 isle' },
     });
@@ -358,13 +371,15 @@ describe('P7.6 S16 crash recovery', () => {
     // Creator speaks (a crash restores the last snapshot).
     await api(s1.base, cookie, 'POST', `/api/worlds/${worldId}/control`, { speed: 1 });
     await api(s1.base, cookie, 'POST', `/api/worlds/${worldId}/control`, { speed: 0 });
+    mock.hold();
     const posted = await api(s1.base, cookie, 'POST', `/api/worlds/${worldId}/threads/${threadId}/messages`, {
       text: 'Hear the river.',
     });
     expect(posted.status).toBe(200);
     expect((posted.body as { status: string }).status).toBe('pending');
-    expect(mock.replyCalls()).toBe(0); // the world is paused: no mind call yet
     await s1.kill9();
+    // C-TALK: even a paused world asks at once, so the lost process may have asked already.
+    const lost = mock.replyCalls();
     const ro0 = new DatabaseSync(join(dir, 'quiet-heavens.db'));
     const snapTick = (
       ro0.prepare('SELECT MAX(tick) AS t FROM snapshots WHERE world_id = ?').get(worldId) as { t: number }
@@ -381,8 +396,8 @@ describe('P7.6 S16 crash recovery', () => {
     expect((world2.body as { tick: number }).tick).toBe(snapTick);
     // the replay requests the reply again (mind_log has none yet)
     const untilReply = Date.now() + 15_000;
-    while (Date.now() < untilReply && mock.replyCalls() === 0) await sleep(100);
-    expect(mock.replyCalls()).toBe(1);
+    while (Date.now() < untilReply && mock.replyCalls() === lost) await sleep(100);
+    expect(mock.replyCalls()).toBe(lost + 1);
     const msgs2 = await api(s2.base, cookie, 'GET', `/api/worlds/${worldId}/threads/${threadId}/messages`);
     const creator2 = (msgs2.body as Array<{ author: { kind: string }; text: string; status: string }>).find(
       (m) => m.author.kind === 'creator' && m.text === 'Hear the river.',
@@ -393,6 +408,7 @@ describe('P7.6 S16 crash recovery', () => {
     // let the world run past the next hour boundary: the reply applies
     const speed = await api(s2.base, cookie, 'POST', `/api/worlds/${worldId}/control`, { speed: 1 });
     expect(speed.status).toBe(200);
+    mock.release();
     let delivered = false;
     const untilDelivered = Date.now() + 20_000;
     while (Date.now() < untilDelivered && !delivered) {
@@ -403,7 +419,7 @@ describe('P7.6 S16 crash recovery', () => {
       delivered = c?.status === 'delivered' && list.some((x) => x.author.kind === 'human');
     }
     expect(delivered, 'reply produced after restart').toBe(true);
-    expect(mock.replyCalls()).toBe(1);
+    expect(mock.replyCalls()).toBe(lost + 1);
     await s2.kill9();
 
     // the crash left the reply in mind_log but the snapshot is still at the pause tick
@@ -425,15 +441,13 @@ describe('P7.6 S16 crash recovery', () => {
       ro.close();
     }
 
-    // --- boot 3: the message is replayed again, but its reply is reused from mind_log
+    // --- boot 3: the message is replayed again, but its reply is reused from mind_log.
+    // C-TALK: it lands without anyone pressing play, and (C-RESTART) it stands there once.
     const s3 = await startServer(dir, port, false);
     cleanups.push(() => s3.kill9());
     const world3 = await api(s3.base, cookie, 'GET', `/api/worlds/${worldId}`);
     expect((world3.body as { running: boolean }).running).toBe(false);
     expect((world3.body as { tick: number }).tick).toBe(snapTick);
-    await sleep(800);
-    expect(mock.replyCalls(), 'the logged reply is reused, not requested twice').toBe(1);
-    await api(s3.base, cookie, 'POST', `/api/worlds/${worldId}/control`, { speed: 1 });
     let deliveredAgain = false;
     const untilAgain = Date.now() + 20_000;
     while (Date.now() < untilAgain && !deliveredAgain) {
@@ -441,10 +455,12 @@ describe('P7.6 S16 crash recovery', () => {
       const m = await api(s3.base, cookie, 'GET', `/api/worlds/${worldId}/threads/${threadId}/messages`);
       const list = m.body as Array<{ author: { kind: string }; status: string; text: string }>;
       const c = list.find((x) => x.author.kind === 'creator' && x.text === 'Hear the river.');
-      deliveredAgain = c?.status === 'delivered' && list.some((x) => x.author.kind === 'human');
+      deliveredAgain = c?.status === 'delivered' && list.filter((x) => x.author.kind === 'human').length === 1;
     }
     expect(deliveredAgain, 'reused reply applied after the second restart').toBe(true);
-    expect(mock.replyCalls(), 'no extra provider call for the reused reply').toBe(1);
+    expect(mock.replyCalls(), 'the logged reply is reused, not requested twice').toBe(lost + 1);
+    const still = await api(s3.base, cookie, 'GET', `/api/worlds/${worldId}`);
+    expect(still.body).toMatchObject({ running: false, tick: snapTick });
     const ro2 = new DatabaseSync(join(dir, 'quiet-heavens.db'));
     try {
       const logged = ro2

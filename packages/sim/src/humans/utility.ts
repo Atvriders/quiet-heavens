@@ -1,17 +1,25 @@
 import { requireBonus } from '../covenant/checker.js';
-import { TICKS_PER_DAY } from '@qh/contracts';
+import type { ItemKind } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
-import type { Human } from './model.js';
+import type { Human, PlanStep } from './model.js';
 import { clamp01, clamp100, fullNeeds, freshBelief, freshSkills, freshTraits, NAME_RE, round3, stageFor, ageOf, type TargetRef } from './model.js';
-import { canReachTarget, canStart, startAction, targetTile, waterAccessTiles } from './actions.js';
+import { canReachTarget, canStart, hasBuildingToDo, NODE_FOR_ITEM, startAction, targetTile, waterAccessTiles } from './actions.js';
+import {
+  aFewSteps, ANOTHER_WALK, doneToday, eveningPlace, GATHERING, hearthOf, HOME_BY, isNightTick, isUpEarly, LOOKED_AROUND, minuteOfDay, nearestTo, SAME_AGAIN, someoneToVisit,
+  somewhereNew, somewhereToPlay, TOO_COLD_C, wantsMore, workPlace,
+} from './days.js';
 import { Rng } from '@qh/contracts';
 import { addItem } from './items.js';
-import { bestFood } from './items.js';
+import { bestFood, foodUnits } from './items.js';
 import { countItem } from './items.js';
-import { regardBetween } from '../social/relationships.js';
-import { anyHumanWithin, firstHumanWithin } from '../social/spatial.js';
+import { anyHumanWithin } from '../social/spatial.js';
+import { ritualSiteFor } from '../religion/worship.js';
+import { humanById } from '../core/humansIndex.js';
 import { waterRevision } from '../facts/water.js';
+import { tileTempC } from '../weather/now.js';
+
+export { isNightTick, minuteOfDay };
 
 interface Derived {
   water: Array<[number, number]>;
@@ -156,6 +164,18 @@ export function nearestLitFire(state: WorldState, h: Human): { id: number; x: nu
   return best;
 }
 
+/** C-SURVIVAL §6: the nearer of a lit fire and a roof. A fire may be up to 6 tiles further, because it warms faster. */
+export function warmPlace(state: WorldState, h: Human): TargetRef | null {
+  const far = (t: TargetRef | null) => {
+    const at = t ? targetTile(state, t, h) : null;
+    return at ? Math.max(Math.abs(at[0] - h.x), Math.abs(at[1] - h.y)) : Infinity;
+  };
+  const fire = nearestLitFire(state, h);
+  const byFire: TargetRef | null = fire ? { kind: 'structure', id: fire.id } : null;
+  const roof = nearestShelter(state, h);
+  return byFire && far(byFire) <= far(roof) + 6 ? byFire : roof;
+}
+
 export interface DecisionTrace {
   kind: string;
   score: number;
@@ -183,19 +203,10 @@ const W: Record<string, Partial<Record<string, number>>> = {
   FLEE: { safety: 1.5 },
 };
 
+const NEEDS_OF = new Map(Object.entries(W).map(([kind, needs]) => [kind, Object.entries(needs) as Array<[keyof Human['needs'], number]>]));
+
 function urg(v: number): number {
   return ((100 - v) / 100) ** 2 * 100;
-}
-
-/** Is it night by the clock (21:00–06:00)? */
-/** Game minute of the day, 0..1430. */
-export function minuteOfDay(tick: number): number {
-  return (tick % TICKS_PER_DAY) * 10;
-}
-
-export function isNightTick(tick: number): boolean {
-  const minute = (tick % TICKS_PER_DAY) * 10;
-  return minute >= 21 * 60 || minute < 6 * 60;
 }
 
 /** Nearest place that counts as shelter: a built lean-to/hut or the echo cave. */
@@ -221,13 +232,6 @@ export function nearestShelter(state: WorldState, h: Human): TargetRef | null {
   return best;
 }
 
-function conversationReady(state: WorldState, h: Human): boolean {
-  const other = firstHumanWithin(state, h, 3, () => true);
-  if (!other) return false;
-  const ra = regardBetween(state, h.id, other.id);
-  return !ra || ra.lastTalkTick === undefined || state.tick - ra.lastTalkTick >= 3 * 144;
-}
-
 /** Targets must be walkable, or the person would retry the same failure every tick. */
 export function reachable(state: WorldState, h: Human, target: TargetRef | null): boolean {
   return canReachTarget(state, h, 'MOVE', target);
@@ -237,12 +241,49 @@ function companionNear(state: WorldState, h: Human, radius = 3): boolean {
   return anyHumanWithin(state, h, radius, () => true);
 }
 
-function planBonus(h: Human, kind: string): number {
-  if (h.planSteps.length === 0) return 0;
-  const today = h.planSteps;
-  if (today[0]?.action === kind) return 25;
-  if (today.slice(1).some((s) => s.action === kind)) return 10;
-  return 0;
+// --- C-DAYS §4: plans are followed ---------------------------------------------------------------------------------
+
+/** The minute from which each part of the day counts. */
+const FROM: Record<PlanStep['when'], number> = { any: 0, morning: 6 * 60, midday: 11 * 60, afternoon: 14 * 60, evening: 17 * 60, night: 21 * 60 };
+
+/**
+ * The plan's steps in their order, each from its part of the day on and to its own target. A step they cannot do is
+ * dropped, and so is the day's work that is left at 18:00.
+ */
+function followPlan(state: WorldState, h: Human, night: boolean): boolean {
+  for (const step of h.planSteps) {
+    if (step.fate === 'begun') step.fate = 'done';
+    if (step.fate) continue;
+    if (step.when === 'night' ? !night : !night && minuteOfDay(state.tick) < FROM[step.when]) return false; // not yet
+    const tooLate = step.when !== 'any' && (night ? step.when !== 'night' : step.when !== 'evening' && minuteOfDay(state.tick) >= HOME_BY);
+    const awake = step.action === 'SLEEP' && !night && h.needs.energy >= 40;
+    const target = aimOf(state, h, step.action, step.target);
+    if (!tooLate && !awake && !tooFarInTheCold(state, h, target) && startAction(state, h, step.action, target)) {
+      step.fate = 'begun';
+      return true;
+    }
+    step.fate = 'dropped';
+  }
+  return false;
+}
+
+/** Things done with what one carries: they need no place, whatever the mind names. */
+const ANYWHERE: ReadonlySet<string> = new Set(['EAT', 'CRAFT', 'REST', 'CARVE', 'WRITE', 'PROPHESY', 'OBSERVE_SKY']);
+
+/** Where to do what the mind has decided on: at what it named, if that is there; else at what fits best. */
+function aimOf(state: WorldState, h: Human, action: PlanStep['action'], named: TargetRef | null): TargetRef | null {
+  if (!named || ANYWHERE.has(action)) return guessTarget(state, h, action);
+  if (named.kind === 'human') return named.id !== undefined && humanById(state, named.id)?.alive ? named : guessTarget(state, h, action);
+  if (named.kind !== 'resourceKind') return named;
+  const node = nearestNode(state, NODE_FOR_ITEM[named.id as ItemKind] ?? [named.id], h.x, h.y, 60);
+  return node ? { kind: 'node', id: node.id } : guessTarget(state, h, action);
+}
+
+/** Nobody walks more than ten tiles from home in the cold because a plan says so. */
+function tooFarInTheCold(state: WorldState, h: Human, target: TargetRef | null): boolean {
+  const at = target ? targetTile(state, target, h) : null;
+  if (!at || Math.max(Math.abs(at[0] - h.homeX), Math.abs(at[1] - h.homeY)) <= 10) return false;
+  return h.needs.warmth < 60 || tileTempC(state, h.homeX, h.homeY, state.tick) < TOO_COLD_C;
 }
 
 /**
@@ -252,15 +293,17 @@ function planBonus(h: Human, kind: string): number {
 export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): boolean {
   if (!h.alive || h.action) return false;
   const n = h.needs;
-  const night = opts.night ?? isNightTick(state.tick);
+  const night = opts.night ?? (isNightTick(state.tick) && !isUpEarly(state, h));
+  const minute = minuteOfDay(state.tick);
   const stage = stageFor(ageOf(h, state.tick));
 
   // Forced decision (Layer 2 hook) — plans and minds use this.
   if (h.forcedAction) {
     const kind = h.forcedAction;
+    const target = aimOf(state, h, kind, h.forcedTarget ?? null);
     h.forcedAction = null;
-    const target = guessTarget(state, h, kind);
-    if (canStart(state, h, kind, target) && startAction(state, h, kind, target)) return true;
+    delete h.forcedTarget;
+    if (!tooFarInTheCold(state, h, target) && startAction(state, h, kind, target)) return true;
   }
 
   const emergency = (kind: Parameters<typeof tryEmergency>[2]) => tryEmergency(state, h, kind);
@@ -282,7 +325,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   if (n.energy < 5 && emergency('sleep')) return true;
 
   // Survival tier before work: keep a food stock, drink early, sleep at night.
-  const foodStock = h.inventory.reduce((sum, i) => sum + i.qty, 0);
+  const foodStock = foodUnits(h);
   if (n.hydration < 45) {
     const w = nearestWater(state, h.x, h.y);
     if (w && startAction(state, h, 'DRINK', Math.max(Math.abs(w[0] - h.x), Math.abs(w[1] - h.y)) <= 1 ? null : { kind: 'tile', x: w[0], y: w[1] })) return true;
@@ -295,73 +338,70 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     if (nf && startAction(state, h, 'FORAGE', { kind: 'node', id: nf.id })) return true;
   }
   if (n.warmth < 40) {
-    const f = nearestLitFire(state, h);
-    if (f && reachable(state, h, { kind: 'structure', id: f.id }) && startAction(state, h, 'WARM', { kind: 'structure', id: f.id })) return true;
-    const sh = nearestShelter(state, h);
-    if (sh && reachable(state, h, sh) && startAction(state, h, 'WARM', sh)) return true;
+    const place = warmPlace(state, h);
+    if (place && reachable(state, h, place) && startAction(state, h, 'WARM', place)) return true;
   }
   // Bootstrap a shelter when the cold is a daily problem (SHELTER known).
-  if (n.warmth < 75 && h.knowledge.includes('SHELTER') && !state.structures.some((st) => st.kind === 'lean_to' || st.kind === 'hut')) {
-    if (countItem(h, 'wood') < 4 && startAction(state, h, 'GATHER_WOOD', null)) return true;
-    if (countItem(h, 'reeds') < 2 && startAction(state, h, 'GATHER_REEDS', null)) return true;
+  if (n.warmth < 75 && h.knowledge.includes('SHELTER') && !state.structures.some((st) => (st.kind === 'lean_to' || st.kind === 'hut') && Math.max(Math.abs(st.x - h.homeX), Math.abs(st.y - h.homeY)) <= 12)) {
+    if (countItem(h, 'wood') < 6 && startAction(state, h, 'GATHER_WOOD', null)) return true;
     if (startAction(state, h, 'BUILD', null)) return true;
   }
   // Convalesce by the fire while health recovers.
   if (n.health < 45) {
-    const f = nearestLitFire(state, h);
-    if (f && startAction(state, h, 'WARM', { kind: 'structure', id: f.id })) return true;
-    const sh = nearestShelter(state, h);
-    if (sh && startAction(state, h, 'WARM', sh)) return true;
+    // C-SURVIVAL §10: health only comes back above 50 food and 50 water, so eat and drink past that first.
+    if (n.satiety < 65) {
+      if (bestFood(h) && startAction(state, h, 'EAT', null)) return true;
+      const nf = nearestNode(state, FOOD_NODE_KINDS, h.x, h.y, 20);
+      if (nf && startAction(state, h, 'FORAGE', { kind: 'node', id: nf.id })) return true;
+    }
+    if (n.hydration < 65) {
+      const w = nearestWater(state, h.x, h.y);
+      if (w && startAction(state, h, 'DRINK', Math.max(Math.abs(w[0] - h.x), Math.abs(w[1] - h.y)) <= 1 ? null : { kind: 'tile', x: w[0], y: w[1] })) return true;
+    }
+    const place = warmPlace(state, h);
+    if (place && startAction(state, h, 'WARM', place)) return true;
   }
   // Come home before dark, or as soon as it turns cold, rather than sleeping out.
-  if ((minuteOfDay(state.tick) >= 16 * 60 || n.warmth < 55) && Math.max(Math.abs(h.homeX - h.x), Math.abs(h.homeY - h.y)) > 5) {
+  if ((minute >= 16 * 60 || minute < 6 * 60 || n.warmth < 55) && Math.max(Math.abs(h.homeX - h.x), Math.abs(h.homeY - h.y)) > 5) {
     if (startAction(state, h, 'MOVE', { kind: 'tile', x: h.homeX, y: h.homeY })) return true;
   }
-  if (night && n.energy < 60) {
-    const bed = nearestShelter(state, h);
-    const bedTile = bed ? targetTile(state, bed, h) : null;
-    const near = bedTile && Math.max(Math.abs(bedTile[0] - h.x), Math.abs(bedTile[1] - h.y)) <= 12;
-    if (startAction(state, h, 'SLEEP', near ? bed : null)) return true;
-  }
+  if (night && n.energy < 60 && startAction(state, h, 'SLEEP', bedFor(state, h))) return true;
 
-  // P6.3: a planned PROPHESY (armed by the Murmur's idea hint) is spoken once needs allow.
-  if (h.planSteps[0]?.action === 'PROPHESY' && canStart(state, h, 'PROPHESY', null)) {
-    if (startAction(state, h, 'PROPHESY', null)) return true;
-  }
+  if (followPlan(state, h, night)) return true;
 
   // Non-emergency: score candidate actions.
   const rng = new Rng([...state.rng.utility!] as [number, number, number, number]);
   const r = rng.next();
   state.rng.utility = rng.s;
 
-  const candidates: Array<{ kind: Parameters<typeof startAction>[2]; target: TargetRef | null; score: number }> = [];
-  const push = (kind: Parameters<typeof startAction>[2], target: TargetRef | null, score: number) => {
-    if (!canStart(state, h, kind, target)) return;
+  // C-DAYS §5: from 17:00 people come together. By day, whatever they have already done today is worth less each time.
+  const evening = !night && minute >= 17 * 60;
+  const done = doneToday(state, h);
+  type Kind = Parameters<typeof startAction>[2];
+  const candidates: Array<{ kind: Kind; target: TargetRef | null | (() => TargetRef | null); score: number }> = [];
+  /** A target that takes some looking for is a function, called only when this is what they would do next; null means there is none. */
+  const push = (kind: Kind, target: TargetRef | null | (() => TargetRef | null), score: number) => {
+    if (!canStart(state, h, kind, typeof target === 'function' ? null : target)) return;
+    const again = evening && kind === 'SIT' ? 0 : (kind === 'EXPLORE' ? ANOTHER_WALK : SAME_AGAIN) * (done[kind] ?? 0);
     // Reachability is checked lazily in the selection loop (startAction), so
     // an idle person pays for one path search instead of one per candidate.
-    candidates.push({ kind, target, score: score + requireBonus(state, h, kind) });
+    candidates.push({ kind, target, score: score - again + requireBonus(state, h, kind) });
   };
 
   const weightOf = (kind: string, extra = 0): number => {
     let score = extra;
-    const needs = W[kind];
-    if (needs) for (const [need, w] of Object.entries(needs)) score += w! * urg(n[need as keyof typeof n]!);
+    for (const [need, w] of NEEDS_OF.get(kind) ?? []) score += w * urg(n[need]);
     return score;
   };
 
   const water = nearestWater(state, h.x, h.y);
-  if (water) push('DRINK', { kind: 'tile', x: water[0], y: water[1] }, weightOf('DRINK') - 2 * Math.max(Math.abs(water[0] - h.x), Math.abs(water[1] - h.y)));
+  const waterFar = water ? Math.max(Math.abs(water[0] - h.x), Math.abs(water[1] - h.y)) : Infinity;
+  if (water) push('DRINK', { kind: 'tile', x: water[0], y: water[1] }, weightOf('DRINK') - 2 * waterFar);
   if (bestFood(h)) push('EAT', null, weightOf('EAT'));
   const foodNode = nearestNode(state, FOOD_NODE_KINDS, h.x, h.y, Infinity);
   if (foodNode) push('FORAGE', { kind: 'node', id: foodNode.id }, weightOf('FORAGE', -2 * Math.max(Math.abs(foodNode.x - h.x), Math.abs(foodNode.y - h.y)) * 0.2));
-  if (countItem(h, 'spear') > 0) {
-    const herd = state.herds.find((x) => x.kind !== 'wolf' && x.size > 0);
-    if (herd) push('HUNT', { kind: 'tile', x: herd.x, y: herd.y }, weightOf('HUNT', h.traits.courage * 10));
-  }
-  const bedShelter = night ? nearestShelter(state, h) : null;
-  const bedTileRaw = bedShelter ? targetTile(state, bedShelter, h) : null;
-  const bed = bedTileRaw && Math.max(Math.abs(bedTileRaw[0] - h.x), Math.abs(bedTileRaw[1] - h.y)) <= 12 ? bedShelter : null;
-  push('SLEEP', bed, weightOf('SLEEP', night ? 40 : -30));
+  if (countItem(h, 'spear') > 0) push('HUNT', () => guessTarget(state, h, 'HUNT'), weightOf('HUNT', h.traits.courage * 10));
+  push('SLEEP', night ? bedFor(state, h) : null, weightOf('SLEEP', night ? 40 : -30));
   push('REST', null, weightOf('REST', night ? -10 : 0));
 
   const fire = nearestLitFire(state, h);
@@ -372,38 +412,56 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   }
   const pit = state.structures.find((s) => s.kind === 'fire_pit' && Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)) <= 6);
   if (pit) push('MAKE_FIRE', { kind: 'structure', id: pit.id }, weightOf('MAKE_FIRE', -5));
-  const talkReady = companionNear(state, h) && conversationReady(state, h);
-  push('TALK', null, talkReady ? weightOf('TALK', 10 * h.traits.sociability + h.traits.sociability * 15) : -50);
-  push('PLAY', null, stage === 'infant' || stage === 'child' ? weightOf('PLAY', 10 * h.traits.sociability) : -50);
-  push('EXPLORE', null, n.satiety > 60 && n.hydration > 60 && n.energy > 60 ? h.traits.curiosity * 30 : -10);
-  push('OBSERVE_SKY', null, night && state.weatherTable.length > 0 ? h.traits.curiosity * 20 + 10 : -100);
-  push('WANDER', null, 4);
-  // work actions
+
+  // Company, play and looking around.
+  if (!night) {
+    push('TALK', () => someoneToVisit(state, h), weightOf('TALK', h.traits.sociability * 25 - 4));
+    if (minute < 15 * 60 && Math.min(n.satiety, n.hydration, n.energy, n.warmth) > 60) push('EXPLORE', () => somewhereNew(state, h), h.traits.curiosity * 30 + (h.visited.length < LOOKED_AROUND ? 30 : 0));
+    if (evening) push('SIT', eveningPlace(state, h), 26 + h.traits.sociability * 8);
+    else push('SIT', null, companionNear(state, h) ? 5 + h.traits.sociability * 10 : 2);
+    if (water && waterFar <= 12) push('SIT_BY_WATER', { kind: 'tile', x: water[0], y: water[1] }, 4 + h.traits.curiosity * 6);
+    push('WANDER', () => aFewSteps(state, h), 4);
+  }
+  if (stage === 'infant') push('PLAY', null, weightOf('PLAY', h.traits.sociability * 10));
+  if (stage === 'child') push('PLAY', () => somewhereToPlay(state, h), weightOf('PLAY', h.traits.sociability * 10 + 12));
+  if (night && state.weatherTable.length > 0) push('OBSERVE_SKY', null, h.traits.curiosity * 20 + 10);
+
+  // Work: gathering until there is enough, making what they lack, a roof where one is missing.
   const workBonus = h.traits.diligence * 25;
-  // In the cold, keep work close to home; in good weather the whole valley is open.
-  const workRadius = n.warmth < 60 ? 10 : 30;
-  const timber = nearestNode(state, TIMBER_NODE_KINDS, h.homeX, h.homeY, workRadius);
   // P7.1 C-MESSENGER: the messenger spreads the word.
   if (state.messengerId === h.id) push('PREACH', null, workBonus + 8);
-  if (timber) push('GATHER_WOOD', { kind: 'node', id: timber.id }, workBonus + 5 + (countItem(h, 'wood') < 2 ? 15 : 0));
-  const stone = nearestNode(state, STONE_NODE_KINDS, h.homeX, h.homeY, workRadius);
-  if (stone) push('GATHER_STONE', { kind: 'node', id: stone.id }, workBonus + 8);
-  const reeds = nearestNode(state, REED_NODE_KINDS, h.homeX, h.homeY, workRadius);
-  if (reeds) push('GATHER_REEDS', { kind: 'node', id: reeds.id }, workBonus + 2);
-  const clays = nearestNode(state, CLAY_NODE_KINDS, h.x, h.y, 30);
-  if (clays) push('GATHER_CLAY', { kind: 'node', id: clays.id }, workBonus + 1);
+  for (const g of GATHERING) {
+    if (!wantsMore(h, g)) continue;
+    const short = g.item === 'wood' && countItem(h, 'wood') < 2 ? 15 : 0;
+    push(g.kind, () => workPlace(state, h, g), workBonus + g.score + short);
+  }
   push('CRAFT', null, workBonus + 3);
-  push('BUILD', null, workBonus + (n.warmth < 50 ? 10 : 0));
-  push('SIT', null, -20);
-  push('SIT_BY_WATER', water ? { kind: 'tile', x: water[0], y: water[1] } : null, -30);
+  if (hasBuildingToDo(state, h)) push('BUILD', null, workBonus + (n.warmth < 75 ? 10 : 0));
 
-  for (const c of candidates) c.score += planBonus(h, c.kind) + (night && !['SLEEP', 'WARM', 'TALK'].includes(c.kind) ? -20 : 0) + r * 2;
+  for (const c of candidates) c.score += (night && !['SLEEP', 'WARM'].includes(c.kind) ? -20 : 0) + r * 2;
   candidates.sort((a, b) => b.score - a.score);
   for (const c of candidates) {
-    if (c.score <= -90) continue;
-    if (startAction(state, h, c.kind, c.target)) return true;
+    if (typeof c.target !== 'function') {
+      if (startAction(state, h, c.kind, c.target)) return true;
+      continue;
+    }
+    const target = c.target();
+    if (target && startAction(state, h, c.kind, target)) return true;
   }
   return startAction(state, h, 'WANDER', null);
+}
+
+/** Where to lie down: under the nearest roof, or else by a burning fire, at most 12 tiles away; otherwise where they are. */
+function bedFor(state: WorldState, h: Human): TargetRef | null {
+  const close = (t: TargetRef | null): boolean => {
+    const at = t ? targetTile(state, t, h) : null;
+    return at !== null && Math.max(Math.abs(at[0] - h.x), Math.abs(at[1] - h.y)) <= 12;
+  };
+  const roof = nearestShelter(state, h);
+  if (close(roof)) return roof;
+  const fire = nearestLitFire(state, h);
+  const byFire: TargetRef | null = fire ? { kind: 'structure', id: fire.id } : null;
+  return close(byFire) ? byFire : null;
 }
 
 function guessTarget(state: WorldState, h: Human, kind: Parameters<typeof startAction>[2]): TargetRef | null {
@@ -435,7 +493,36 @@ function guessTarget(state: WorldState, h: Human, kind: Parameters<typeof startA
     const f = nearestLitFire(state, h);
     return f ? { kind: 'structure', id: f.id } : null;
   }
+  if (kind === 'MAKE_FIRE') {
+    const hearth = hearthOf(state, h);
+    return hearth ? { kind: 'structure', id: hearth.id } : null;
+  }
+  if (kind === 'HUNT') {
+    const herd = state.herds.find((x) => x.kind !== 'wolf' && x.size > 0);
+    return herd ? { kind: 'tile', x: herd.x, y: herd.y } : null;
+  }
+  if (kind === 'WORSHIP' || kind === 'OFFER') {
+    const site = ritualSiteFor(state, h, 10);
+    return site ? { kind: 'tile', x: site.x, y: site.y } : null;
+  }
+  if (kind === 'TALK') return someoneToVisit(state, h) ?? nearestTo(state, h, 12, () => true);
+  if (kind === 'TEACH') return nearestTo(state, h, 12, (o) => ageOf(o, state.tick) >= 6 && h.knowledge.some((d) => !o.knowledge.includes(d)));
+  if (kind === 'EXPLORE') return somewhereNew(state, h) ?? aFewSteps(state, h);
+  if (kind === 'WANDER') return aFewSteps(state, h);
+  if (kind === 'PLAY') return somewhereToPlay(state, h);
+  if (kind === 'SLEEP') return bedFor(state, h);
+  if (kind === 'SIT') return minuteOfDay(state.tick) >= 17 * 60 ? eveningPlace(state, h) : null;
   return null;
+}
+
+/** C-ACTIONS: thirst, hunger or cold wakes a sleeper once it is an emergency, if there is something they can do about it. */
+export function wakeInEmergency(state: WorldState, h: Human): void {
+  const n = h.needs;
+  const kind = n.hydration < 15 ? 'drink' : n.satiety < 10 ? 'eat' : n.warmth < 15 ? 'warm' : null;
+  if (kind === null) return;
+  const asleep = h.action;
+  h.action = null;
+  if (!tryEmergency(state, h, kind)) h.action = asleep;
 }
 
 function tryEmergency(state: WorldState, h: Human, kind: 'drink' | 'eat' | 'warm' | 'sleep' | 'flee'): boolean {
@@ -454,15 +541,15 @@ function tryEmergency(state: WorldState, h: Human, kind: 'drink' | 'eat' | 'warm
     return false;
   }
   if (kind === 'warm') {
-    const f = nearestLitFire(state, h);
-    if (f) return startAction(state, h, 'WARM', { kind: 'structure', id: f.id });
-    // Build a fire if we know how and hold wood+stone; otherwise shelter.
+    const place = warmPlace(state, h);
+    const at = place ? targetTile(state, place, h) : null;
+    const near = at !== null && Math.max(Math.abs(at[0] - h.x), Math.abs(at[1] - h.y)) <= 10;
+    if (near) return startAction(state, h, 'WARM', place);
+    // Too far from any warm place: light a fire here if we know how and hold wood.
     if (h.knowledge.includes('FIRE') && countItem(h, 'wood') > 0) {
       if (startAction(state, h, 'MAKE_FIRE', null)) return true;
     }
-    const shelter = nearestShelter(state, h);
-    if (shelter) return startAction(state, h, 'WARM', shelter);
-    return false;
+    return place ? startAction(state, h, 'WARM', place) : false;
   }
   if (kind === 'sleep') return startAction(state, h, 'SLEEP', null);
   return startAction(state, h, 'FLEE', null);
@@ -477,7 +564,6 @@ const youngChildCache = new WeakMap<WorldState, { tick: number; arr: WorldState[
 export function careTargetFor(state: WorldState, h: Human): Human | null {
   const stage = stageFor(ageOf(h, state.tick));
   if (stage === 'infant' || stage === 'child') return null;
-  void state.households.find((hh) => hh.id === h.householdId);
   // P8.3: scan for infants once per tick, not once per idle adult.
   let cache = youngChildCache.get(state);
   if (!cache || cache.tick !== state.tick || cache.arr !== state.humans || cache.len !== state.humans.length) {
@@ -488,7 +574,13 @@ export function careTargetFor(state: WorldState, h: Human): Human | null {
     cache = { tick: state.tick, arr: state.humans, len: state.humans.length, young };
     youngChildCache.set(state, cache);
   }
-  const needy = cache.young.filter((o) => o.id !== h.id && (o.needs.hydration < 70 || o.needs.satiety < 70));
+  // C-SURVIVAL §8: your own household's small children first, wherever they are; a neighbour's only close by and badly off.
+  const needy = cache.young.filter((o) => {
+    if (o.id === h.id) return false;
+    const low = Math.min(o.needs.hydration, o.needs.satiety);
+    const own = h.children.includes(o.id) || (h.householdId !== null && o.householdId === h.householdId);
+    return own ? low < 70 : low < 40 && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 8;
+  });
   if (needy.length === 0) return null;
   needy.sort((a, b) => a.needs.hydration + a.needs.satiety - (b.needs.hydration + b.needs.satiety));
   return needy[0] ?? null;

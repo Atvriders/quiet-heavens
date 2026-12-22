@@ -1,7 +1,9 @@
 import type { MindKind } from '@qh/contracts';
+import type { EcoAnswer } from './ask.js';
+import type { RecentLines } from './recent.js';
 
 export type EcoPart =
-  | 'opener' | 'core' | 'followup' | 'echo' | 'ground' | 'situation' | 'line' | 'thought' | 'prayer' | 'memory'
+  | 'opener' | 'surprise' | 'answer' | 'aside' | 'core' | 'followup' | 'echo' | 'ground' | 'situation' | 'line' | 'thought' | 'prayer' | 'memory'
   | 'insight' | 'whisper' | 'sentence' | 'reason' | 'closer' | 'response' | 'beat'
   | 'connective' | 'role' | 'lineage' | 'faith' | 'version' | 'conception';
 
@@ -62,10 +64,14 @@ export interface EcoWorldView {
   intent: string;
   contact: string;
   creatorMessage: string;
+  /** C-ASK: the true answers to the plain questions in the message, and what kind of message the rest of it is ('' for no rest) */
+  answers: readonly EcoAnswer[];
+  restIntent: string;
   /** P8.6: living names, landmarks and concept nouns the Creator message names */
   creatorEntities: string[];
   slots: Record<string, string>;
-  recentFragments: string[];
+  /** C-ECO-R4 §5: which written lines were used lately, and by whom */
+  recent: RecentLines;
   /** lines these people have already said; never repeat one verbatim */
   recentLines: string[];
   /** the people's voice name for the Creator ("Voice", "Maker", …) */
@@ -76,4 +82,9 @@ export interface EcoWorldView {
   hotTopics: string[];
   /** ext: r3 C-ECO-R3 §5: the speaker's most recent situation (marked, burned, exiled, …) or absent */
   situation?: string;
+  /** C-ECO-R4 §7: discoveries named by what is happening here, and all that the speaker can talk about (absent: anything) */
+  named: ReadonlySet<string>;
+  known?: ReadonlySet<string>;
+  /** C-DAYS §4: how much of each thing they carry */
+  carries?: Readonly<Record<string, number>>;
 }

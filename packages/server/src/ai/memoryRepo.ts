@@ -1,3 +1,4 @@
+import { clipText } from '@qh/contracts';
 import type { MemoryItem, MemoryKind } from '@qh/contracts';
 import { rank, type MemoryInput, type MemoryStore } from '@qh/mind';
 import type { Db } from '../db/db.js';
@@ -63,7 +64,7 @@ export class SqliteMemoryStore implements MemoryStore {
         item.humanId,
         item.tick,
         item.kind,
-        item.text.slice(0, 280),
+        clipText(item.text, 280),
         Math.max(1, Math.min(10, Math.round(item.importance))),
         JSON.stringify(item.people ?? []),
         JSON.stringify(item.tags ?? []),
@@ -83,9 +84,8 @@ export class SqliteMemoryStore implements MemoryStore {
       if (candidates.length === 0) break;
       const ids = candidates.map((c) => c.id);
       const topics = [...new Set(candidates.map((c) => c.kind))].join(', ');
-      const text = `Summary of ${candidates.length} old memories (${topics}): ${candidates
-        .map((c) => c.text.slice(0, 32))
-        .join('; ')}`.slice(0, 280);
+      const some = candidates.map((c) => clipText(c.text, 32)).join('; ');
+      const text = clipText(`Summary of ${candidates.length} old memories (${topics}): ${some}`, 280);
       this.db.tx(() => {
         const del = this.db.prepare('DELETE FROM memories WHERE world_id = ? AND id = ?');
         for (const id of ids) del.run(this.worldId, id);

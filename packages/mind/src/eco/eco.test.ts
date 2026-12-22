@@ -169,9 +169,12 @@ describe('P3.8 engine output', () => {
   });
 
   it('reports how many spoken lines mention a live slot value (grounding is measured, not gated: C-ECO-R3 §8)', () => {
-    const req = request('CONVERSE_SCENE', { id: 'w_test:ground' });
-    const view = extractFeatures(req, [memory(1, 'Rain fell all night.')], 42);
-    const output = engine.complete(req, [], view) as { lines: Array<{ text: string }> };
+    // Forty scenes: one scene of three lines says nothing about a rate.
+    const lines = Array.from({ length: 40 }, (_, i) => {
+      const req = request('CONVERSE_SCENE', { id: `w_test:ground:${i}` });
+      const view = extractFeatures(req, [memory(1, 'Rain fell all night.')], 42);
+      return (engine.complete(req, [], view) as { lines: Array<{ text: string }> }).lines;
+    }).flat();
     const live = [
       'Ash',
       'Cedar',
@@ -183,14 +186,14 @@ describe('P3.8 engine output', () => {
       'rain fell all night',
       'Voice',
     ];
-    const grounded = output.lines.filter((l) => live.some((v) => l.text.toLowerCase().includes(v.toLowerCase())));
-    const rate = grounded.length / output.lines.length;
-    console.log(`scene grounding ${(rate * 100).toFixed(0)}% (${grounded.length}/${output.lines.length})`);
+    const grounded = lines.filter((l) => live.some((v) => l.text.toLowerCase().includes(v.toLowerCase())));
+    const rate = grounded.length / lines.length;
+    console.log(`scene grounding ${(rate * 100).toFixed(0)}% (${grounded.length}/${lines.length})`);
     // Sanity only: hand-written lines name the listener less often than the
     // generated corpus did (Claude's baseline: conversation grounding 35%).
     expect(Number.isFinite(rate)).toBe(true);
-    expect(output.lines.length).toBeGreaterThan(0);
-    expect(grounded.length).toBeGreaterThan(0);
+    expect(lines.length).toBeGreaterThan(80);
+    expect(grounded.length).toBeGreaterThan(5);
   });
 
   it('gives opposite profiles measurably different voices', () => {

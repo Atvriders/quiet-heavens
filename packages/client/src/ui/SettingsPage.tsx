@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PRESETS, type PresetId, type SettingsView } from '@qh/contracts';
+import { PRESETS, type PauseTrigger, type PresetId, type SettingsView } from '@qh/contracts';
 import { api, ApiError } from '../api/http.js';
 import { PresetCards, requiredProviders } from './PresetCards.js';
 
@@ -13,6 +13,17 @@ const KEY_LABEL: Record<string, string> = {
   'openai-compatible': 'OpenAI-compatible key',
 };
 const TIERS = ['smart', 'fast', 'bulk'] as const;
+/** C-PAGE-R4 §3: what can stop the world, most important first. */
+const PAUSES: ReadonlyArray<[PauseTrigger, string]> = [
+  ['prayer', 'Somebody prays to you'],
+  ['death', 'Somebody dies (among more than 20 people, only somebody who leads)'],
+  ['split', 'People leave to live on their own'],
+  ['awareness', 'Somebody comes closer than anyone to believing that the world was made'],
+  ['follower', 'Your messenger gains followers (the first three, then the 10th, 25th, 50th…)'],
+  ['whisper', 'Somebody hears the Murmur (at most once in 30 days)'],
+  ['discovery', 'Somebody discovers what nobody else alive knows'],
+  ['birth', 'A child is born'],
+];
 
 function splitList(text: string): string[] {
   return text
@@ -32,6 +43,7 @@ export function SettingsPage() {
   const [maxActive, setMaxActive] = useState('18');
   const [everyoneFocal, setEveryoneFocal] = useState(true);
   const [typingDelay, setTypingDelay] = useState(true);
+  const [autoPause, setAutoPause] = useState<Partial<Record<PauseTrigger, boolean>>>({});
   const [trustProxy, setTrustProxy] = useState(false);
   const [trustedProxies, setTrustedProxies] = useState('');
   const [allowedOrigins, setAllowedOrigins] = useState('');
@@ -53,6 +65,7 @@ export function SettingsPage() {
         setMaxActive(String(v.ai.budget.maxActive));
         setEveryoneFocal(v.ai.eco.everyoneFocal);
         setTypingDelay(v.ai.eco.typingDelay);
+        setAutoPause(v.ui.autoPause);
         setTrustProxy(v.network.trustProxy);
         setTrustedProxies(v.network.trustedProxies.join(', '));
         setAllowedOrigins(v.network.allowedOrigins.join(', '));
@@ -78,6 +91,7 @@ export function SettingsPage() {
             maxActive: Number(maxActive),
           },
         },
+        ui: { autoPause },
         network: {
           trustProxy,
           trustedProxies: splitList(trustedProxies),
@@ -247,6 +261,20 @@ export function SettingsPage() {
           />{' '}
           Typing delay before a reply
         </label>
+
+        <h2>When the game pauses by itself</h2>
+        <p className="qh-hint">The world stops for the things you choose here, and tells you why.</p>
+        {PAUSES.map(([trigger, label]) => (
+          <label className="qh-check" key={trigger}>
+            <input
+              type="checkbox"
+              data-testid={`autopause-${trigger}`}
+              checked={autoPause[trigger] ?? false}
+              onChange={(e) => setAutoPause({ ...autoPause, [trigger]: e.target.checked })}
+            />{' '}
+            {label}
+          </label>
+        ))}
 
         <h2>Network</h2>
         <p className="qh-hint">

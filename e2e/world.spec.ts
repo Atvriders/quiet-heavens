@@ -48,12 +48,17 @@ test.describe.serial('world view', () => {
       )
       .toBe(true);
 
-    // 3. Space pauses; the day stays the same for 2 s.
+    // 3. Space pauses. The server's answer names the moment it stopped at (C-VIEW-R4); the page shows exactly that moment, and still does 2 s later.
+    const answer = page.waitForResponse((r) => r.url().endsWith('/control') && r.request().postDataJSON()?.speed === 0);
     await page.keyboard.press('Space');
-    const before = await page.getByTestId('calendar').innerText();
+    const stopped = (await (await answer).json()) as { speed: number; tick: number; year: number; season: string; dayOfSeason: number };
+    expect(stopped.speed).toBe(0);
+    const minute = (360 + stopped.tick * 10) % 1440;
+    const clock = [Math.floor(minute / 60), minute % 60].map((n) => String(n).padStart(2, '0')).join(':');
+    const moment = `Year ${stopped.year} · ${stopped.season[0]!.toUpperCase()}${stopped.season.slice(1)} · Day ${stopped.dayOfSeason} ${clock}`;
+    await expect(page.getByTestId('calendar')).toHaveText(moment);
     await page.waitForTimeout(2000);
-    const after = await page.getByTestId('calendar').innerText();
-    expect(after).toBe(before);
+    await expect(page.getByTestId('calendar')).toHaveText(moment);
 
     // 4. Forecast: at least 7 rows with sky and wind.
     await page.getByRole('button', { name: 'Forecast' }).click();

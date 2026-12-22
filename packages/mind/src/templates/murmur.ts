@@ -71,14 +71,17 @@ const TACTIC_ORDER: MurmurTactic[] = ['credit', 'silence', 'tangible', 'weather'
 
 export function renderWhisperTemplate(template: string, name: string): string {
   const text = template.replaceAll('{name}', name);
-  const words = text.trim().split(/\s+/);
-  return words.length <= 30 ? words.join(' ') : words.slice(0, 30).join(' ');
+  return text.trim();
 }
 
 export interface EcoMurmurPlanInput {
   whispersAvailable?: number;
   forecastText?: string;
   people?: MurmurCandidate[];
+  /** C-MURMUR-R4 §3: its last 30 whispers, oldest first */
+  recentWhispers?: string[];
+  /** C-ECO-R4 §7: what anybody alive knows how to do; a whisper never names an unheard-of thing */
+  known?: string[];
 }
 
 export interface EcoMurmurPlanOut {
@@ -110,12 +113,15 @@ export function ecoMurmurPlan(
   const available = Math.max(1, Math.round(Number(payload.whispersAvailable ?? 3)));
   const count = Math.min(available, 15);
   const whispers: EcoMurmurPlanOut['whispers'] = [];
+  const said = Array.isArray(payload.recentWhispers) ? [...payload.recentWhispers] : [];
+  const known = Array.isArray(payload.known) ? new Set(payload.known) : undefined;
   for (let i = 0; i < count; i++) {
     const tactic: MurmurTactic =
       costTarget && i === 0 ? 'make_it_cost' : TACTIC_ORDER[i % TACTIC_ORDER.length]!;
     // P6.5: the corpus builds whispers from the target's real recent events.
-    const fromCorpus = fragments && fragments.length > 0 ? buildWhisperPart(fragments, tactic, target, rng) : null;
+    const fromCorpus = fragments && fragments.length > 0 ? buildWhisperPart(fragments, tactic, target, rng, said, known) : null;
     if (fromCorpus) {
+      said.push(fromCorpus.text);
       whispers.push({
         target: target.name,
         text: fromCorpus.text,
@@ -166,7 +172,7 @@ export interface EcoMurmurChatOut {
  * With the corpus, the reply varies by the Murmur's mood and the Creator's intent.
  */
 export function ecoMurmurChat(
-  payload: { creatorMessage?: string; mood?: string; heraldKnown?: boolean },
+  payload: { creatorMessage?: string; mood?: string; heraldKnown?: boolean; recentReplies?: string[] },
   rng: Rng,
   fragments?: readonly EcoFragment[],
 ): EcoMurmurChatOut {
@@ -177,6 +183,7 @@ export function ecoMurmurChat(
       creatorMessage: message,
       rng,
       heraldKnown: payload.heraldKnown === true,
+      recentReplies: payload.recentReplies,
     });
     if (picked) return { reply: picked.reply, mood: picked.mood as EcoMurmurChatOut['mood'] };
   }

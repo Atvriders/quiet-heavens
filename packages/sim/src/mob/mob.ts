@@ -93,7 +93,7 @@ export const MOB_TIMEOUT = MOB_TIMEOUT_TICKS;
 /** For reference: six hours is a quarter of a day. */
 export const MOB_TIMEOUT_DAYS = MOB_TIMEOUT_TICKS / TICKS_PER_DAY;
 
-/** C-ACTION: a stone hits p 0.35 for 5-20 damage; a stoning death is 'violence'. */
+/** C-ACTIONS: a stone hits p 0.35 for 5-20 damage; a stoning death is 'violence'. */
 export const STONE_HIT_CHANCE = 0.35;
 export const STONE_DAMAGE_MIN = 5;
 export const STONE_DAMAGE_MAX = 20;

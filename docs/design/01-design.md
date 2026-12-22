@@ -159,7 +159,7 @@ The project has no affiliation with the series.
 
 - **Clock.** A tick is 10 game minutes, so a day is 144 ticks. A season is 30 days and a year is 4 seasons (Spring, Summer, Autumn, Winter) = 120 days. Tick 0 is **Year 1, Spring, Day 1, 06:00**.
 - **Speeds.** Pause, 1× (one game day per real minute), 5×, 20×, 100× and Max.
-- **Auto-pause.** It triggers on a prayer to you, a birth, a death, the first discovery of each kind, the Murmur's first perceived whisper, a split, a new follower, and an awareness change. Each trigger is configurable.
+- **Auto-pause** (rewritten in round 4). The server stops the world when something happens that you would want to see: a prayer to you, a death, a split, a new step of awareness, a milestone of the messenger's following, a whisper that was heard, a discovery nobody alive had made, and a birth if you ask for it. It always says why. Each trigger is a switch in Settings; the exact rules are in C-AUTOPAUSE.
 
 ### 6.4 Weather and climate: the "weather tables" (C-WEATHER)
 
@@ -423,7 +423,7 @@ Eco is a full mind engine. It needs no AI API, costs nothing, and is built to fe
 
 ### 9.1 The Vows
 
-The vows are chosen at world creation and shown at the head of the Ledger.
+The vows are chosen at world creation and have a panel of their own, "The Vows".
 
 | Vow | Default | Changeable? |
 |---|---|---|
@@ -572,7 +572,7 @@ The vows are chosen at world creation and shown at the head of the Ledger.
 ```
 
   The left rail holds Voice, Prayers, Covenant, Messenger, Signature, Ledger, Chronicle, Charts, Forecast, Peoples and Settings. The Voice opens as a parchment drawer; you can't type straight into a map overlay.
-- **Map.** Isometric 2:1, drawn as painterly flat shapes **procedurally** (no external art files).
+- **Map.** Isometric 2:1, drawn as painterly flat shapes. Since round 4 the rule for art is: **original, stored in the repository and served by the game itself.** It may be drawn by code or be a file. Nothing is loaded from another site, and nothing comes from the videos. Codex builds the picture (§21).
   - Humans are small figures: scaled by age, grey-haired as elders, wearing their people's clothing hue.
   - Bubbles: parchment speech bubbles; dashed thought bubbles (Creator-only); violet ripples for whispers (Creator-only); candle flames rising for prayers.
   - Weather is drawn on the map (§6.4).
@@ -638,6 +638,32 @@ The vows are chosen at world creation and shown at the head of the Ledger.
 | S14 | **Awareness.** An astronomer observes clear nights | Sighting logged; scripted reflections raise the level to 3; world awareness > 0 |
 | S15 | **Budget.** Cap $0.01 with a priced mock provider | Governor degrades, then stops non-REPLY AI. Sim keeps running. Spend **never** exceeds the cap; your own conversations keep working from the reserve until the cap itself is reached |
 | S16 | **Restart.** Kill the server mid-run | Restart resumes from the last snapshot, paused, with no lost Creator messages |
+| S17 | **Named day** (round 2). The Creator tells the messenger, by a weather fact, the day rain comes; a priest contests it | Messenger claims `rain_on` with `exactDay`; `prophecy.contested`; rain falls that day; ≥ 1 witness becomes a follower; the priest's offerings over the next 30 days fall below the 30 days before |
+| S18 | **The tally** (round 2). A priest whose offerings fell, a counter, and 6 followers | `persecution.list` ordered by stake; a door marked at night; ≥ 1 recants and keeps their home; ≥ 1 stands and their dwelling burns with witnesses; followers count falls; witnesses' p_follow halves |
+| S19 | **Dry crossing** (round 2). Persecuted followers, the messenger told of water under a desert rock | `lead_exodus`; the group travels by night; DIG reveals the water; a well is built; a settlement (and a new people) is founded ≥ 25 tiles from any other; nobody dies of thirst in 30 days; a skill only the stayers knew is missing |
+| S20 | **Keepsake** (round 2). An inscribed stele is burned while a follower stands near | A chip relic is made; its holder retells the inscription's story 3 times with no fidelity loss; the relic passes to kin at death |
+| S21 | **The haven** (round 2). The messenger and 3 followers have died | The Creator grants a haven; a new world "Haven of …" holds 4 adults with their names, traits, core memories and bonds; they converse (Eco); the Creator's message gets a reply; the original world is unchanged |
+| S22 | **The moved stone** (round 3). Wonders allowed; a person who prayed for a sign and knows an old inscribed stone | The Creator moves the stone to the shore near them: `sign.moved`; they recognise it (`sign_seen`), trust +0.3, faith +10, awareness +1 if they had sighted the signature; Interventions shows 1; a Ledger entry |
+| S23 | **The light that waits** (round 3). The Creator creates the Herald and sends one idea to a chief | `herald.created`; the idea is delivered at night; perceived → `accept_idea` → the chief's next plan contains the idea's action; the Murmur's next chat knows of the Herald; Interventions 2 (creation + idea) |
+| S24 | **Dawn reading** (round 3). A settlement keeps a dead messenger's inscription | `recitation` each dawn; attendees' fidelity stays 1.0 across 3 generations (era); a scribe's tablet copy drifts; CHECK_COPY finds and corrects the error (`copy_error_found`) |
+| S25 | **We already know** (round 3). A closed people (≥ 60% hold the old messenger's story) and a new messenger | An elder denounces (`messenger_denounced`); listeners' p_follow × 0.3; a mob forms; up to 3 rescuers pull the messenger out (`rescued`); the mob disperses `target_gone` |
+| S26 | **The house that speaks** (round 3). A people reaches 60 with a two-generation chiefly house and a founder's tomb | `kingdom.founded`; the divine-right claim halves subjects' p_follow; during scarcity a small neighbour is made servants (`made_servants`); a missionary preaches to another people |
+| S27 | **The spring debt** (round 3). A proud, devoted priest who perceived a fear whisper | At spring a young adult becomes a temple servant (`taken_to_serve`), unharmed and working at the temple; witnesses feel fear; the household grieves |
+| S28 | **Hidden in the huts** (round 3). A messenger preaches against the king's claim | `hunt.started`; followers hide them (`hide_messenger`); households near sightings are punished (`household_punished`); the hunt ends `timeout` after 30 days or `found` (the messenger becomes a servant, not killed) |
+| S29 | **World, not people** (round 3). The vow `worldNotPeople` on, wonders allowed | `heal` is refused with 409; rain is allowed; Interventions counts each change; the Ledger lists them |
+| S30 | **Talk that reads like people** (round 3). The 30-day seed-1 quality world in Eco | `npm run eco:check` passes; every conversation, reply, prayer and whisper line comes from the hand-written r3 corpus; C-ECO variety and repetition are measured and reported as they are |
+| S31 | **The first season** (round 4). Two founders in 24 new worlds, left alone | At least 45 of 48 are alive on day 60 and on day 120; nobody walks on the spot, builds nothing, or freezes beside a roof |
+| S32 | **After the years** (round 4). A 60-year era in four worlds | At least 95 of 100 people are alive a season later, and a village lives through its first winter; every settlement has its own name; nobody starts with empty hands |
+| S33 | **A crown** (round 4). Three eras of 60 years in 8 worlds | Kingdoms in at least 4 of them, each with one living king and a tomb for the founder; servants stay fed |
+| S34 | **In your own words** (round 4). 1,659 varied messages teach the reader, and other messages test it | The kind of message is recognised without AI; what is unclear is called unclear; a message of 2,000 characters is read at once |
+| S35 | **Nobody repeats** (round 4). The 30-day quality world in Eco | No line is cut; at most 1% is heard again within 3 days; babies and children speak lines written for them; nobody talks about what their people have not worked out |
+| S36 | **Top speed** (round 4). A village after a 60-year era, at Max | The server answers within half a second all the time, and Pause lands at once |
+| S37 | **Why it stopped** (round 4). A prayer, a death, a discovery | The world stops at that tick and says why, with names; every switch works by itself; the page has no pause rule of its own |
+| S38 | **Words while time stands still** (round 4). A message in a paused world, also one never started | The person answers, a commandment becomes a rule, the Murmur answers, and no time passes |
+| S39 | **No AI today** (round 4). An AI preset with no key, failing calls, useless answers or a spent budget | Everybody still answers, plans and prays, through the Eco engine |
+| S40 | **The power went out** (round 4). The server is killed after a message was answered | It starts again, the world plays on, the message is answered once, and nothing is paid for twice |
+| S41 | **A day** (round 4). 32 people, three weeks | They sleep at night and are up by day, walk more than 15 tiles a day, do several different things, do what they planned, sit by the fire in the evening, and hardly ever share a tile |
+| S42 | **A true picture** (round 4). A page is open while the world runs and pauses | The `scene` message tells it only what changed, and the last state is shown at the pause |
 
 ---
 
@@ -648,3 +674,89 @@ The vows are chosen at world creation and shown at the head of the Ledger.
 - Choosing between `uPlot` and hand-rolled SVG for charts.
 - UI copy, except the fixed strings in C-STRINGS.
 - How to batch WebSocket deltas, within the C-WS limits.
+
+---
+
+## 19. Round 2: faith under pressure (added 2026-12-18)
+
+The inspiring series' third episode turned the messenger story toward what believing costs. Quiet Heavens adds the
+same kinds of pressure as **systems**, with its own people, words and art (originality rules unchanged). Contracts:
+C-CONTEST, C-PERSECUTION, C-EXODUS, C-RELICS, C-HAVEN, C-ECO-R2.
+
+- **Naming the day.**
+  - You can show your messenger the day the rain will come (a weather fact from the Forecast panel). That's information, not a wonder.
+  - If they say it in public, a priest may stake their name against it. When the day comes, everyone who heard remembers who was right.
+  - Followers can come in a rush, and the losing god's offerings dry up.
+- **The tally.**
+  - A priest whose offerings have fallen may turn on the messenger's people.
+  - Someone who can count keeps the tally. Marks appear on doors at night, and holdouts lose their homes, rafts or pens to fire with the neighbours watching. The most exposed may face a mob.
+  - You see every mark and every fire in the Ledger and the Chronicle, and you can't move a single person.
+  - Fear spreads: people who watched are slower to follow.
+- **Recant or stand.**
+  - Each marked follower chooses: take it back at the temple and keep the roof, stand and lose it, or flee to the messenger.
+  - Families split over it, and kin may step in front of the torches.
+- **Water under the rock.**
+  - Deserts hide water that only digging finds, and you can say where.
+  - Under pressure, a messenger may lead the faithful out by night into country no one has lived in. They dig, build a well and start over, often as a new people.
+  - Whatever only the people left behind knew is gone from them.
+- **Keepsakes.**
+  - A chip of a burned inscription, or a parent's tool given at parting, keeps its story whole in the hands that carry it.
+  - It also makes its holder harder to break.
+- **The haven.**
+  - When a messenger has died, you may give them, and the followers who died with their age, a world of their own.
+  - It is small and kind, with no tempter, no drought and no wolves. They live on there with their memories and each other, and you can still talk with them.
+  - Nobody is brought back into the world they left.
+- **Lifting a vow** stays as it was (§9.1): you may turn "No wonders" off later, and the Ledger records the broken vow.
+
+---
+
+## 20. Round 3: world, not people (added 2026-12-19)
+
+The inspiring series' fourth episode moved its story two hundred years on and gave its god a new rule: change the
+world, never a person. Quiet Heavens adds the same kinds of tools and pressures as systems, with its own people, words
+and art (originality rules unchanged). Contracts: C-INTERVENTIONS, C-SIGNS, C-HERALD, C-CANON, C-KINGDOM, C-ECO-R3.
+
+- **A new vow: world, not people.** You may still change the world (rain, a calm sea, a blessed harvest, a sign, the
+  Herald), but nothing that reaches into a person, such as healing. An **Interventions** counter in the stats bar counts
+  every change you make, and the Ledger lists each one. Messages are not interventions.
+- **Signs.** Move a thing with a history (a carved stone, an idol, a keepsake) to where someone will find it. People who
+  know it recognise it; someone who asked you for proof may finally believe, and a stargazer may understand more.
+- **The Herald.** Make a being of light that carries exactly the words you give it, one idea a night, to one person, as
+  a thought that seems their own. It adds nothing and argues with no one. The Murmur notices.
+- **Old words, new messenger.** A people who keep a dead messenger's words read them aloud each dawn and check every
+  copy against the stone. Such a people may believe the voice has said all it had to say, and turn on a new messenger,
+  even with stones. Sometimes strangers pull the messenger out.
+- **Kingdoms and their weight.** A large people with a ruling house and a founder's tomb becomes a kingdom whose king
+  may claim the voice speaks through his house. Kingdoms can make a weaker people their servants in hard times, send
+  preachers to others, take a young person each spring to serve a temple, and hunt a messenger, punishing the
+  households that might hide them.
+- **A ship far from water.** People can build a great ship on dry land. Why they would is up to them, or up to an idea
+  that came in the night.
+- **Eco speech, rewritten.** Every conversation line, reply, prayer and Murmur whisper is now written by hand (no
+  generated text), and replies are short: an answer, and at most one more thing.
+
+---
+
+## 21. Round 4: people live (added 2026-12-22)
+
+Rounds 1 to 3 built the whole game. Round 4 makes it work for somebody who plays it: people stay alive, understand you,
+say things worth reading and live a day you can watch. Contracts: C-SURVIVAL, C-ERA-R4, C-KINGDOM-R4, C-RELICS-R4,
+C-NLU-R4, C-ECO-R4, C-ASK, C-MURMUR-R4, C-SPEED, C-AUTOPAUSE, C-TEXT, C-TALK, C-RESTART, C-VIEW-R4, C-DAYS and C-PAGE-R4.
+
+- **The first pair usually lives.** Founders look after themselves through their first seasons without your help,
+  because new worlds begin with the vow "No wonders" and you often can't help them. The world still kills, through winter, wolves, illness and age.
+- **A village is still there after a time skip.** People come out of the years with homes, names for their places,
+  food, tools, and what their winters taught them. Ruling houses pass through the years too, so kingdoms can form.
+- **People live a day.** They get up in the morning, go out, work until they have enough, look around, visit each other,
+  sit round the fire in the evening and sleep at night. What they planned in the morning is what they do.
+- **They understand you.** Your message is compared with many written examples, not with a list of patterns. When they
+  don't follow, they say so.
+- **They answer what you ask.** Ask for a name, an age, a family or what somebody needs, and you get a plain answer that
+  is true in the world, with or without an AI.
+- **They speak in whole lines** that suit their age and character, about things they know, and they don't repeat
+  themselves. The Murmur has moods and moves on from old news.
+- **You can talk while time stands still.** Pause, ask, and they answer. No time passes.
+- **When the world stops by itself, it says why,** and you choose what may stop it.
+- **It keeps running.** Top speed doesn't freeze the page, a crash doesn't break a world, and a missing AI key silences
+  nobody.
+- **The picture gets data of its own** (C-VIEW-R4), so it can be redrawn without touching the simulation.

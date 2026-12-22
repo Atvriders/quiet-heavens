@@ -1,7 +1,7 @@
 import { TICKS_PER_DAY } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
-import { ageOf } from '../humans/model.js';
+import { ageOf, moveIn } from '../humans/model.js';
 import { createMindRequest } from '../mind/triggers.js';
 import { getRegardRaw } from '../social/relationships.js';
 import { findSplitSite } from './siteSearch.js';
@@ -121,11 +121,6 @@ export function finalizeSplit(state: WorldState): void {
   });
   for (const hid of memberIds) {
     const h = state.humans.find((x) => x.id === hid);
-    if (!h) continue;
-    h.x = site.x;
-    h.y = site.y;
-    h.action = null;
-    h.path = null;
-    h.pathIndex = 0;
+    if (h) moveIn(h, site.x, site.y);
   }
 }

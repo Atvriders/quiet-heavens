@@ -1,9 +1,10 @@
-import { TICKS_PER_DAY } from '@qh/contracts';
+import { TICKS_PER_DAY, type Discovery } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { forecastTextFor, peopleDigestFor, publicEventsText, whisperHistoryFor } from './digest.js';
 import { forecastHintFor, latestAchievementFor, latestUnansweredPrayerFor, whisperSituationFor, type WhisperSituation } from './target.js';
 import { ageOf } from '../humans/model.js';
 import { isMakeItCostTarget } from '../religion/persecution.js';
+import { groupKnowledge } from '../tech/discoveries.js';
 
 /** C-MURMUR: MURMUR_PLAN every 3 game days while awake. */
 export const MURMUR_PLAN_EVERY_DAYS = 3;
@@ -23,6 +24,10 @@ export interface MurmurPlanRequestPayload {
   whisperHistory: string;
   murmurNotes: string;
   whispersAvailable: number;
+  /** ext: r4 C-MURMUR-R4 §3: its last 30 whispers, placed or waiting, oldest first */
+  recentWhispers: string[];
+  /** ext: r4 C-ECO-R4 §7: what anybody alive knows how to do, so that a whisper never names an unheard-of thing */
+  known: Discovery[];
 }
 
 /** The digest payload a MURMUR_PLAN request carries (P6.2, public knowledge only). */
@@ -49,6 +54,8 @@ export function murmurPlanPayload(state: WorldState): MurmurPlanRequestPayload {
     whisperHistory: whisperHistoryFor(state),
     murmurNotes: state.murmur.notes,
     whispersAvailable: budget * MURMUR_PLAN_EVERY_DAYS,
+    recentWhispers: [...state.murmur.whispers, ...state.murmur.queue].slice(-30).map((w) => w.text),
+    known: groupKnowledge(state),
   };
 }
 

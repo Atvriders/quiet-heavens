@@ -10,6 +10,7 @@ import {
   type MindRequest,
   type MindResult,
   type RngState,
+  type SceneRows,
   type SimEvent,
   type StaticMap,
   type StatsView,
@@ -72,6 +73,7 @@ import { pressureView } from './views/pressure.js';
 import { recitationDawn } from './writing/copy.js';
 import { checkClosedCanon } from './story/canon.js';
 import { kingdomDaily } from './groups/kingdom.js';
+import { sceneRows } from './scene.js';
 import { SEASONS, TICKS_PER_DAY } from '@qh/contracts';
 import { mindTick } from './mind/triggers.js';
 import { applyMindOutput } from './mind/apply.js';
@@ -424,7 +426,7 @@ export class Sim {
     return this.state.eventBuffer.splice(0);
   }
 
-  /** C-MIRACLES: refuse when the vow forbids wonders (C-VOWS) or people (C-INTERVENTIONS). */
+  /** C-MIRACLES: refuse when the vow forbids wonders, or people (C-INTERVENTIONS). */
   performMiracle(kind: MiracleKind, targetId: number | null): SimEvent[] {
     if (this.state.config.vows.noWonders) throw new SimError('vow_no_wonders');
     if (this.state.config.vows.worldNotPeople && kind === 'heal') {
@@ -451,6 +453,7 @@ export class Sim {
     if (this.state.config.vows.noWonders) throw new SimError('vow_no_wonders');
     if (this.state.herald) throw new SimError('herald_exists');
     this.state.herald = { createdTick: this.state.tick };
+    this.state.murmur.heraldNews = true;
     emit(this.state, 'herald.created', {});
     recordIntervention(this.state, 'herald', 0);
     return this.state.eventBuffer.splice(0);
@@ -626,6 +629,8 @@ export class Sim {
       murmur: this.views.murmur(),
       pressure: pressureView(this.state),
     }),
+    // ext: r4 C-VIEW-R4
+    scene: (): SceneRows => sceneRows(this.state),
   };
 }
 

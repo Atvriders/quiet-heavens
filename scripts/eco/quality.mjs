@@ -5,7 +5,8 @@
 // real Sim and EcoEngine (the same request → features → engine → apply loop the
 // server uses), plus real Creator messages so REPLY metrics have data. It prints
 // every C-ECO metric and sample lines:
-//   - repetition (measured and reported, NOT gated: C-ECO-R3 §8)
+//   - repetition (lines heard again within 3 days, and the same person saying one again within
+//     30 days: at most 1% each, gated — C-ECO-R4 §5)
 //   - variety (distinct-2, measured and reported, NOT gated)
 //   - grounding (measured and reported, NOT gated)
 //   - understanding (60 labelled messages >=85% intent is gated; main-entity
@@ -14,8 +15,8 @@
 //   - pacing (real browser + Voice panel: 1.2–4 s with typing indicator when
 //     eco.typingDelay is on; off quickly when disabled, gated)
 //
-// The round-3 gate is structural: `npm run eco:check` (check-lines C1–C9,
-// H0–H8 and provenance) plus the locked held-out understanding ≥ 85% test and a
+// The gate is structural: `npm run eco:check` (check-lines C1–C9, H0–H8,
+// F1–F2 and provenance) plus the locked held-out understanding ≥ 85% test and a
 // person reading the 40 samples. Requires `npm run build` and Playwright
 // Chromium. Use --markdown <file> to write the evidence report.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
@@ -25,6 +26,7 @@ import net from 'node:net';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
+import { repeatShares } from './check-lines.mjs';
 import { chromium } from '@playwright/test';
 import { Sim } from '../../packages/sim/dist/sim.js';
 import { createMindRequest } from '../../packages/sim/dist/index.js';
@@ -32,6 +34,7 @@ import { DEFAULT_WORLD_CONFIG } from '../../packages/contracts/dist/index.js';
 import {
   EcoEngine,
   InMemoryMemoryStore,
+  RecentUse,
   SCHEMAS,
   ecoCompletion,
   extractFeatures,
@@ -74,6 +77,7 @@ function runWorld() {
   const sim = Sim.create({ worldId, config });
   const memory = new InMemoryMemoryStore();
   const engine = new EcoEngine();
+  const recent = new RecentUse(); // C-ECO-R4 §5: the same memory of recent lines the server keeps
 
   let invalidOutputs = 0;
   let fallbackOutputs = 0;
@@ -194,6 +198,15 @@ function runWorld() {
     ['Elm', 'I have seen the idols at the edge of the village.'],
     ['Fern', 'Do not lie to your neighbour.'],
   ]);
+  // C-ASK: plain questions, which get plain and true answers.
+  addAt(26, [
+    ['Ash', 'What is your name, and how old are you?'],
+    ['Birch', 'Are you hungry?'],
+    ['Cedar', 'Where do you live?'],
+    ['Dune', 'Hello Dune, what are you doing?'],
+    ['Elm', 'Who are your friends?'],
+    ['Fern', 'Do you have any children?'],
+  ]);
 
   const GROUND_KEYS = ['name', 'other', 'child', 'partner', 'place', 'landmark', 'need', 'event', 'creator_noun'];
   const groundValues = (slots) => {
@@ -250,7 +263,7 @@ function runWorld() {
         const person = req.persons[0] ?? null;
         const lod = req.tier === 'bulk' ? 'BACKGROUND' : req.tier === 'smart' ? 'FOCAL' : 'ACTIVE';
         const memories = person ? retrieve(memory, person.id, req.memoryQuery, lod) : [];
-        const view = extractFeatures(req, memories, config.seed);
+        const view = extractFeatures(req, memories, config.seed, recent.view(req));
         let output = engine.complete(req, memories, view);
         let rawOutput = output;
         let checked = SCHEMAS[req.kind].safeParse(output);
@@ -275,6 +288,7 @@ function runWorld() {
         }
         const ok = checked.success;
         const value = ok ? checked.data : null;
+        if (ok) recent.record(req, rawOutput); // the schema drops `parts`
         pendingResults.push({
           requestId: req.id,
           worldId,
@@ -363,20 +377,7 @@ function runWorld() {
     }
     map.set(key, (map.get(key) ?? 0) + 1);
   }
-  let repeatInstancesPerPerson = 0;
-  let peopleWithRepeats = 0;
-  for (const map of perPerson.values()) {
-    let has = false;
-    for (const count of map.values()) {
-      if (count > 1) {
-        repeatInstancesPerPerson += count - 1;
-        has = true;
-      }
-    }
-    if (has) peopleWithRepeats += 1;
-  }
-  const repeatedInstances = [...globalCounts.values()].filter((n) => n > 1).reduce((s, n) => s + n, 0);
-  const repeatedPct = totalSpoken ? repeatedInstances / totalSpoken : 1;
+  const repeats = repeatShares(collectDumpRecords(records));
 
   const bigrams = [];
   for (const line of spoken) {
@@ -548,18 +549,15 @@ function runWorld() {
 
   const finalAlive = sim.state.humans.filter((h) => h.alive);
   const metrics = {
-    // C-ECO-R3 §8: repetition, variety and grounding are measured and reported,
-    // never pass/fail gates (no `pass` field here; `allPass` only checks gated metrics).
+    // C-ECO-R4 §5: what a player notices is a line that comes back soon, or from the same person.
     repetition: {
-      reported: true,
-      spoken_lines: totalSpoken,
-      per_person_repeats: repeatInstancesPerPerson,
-      people_with_repeats: peopleWithRepeats,
-      repeated_anywhere: repeatedInstances,
-      repeated_anywhere_pct: round(repeatedPct * 100, 2),
-      target_no_person_repeats: repeatInstancesPerPerson === 0,
-      target_anywhere_under_5pct: repeatedPct < 0.05,
+      spoken_parts: repeats.uses,
+      heard_within_3_days_pct: repeats.within3DaysPct,
+      same_person_within_30_days_pct: repeats.ownWithin30DaysPct,
+      pass: repeats.within3DaysPct <= 1 && repeats.ownWithin30DaysPct <= 1,
     },
+    // C-ECO-R3 §8: variety and grounding are measured and reported, never pass/fail gates
+    // (no `pass` field; `allPass` only checks gated metrics).
     variety: {
       reported: true,
       bigrams: bigrams.length,
@@ -1048,12 +1046,12 @@ function markdownReport(result) {
   lines.push('');
   lines.push('## Metrics');
   lines.push('');
-  lines.push('Variety, repetition and grounding are measured and reported, not pass/fail gates (C-ECO-R3 §8).');
+  lines.push('Variety and grounding are measured and reported, not pass/fail gates (C-ECO-R3 §8).');
   lines.push('');
   lines.push('| Metric | Value | Threshold | Result |');
   lines.push('| --- | --- | --- | --- |');
-  lines.push(`| Repetition — per person | ${m.repetition.per_person_repeats} repeats (${m.repetition.people_with_repeats} people) | reported (old target 0) | reported |`);
-  lines.push(`| Repetition — anywhere | ${m.repetition.repeated_anywhere_pct}% (${m.repetition.repeated_anywhere}/${m.repetition.spoken_lines}) | reported (old target < 5%) | reported |`);
+  lines.push(`| Repetition — heard again within 3 days | ${m.repetition.heard_within_3_days_pct}% of ${m.repetition.spoken_parts} lines | ≤ 1% | ${m.repetition.heard_within_3_days_pct <= 1 ? 'PASS' : 'FAIL'} |`);
+  lines.push(`| Repetition — same person again within 30 days | ${m.repetition.same_person_within_30_days_pct}% | ≤ 1% | ${m.repetition.same_person_within_30_days_pct <= 1 ? 'PASS' : 'FAIL'} |`);
   lines.push(`| Variety — distinct-2 | ${m.variety.distinct_2} (${m.variety.unique_bigrams}/${m.variety.bigrams} bigrams) | reported (old target ≥ 0.6) | reported |`);
   lines.push(`| Grounding — conversation lines | ${m.grounding.conversation_grounded_pct}% (${m.grounding.conversation_lines} lines) | reported (old target ≥ 70%) | reported |`);
   lines.push(`| Grounding — REPLYs | ${m.grounding.reply_grounded_pct}% (${m.grounding.reply_lines} replies) | reported (old target ≥ 90%) | reported |`);
@@ -1112,8 +1110,8 @@ async function main() {
   const pacing = skipPacing ? null : await measurePacing();
   if (pacing) world.metrics.pacing = pacing;
   const metrics = world.metrics;
-  // Only gated metrics carry `pass`; reported-only metrics (repetition, variety,
-  // grounding, entity mention) never decide overall (C-ECO-R3 §8).
+  // Only gated metrics carry `pass`; reported-only metrics (variety, grounding,
+  // entity mention) never decide overall (C-ECO-R3 §8).
   const allPass = Object.values(metrics).every((m) => m && (m.pass === undefined || m.pass === true));
   const result = {
     overall: allPass ? 'PASS' : 'FAIL',

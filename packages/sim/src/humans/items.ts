@@ -28,6 +28,11 @@ export function carriedUnits(h: Human): number {
   return h.inventory.reduce((sum, i) => sum + i.qty, 0);
 }
 
+/** Units of anything they could eat. */
+export function foodUnits(h: Human): number {
+  return h.inventory.reduce((sum, i) => sum + (NUTRITION[i.item as ItemKind] ? i.qty : 0), 0);
+}
+
 export function countItem(h: Human, item: ItemKind): number {
   return h.inventory.find((i) => i.item === item)?.qty ?? 0;
 }
@@ -43,21 +48,29 @@ function makeRoom(h: Human, units: number): void {
 
 const SERVANT_GATHER_ITEMS = new Set<string>([...Object.keys(NUTRITION), 'wood', 'stone']);
 
-/** C-KINGDOM 2: a servant's gathered food, wood and stone go to the kingdom's store. */
-function redirectServantGather(state: WorldState, h: Human, item: ItemKind, qty: number): boolean {
-  if (h.status !== 'servant') return false;
-  if (!SERVANT_GATHER_ITEMS.has(item)) return false;
+/** C-KINGDOM-R4: what servants keep for themselves: a day's food, and wood for a fire or a roof. */
+const SERVANT_KEEPS = { food: 8, wood: 6 } as const;
+
+/**
+ * C-KINGDOM 2: a servant's gathered food, wood and stone go to the kingdom's store. C-KINGDOM-R4: but only what is
+ * more than they live on; without that they starved beside a full store. Says how much of it stays with them.
+ */
+function servantsShare(state: WorldState, h: Human, item: ItemKind, qty: number): number {
+  if (h.status !== 'servant' || !SERVANT_GATHER_ITEMS.has(item)) return qty;
   const kingdom = (state.kingdoms ?? []).find((k) => k.servantPeopleIds.includes(h.peopleId));
-  if (!kingdom) return false;
+  if (!kingdom) return qty;
+  const lacks = NUTRITION[item] ? SERVANT_KEEPS.food - foodUnits(h) : item === 'wood' ? SERVANT_KEEPS.wood - countItem(h, 'wood') : 0;
+  const own = Math.min(qty, Math.max(0, lacks));
   const slot = kingdom.store.find((s) => s.item === item);
-  if (slot) slot.qty += qty;
-  else kingdom.store.push({ item, qty });
-  return true;
+  if (slot) slot.qty += qty - own;
+  else if (qty > own) kingdom.store.push({ item, qty: qty - own });
+  return own;
 }
 
-export function addItem(state: WorldState, h: Human, item: ItemKind, qty: number): boolean {
-  if (qty <= 0) return false;
-  if (redirectServantGather(state, h, item, qty)) return true;
+export function addItem(state: WorldState, h: Human, item: ItemKind, gained: number): boolean {
+  if (gained <= 0) return false;
+  const qty = servantsShare(state, h, item, gained);
+  if (qty <= 0) return true;
   if (carriedUnits(h) + qty > carryCapacity(h)) makeRoom(h, qty);
   if (carriedUnits(h) + qty > carryCapacity(h)) return false;
   const slot = h.inventory.find((i) => i.item === item);
@@ -67,15 +80,17 @@ export function addItem(state: WorldState, h: Human, item: ItemKind, qty: number
 }
 
 /** Always adds (used for care and gifts that bypass capacity by one unit). */
-export function addItemForce(state: WorldState, h: Human, item: ItemKind, qty: number): void {
-  if (qty > 0 && redirectServantGather(state, h, item, qty)) return;
+export function addItemForce(state: WorldState, h: Human, item: ItemKind, gained: number): void {
+  const qty = servantsShare(state, h, item, gained);
+  if (qty <= 0) return;
   const slot = h.inventory.find((i) => i.item === item);
   if (slot) slot.qty += qty;
   else h.inventory.push({ item, qty, acquiredTick: state.tick });
 }
 
+/** A relic is never used up or thrown away. */
 export function removeItem(h: Human, item: ItemKind, qty = 1): boolean {
-  const slot = h.inventory.find((i) => i.item === item);
+  const slot = h.inventory.find((i) => i.item === item && !i.relic);
   if (!slot || slot.qty < qty) return false;
   slot.qty -= qty;
   if (slot.qty <= 0) h.inventory = h.inventory.filter((s) => s !== slot);

@@ -14,6 +14,8 @@ export const SLOT_CATALOG = new Set([
   'achievement', 'prayer',
   // P9.3 REPLY echo: entities named in the Creator's message
   'entities',
+  // C-ASK: the true words in the answer to a plain question
+  'age', 'doing', 'here', 'home', 'children', 'parent', 'parent_word', 'parents', 'siblings', 'friends', 'rivals', 'count', 'knows',
   // P7.8 chronicle frames and biography clauses
   'year', 'text', 'people', 'role', 'lineage', 'faith', 'version',
 ]);

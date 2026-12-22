@@ -8,36 +8,28 @@ A tempter, the Murmur, lives in the world too and can only whisper. Over generat
 decay into stories, idols rise, and peoples split apart. You hid a signature in the night sky and
 in the riverbed. The game asks one question: will they find you?
 
-## What's new in 1.2.0
+## What's new in 1.3.0
 
-- **World, not people:** a new vow forbids changing people while allowing
-  changes to the world; an **Interventions** counter in the stats bar records
-  every miracle, moved sign, the Herald and each Herald idea.
-- **Signs:** move a thing with a history — a stele, idol or keepsake — and let
-  those who knew it recognise it where it now stands; signs seed wonder,
-  awareness and trust.
-- **The Herald:** make a being of light that carries one exact idea a night to
-  one person as their own thought; the person decides what to do with it, and
-  the Murmur notices.
-- **Recitation and copies:** settlements keep a dead messenger's inscription
-  and read it aloud at dawn; scribes copy it onto clay tablets, and checking a
-  copy can find a drifting error and restore the original words.
-- **A closed canon and rescue:** a people who think the voice has said
-  everything may denounce a new messenger; a crowd can form, and sympathisers
-  can pull the messenger out.
-- **Kingdoms:** ruling houses with a divine-right claim, succession, neighbours
-  made servants in hard times, spring tribute for the temple, missionaries to
-  other peoples, and a king's hunt for a fugitive messenger.
-- **The ship and the tablet:** build a great ship on dry land — it floats and
-  carries 30 when water reaches it — and copy inscriptions onto portable clay
-  tablets.
-- **On the map and in the panels:** ship and tablet pins, the kingdom and king
-  in Peoples, servant and temple-servant status in the Inspector, the hunt's
-  state on the Messenger panel, Signs and Herald controls, and Ledger and
-  Chronicle entries for every round-3 event.
-- **Eco, round 3:** the hand-written 5,968-fragment corpus now covers the
-  round-3 events, reactions, decisions and chronicle frames, with the eight new
-  P-DECIDE decisions wired and provenance checked by `npm run eco:check`.
+Your worlds go on where they stopped. There is nothing to set up again.
+
+- **People stay alive.** They find water and food, build a roof, keep a fire and feed their children. A
+  founding pair now usually lives through its first year without help, and a village comes through the
+  winter and through a jump of many years.
+- **They live their day.** They sleep at night, explore, gather what they need, teach, quarrel, mourn,
+  and sit round the hearth in the evening. What they plan in the morning they do; the inspector marks
+  each step as under way, done or dropped.
+- **They understand more of what you write**, and say so when they can't follow you. Ask for a name, an
+  age, a family or what somebody needs, and the answer is true.
+- **They answer while the game is paused**, and also when there is no AI key, a provider fails or the
+  budget is spent: the Eco engine then speaks for them.
+- **Livelier minds without AI.** Whole sentences, twelve characters, children who talk like children,
+  hardly a line heard twice, and nobody speaks of things their people have not worked out yet.
+- **The Murmur has moods**, and what you write to it changes them.
+- **The game says why it stopped.** A banner names the reason, and you choose what may stop it.
+- **Max speed runs, and Pause works at once**, in a big village too.
+- **Kingdoms rise** in the course of long ages, and their servants are fed.
+- **A crash no longer harms a world.** After a power cut, 1.2.0 could stop every time you played a
+  certain world. Those worlds play on.
 
 ## Quick start
 
@@ -75,7 +67,7 @@ proxies, and passphrase recovery, see [docs/OPERATIONS.md](docs/OPERATIONS.md).
 - Shape a new person on empty ground, with a name and a place in the world.
 - Speak through **The Voice** as meaning, by speech or commandment. Switch to **Messenger** mode to
   speak only through a chosen person — an irreversible choice for that age.
-- Answer or dismiss **Prayers**, watch **The Vows** ledger of your acts, read the **Covenant** your
+- Answer or dismiss **Prayers**, look through the **Ledger** of your acts, read the **Covenant** your
   people have built, and read the **Chronicle** of ages.
 - Use wonders (rain, calm, heal, bless harvest) where the world's vow allows them, or vow no
   wonders and let the world find its own way.
@@ -137,6 +129,8 @@ Eco.
 Eco makes no paid AI calls and costs nothing. Minds are composed locally from pre-written corpora
 and deterministic templates, with the same memory, belief, language, and conversation schemas as
 paid minds. Use it for an offline or zero-cost world, and to try the game before entering any key.
+Eco also stands in for a paid mind that can't answer: without a key, after a failed call, or when the
+day's budget is spent.
 In **Settings → Eco** you can make everyone focal (no request limit) and toggle the typing delay
 before a reply. The cost table's Eco row is always $0.
 

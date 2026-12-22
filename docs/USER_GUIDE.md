@@ -61,8 +61,29 @@ The time bar at the bottom controls the clock:
 **Forecast** opens a table of coming days with sky and wind. **Let years pass…** opens fast-forward
 (see below).
 
-Some events can pause the world and show a banner such as `Paused: ...` with a **Dismiss** button.
-Dismissing clears the banner; press a speed or **Space** to continue.
+The world stops by itself when something happens that you may want to answer: somebody prays to you or
+dies, people leave to live on their own, or somebody discovers what nobody else knows. A banner under
+the map then says what it was, for example `Paused: Ash prayed to you.`
+
+- **Go on** (or **Space**) continues at the speed you had.
+- **Read the prayer** opens **Prayers** at that prayer.
+- **Don't stop for this again** turns that kind of pause off and continues.
+
+**Settings → When the game pauses by itself** has a switch for each of the eight kinds. While the world
+stands still you can still talk to people, and they answer.
+
+### How people live
+
+People look after themselves; you never have to feed them or send them to bed.
+
+- **By day** they fetch water and food, gather what they have a use for, build, make tools, teach each
+  other, look after their children and explore the island.
+- **In the evening** they sit together round the nearest hearth, and from about nine o'clock until dawn
+  they sleep, under a roof if there is one near.
+- **In the morning** they may plan their day. The plan and what became of each step are in the inspector:
+  `(now)`, `(done)` or `(not today)`.
+- **Winter** is the hard season: they need a roof, a fire and food in hand. A young people learns this in
+  its first years, but a long drought or a bad winter can still kill.
 
 ### Watching a person
 
@@ -99,25 +120,38 @@ Open these from the creator bar under the map.
 ### Voice
 
 Select a person on the map, then open **Voice** to speak to them. Your message arrives as meaning,
-not sound. Type in the box and press **Send**. Tick **As a commandment** to send it as a divine
+not sound. Type up to 2,000 characters in the box and press **Send**. Tick **As a commandment** to send it as a divine
 commandment rather than ordinary speech. A typing line appears while someone is answering; replies
 appear in the thread, with the original phrasing shown when translation is available. Nothing said
 here forces a person's mind.
 
+People answer what they understood. If somebody says that they can't follow you, write it in other words
+and ask one thing at a time.
+
+Plain questions get plain answers: a name, an age, how they feel, what they need, what they are doing, where
+they live, their family and friends, or how they get on with somebody you name. Short ones are fine, too:
+"Hungry?" or "Need anything?" In Eco the answer is always what is true in the world, and an AI mind is told the
+same facts.
+
 ### Prayers
 
 **Prayers** is an inbox of open prayers. Each prayer shows the person's need and place context.
-You may read them or **Dismiss** them; prayers are how people reach toward you.
+**Answer** opens **Voice** with the person who prayed; **Dismiss** puts the prayer away. Prayers are how
+people reach toward you.
 
 ### Covenant
 
 **Covenant** shows the rules your people have built — their mode, action, and whether a rule is
 treated as checked or kept as a story.
 
-### The Vows
+### Vows
 
-**The Vows** is a ledger of your own acts as Creator. It records what you have done so the world's
-history and your vows stay visible.
+**Vows** shows what you promised when you made the world. You can still change *No wonders* and *World,
+not people*, and choose whether anyone may hear you; the Ledger records every change.
+
+### Ledger
+
+**Ledger** lists everything you have done in this world, in order. Nothing can be removed from it.
 
 ### Charts
 
@@ -139,7 +173,9 @@ generations.
 
 **Murmur** shows whether the tempter is awake, how much pressure it is under, and its recent
 whispers with delivery status and effect on faith. **Open thread** lets you speak with the Murmur
-directly. The Murmur can only whisper; people may perceive a whisper or it may dissolve unheeded.
+directly. It has moods, and what you write moves them: threats make it defiant, praise amuses it,
+questions make it curious, kindness makes it weary. The Murmur can only whisper; people may perceive a
+whisper or it may dissolve unheeded.
 The Murmur's name and daily whisper budget are chosen when creating the world.
 
 ### Messenger
@@ -172,7 +208,8 @@ select **Let N years pass**. While an age runs:
 - a progress bar reports the era and the current year; **Close** is disabled until it finishes.
 
 When the age ends, the world is paused and you can open the Chronicle to read what happened, or
-continue shaping the next age.
+continue shaping the next age. The people of the new age have homes, tools and some food in hand, and
+live in settlements of about fifty.
 
 ## Settings
 
@@ -188,6 +225,7 @@ Open **Settings** from the top bar:
 - **Budget** — daily cap in USD, reserve for your conversations (%), max focal minds, and max
   active minds.
 - **Eco** — **Everyone is focal in Eco (no request limit)** and **Typing delay before a reply**.
+- **When the game pauses by itself** — one switch for each kind of news that may stop the world.
 - **Network** — for reverse proxies and tunnels: **Trust proxy**, **Trusted proxy addresses**, and
   **Allowed origins**.
 - **Test connection** — test a tier's provider; **Save settings** stores changes.
@@ -195,7 +233,8 @@ Open **Settings** from the top bar:
 ![Settings](img/11-settings.png)
 
 Eco mode makes no paid AI calls and costs nothing. If a tier lacks a usable key it runs in Eco
-rather than switching to another paid provider; the AI status on the world page reports this.
+rather than switching to another paid provider; the AI status on the world page reports this. Eco also
+answers when a provider fails or the day's budget is spent, so nobody falls silent.
 Switching presets keeps memories.
 
 ## Vows at a glance
@@ -204,5 +243,5 @@ Switching presets keeps memories.
   "You vowed: no wonders."
 - **Address mode** — set in Messenger: *Anyone may hear me* or *Speak only through a messenger*.
   Choosing a messenger locks that choice for the age and cannot be undone.
-- **The Vows ledger** — records your acts as Creator.
+- **Ledger** — records everything you do as Creator, including changes to your vows.
 - **Covenant** — the rules the people themselves have built.

@@ -64,7 +64,7 @@ export class SettingsStore {
     const next: Settings = {
       ai: { ...current.ai, ...aiIn, endpoints: { ...current.ai.endpoints }, budget: { ...current.ai.budget } },
       network: { ...current.network, ...(input.network ?? {}) },
-      ui: { ...current.ui, ...(input.ui ?? {}) },
+      ui: { ...current.ui, ...(input.ui ?? {}), autoPause: { ...current.ui.autoPause, ...(input.ui?.autoPause ?? {}) } },
     };
     if (aiIn.endpoints) next.ai.endpoints = { ...next.ai.endpoints, ...aiIn.endpoints };
     if (aiIn.budget) next.ai.budget = { ...current.ai.budget, ...aiIn.budget };

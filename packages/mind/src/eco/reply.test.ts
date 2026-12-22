@@ -355,7 +355,7 @@ describe('P11.3 short, true replies', () => {
       expect(out.reply).not.toContain(MARK);
       for (const p of out.parts) expect(p.text).not.toContain(MARK);
       for (const p of out.parts) {
-        expect(p.fragmentId.startsWith('r3.'), p.fragmentId).toBe(true);
+        expect(p.fragmentId, p.fragmentId).toMatch(/^r[34]\./);
       }
     }
   });

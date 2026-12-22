@@ -25,10 +25,21 @@ export const STRINGS = {
   'ai.preset.trio': 'Trio (Opus + Haiku + DeepSeek)',
   'ai.preset.eco': 'Eco (no AI, no cost)',
   'ai.preset.custom': 'Custom',
-  'ledger.vows': 'The Vows',
 } as const;
 export type StringKey = keyof typeof STRINGS;
 
 export function t(key: StringKey): string {
   return STRINGS[key];
+}
+
+/** C-TALK: the longest message the Creator can send. The page's box and the server use the same number. */
+export const MESSAGE_MAX = 2000;
+
+/** C-TEXT: at most `max` characters. What is too long ends after a whole word, with "…" to say so. */
+export function clipText(text: string, max: number): string {
+  const whole = text.trim();
+  if (whole.length <= max) return whole;
+  const room = whole.slice(0, max - 1);
+  const words = /\s/.test(whole[max - 1]!) ? room : room.replace(/\s*\S*$/, '');
+  return `${(words || room).replace(/[\s,;:–—-]+$/, '')}…`;
 }
