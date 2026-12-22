@@ -30,7 +30,15 @@ function line(points: Point[], width = 240, height = 60): string {
 }
 
 /** C-API stats: faith and awareness over the days that have passed. */
-export function Charts({ worldId, humanId }: { worldId: string; humanId: number | null }) {
+export function Charts({
+  worldId,
+  humanId,
+  onClose,
+}: {
+  onClose: () => void;
+  worldId: string;
+  humanId: number | null;
+}) {
   const [worldFaith, setWorldFaith] = useState<Point[]>([]);
   const [humanFaith, setHumanFaith] = useState<Point[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -64,16 +72,39 @@ export function Charts({ worldId, humanId }: { worldId: string; humanId: number 
 
   return (
     <section className="qh-panel" data-testid="charts-panel" aria-label="Charts">
-      <h2>Faith</h2>
+      <header className="qh-panel-head">
+        <h2>Faith</h2>
+        <button type="button" className="qh-small" onClick={onClose}>
+          Close
+        </button>
+      </header>
       <svg viewBox="0 0 240 60" width="240" height="60" role="img" aria-label="World faith over time">
-        <path d={line(worldFaith)} fill="none" stroke="var(--qh-accent, #c9a227)" strokeWidth="1.5" data-testid="faith-line" />
+        <path
+          d={line(worldFaith)}
+          fill="none"
+          stroke="var(--qh-accent, #c9a227)"
+          strokeWidth="1.5"
+          data-testid="faith-line"
+        />
         {coords(worldFaith).map(([x, y], i) => (
           <circle key={i} cx={x} cy={y} r={2} fill="var(--qh-accent, #c9a227)" data-testid="faith-point" />
         ))}
       </svg>
       {humanId !== null ? (
-        <svg viewBox="0 0 240 60" width="240" height="60" role="img" aria-label="This person's faith over time">
-          <path d={line(humanFaith)} fill="none" stroke="#7aa2f7" strokeWidth="1.5" data-testid="human-faith-line" />
+        <svg
+          viewBox="0 0 240 60"
+          width="240"
+          height="60"
+          role="img"
+          aria-label="This person's faith over time"
+        >
+          <path
+            d={line(humanFaith)}
+            fill="none"
+            stroke="#7aa2f7"
+            strokeWidth="1.5"
+            data-testid="human-faith-line"
+          />
         </svg>
       ) : null}
       {worldFaith.length === 0 ? <p className="qh-hint">No day has closed yet.</p> : null}

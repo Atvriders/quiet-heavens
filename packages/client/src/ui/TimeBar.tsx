@@ -1,10 +1,10 @@
 import type { SpeedIndex } from '@qh/contracts';
 
 const SPEEDS: Array<{ index: SpeedIndex; label: string; title: string }> = [
-  { index: 1, label: '▶', title: '1× (1 day per minute)' },
-  { index: 2, label: '▶▶', title: '5×' },
-  { index: 3, label: '▶▶▶', title: '20×' },
-  { index: 4, label: '⏩', title: '100×' },
+  { index: 1, label: '1×', title: '1× (1 day per minute)' },
+  { index: 2, label: '5×', title: '5×' },
+  { index: 3, label: '20×', title: '20×' },
+  { index: 4, label: '100×', title: '100×' },
   { index: 5, label: 'Max', title: 'Max' },
 ];
 
@@ -12,7 +12,6 @@ export function TimeBar(props: {
   speed: SpeedIndex;
   onSpeed: (s: SpeedIndex) => void;
   onForecast: () => void;
-  onFastForward?: () => void;
   eraRunning?: boolean;
 }) {
   const paused = props.speed === 0;
@@ -43,7 +42,6 @@ export function TimeBar(props: {
           Silence while the era runs…
         </span>
       ) : null}
-      {props.onFastForward ? <button onClick={props.onFastForward}>Let years pass…</button> : null}
       <button onClick={props.onForecast}>Forecast</button>
     </footer>
   );

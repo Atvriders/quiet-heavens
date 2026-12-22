@@ -1,11 +1,22 @@
 import type { StatsView, WeatherNow, WorldSummary } from '@qh/contracts';
 
 const SKY_ICON: Record<string, string> = {
-  clear: '☀', cloudy: '☁', overcast: '☁', fog: '🌫', rain: '🌧', storm: '⛈', snow: '❄',
+  clear: '☀',
+  cloudy: '☁',
+  overcast: '☁',
+  fog: '🌫',
+  rain: '🌧',
+  storm: '⛈',
+  snow: '❄',
 };
 const WIND_WORD: Record<string, string> = { N: 'north', E: 'east', S: 'south', W: 'west' };
 
-export function FirmamentBar(props: { world: WorldSummary | null; stats: StatsView | null; weather: WeatherNow | null }) {
+export function FirmamentBar(props: {
+  count: number;
+  world: WorldSummary | null;
+  stats: StatsView | null;
+  weather: WeatherNow | null;
+}) {
   const { world, stats, weather } = props;
   const season = stats?.calendar.season ?? world?.season ?? 'spring';
   const seasonLabel = season.charAt(0).toUpperCase() + season.slice(1);
@@ -30,10 +41,13 @@ export function FirmamentBar(props: { world: WorldSummary | null; stats: StatsVi
         Year {year} · {seasonLabel} · Day {day} <span className="qh-clock">{clock}</span>
       </span>
       <span className="qh-weather" data-testid="weather">
-        {weather ? `${SKY_ICON[weather.day.sky] ?? ''} ${Math.round(weather.tempC)}° · wind ${WIND_WORD[weather.day.wind] ?? weather.day.wind}` : '—'}
+        {weather
+          ? `${SKY_ICON[weather.day.sky] ?? ''} ${Math.round(weather.tempC)}° · wind ${WIND_WORD[weather.day.wind] ?? weather.day.wind}`
+          : '—'}
       </span>
       <span className="qh-metrics">
-        Faith {Math.round(stats?.faith ?? 0)}% · Aware {Math.round(stats?.awareness ?? 0)}% · Pop {stats?.population ?? 0}
+        Faith {Math.round(stats?.faith ?? 0)}% · Aware {Math.round(stats?.awareness ?? 0)}% ·{' '}
+        <span data-testid="human-count">{props.count} people</span>
         <span className="qh-interventions" data-testid="interventions">
           {' '}
           · Interventions {stats?.interventions ?? 0}

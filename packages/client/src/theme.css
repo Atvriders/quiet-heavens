@@ -288,3 +288,81 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .qh-chronicle-acts { margin-top: 18px; }
 .qh-chronicle-acts h3 { color: var(--qh-ink); }
 .qh-chronicle-acts ul { margin: 6px 0 0; padding-left: 18px; color: var(--qh-sepia); }
+
+/* The island is a viewport. The instruments never participate in its layout. */
+.qh-playing {
+  --hud:#112a34; --rim:#627c78; --sun:#ffdf91; --mist:#cfebe6;
+  --top:50px; --dock:204px; --edge:12px;
+  position:fixed; inset:0; min-height:0; overflow:hidden;
+}
+.qh-playing .qh-world,.qh-playing .qh-map {position:absolute;inset:0;min-height:0}
+.qh-playing .qh-map {isolation:isolate}
+.qh-playing .qh-firmament {position:absolute;top:0;z-index:40;height:var(--top);background:var(--hud);padding:0 16px;border:0;display:flex;align-items:center}
+.qh-playing>.qh-firmament {right:0;width:244px;justify-content:end}
+.qh-playing>.qh-firmament>.qh-title {display:none}
+.qh-playing>.qh-firmament nav {gap:14px;font-size:14px}
+.qh-playing>.qh-firmament button {padding:6px 9px}
+.qh-playing>.qh-firmament a {color:var(--sun)}
+.qh-playing .qh-world-bar {left:0;right:244px;gap:14px;justify-content:space-between}
+.qh-world-bar .qh-title {white-space:nowrap}
+.qh-playing .qh-world-name {overflow:hidden;white-space:nowrap;max-width:16vw;font-weight:700}
+.qh-playing .qh-metrics,.qh-playing .qh-weather {font-size:13px;color:var(--mist)}
+.qh-dock,.qh-world .qh-timebar,.qh-world .qh-autopause,.qh-ai-float {
+ position:absolute;background:var(--hud);border:1px solid var(--rim);color:#fff6dc;
+ border-radius:16px;box-shadow:0 4px 16px #14262e47;z-index:32
+}
+.qh-dock{display:grid;width:var(--dock);top:calc(var(--top) + var(--edge));left:var(--edge);gap:clamp(6px,1.25vh,15px);padding:10px;max-height:calc(100% - var(--top) - 24px);overflow:auto}
+.qh-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.qh-tools span{grid-column:1/-1;letter-spacing:.15em;font-size:10px;text-transform:uppercase;font-weight:700;color:var(--sun);padding:1px 5px 3px}
+.qh-dock button,.qh-world .qh-timebar button{box-shadow:none;letter-spacing:0;color:#fff8e4;background:#203e47;border:1px solid transparent;padding:4px 2px;border-radius:7px;font-size:13px;font-weight:500;line-height:1.18;min-height:clamp(26px,4.3vh,38px);white-space:nowrap}
+.qh-dock button:first-letter {text-transform:uppercase}
+.qh-dock button:hover,.qh-world .qh-timebar button:hover {background:#365861;border-color:#99c6c2}
+.qh-dock button[aria-pressed=true]{background:#2a5659;color:#fff7d4;border-color:#77afa7}
+.qh-dock button.qh-primary,.qh-world .qh-timebar button.active{color:#1b2729;background:var(--sun);font-weight:700}
+.qh-dock .qh-years{color:var(--sun);border-color:#927f56}
+.qh-world .qh-timebar {bottom:var(--edge);left:50%;transform:translateX(-50%);padding:6px;gap:4px}
+.qh-world .qh-timebar button {min-width:43px;padding:4px 7px;font-size:14px}
+.qh-world .qh-timebar .qh-spacer{display:none}
+.qh-timebar [role=status]{position:absolute;bottom:105%;background:var(--hud);padding:5px 12px;border-radius:8px}
+.qh-drawer,.qh-world .qh-inspector,.qh-world .qh-forecast {
+ position:absolute;top:calc(var(--top) + var(--edge));bottom:76px;max-height:unset;z-index:29;
+ width:min(29vw,440px);border-radius:14px;background:var(--qh-parchment);color:var(--qh-ink);box-shadow:var(--qh-shadow);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere
+}
+.qh-drawer {left:calc(var(--dock) + 2 * var(--edge));width:min(31vw,465px);overflow:visible}
+.qh-drawer>.qh-panel {height:100%;margin:0;overflow:auto;overscroll-behavior:contain;padding:0 18px 18px;border-radius:14px}
+.qh-drawer .qh-panel-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--qh-parchment);padding:12px 0;margin:0 0 12px;z-index:3;border-bottom:1px solid #c2ad82}
+.qh-panel-head h2 {margin:0}
+.qh-drawer :is(input,textarea,select,svg){max-width:100%}
+.qh-drawer button {white-space:normal}
+.qh-world .qh-inspector,.qh-world .qh-forecast {right:var(--edge)}
+.qh-world .qh-forecast{top:auto;max-height:68vh}
+.qh-world[data-front=card] .qh-inspector {z-index:30}
+.qh-world[data-front=panel] .qh-drawer {z-index:30}
+.qh-world .qh-toasts,.qh-world .qh-autopause,.qh-ai-float {top:calc(var(--top) + var(--edge));left:50%;transform:translateX(-50%);max-width:min(55vw,660px);padding:9px;z-index:24}
+.qh-world .qh-toasts {position:absolute;pointer-events:none;top:auto;bottom:74px;max-height:23vh;overflow:hidden}
+.qh-world .qh-autopause {justify-content:center;max-height:30vh;overflow:auto}
+.qh-world .qh-modal {z-index:70}
+.qh-playing :focus-visible {outline:3px solid #ed9c24;outline-offset:1px}
+@media(max-height:710px) and (min-width:1101px) {
+ .qh-dock{padding:7px;gap:6px}.qh-tools span{padding:1px 4px}
+ .qh-dock button {min-height:26px;font-size:12px}
+}
+@media(max-width:1100px),(max-height:590px) {
+ .qh-playing{--edge:7px;--top:84px}
+ .qh-playing>.qh-firmament{height:38px;top:0;width:215px;padding:0 8px}
+ .qh-playing>.qh-firmament nav{gap:10px;font-size:12px}
+ .qh-playing .qh-world-bar {right:0;display:grid;grid-template-columns:1fr auto;grid-template-rows:34px 24px 22px;padding:0 9px;gap:0 6px}
+ .qh-playing .qh-world-name{grid-column:1/-1;max-width:calc(100vw - 224px);font-size:18px}
+ .qh-playing .qh-world-bar .qh-title{font:500 12px var(--qh-font-ui)}
+ .qh-playing .qh-weather,.qh-playing .qh-metrics{font-size:11px}
+ .qh-playing .qh-metrics{grid-column:1/-1;overflow:auto;white-space:nowrap}
+ .qh-dock{position:absolute;top:auto;bottom:var(--edge);padding:5px;display:flex;max-height:none;width:calc(100% - 2 * var(--edge));overflow-x:auto;gap:6px;scrollbar-width:none;overscroll-behavior-x:contain}
+ .qh-tools{display:flex;align-items:center;gap:4px}
+ .qh-tools span{font-size:10px;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:0}
+ .qh-dock button,.qh-world .qh-timebar button{min-height:40px;font-size:12px;min-width:40px;padding:4px 6px;flex:none}
+ .qh-world .qh-timebar{bottom:65px;gap:2px;padding:4px;max-width:100%;overflow-x:auto}
+ .qh-world .qh-drawer,.qh-world .qh-inspector,.qh-world .qh-forecast {inset:auto var(--edge) 123px auto;max-height:none;height:min(51dvh,calc(100% - var(--top) - 134px));width:min(500px,calc(100% - 2 * var(--edge)))}
+ .qh-world .qh-autopause,.qh-world .qh-toasts {width:calc(100% - 14px);max-width:520px}
+ .qh-world .qh-toasts {bottom:125px}
+ .qh-playing>.qh-firmament {z-index:42}
+}

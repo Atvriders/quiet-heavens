@@ -4,11 +4,13 @@ import { api } from '../api/http.js';
 
 /** C-API prayers: the Creator's inbox. `openId` is the prayer the world stopped for. */
 export function PrayersInbox({
+  onClose,
   worldId,
   openId = null,
   onAnswer,
 }: {
   worldId: string;
+  onClose: () => void;
   openId?: number | null;
   onAnswer: (humanId: number) => void;
 }) {
@@ -43,7 +45,12 @@ export function PrayersInbox({
 
   return (
     <section className="qh-panel" data-testid="prayers-inbox" aria-label="Prayers">
-      <h2>Prayers</h2>
+      <header className="qh-panel-head">
+        <h2>Prayers</h2>
+        <button type="button" className="qh-small" onClick={onClose}>
+          Close
+        </button>
+      </header>
       {prayers.length === 0 ? <p className="qh-hint">No one is asking.</p> : null}
       {prayers.map((p) => (
         <article
@@ -57,10 +64,20 @@ export function PrayersInbox({
             <strong>{p.humanName}</strong> ({p.context.needsText || 'content'}, {p.context.placeText})
           </p>
           <blockquote>{p.text}</blockquote>
-          <button type="button" className="qh-small" onClick={() => onAnswer(p.humanId)} data-testid="prayer-answer">
+          <button
+            type="button"
+            className="qh-small"
+            onClick={() => onAnswer(p.humanId)}
+            data-testid="prayer-answer"
+          >
             Answer
           </button>{' '}
-          <button type="button" className="qh-small" onClick={() => void dismiss(p.id)} data-testid="prayer-dismiss">
+          <button
+            type="button"
+            className="qh-small"
+            onClick={() => void dismiss(p.id)}
+            data-testid="prayer-dismiss"
+          >
             Dismiss
           </button>
         </article>
@@ -71,7 +88,7 @@ export function PrayersInbox({
 }
 
 /** C-API covenant: the rules this world lives by. */
-export function CovenantPanel({ worldId }: { worldId: string }) {
+export function CovenantPanel({ worldId, onClose }: { worldId: string; onClose: () => void }) {
   const [rules, setRules] = useState<CovenantRule[]>([]);
   useEffect(() => {
     // A commandment is compiled by a mind at the next hour boundary, so the
@@ -87,7 +104,12 @@ export function CovenantPanel({ worldId }: { worldId: string }) {
   }, [worldId]);
   return (
     <section className="qh-panel" data-testid="covenant-panel" aria-label="Covenant">
-      <h2>Covenant</h2>
+      <header className="qh-panel-head">
+        <h2>Covenant</h2>
+        <button type="button" className="qh-small" onClick={onClose}>
+          Close
+        </button>
+      </header>
       {rules.length === 0 ? <p className="qh-hint">Nothing has been commanded yet.</p> : null}
       {rules.map((r) => (
         <article key={r.id} className="qh-rule" data-testid="covenant-rule">
@@ -102,7 +124,7 @@ export function CovenantPanel({ worldId }: { worldId: string }) {
 }
 
 /** C-API ledger: every act of the Creator (design §10). The vows have a panel of their own. */
-export function LedgerPanel({ worldId }: { worldId: string }) {
+export function LedgerPanel({ worldId, onClose }: { worldId: string; onClose: () => void }) {
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
   useEffect(() => {
     void api
@@ -112,7 +134,12 @@ export function LedgerPanel({ worldId }: { worldId: string }) {
   }, [worldId]);
   return (
     <section className="qh-panel" data-testid="ledger-panel" aria-label="The Ledger">
-      <h2>The Ledger</h2>
+      <header className="qh-panel-head">
+        <h2>The Ledger</h2>
+        <button type="button" className="qh-small" onClick={onClose}>
+          Close
+        </button>
+      </header>
       <p className="qh-hint">Everything you have done here, in order.</p>
       {entries.length === 0 ? <p className="qh-hint">Nothing yet.</p> : null}
       <ol>

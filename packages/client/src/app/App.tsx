@@ -54,7 +54,7 @@ export function App() {
   const flush = path.startsWith('/worlds/');
 
   return (
-    <div className="qh-shell">
+    <div className={flush && path !== '/worlds/new' ? 'qh-shell qh-playing' : 'qh-shell'}>
       <header className="qh-firmament">
         <span className="qh-title">Quiet Heavens</span>
         <nav aria-label="Primary">
