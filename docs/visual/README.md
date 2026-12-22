@@ -30,7 +30,7 @@ The camera and hit testing use CSS pixels. The renderer uses a separate resoluti
 
 The stage is a read-only consumer. The only UI connection added is forwarding messages from the existing world socket. The original DOM pins, speech bubbles and notices remain in place.
 
-The v1.2 server can run without the optional `scene` message. In that case the renderer shows a single animal per herd, uses individual clothing colours, and leaves unknown fire state unlit. No guessed inventory, health or emotion is added. The temporary adapter in `scene.ts` applies whole changed rows keyed by ID and an optional `removed` map of ID arrays. It treats a supplied wildfire list as a replacement. A full message clears stale data. The adapter and synthetic fixtures must be checked against the released v1.3 contract before merging. The field sprite represents the kind of structure and does not indicate crop maturity.
+The client uses the v1.3 SceneMsg and SceneRows contract. A full scene after hello replaces all prior detail even while paused. Deltas replace complete rows by ID, remove listed IDs and replace wildfires when provided. Without scene data each herd has a single representative, personal clothing colours remain visible, and fire pits stay unlit. Unaffiliated buildings use ochre trim.
 
 ## Reproduction on Node 24
 

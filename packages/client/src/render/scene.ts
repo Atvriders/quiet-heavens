@@ -2,45 +2,26 @@ import type { HumanView } from '@qh/contracts';
 import { foot } from './camera.js';
 import { clamp } from './paint.js';
 
-// Optional picture-only information. Keep this seam local until the new
-// server contract is tagged. No inferred fire, mood or population.
-interface PersonDetails {
-  id: number;
-  mood?: number;
-  ill?: boolean;
-  holding?: string | null;
-}
-interface StructureDetails {
-  id: number;
-  peopleId: number;
-  lit: boolean;
-}
-interface Site {
-  id: number;
-  kind: string;
-  x: number;
-  y: number;
-}
-export interface SceneMessage {
-  full: boolean;
-  peoples?: { id: number; hue: number }[];
-  people?: PersonDetails[];
-  structures?: StructureDetails[];
-  herds?: { id: number; size: number }[];
-  nodes?: Site[];
-  artifacts?: (Site & { condition: number })[];
-  wildfires?: { x: number; y: number }[];
-  removed?: Partial<Record<'people' | 'peoples' | 'structures' | 'herds' | 'nodes' | 'artifacts', number[]>>;
+import type { SceneMsg, SceneRows, SceneList } from '@qh/contracts';
+
+function sceneMap<T extends SceneList>() {
+  return new Map<number, SceneRows[T][number]>();
 }
 export class Scene {
-  people = new Map<number, PersonDetails>();
-  peoples = new Map<number, { id: number; hue: number }>();
-  structures = new Map<number, StructureDetails>();
-  nodes = new Map<number, Site>();
-  herds = new Map<number, { id: number; size: number }>();
-  artifacts = new Map<number, Site & { condition: number }>();
-  wildfires: { x: number; y: number }[] = [];
-  merge(msg: SceneMessage) {
+  readonly people = sceneMap<'people'>();
+  readonly peoples = sceneMap<'peoples'>();
+  readonly structures = sceneMap<'structures'>();
+  readonly nodes = sceneMap<'nodes'>();
+  readonly herds = sceneMap<'herds'>();
+  readonly artifacts = sceneMap<'artifacts'>();
+  wildfires: SceneRows['wildfires'] = [];
+  hue(id: number | null | undefined) {
+    return id == null ? undefined : this.peoples.get(id)?.hue;
+  }
+  structureHue(id: number) {
+    return this.hue(this.structures.get(id)?.peopleId) ?? 32;
+  }
+  merge(msg: SceneMsg) {
     const patch = <T extends { id: number }>(
       items: Map<number, T>,
       rows: T[] | undefined,

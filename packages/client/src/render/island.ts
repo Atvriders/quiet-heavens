@@ -233,7 +233,7 @@ export class Island {
       const [x, y] = foot(s.x, s.y);
       if (!cam.visible(x, y, 100)) continue;
       const info = 'progress' in s ? this.scene.structures.get(s.id) : undefined;
-      const hue = this.scene.peoples.get(info?.peopleId ?? -1)?.hue ?? (s.id % 4) * 19 + 3;
+      const hue = info ? this.scene.structureHue(s.id) : 32;
       const progress = 'progress' in s && typeof s.progress === 'number' ? s.progress : 100,
         floating = 'floating' in s && !!s.floating;
       const [w, h] = footprint(s.kind);
@@ -336,7 +336,7 @@ export class Island {
             mood: details?.mood,
             ill: details?.ill,
             holding: details?.holding,
-            hue: this.scene.peoples.get(h.peopleId)?.hue,
+            hue: this.scene.hue(h.peopleId),
           };
           // Background people share cached resting frames. Keep full limb animation
           // for nearby activity, the speaker and the selected or followed person.

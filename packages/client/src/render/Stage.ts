@@ -7,6 +7,7 @@ import {
   type HumanView,
   type MessageView,
   type SimEvent,
+  type SceneMsg,
   type MurmurView,
   type StaticMap,
   type StructureView,
@@ -15,7 +16,7 @@ import {
 import { Camera, foot } from './camera.js';
 import { Island } from './island.js';
 import { prefersReducedMotion } from './murmur.js';
-import { interpolate, type SceneMessage } from './scene.js';
+import { interpolate } from './scene.js';
 import { clamp, type XY } from './paint.js';
 
 export { iso, TILE_W, TILE_H } from './camera.js';
@@ -260,7 +261,7 @@ export class Stage {
         this.island?.speak(author.humanId, performance.now());
       }
     }
-    if (msg.t === 'scene') this.island?.scene.merge(msg as unknown as SceneMessage);
+    if (msg.t === 'scene') this.island?.scene.merge(msg as unknown as SceneMsg);
   }
   setMap(map: StaticMap) {
     const fresh = !this.island || this.island.land.map.seed !== map.seed || this.camera.size !== map.size;

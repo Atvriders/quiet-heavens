@@ -57,19 +57,62 @@ describe('crowds and movement', () => {
 });
 
 describe('read-only scene details', () => {
+  const person = {
+    id: 5,
+    mood: 70,
+    parents: [null, null] as [null, null],
+    partnerId: null,
+    householdId: null,
+    carerId: null,
+    target: null,
+    aim: null,
+    holding: null,
+    ill: false,
+    pregnant: false,
+    servant: false,
+  };
+  const fire = { id: 2, peopleId: 9, lit: true, crop: null, builtTick: 0 };
+  it('shows a paused first scene without waiting for delta, then replaces it on reconnect', () => {
+    const scene = new Scene();
+    const msg = {
+      t: 'scene' as const,
+      tick: 5,
+      full: true,
+      structures: [fire],
+      herds: [{ id: 7, size: 4 }],
+      peoples: [{ id: 9, hue: 163, name: 'Hill' }],
+    };
+    scene.merge(msg);
+    expect(scene.structures.get(2)?.lit).toBe(true);
+    expect(scene.herds.get(7)?.size).toBe(4);
+    expect(scene.hue(9)).toBe(163);
+    scene.merge({ ...msg, structures: [{ ...fire, peopleId: null }], herds: [] });
+    expect(scene.herds.size).toBe(0);
+    expect(scene.structures.size).toBe(1);
+    expect(scene.hue(scene.structures.get(2)!.peopleId)).toBeUndefined();
+    expect(scene.structureHue(2)).toEqual(scene.structureHue(85));
+  });
   it('merges changes and removals, resets omitted data on reconnect', () => {
     const scene = new Scene();
     scene.merge({
+      t: 'scene',
+      tick: 0,
       full: true,
-      people: [{ id: 5, mood: 70 }],
-      structures: [{ id: 2, peopleId: 9, lit: true }],
+      people: [person],
+      structures: [fire],
       wildfires: [{ x: 1, y: 1 }],
     });
-    scene.merge({ full: false, people: [{ id: 5, mood: 80 }], removed: { structures: [2] } });
+    scene.merge({
+      t: 'scene',
+      tick: 1,
+      full: false,
+      people: [{ ...person, mood: 80 }],
+      removed: { structures: [2] },
+    });
     expect(scene.people.get(5)?.mood).toBe(80);
     expect(scene.structures.size).toBe(0);
     expect(scene.wildfires).toHaveLength(1);
-    scene.merge({ full: true, herds: [{ id: 4, size: 3 }] });
+    scene.merge({ t: 'scene', tick: 1, full: true, herds: [{ id: 4, size: 3 }] });
     expect(scene.people.size).toBe(0);
     expect(scene.wildfires).toEqual([]);
     expect(scene.herds.get(4)?.size).toBe(3);

@@ -185,17 +185,19 @@ try {
       world: { ...hello.world, tick: 36 },
       dyn: { ...hello.dyn, humans, structures, animals, weather },
     });
-    send({
+    /** @type {import('@qh/contracts').SceneMsg} */
+    const scene = {
       t: 'scene',
       tick: 36,
       full: true,
-      structures: [{ id: 3, lit: true, peopleId: 1 }],
+      structures: [{ id: 3, lit: true, peopleId: 1, builtTick: 0, crop: null }],
       herds: [{ id: 1, size: 2 }],
       nodes: [
-        { id: 1, kind: 'berry_bush', ...place(3, 0) },
-        { id: 2, kind: 'fruit_tree', ...place(-5, -3) },
+        { id: 1, kind: 'berry_bush', fill: 2, ...place(3, 0) },
+        { id: 2, kind: 'fruit_tree', fill: 2, ...place(-5, -3) },
       ],
-    });
+    };
+    send(scene);
   });
   await view(copy.id, humans.length);
   await page.keyboard.press('Equal');
