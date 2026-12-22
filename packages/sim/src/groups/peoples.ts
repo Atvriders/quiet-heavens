@@ -17,6 +17,9 @@ function peopleOfDwelling(state: WorldState, structureId: number): number | unde
   return state.humans.find((h) => h.id === s.builderId)?.peopleId;
 }
 
+/** What a settlement is called until its people name it. */
+export const UNNAMED_SETTLEMENT = 'a new settlement';
+
 /**
  * C-GROUPS settlements, once a day: a people's first dwelling founds a
  * settlement; a dwelling more than 12 tiles from all of its people's
@@ -39,7 +42,7 @@ export function settlementsDaily(state: WorldState, _dayIndex: number): void {
     const settlement: SettlementState = {
       id: ++state.counters.settlement!,
       peopleId,
-      name: own.length === 0 ? (people?.name ?? 'the settlement') : 'a new settlement',
+      name: own.length === 0 ? (people?.name ?? 'the settlement') : UNNAMED_SETTLEMENT,
       x: s.x,
       y: s.y,
       foundedTick: tick,

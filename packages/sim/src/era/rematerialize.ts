@@ -1,4 +1,4 @@
-import { BIOMES, TICKS_PER_YEAR, type MindRequest, type Role, type Sex } from '@qh/contracts';
+import { BIOMES, Rng, TICKS_PER_YEAR, type MindRequest, type Role, type Sex } from '@qh/contracts';
 import { createStructure, type StructureState } from '../build/basic.js';
 import type { HouseholdState, PeopleState, SettlementState, StoryState, WorldState } from '../core/state.js';
 import { fidelity as fidelityOf } from '../story/fidelity.js';
@@ -7,6 +7,8 @@ import { ensurePhonology, makeWord, type Phonology } from '../lexicon/phonology.
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
 import { createMindRequest } from '../mind/triggers.js';
 import { createDeity } from '../religion/deities.js';
+import { UNNAMED_SETTLEMENT } from '../groups/peoples.js';
+import { findSplitSite } from '../groups/siteSearch.js';
 import {
   ERA_AGE_BANDS,
   ERA_REMATERIALIZE_MAX,
@@ -59,6 +61,11 @@ function ringOffsets(maxR: number): Array<[number, number]> {
   return out;
 }
 const HUT_OFFSETS = ringOffsets(34);
+
+/** C-ERA-R4 §2: as many people as the land around one settlement can feed. */
+export const ERA_SITE_PEOPLE = 50;
+/** C-ERA-R4 §3: roots in hand for each person of 3 or more when an era ends; they do not spoil, and they last about three days. */
+export const ERA_FOOD_IN_HAND = 8;
 
 // ---- phonology check (C-LEXICON): every syllable is CV / CVC / V / VC ---------
 
@@ -445,6 +452,7 @@ export function rematerialize(state: WorldState, model: EraModelState): Remateri
       h.traits = traitRoll(rng);
       // knowledge: the people's known discoveries
       h.knowledge = [...agg.knowledge];
+      if (d.ageYears >= 3) h.inventory.push({ item: 'roots', qty: ERA_FOOD_IN_HAND, acquiredTick: state.tick });
       // lexicon from the people's words, kept inside its phonology
       const lex: Record<string, string> = {};
       for (const concept of Object.keys(people.lexicon).sort()) {
@@ -781,6 +789,40 @@ function buildHouseholds(state: WorldState, members: Draft[], rng: ReturnType<ty
   }
 }
 
+/** C-ERA-R4 §2: a people's settlements, all of them named, with new ones by site search until each has about ERA_SITE_PEOPLE people or the island has no room. */
+function sitesFor(state: WorldState, people: PeopleState, count: number): SettlementState[] {
+  const own = state.settlements.filter((s) => s.peopleId === people.id).sort((a, b) => a.id - b.id);
+  const names = Rng.fromSeed(state.worldSeed >>> 0, `era-sites|${people.id}|${state.tick}`);
+  const taken = new Set(state.settlements.map((s) => s.name));
+  const freshName = (): string => {
+    let name = '';
+    for (let i = 0; i < 20 && (name === '' || taken.has(name)); i++) name = capital(makeWord(ensurePhonology(state, people.id), names));
+    taken.add(name);
+    return name;
+  };
+  while (own.length < Math.ceil(count / ERA_SITE_PEOPLE)) {
+    const spot = findSplitSite(state, people.id);
+    if (!spot) break;
+    const site: SettlementState = {
+      id: ++state.counters.settlement!,
+      peopleId: people.id,
+      name: freshName(),
+      x: spot.x,
+      y: spot.y,
+      foundedTick: state.tick,
+      lastDwellingTick: state.tick,
+    };
+    state.settlements.push(site);
+    own.push(site);
+  }
+  for (const site of own) {
+    site.lastDwellingTick = state.tick;
+    // Nobody was there to name the ones founded during the era.
+    if (site.name === UNNAMED_SETTLEMENT) site.name = freshName();
+  }
+  return own;
+}
+
 function layoutStructures(state: WorldState, agg: EraAggregate, members: Draft[], rng: ReturnType<typeof eraRng>): void {
   const people = state.people.find((p) => p.id === agg.peopleId)!;
   let settlement: SettlementState | undefined = state.settlements.find((s) => s.peopleId === people.id);
@@ -798,6 +840,7 @@ function layoutStructures(state: WorldState, agg: EraAggregate, members: Draft[]
     state.settlements.push(settlement);
   }
   settlement.lastDwellingTick = state.tick;
+  const sites = sitesFor(state, people, members.length);
   const build = (kind: StructureState['kind'], x: number, y: number, builderId: number | null): StructureState => {
     const s = createStructure(state, kind, x, y, builderId);
     s.progress = 100;
@@ -813,12 +856,22 @@ function layoutStructures(state: WorldState, agg: EraAggregate, members: Draft[]
   };
   for (const s of state.structures) block(s.x, s.y);
   let offset = 0;
+  let siteIndex = 0;
+  let housed = 0;
   for (const hh of households) {
+    // C-ERA-R4 §2: fill the settlements evenly, one after the other.
+    if (housed >= members.length / sites.length && siteIndex < sites.length - 1) {
+      siteIndex += 1;
+      housed = 0;
+      offset = 0;
+    }
+    housed += hh.memberIds.length;
+    const site = sites[siteIndex]!;
     const builderId = hh.memberIds[0] ?? null;
-    let placed: [number, number] = nearestLand(state, settlement.x, settlement.y);
+    let placed: [number, number] = nearestLand(state, site.x, site.y);
     for (let tries = 0; tries < HUT_OFFSETS.length; tries++) {
       const [dx, dy] = HUT_OFFSETS[(offset + tries) % HUT_OFFSETS.length]!;
-      const cand = nearestLand(state, settlement.x + dx, settlement.y + dy);
+      const cand = nearestLand(state, site.x + dx, site.y + dy);
       if (blocked.has(`${cand[0]},${cand[1]}`)) continue;
       placed = cand;
       offset = (offset + tries + 1) % HUT_OFFSETS.length;
