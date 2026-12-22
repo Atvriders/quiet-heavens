@@ -1,3 +1,4 @@
+import { understandIntent } from './nlu/intent.js';
 import { TICKS_PER_DAY } from '@qh/contracts';
 import type { MemoryItem, MindRequest, PersonContext } from '@qh/contracts';
 import type { EcoWorldView } from './types.js';
@@ -173,111 +174,9 @@ export function faithBandOf(belief: BeliefPayload): string {
   return 'high';
 }
 
-/** Basic ordered intent rules; P4.9 broadens the pattern lists. */
+/** C-NLU-R4: what the Creator's message asks of the listener (see nlu/intent.ts). */
 export function intentOf(message: string): string {
-  const t = message.toLowerCase().trim();
-  if (!t) return 'unclear';
-  // A long stretch of abstraction with no second person and no question is
-  // understood only in part (C-ECO's in-character comprehension).
-  if (t.split(/\s+/).length > 18 && !/\byou\b/.test(t) && !/\?$/.test(t)) return 'unclear';
-  const rules: Array<[string, RegExp[]]> = [
-    ['apology', [/\bsorry\b/, /\bapologi[sz]e\b/, /\bforgive\b/, /\bpardon\b/, /\bregret\b/]],
-    ['comfort', [
-      /\b(do not|don't|dont) (be afraid|fear|worry)\b/,
-      /\b(fear not|be calm|be still|be at peace)\b/,
-      /\bnot alone\b/, /\bnot angry\b/, /\bi am with you\b/,
-      /\b(you are|feel|seems?) (sad|afraid|scared|worried|grieving|in pain)\b/,
-      /\bgrief\b/, /\bsad\b/, /\bcomfort\b/, /\bsoothe\b/,
-      /\byour (pain|grief|fear) will (ease|pass|end|heal)\b/,
-    ]],
-    ['greeting', [
-      /^\s*(hi|hello|hey|greetings|good (morning|afternoon|evening|day))\b/,
-      /\bi am here\b/, /\bdo you hear\b/, /\bcan you hear\b/, /\bhear me\b/,
-    ]],
-    ['praise_blessing', [
-      /\bwell done\b/, /\bpleased\b/, /\bbless(ed|ing)?\b/, /\byou are good\b/,
-      /\bthank(s| you)?\b/,
-      /\byou (have )?(done|did) (well|good|wonderfully|great|finely|enough)\b/,
-      /\b(wonderful|excellent|faithful|worthy)\b/, /\bpraise\b/,
-    ]],
-    ['rebuke_threat', [
-      /\bpunish\w*\b/, /\byou have failed\b/,
-      /\b(am|i'm|is) (angry|furious|wrathful|displeased)\b/,
-      /\b(angry|furious|wrathful)\b/,
-      /\bi will (send|smite|strike|curse|destroy|flood|punish|bring)\b/,
-      /\bif you (keep|continue|do not|don't|refuse)\b.*\b(will|punish|flood|wrath|destroy)\b/,
-      /\bkeep (fighting|lying|stealing|sinning|turning|refusing)\b/,
-      /\b(threat|warn)\b/,
-    ]],
-    ['other_gods', [
-      /\bother gods\b/, /\bidols?\b/, /\bother powers\b/,
-      /\b(spirit|spirits|god|gods|goddess|deity|deities|shrine|shrines)\b/,
-      /\bworship\b/, /\bbow to\b/, /\bcarved\b/,
-    ]],
-    ['test_of_faith', [
-      /\bwould you\b/, /^if i\b/, /\bif i asked\b/,
-      /\bdo you (trust|believe|love|follow|obey|serve) me\b/,
-      /\b(would|will) you\b.*\b(leave|go|follow|die|give|walk|stand|obey|trust|sacrifice)\b/,
-      /\benough to\b/,
-    ]],
-    ['revelation', [
-      /\bhidden\b/, /\binside\b/, /\bunder the\b/, /\bbeneath\b/, /\bunderneath\b/,
-      /\bburied\b/, /\bsecret\b/, /\breveal\b/, /\bstone that i should\b/,
-    ]],
-    ['ask_prayer_or_tell_others', [
-      /\bpray\w*\b/,
-      /\btell (them|the others|your|his|her|their|all|everyone|people|others|brothers|sisters|friends|neighbou?rs)\b/,
-      /\bspread the word\b/, /\bspread my\b/, /\bspeak of me\b/, /\bcall on me\b/,
-      /\bshare my words\b/,
-    ]],
-    ['commandment', [
-      /\bnever\b/, /\balways\b/, /\b(do not|don't|dont)\b/, /\bmust not\b/,
-      /\bmust never\b/, /\bshall not\b/, /\bshould not\b/, /\byou (must|shall|should)\b/,
-      /\bnot forget\b/, /\byou shall not\b/, /\bforbidden\b/,
-    ]],
-    ['command', [
-      /^\s*(go|take|bring|build|find|leave|come|make|tell me|gather|dig|lead|carry|keep|hold|walk|climb|fetch|cut|plant|clear|watch|stay|wait|give|put|set|open|close|call|follow|stand|sit|rise|speak|teach|show|guard|protect|share|help|send|choose|pick|fill|light|eat|drink|sleep|rest|run|return|search|look|listen|remember|forget|write|mark|carve|bury|hide|seek)\b/,
-    ]],
-    ['life_question', [
-      /\bhow are the\b/, /\bhow (is|are) your\b/,
-      /\b(food|partner|children|child|pain|hurt|ache|sick|health|body|back|family|home|harvest)\b/,
-      /\bdo you have (enough|any)\b/, /\bwhere does the pain\b/,
-      /\bdoes .* (still )?(hurt|ache)\b/,
-    ]],
-    ['small_talk', [
-      /\bhow are you\b/,
-      /\b(nice|good|fine|mild|lovely|bad|terrible|cold|warm|hot|cool) (weather|day|morning|evening)\b/,
-      /\bweather (is|today|looks)\b/, /\bdays grow\b/, /\bmild for the season\b/,
-      /\b(what|which) (songs?|music|games?|stories?|foods?)\b/,
-      /\b(sing|dance|play|hobby|favorite|favourite)\b/, /\bisn't it\b/,
-      /\bchat\b/, /\bsmall talk\b/,
-    ]],
-    ['origin_question', [
-      /\bwho (made|created|formed)\b/, /\bwho are you\b/, /\bwhere did\b/,
-      /\bwhere (do|does) .* come from\b/, /\bwhy is there\b/, /\bwhat is the meaning\b/,
-      /\bhow (do|did) (you think|you believe|.*people).*\b(began|begin|started|start|came|come|formed|created|made)\b/,
-      /\bhow (did|do) .*\b(begin|began|start|started|come from|form|formed|created|made)\b/,
-      /\bwhat (do you (believe|think)|do you think).*\b(made|created|formed|began|started)\b/,
-    ]],
-    ['prophecy', [
-      /\brain will\b/, /\bwind will\b/, /\bstorm will\b/, /\bweather will\b/,
-      /\bin \d+ (days|nights|weeks)\b/,
-      /\bbefore the (week|moon|morning|night|season|harvest)\b/,
-      /\bwill (rise|fall|stop|turn|come|end|break|return|begin|last)\b/,
-      /\b(rain|wind|storm|weather|sky|flood|winter|summer|season|sun|moon)\b.*\b(coming|approaching|tomorrow|soon|will)\b/,
-      /\b(coming|approaching)\b.*\b(tomorrow|soon|from the|within)\b/, /\btomorrow\b/,
-    ]],
-    ['identity_claim', [
-      /\bi am the (maker|one who|ground|light|creator|source|beginning)\b/,
-      /\bi'm the (maker|one who|ground|light|creator|source|beginning)\b/,
-      /\bi (made|shaped|created|formed|fashioned|built|set)\b/,
-      /\bmy hand\b.*\b(made|shaped|created|formed|fashioned|built|set)\b/,
-      /\byou were made\b/, /\bi am the one who\b/,
-    ]],
-  ];
-  for (const [intent, patterns] of rules) if (patterns.some((p) => p.test(t))) return intent;
-  if (/\?$/.test(t)) return 'origin_question';
-  return 'unclear';
+  return understandIntent(message);
 }
 
 /** What the Creator's message is about, as a noun slot. */

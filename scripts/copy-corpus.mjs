@@ -17,3 +17,4 @@ rmSync(to, { recursive: true, force: true });
 mkdirSync(to, { recursive: true });
 cpSync(from, to, { recursive: true });
 console.log(`copied eco corpus -> ${to}`);
+cpSync(join(root, 'packages', 'mind', 'eco', 'nlu'), join(root, 'packages', 'mind', 'dist', 'eco', 'nlu'), { recursive: true });
