@@ -207,6 +207,17 @@ export class Landscape {
       this.paint(ctx, band, season, drought, snow, buffer.x, buffer.y, res);
     }
     const { ctx, x, y, scale } = buffer;
+    if (scale === cam.scale * dpr) {
+      c.save();
+      c.resetTransform();
+      c.drawImage(
+        ctx.canvas,
+        Math.round((x * cam.scale + cam.x) * dpr),
+        Math.round((y * cam.scale + cam.y) * dpr),
+      );
+      c.restore();
+      return;
+    }
     c.drawImage(ctx.canvas, x, y, ctx.canvas.width / scale, ctx.canvas.height / scale);
   }
 

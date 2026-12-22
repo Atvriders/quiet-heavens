@@ -23,7 +23,7 @@ import {
   rippleRadius,
   rippleLifetimeMs,
 } from './murmur.js';
-import { clamp, glow, line, oval, poly, Stamps, type Brush, type XY } from './paint.js';
+import { clamp, glow, line, oval, poly, surface, Stamps, type Brush, type XY } from './paint.js';
 import { interpolate, Scene, spread, trackTo, type Track } from './scene.js';
 import { Landscape, riverBand } from './terrain.js';
 import { animal } from './wildlife.js';
@@ -36,7 +36,7 @@ type Spark = {
   start: number;
 };
 type Marks = { talk?: number; pray?: number };
-type Layer = { y: number; draw: () => void };
+import { DepthCache, type Layer } from './depth.js';
 
 export class Island {
   land: Landscape;
@@ -52,6 +52,9 @@ export class Island {
   tracks = new Map<number, Track>();
   private wildlife = new Map<number, Track>();
   private stamps = new Stamps();
+  private depth = new DepthCache();
+  private shade?: { key: string; canvas: HTMLCanvasElement };
+
   private sky = new Sky();
   private hits: Hit[] = [];
   private sparks: Spark[] = [];
@@ -143,6 +146,16 @@ export class Island {
     }
   }
 
+  private drawFlame(c: Brush, x: number, y: number, time: number) {
+    c.save();
+    c.translate(x, y - 20);
+    const phase = Math.floor(time * 12) % 12;
+    this.stamps.stamp(c, 'flame' + phase, 82, 94, 2, (b) => {
+      b.translate(0, 20);
+      flame(b, 0, 0, phase / 12);
+    });
+    c.restore();
+  }
   draw(c: Brush, cam: Camera, now: number, reduced: boolean, cal: Calendar, dpr: number) {
     const time = reduced ? 0 : now / 1000;
     const z = cam.scale,
@@ -163,10 +176,18 @@ export class Island {
     };
     // Each path receives one translucent fill, so a packed stand of trees
     // or several people on one tile cannot darken the ground to black.
-    const castShadow = new Path2D(),
+    let castShadow = new Path2D(),
       contactShadow = new Path2D();
+    const sun = Math.round(light.offset * 24) / 24;
+    const sunKey = [cam.x, cam.y, z, cam.width, cam.height, dpr, sun];
+    const shadows: number[] = [];
+    let casting = true;
     const shadow = (x: number, y: number, w: number, cast: number) => {
-      const shift = -light.offset * cast;
+      const shift = -sun * cast;
+      if (casting) {
+        shadows.push(x, y, w, cast);
+        return;
+      }
       const u = x + shift / 2,
         v = y + cast * 0.16,
         r = w + Math.abs(shift) * 0.56;
@@ -196,18 +217,22 @@ export class Island {
       )
         continue;
       const sway =
-        !reduced && z > 0.42 && ['fir', 'grove', 'gold', 'violet_tree', 'palm', 'reed'].includes(kind);
+        !reduced && z > 2.2 && ['fir', 'grove', 'gold', 'violet_tree', 'palm', 'reed'].includes(kind);
       const w = rock ? 154 : little ? 42 : 96,
         h = rock ? 132 : little ? 44 : 104;
       shadow(x, y, (rock ? 52 : little ? 8 : 21) * scale, (little ? 3 : 22) * scale);
+      const opacity = little ? 1 : occluded(x, y, w * scale * 0.29, h * scale * 0.7);
       layers.push({
+        x,
         y,
-        draw: () => {
+        radius: (rock ? 100 : little ? 24 : 58) * scale,
+        key: sway ? undefined : [kind, x, y, seed, scale, season, opacity].join(),
+        draw: (c) => {
           c.save();
           c.translate(x, y);
           c.scale(scale, scale);
           if (sway) c.rotate(Math.sin(time * 1.18 + seed + x * 0.014) * wind * 0.0057);
-          if (!little) c.globalAlpha = occluded(x, y, w * scale * 0.29, h * scale * 0.7);
+          c.globalAlpha = opacity;
           this.stamps.stamp(c, [kind, seed, season, stampScale].join(), w, h, stampScale, (b) =>
             plant(b, kind, seed, season),
           );
@@ -220,8 +245,11 @@ export class Island {
       const [x, y] = foot(node.x, node.y);
       if (z < 0.43 || !cam.visible(x, y, 52)) continue;
       layers.push({
+        x,
         y,
-        draw: () => {
+        radius: node.kind === 'fruit_tree' ? 50 : 22,
+        key: ['node', node.id, node.kind, node.fill, x, y].join(),
+        draw: (c) => {
           c.save();
           c.translate(x, y);
           resource(c, node.kind, node.id, this.stamps);
@@ -237,19 +265,29 @@ export class Island {
       const progress = 'progress' in s && typeof s.progress === 'number' ? s.progress : 100,
         floating = 'floating' in s && !!s.floating;
       const [w, h] = footprint(s.kind);
-      if (!floating && ['hut', 'granary', 'lean_to', 'well', 'temple', 'tomb', 'fire_pit'].includes(s.kind)) {
+      if (
+        z >= 0.55 &&
+        !floating &&
+        ['hut', 'granary', 'lean_to', 'well', 'temple', 'tomb', 'fire_pit'].includes(s.kind)
+      ) {
         oval(c, '#edbd7461', x, y, w * 1.47, w * 0.65, 0.05);
         oval(c, '#c78c4b50', x, y, w * 1.2, w * 0.48, -0.1);
       }
       shadow(x, y, w, h * 0.42);
       const lit = info?.lit === true;
       if (lit) lights.push([x, y]);
+      const opacity = h >= 30 ? occluded(x, y, w * 0.85, h * 0.86) : 1;
       layers.push({
+        x,
         y,
-        draw: () => {
+        key:
+          floating || lit
+            ? undefined
+            : [s.kind, x, y, hue, progress, s.condition, opacity, info?.crop].join(),
+        draw: (c) => {
           c.save();
           c.translate(x, y + (floating ? Math.sin(time * 2) * 1.4 : 0));
-          if (h >= 30) c.globalAlpha = occluded(x, y, w * 0.85, h * 0.86);
+          c.globalAlpha = opacity;
           const key = [
             s.kind,
             hue,
@@ -261,16 +299,36 @@ export class Island {
           this.stamps.stamp(c, key, 104, 104, stampScale, (b) =>
             building(b, s.kind, hue, progress, s.condition, floating),
           );
-          if (lit) flame(c, 0, -2, time);
+          if (lit) this.drawFlame(c, 0, -2, time);
           c.restore();
         },
       });
     }
+    // Only cast shadows of rooted objects change with the clock. Dynamic feet
+    // have their own short contact shadow below.
+    const shadowKey = sunKey.join() + ':' + shadows.join();
+    casting = false;
+    if (this.shade?.key !== shadowKey) {
+      const b = surface(cam.width * dpr, cam.height * dpr);
+      b.scale(dpr, dpr);
+      b.translate(cam.x, cam.y);
+      b.scale(z, z);
+      for (let i = 0; i < shadows.length; i += 4)
+        shadow(shadows[i]!, shadows[i + 1]!, shadows[i + 2]!, shadows[i + 3]!);
+      b.fillStyle = '#163e4430';
+      b.fill(castShadow);
+      b.fillStyle = '#122c3821';
+      b.fill(contactShadow);
+      this.shade = { key: shadowKey, canvas: b.canvas };
+    }
+    castShadow = new Path2D();
+    contactShadow = new Path2D();
+    c.drawImage(this.shade.canvas, -cam.x / z, -cam.y / z, cam.width / z, cam.height / z);
     for (const fire of this.scene.wildfires) {
       const [x, y] = foot(fire.x, fire.y);
       if (cam.visible(x, y, 60)) {
         lights.push([x, y]);
-        layers.push({ y, draw: () => flame(c, x, y, time) });
+        layers.push({ y, draw: (c) => this.drawFlame(c, x, y, time) });
       }
     }
     for (const a of this.animals) {
@@ -284,12 +342,24 @@ export class Island {
         shadow(x, y, 13, 9);
         layers.push({
           y,
-          draw: () => {
+          draw: (c) => {
             c.save();
             c.translate(x, y);
             c.scale(pos.facing * 0.86, 0.86);
             c.globalAlpha = pos.alpha;
-            animal(c, a, time + i * 0.4, pos.step);
+            if (z > 2) animal(c, a, time + i * 0.4, pos.step);
+            else {
+              const phase = reduced ? 0 : Math.floor(time * 4 + i * 1.6) % 10;
+              const stride = Math.round(pos.step * 2) / 2;
+              this.stamps.stamp(
+                c,
+                ['animal', a.kind, a.id % 2, a.state, phase, stride].join(),
+                58,
+                54,
+                1,
+                (b) => animal(b, a, phase / 4, stride),
+              );
+            }
             c.restore();
           },
         });
@@ -297,7 +367,7 @@ export class Island {
     }
 
     this.hits = [];
-    const crowded = actors.length > 65;
+
     for (const { h, x, y, facing, step, alpha } of actors) {
       if (!cam.visible(x, y, 58)) continue;
       const focus = selected === h.id || followed === h.id;
@@ -313,7 +383,7 @@ export class Island {
       shadow(x, y, (asleep ? 19 : 10) * size * scale, 10 * scale);
       layers.push({
         y: y + 0.1,
-        draw: () => {
+        draw: (c) => {
           c.save();
           c.translate(x, y);
           c.globalAlpha = alpha;
@@ -341,14 +411,25 @@ export class Island {
           // Background people share cached resting frames. Keep full limb animation
           // for nearby activity, the speaker and the selected or followed person.
           const overview = z < 0.52;
-          if (!focus && !speaking && !prayer && (overview || (crowded && (asleep || (!h.action && !step))))) {
-            const res = overview ? 1 : 2;
+          const phase =
+            asleep || reduced || overview ? 0 : step ? Math.round(step * 2) : Math.floor(pose.time * 3) % 3;
+          if (!focus && z < 2.15) {
+            const res = overview || z <= 1.25 ? 1 : 2;
             const key = [
               'person',
               res,
               h.id,
               h.stage,
               h.appearance.clothingHue,
+              h.appearance.skin,
+              h.appearance.hair,
+              h.appearance.hairStyle,
+              h.sex,
+              h.action,
+              phase,
+              !!step,
+              speaking,
+              prayer,
               pose.hue,
               asleep,
               h.roles.join(),
@@ -356,9 +437,9 @@ export class Island {
               (pose.mood ?? 60) < 35,
               pose.holding,
             ].join();
-            if (!asleep && !reduced) c.translate(0, -Math.abs(step) * 1.7 + Math.sin(pose.time * 2.9) * 0.45);
+            if (!asleep && !reduced) c.translate(0, Math.sin(pose.time * 2.9) * 0.45);
             this.stamps.stamp(c, key, 56, 64, res, (b) =>
-              figure(b, { ...h, action: asleep ? 'SLEEP' : null }, { ...pose, stride: 0, time: 0 }),
+              figure(b, h, { ...pose, stride: step ? phase / 2 : 0, time: phase * 0.43 }),
             );
           } else figure(c, h, pose);
           c.restore();
@@ -373,8 +454,7 @@ export class Island {
     c.fill(castShadow);
     c.fillStyle = '#122c3821';
     c.fill(contactShadow);
-    layers.sort((a, b) => a.y - b.y);
-    for (const layer of layers) layer.draw();
+    this.depth.paint(c, layers, z * dpr);
     c.restore();
     if (weather)
       this.sky.paint(
@@ -392,11 +472,6 @@ export class Island {
     c.save();
     c.translate(cam.x, cam.y);
     c.scale(z, z);
-    if (light.night > 0)
-      for (const [x, y] of lights) {
-        glow(c, x, y - 4, 70, '#ff9d3233');
-        glow(c, x, y - 9, 20, '#ffce5840');
-      }
     const last = this.murmur?.recent.at(-1);
     const shadowTarget = last && this.tracks.get(last.targetId);
     if (shadowTarget && this.murmur?.awake) {

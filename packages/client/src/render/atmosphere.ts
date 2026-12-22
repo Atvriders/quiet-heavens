@@ -60,9 +60,13 @@ export function phantom(c: Brush, x: number, y: number, time: number, gold: bool
  * only the broad gradients keeps moving weather and the sigil stars sharp. */
 export class Sky {
   private wash?: Brush;
+  private tint?: Brush;
+  private tintKey = '';
   private key = '';
   private haze?: Brush;
   private lit?: Brush;
+  private litKey = '';
+  private stars?: Brush;
   paint(
     c: Brush,
     w: number,
@@ -108,16 +112,18 @@ export class Sky {
       shade.addColorStop(1, '#13234236');
       tint(shade);
       if (kind === 'clear' || kind === 'cloudy' || kind === 'fog') {
-        this.haze = surface(160, 160);
+        this.haze = surface(620, 620);
         glow(
           this.haze,
-          80,
-          80,
-          80,
+          310,
+          310,
+          310,
           kind === 'clear' ? '#1d45551e' : kind === 'fog' ? '#f4f6eb66' : '#1d45553d',
         );
       } else this.haze = undefined;
     }
+    let tint = this.wash;
+    let tintKey = key;
     if (night > 0 && lights.length) {
       // Let the original colour of firelit objects through the night layer.
       if (
@@ -126,58 +132,73 @@ export class Sky {
         this.lit.canvas.height !== this.wash.canvas.height
       )
         this.lit = surface(this.wash.canvas.width, this.wash.canvas.height);
-      const b = this.lit;
-      b.save();
-      b.globalCompositeOperation = 'copy';
-      b.drawImage(this.wash.canvas, 0, 0);
-      b.globalCompositeOperation = 'destination-out';
-      b.scale(1 / 3, 1 / 3);
-      for (const [x, y] of lights) glow(b, x, y, zoom * 86, '#ffffffff');
-      b.restore();
-      c.drawImage(b.canvas, 0, 0, w, h);
-    } else c.drawImage(this.wash.canvas, 0, 0, w, h);
+      const next = [key, lights, zoom].join();
+      if (next !== this.litKey) {
+        this.litKey = next;
+        const b = this.lit;
+        b.save();
+        b.globalCompositeOperation = 'copy';
+        b.drawImage(this.wash.canvas, 0, 0);
+        b.globalCompositeOperation = 'destination-out';
+        b.scale(1 / 3, 1 / 3);
+        for (const [x, y] of lights) glow(b, x, y, zoom * 86, '#ffffffc0');
+        b.globalCompositeOperation = 'source-over';
+        for (const [x, y] of lights) glow(b, x, y, zoom * 86, '#ff9c3658');
+        b.restore();
+      }
+      tint = this.lit;
+      tintKey = this.litKey;
+    }
+    if (!this.tint || this.tintKey !== tintKey) {
+      this.tintKey = tintKey;
+      this.tint = surface(w, h);
+      this.tint.drawImage(tint.canvas, 0, 0, w, h);
+    }
+    c.drawImage(this.tint.canvas, 0, 0);
     if (this.haze) {
       for (let i = 0; i < (kind === 'fog' ? 9 : 5); i++) {
         const x = ((i * 749 + time * 9 * (weather.day.windStrength + 1)) % (w + 660)) - 330;
         c.drawImage(
           this.haze.canvas,
-          (wind < 0 ? w - x : x) - 310,
-          (0.5 + Math.sin(i * 5.3) * 0.47) * h - 310,
-          620,
-          620,
+          Math.round(wind < 0 ? w - x : x) - 310,
+          Math.round((0.5 + Math.sin(i * 5.3) * 0.47) * h) - 310,
         );
       }
     }
     if (weather.isNight && (kind === 'clear' || kind === 'cloudy')) {
-      for (const s of stars) {
-        const x = s.x * w,
-          y = s.y * h;
-        const size = s.sigil ? 2.05 : 1.08 / (0.8 + s.mag * 0.29);
-        if (s.sigil) {
-          glow(c, x, y, 11, '#ffe09780');
-          poly(
-            c,
-            '#fff2be',
-            x - 4,
-            y,
-            x - 1,
-            y - 1,
-            x,
-            y - 6,
-            x + 1,
-            y - 1,
-            x + 4,
-            y,
-            x + 1,
-            y + 1,
-            x,
-            y + 6,
-            x - 1,
-            y + 1,
-          );
+      if (!this.stars || this.stars.canvas.width !== w || this.stars.canvas.height !== h) {
+        const c = (this.stars = surface(w, h));
+        for (const s of stars) {
+          const x = s.x * w,
+            y = s.y * h;
+          const size = s.sigil ? 2.05 : 1.08 / (0.8 + s.mag * 0.29);
+          if (s.sigil) {
+            glow(c, x, y, 11, '#ffe09780');
+            poly(
+              c,
+              '#fff2be',
+              x - 4,
+              y,
+              x - 1,
+              y - 1,
+              x,
+              y - 6,
+              x + 1,
+              y - 1,
+              x + 4,
+              y,
+              x + 1,
+              y + 1,
+              x,
+              y + 6,
+              x - 1,
+              y + 1,
+            );
+          }
+          oval(c, s.sigil ? '#fffde7' : '#ddedffb8', x, y, size);
         }
-        oval(c, s.sigil ? '#fffde7' : '#ddedffb8', x, y, size);
       }
+      c.drawImage(this.stars.canvas, 0, 0);
     }
     if (storm || kind === 'rain' || kind === 'snow') {
       const snow = kind === 'snow';
