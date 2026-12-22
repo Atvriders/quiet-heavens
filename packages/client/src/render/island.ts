@@ -95,6 +95,10 @@ export class Island {
     this.wildlife = next;
   }
 
+  speaker(id: number) {
+    return this.hits.find((h) => h.id === id);
+  }
+
   atPoint(x: number, y: number, zoom: number) {
     const candidates = this.hits
       .filter((hit) => {

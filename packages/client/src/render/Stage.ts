@@ -315,6 +315,18 @@ export class Stage {
   onHumanClick(cb: (id: number) => void) {
     this.onHuman = cb;
   }
+  speaker(id: number) {
+    const p = this.island?.speaker(id);
+    const { x, y, scale } = this.camera;
+    return p
+      ? {
+          x: Math.round(x + p.x * scale),
+          y: Math.round(y + (p.y - p.height) * scale),
+          selected: this.selected === id,
+        }
+      : null;
+  }
+
   screenFor(tx: number, ty: number): { x: number; y: number } | null {
     if (!this.island) return null;
     // Older overlays pass tile centres, whereas speech bubbles use tile indices.
