@@ -1,4 +1,4 @@
-import { ROLES, TICKS_PER_YEAR, LIFE_STAGE_START_YEARS } from '@qh/contracts';
+import { DAYS_PER_YEAR, ROLES, TICKS_PER_YEAR, LIFE_STAGE_START_YEARS } from '@qh/contracts';
 import type { Role } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
@@ -8,8 +8,8 @@ import { isPriest } from '../religion/priests.js';
 import { influenceFor, influenceOf } from './influence.js';
 import { checkKingdoms, noteChiefChange } from '../groups/kingdom.js';
 
-/** Days in a game year (12 months of 30 days). */
-export const DAYS_PER_ROLE_YEAR = 360;
+/** C-KINGDOM-R4 §1: how much more people look to a dead chief's grown children when they choose the next one. */
+export const HEIR_BONUS = 1.5;
 
 /** The activity kinds the role rules count over the last year. */
 export type RoleActKind = 'CARVE' | 'HUNT' | 'HARVEST' | 'CARE_SICK' | 'CROSS_PEOPLE';
@@ -67,8 +67,11 @@ export function recomputeRoles(state: WorldState): void {
       (h) => h.alive && h.peopleId === people.id && ageOf(h, tick) >= LIFE_STAGE_START_YEARS.adult,
     );
     if (adults.length < 8) continue;
+    // C-KINGDOM-R4 §1: when a chief has died, people look to the chief's children first.
+    const lastChief = people.lastChiefId ?? null;
+    const vacant = lastChief !== null && !state.humans.some((h) => h.id === lastChief && h.alive);
     const scored = adults
-      .map((h) => ({ h, inf: influenceFor(state, h, { excludeChief: true }) }))
+      .map((h) => ({ h, inf: influenceFor(state, h, { excludeChief: true }) * (vacant && h.parents.includes(lastChief) ? HEIR_BONUS : 1) }))
       .sort((a, b) => b.inf - a.inf || a.h.id - b.h.id);
     const top = scored[0]!;
     const second = scored[1]!;
@@ -97,5 +100,5 @@ export function recomputeRoles(state: WorldState): void {
 
 /** Yearly recompute at the start of each game year (day 0). */
 export function rolesDaily(state: WorldState, dayIndex: number): void {
-  if (dayIndex % DAYS_PER_ROLE_YEAR === 0) recomputeRoles(state);
+  if (dayIndex % DAYS_PER_YEAR === 0) recomputeRoles(state);
 }

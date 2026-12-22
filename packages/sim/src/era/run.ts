@@ -5,6 +5,7 @@ import { wakeMurmur } from '../murmur/wake.js';
 import { eraConvert } from './convert.js';
 import { eraChronicleRequests } from '../chronicle/era.js';
 import { rematerialize } from './rematerialize.js';
+import { carryChiefs } from './chiefs.js';
 import { checkEraAgeEnd, stepEraYear, totalPopulation } from './model.js';
 
 export interface EraRunResult {
@@ -48,6 +49,7 @@ export function runEraYears(
   state.eraFraction = null;
   const chronicle = eraChronicleRequests(state, model);
   const remat = rematerialize(state, model);
+  carryChiefs(state, years);
   const events = state.eventBuffer.splice(mark);
   return { events, mindRequests: [...chronicle.requests, ...remat.biographyRequests] };
 }

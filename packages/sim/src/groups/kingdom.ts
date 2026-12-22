@@ -6,6 +6,7 @@ import { NUTRITION } from '../humans/items.js';
 import { emit } from '../core/events.js';
 import { createMindRequest } from '../mind/triggers.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
+import { influenceFor } from '../roles/influence.js';
 import { getRegard, getRegardRaw } from '../social/relationships.js';
 import { maxDevotion } from '../religion/devotion.js';
 import { PREACH_RADIUS, setFollowerStatus } from '../ages/follow.js';
@@ -77,7 +78,7 @@ export function kingdomFoodSecurity(state: WorldState, peopleId: number): number
   return food / (adults.length * 10);
 }
 
-/** C-KINGDOM 1: count parent-to-child chiefly passings. */
+/** C-KINGDOM 1: count parent-to-child chiefly passings. Someone else ruling in between does not undo them (C-KINGDOM-R4 §1). */
 export function noteChiefChange(state: WorldState, peopleId: number, newChiefId: number): void {
   const people = state.people.find((p) => p.id === peopleId);
   if (!people) return;
@@ -91,13 +92,11 @@ export function noteChiefChange(state: WorldState, peopleId: number, newChiefId:
   const old = state.humans.find((h) => h.id === prevId);
   if (next && old && next.parents.includes(old.id)) {
     people.chiefSuccessionCount = (people.chiefSuccessionCount ?? 0) + 1;
-  } else if (next) {
-    people.chiefSuccessionCount = 0;
   }
   people.lastChiefId = newChiefId;
 }
 
-function founderTomb(state: WorldState, peopleId: number): { founder: Human } | null {
+export function founderTomb(state: WorldState, peopleId: number): { founder: Human } | null {
   for (const s of state.structures) {
     if (s.kind !== 'tomb' || s.builtTick === null) continue;
     const bodyId = typeof s.data.bodyId === 'number' ? s.data.bodyId : null;
@@ -143,6 +142,13 @@ export function checkKingdoms(state: WorldState): void {
     );
     if (!chief) continue;
     people.kingId = chief.id;
+    // C-KINGDOM-R4 §3: a people has one kingdom; a new house takes its crown.
+    const existing = kingdomOf(state, people.id);
+    if (existing) {
+      existing.kingId = chief.id;
+      ensureKingRole(state, people.id, chief);
+      continue;
+    }
     people.divineRight = tomb.founder.belief.heardVoice === true;
     ensureKingRole(state, people.id, chief);
     const kingdom: KingdomState = {
@@ -174,11 +180,14 @@ export function checkKingdoms(state: WorldState): void {
   }
 }
 
-/** C-KINGDOM 1: succession goes to the king's eldest living child. */
+/** C-KINGDOM 1 and C-KINGDOM-R4 §3: the crown goes to the king's eldest living child, else to the most influential adult; with nobody left the kingdom is over. */
 export function kingdomSuccessionDaily(state: WorldState): void {
-  for (const kingdom of state.kingdoms ?? []) {
+  for (const kingdom of [...(state.kingdoms ?? [])]) {
     const people = state.people.find((p) => p.id === kingdom.peopleId);
-    if (!people) continue;
+    if (!people) {
+      state.kingdoms = state.kingdoms!.filter((k) => k !== kingdom);
+      continue;
+    }
     const king = state.humans.find((h) => h.id === kingdom.kingId);
     if (king && king.alive) {
       ensureKingRole(state, people.id, king);
@@ -188,8 +197,16 @@ export function kingdomSuccessionDaily(state: WorldState): void {
       .map((id) => state.humans.find((h) => h.id === id && h.alive && h.peopleId === people.id))
       .filter((h): h is Human => h !== undefined)
       .sort((a, b) => a.birthTick - b.birthTick || a.id - b.id);
-    const heir = children[0];
-    if (!heir) continue;
+    const heir =
+      children[0] ??
+      adultsOfPeople(state, people.id)
+        .map((h) => ({ h, inf: influenceFor(state, h, { excludeChief: true }) }))
+        .sort((a, b) => b.inf - a.inf || a.h.id - b.h.id)[0]?.h;
+    if (!heir) {
+      people.kingId = null;
+      if (populationOf(state, people.id) === 0) state.kingdoms = state.kingdoms!.filter((k) => k !== kingdom);
+      continue;
+    }
     people.kingId = heir.id;
     kingdom.kingId = heir.id;
     ensureKingRole(state, people.id, heir);

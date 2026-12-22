@@ -250,7 +250,7 @@ describe('P12.6 C-KINGDOM: kingdoms', () => {
     const regard = sim.state.regards.find((r) => r.from === neighbor[0]!.id && r.to === king.id);
     expect(regard?.affinity).toBe(-20);
 
-    // The food/wood they gather goes to the kingdom's store.
+    // What they gather beyond their own need goes to the kingdom's store (C-KINGDOM-R4).
     const timber = sim.state.nodes.find((n) => n.kind === 'timber' && n.qty > 0);
     expect(timber).toBeDefined();
     const servant = neighbor[0]!;
@@ -259,12 +259,12 @@ describe('P12.6 C-KINGDOM: kingdoms', () => {
     servant.action = null;
     servant.path = null;
     servant.pathIndex = 0;
-    servant.inventory = [];
+    servant.inventory = [{ item: 'wood', qty: 6, acquiredTick: 0 }];
     servant.action = null;
     sim.state.tick = 0;
     expect(startAction(sim.state, servant, 'GATHER_WOOD' as ActionKind, null)).toBe(true);
     sim.step(12);
-    expect(servant.inventory.find((i) => i.item === 'wood')?.qty ?? 0).toBe(0);
+    expect(servant.inventory.find((i) => i.item === 'wood')?.qty ?? 0).toBe(6);
     const kingdom = kingdomOf(sim.state, 1)!;
     expect(kingdom.store.find((s) => s.item === 'wood')?.qty ?? 0).toBeGreaterThan(0);
     expect(startAction(sim.state, servant, 'MIGRATE' as ActionKind, null)).toBe(false);
