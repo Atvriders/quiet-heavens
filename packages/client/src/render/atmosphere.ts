@@ -1,3 +1,4 @@
+import { cover } from './readability.js';
 import type { Calendar, StarView, WeatherNow } from '@qh/contracts';
 import { SUNRISE_MINUTE, SUNSET_MINUTE } from '@qh/contracts';
 import { MURMUR_INK } from './murmur.js';
@@ -67,6 +68,7 @@ export class Sky {
   private lit?: Brush;
   private litKey = '';
   private stars?: Brush;
+  private starKey = '';
   paint(
     c: Brush,
     w: number,
@@ -78,6 +80,8 @@ export class Sky {
     reduced: boolean,
     lights: XY[],
     zoom: number,
+    projection: string,
+    water: (x: number, y: number) => boolean,
   ) {
     const { night, warmth, wind } = sunlight(cal, weather);
     const kind = weather.day.sky;
@@ -89,8 +93,8 @@ export class Sky {
     const key = [w, h, kind, weather.day.regime, night, warmth].join();
     if (!this.wash || key !== this.key) {
       this.key = key;
-      const b = (this.wash = surface(w / 3, h / 3));
-      b.scale(1 / 3, 1 / 3);
+      const b = (this.wash = surface(...cover(w, h)));
+      b.scale(b.canvas.width / w, b.canvas.height / h);
       const tint = (color: string | CanvasGradient) => {
         b.fillStyle = color;
         b.fillRect(0, 0, w, h);
@@ -140,10 +144,21 @@ export class Sky {
         b.globalCompositeOperation = 'copy';
         b.drawImage(this.wash.canvas, 0, 0);
         b.globalCompositeOperation = 'destination-out';
-        b.scale(1 / 3, 1 / 3);
-        for (const [x, y] of lights) glow(b, x, y, zoom * 86, '#ffffffc0');
+        b.scale(b.canvas.width / w, b.canvas.height / h);
+        const pool = (x: number, y: number, colour: string, edge: string) => {
+          const r = zoom * 94,
+            g = b.createRadialGradient(x, y, 0, x, y, r);
+          g.addColorStop(0, colour + 'e0');
+          g.addColorStop(0.32, colour + '92');
+          g.addColorStop(0.75, edge + '1b');
+          g.addColorStop(1, edge + '00');
+          b.fillStyle = g;
+          b.fillRect(x - r, y - r, r * 2, r * 2);
+        };
+        for (const [x, y] of lights) pool(x, y, '#ffffff', '#ffffff');
         b.globalCompositeOperation = 'source-over';
-        for (const [x, y] of lights) glow(b, x, y, zoom * 86, '#ff9c3658');
+        b.globalAlpha = 0.55;
+        for (const [x, y] of lights) pool(x, y, '#ffac44', '#e16b39');
         b.restore();
       }
       tint = this.lit;
@@ -166,11 +181,18 @@ export class Sky {
       }
     }
     if (weather.isNight && (kind === 'clear' || kind === 'cloudy')) {
-      if (!this.stars || this.stars.canvas.width !== w || this.stars.canvas.height !== h) {
+      if (
+        !this.stars ||
+        this.starKey !== projection ||
+        this.stars.canvas.width !== w ||
+        this.stars.canvas.height !== h
+      ) {
+        this.starKey = projection;
         const c = (this.stars = surface(w, h));
         for (const s of stars) {
           const x = s.x * w,
             y = s.y * h;
+          if (!water(x, y)) continue;
           const size = s.sigil ? 2.05 : 1.08 / (0.8 + s.mag * 0.29);
           if (s.sigil) {
             glow(c, x, y, 11, '#ffe09780');

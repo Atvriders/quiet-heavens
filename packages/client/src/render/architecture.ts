@@ -143,6 +143,7 @@ export function building(
   progress: number,
   condition: number,
   floating: boolean,
+  crop?: number | null,
 ) {
   c.globalAlpha *= structureAlpha({ condition, progress });
   if (progress < 100) {
@@ -221,11 +222,25 @@ export function building(
     case 'canal':
       block(c, 0, 9, 25, 25, 2, kind === 'field' ? deep : '#44b7c4', plank, shade);
       if (kind === 'field')
+        for (let i = -2; i <= 2; i++) line(c, '#915939', 1.45, i * 4 - 10, i * 2 - 10, i * 4 + 10, i * 2);
+      if (kind === 'field' && crop != null)
         for (let i = 0; i < 6; i++)
           for (let j = 0; j < 6; j++) {
             const x = (j - i) * 4,
               y = 4 - 2 * (i + j);
-            line(c, i % 2 ? edge : '#a9c549', 1.75, x - 1, y - 4, x, y, x + 1.3, y - 5);
+            const height = 1 + crop * 0.082;
+            line(
+              c,
+              crop === 100 ? '#ebaf43' : i % 2 ? '#628535' : '#a9c549',
+              1.45,
+              x - 1,
+              y - height * 0.7,
+              x,
+              y,
+              x + 1.3,
+              y - height,
+            );
+            if (crop >= 80) oval(c, crop === 100 ? '#ffe487' : '#cbcc61', x + 1.3, y - height, 1.1, 2.4, 0.2);
           }
       break;
     case 'workbench':

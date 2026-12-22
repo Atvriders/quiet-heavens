@@ -10,6 +10,8 @@ export interface Pose {
   mood?: number;
   hue?: number;
   ill?: boolean;
+  pregnant?: boolean;
+  servant?: boolean;
   holding?: string | null;
 }
 
@@ -172,6 +174,7 @@ export function figure(c: Brush, h: HumanView, pose: Pose) {
     c.rotate(1.44);
     c.scale(0.8, 1);
   }
+  if (pose.ill && !sleep) c.rotate(0.15);
   const bob = walking ? -2.2 * Math.abs(step) : breath;
   // Boots and bent knees, two separate strides.
   for (const sign of [1, -1]) {
@@ -227,12 +230,20 @@ export function figure(c: Brush, h: HumanView, pose: Pose) {
   poly(c, cloth(47), -6, -21, 4, -21, 5, bottom, 0, bottom + 1, -9, bottom, -6, -14);
   poly(c, cloth(58), -6, -20, -2, -20, -6, bottom, -8, bottom);
   line(c, linen, 1.25, -8, bottom - 1, 0, bottom, 7, bottom - 1);
+  if (pose.pregnant) {
+    oval(c, cloth(43), 4, -11, 6.5, 6);
+    oval(c, cloth(58), 6, -12, 3, 3.4);
+  }
   line(c, leather, 2.25, -6, -13, 6, -13);
   line(c, linen, 2.4, -5, -20, 1, -17, 6, -21);
   oval(c, brass, 1, -16.7, 1.3);
   poly(c, '#c97d37', 0, -14.4, 3, -14.4, 3, -11.7, 0, -11.7);
   c.save();
-  c.translate(0, -30 + breath);
+  if (pose.servant) {
+    line(c, '#453a54', 4, -4, -20, 4, -9);
+    line(c, '#d5c8ae', 1, -5, -20, 3, -9);
+  }
+  c.translate(0, -30 + breath + (pose.ill ? 2 : 0));
   c.rotate(
     prayer || action === 'OBSERVE_SKY'
       ? -0.23
@@ -244,6 +255,10 @@ export function figure(c: Brush, h: HumanView, pose: Pose) {
   );
   if (h.stage === 'child' || h.stage === 'infant') c.scale(1.12, 1.12);
   face(c, h, { ...pose, speaking: talk }, sleep || prayer || action === 'MOURN');
+  if (pose.ill) {
+    line(c, '#f0e5d0', 2.6, -8, -3, 1, -4, 9, -3);
+    oval(c, '#c77563', 6, -3, 1.2);
+  }
   c.restore();
   if (work) {
     line(c, leather, 1.8, handX - 1, handY + 4, handX + 3, handY - 8);

@@ -3,11 +3,20 @@ import type {
   Calendar,
   HumanView,
   SimEvent,
+  SceneNode,
   MurmurView,
   StaticMap,
   StructureView,
   WeatherNow,
 } from '@qh/contracts';
+import {
+  families,
+  opacity as fade,
+  herdPlaces,
+  facing as lookAt,
+  reflections,
+  vegetation,
+} from './readability.js';
 import { building } from './architecture.js';
 import { flame, phantom, Sky, sunlight } from './atmosphere.js';
 import { foot, type Camera } from './camera.js';
@@ -166,14 +175,27 @@ export class Island {
     const lights: XY[] = [];
     const selected = this.selected,
       followed = this.followed;
-    const actors = this.humans.map((h) => ({ h, ...interpolate(this.tracks.get(h.id)!, now, reduced) }));
-    const focus = actors.find((a) => a.h.id === (selected ?? followed));
-    const occluded = (x: number, y: number, w: number, height: number) => {
-      if (focus && focus.y < y && focus.y > y - height && Math.abs(focus.x - x) < w) return 0.26;
-      if (z > 0.6 && actors.some((p) => p.y < y && p.y > y - height + 11 && Math.abs(p.x - x) < w * 0.85))
-        return 0.43;
-      return 1;
-    };
+    const { ground, riders } = families(this.humans, (id) => this.scene.people.get(id)?.carerId);
+    const actors = ground.map((h) => ({ h, ...interpolate(this.tracks.get(h.id)!, now, reduced) }));
+    const housed = new Map(
+      this.structures
+        .filter((s) => s.kind === 'hut' && (s.progress ?? 100) >= 100)
+        .map((s) => [s.x + s.y * cam.size, [] as HumanView[]]),
+    );
+    const inside = new Set<number>();
+    for (const { h } of actors) {
+      const hut = housed.get(h.x + h.y * cam.size);
+      if (h.action === 'SLEEP' && hut) {
+        hut.push(h, ...(riders.get(h.id) ?? []));
+        inside.add(h.id);
+      }
+    }
+    const focus = actors.find(
+      (a) =>
+        !inside.has(a.h.id) && (a.h.id === selected || riders.get(a.h.id)?.some((r) => r.id === selected)),
+    );
+    const occluded = (x: number, y: number, w: number, h: number) => fade(focus, x, y, w, h);
+    this.hits = [];
     // Each path receives one translucent fill, so a packed stand of trees
     // or several people on one tile cannot darken the ground to black.
     let castShadow = new Path2D(),
@@ -206,8 +228,23 @@ export class Island {
     const stampScale = z < 0.57 ? 1 : z < 1.8 ? 2 : 3;
     const town = new Set(this.structures.map((s) => s.x + s.y * cam.size));
     const wind = (weather?.day.windStrength ?? 0) + 1;
+    const timber = new Map<number, SceneNode>(),
+      covered = new Set<number>();
+    for (const n of this.scene.nodes.values()) {
+      const i = n.x + n.y * cam.size;
+      if (n.kind === 'timber') timber.set(i, n);
+      else if (n.kind === 'berry_bush' || n.kind === 'reeds') covered.add(i);
+    }
     for (const t of this.scenery) {
-      const { x, y, kind, seed, scale } = t;
+      const { x, y, kind, seed } = t;
+      const wood =
+        !t.landmark && (kind === 'fir' || kind === 'gold' || kind === 'grove')
+          ? timber.get(t.tile)
+          : undefined;
+      if (wood && wood.fill === 0) continue;
+      if ((kind === 'bush' || kind === 'reed') && covered.has(t.tile)) continue;
+      const scale = t.scale * (wood && vegetation(wood.kind, wood.fill) === 'thinned' ? 0.66 : 1);
+      if (wood) timber.delete(t.tile);
       const rock = kind === 'crag' || kind === 'summit';
       const little = kind === 'bush' || kind === 'reed' || kind === 'boulder' || kind === 'cactus';
       if (
@@ -243,16 +280,22 @@ export class Island {
 
     for (const node of this.scene.nodes.values()) {
       const [x, y] = foot(node.x, node.y);
-      if (z < 0.43 || !cam.visible(x, y, 52)) continue;
+      const slot = node.x + node.y * cam.size;
+      const tree = node.kind === 'timber' && node.fill > 0;
+      if (node.kind === 'timber' && (!timber.has(slot) || town.has(slot))) continue;
+      if ((!tree && z < 0.43) || !cam.visible(x, y, tree ? 85 : 52)) continue;
+      const alpha = tree || node.kind === 'fruit_tree' ? occluded(x, y, 18, 49) : 1;
+      if (tree) shadow(x, y, 15, 14);
       layers.push({
         x,
         y,
-        radius: node.kind === 'fruit_tree' ? 50 : 22,
-        key: ['node', node.id, node.kind, node.fill, x, y].join(),
+        radius: tree || node.kind === 'fruit_tree' ? 50 : 22,
+        key: ['node', node.id, node.kind, node.fill, x, y, alpha, season].join(),
         draw: (c) => {
           c.save();
           c.translate(x, y);
-          resource(c, node.kind, node.id, this.stamps);
+          c.globalAlpha = alpha;
+          resource(c, node, this.stamps, season);
           c.restore();
         },
       });
@@ -274,6 +317,8 @@ export class Island {
         oval(c, '#c78c4b50', x, y, w * 1.2, w * 0.48, -0.1);
       }
       shadow(x, y, w, h * 0.42);
+      const sleepers = s.kind === 'hut' ? (housed.get(s.x + s.y * cam.size) ?? []) : [];
+      for (const h of sleepers) this.hits.push({ id: h.id, x, y, height: 55, r: 23 });
       const lit = info?.lit === true;
       if (lit) lights.push([x, y]);
       const opacity = h >= 30 ? occluded(x, y, w * 0.85, h * 0.86) : 1;
@@ -283,7 +328,18 @@ export class Island {
         key:
           floating || lit
             ? undefined
-            : [s.kind, x, y, hue, progress, s.condition, opacity, info?.crop].join(),
+            : [
+                s.kind,
+                x,
+                y,
+                hue,
+                progress,
+                s.condition,
+                opacity,
+                info?.crop,
+                sleepers.length,
+                sleepers.some((h) => h.id === selected),
+              ].join(),
         draw: (c) => {
           c.save();
           c.translate(x, y + (floating ? Math.sin(time * 2) * 1.4 : 0));
@@ -294,11 +350,19 @@ export class Island {
             Math.floor(progress / 10),
             Math.floor(s.condition / 10),
             floating,
+            info?.crop,
             stampScale,
           ].join();
           this.stamps.stamp(c, key, 104, 104, stampScale, (b) =>
-            building(b, s.kind, hue, progress, s.condition, floating),
+            building(b, s.kind, hue, progress, s.condition, floating, info?.crop),
           );
+          if (sleepers.length) {
+            oval(c, sleepers.some((h) => h.id === selected) ? '#b97935' : '#24414e', 0, -13, 10, 7);
+            c.fillStyle = '#fff0c0';
+            c.textAlign = 'center';
+            c.font = 'bold 10px system-ui';
+            c.fillText(String(sleepers.length), 0, -9);
+          }
           if (lit) this.drawFlame(c, 0, -2, time);
           c.restore();
         },
@@ -331,13 +395,18 @@ export class Island {
         layers.push({ y, draw: (c) => this.drawFlame(c, x, y, time) });
       }
     }
+    const taken = new Set(town);
+    for (const { h, x, y } of actors) {
+      taken.add(h.x + h.y * cam.size);
+      const tile = cam.tile(x * z + cam.x, y * z + cam.y);
+      if (tile) taken.add(tile[0] + tile[1] * cam.size);
+    }
     for (const a of this.animals) {
       const pos = interpolate(this.wildlife.get(a.id)!, now, reduced);
       const count = Math.min(z < 0.38 ? 4 : 40, this.scene.herds.get(a.herdId)?.size ?? 1);
-      for (let i = 0; i < count; i++) {
-        const r = 15 * Math.sqrt(i);
-        const x = pos.x + r * Math.cos(i * 2.4),
-          y = pos.y + r * Math.sin(i * 2.4) * 0.56;
+      const slots = herdPlaces(a.x, a.y, count, cam.size, taken, (i) => this.land.tiles[i]?.biome ?? 'ocean');
+      for (const [i, slot] of slots.entries()) {
+        const [x, y] = foot(slot % cam.size, Math.floor(slot / cam.size));
         if (!cam.visible(x, y, 50)) continue;
         shadow(x, y, 13, 9);
         layers.push({
@@ -366,20 +435,48 @@ export class Island {
       }
     }
 
-    this.hits = [];
-
-    for (const { h, x, y, facing, step, alpha } of actors) {
-      if (!cam.visible(x, y, 58)) continue;
-      const focus = selected === h.id || followed === h.id;
+    const buildings = new Map(this.structures.map((s) => [s.id, s]));
+    for (const { h, x, y, facing: orientation, step, alpha } of actors) {
+      if (inside.has(h.id) || !cam.visible(x, y, 58)) continue;
+      const carried = riders.get(h.id) ?? [];
+      const focus = selected === h.id || followed === h.id || carried.some((child) => child.id === selected);
       const scale = figureScale(h);
       const details = this.scene.people.get(h.id),
         marks = this.marks.get(h.id);
+      const aim = details?.aim;
+      const item =
+        aim?.kind === 'node'
+          ? this.scene.nodes.get(aim.id)
+          : aim?.kind === 'artifact'
+            ? this.scene.artifacts.get(aim.id)
+            : aim?.kind === 'structure'
+              ? buildings.get(aim.id)
+              : aim?.kind === 'landmark'
+                ? this.land.map.landmarks.find((l) => l.id === aim.id)
+                : undefined;
+      const person = aim?.kind === 'human' ? this.tracks.get(aim.id) : undefined;
+      const gaze: XY | undefined = details?.target
+        ? foot(...details.target)
+        : item
+          ? foot(item.x, item.y)
+          : person
+            ? [person.x, person.y]
+            : undefined;
+      const facing = lookAt(x, gaze, orientation);
       const speaking = (marks?.talk ?? 0) > now;
       const prayer = (marks?.pray ?? 0) > now;
       const asleep = h.action === 'SLEEP' && !speaking && !prayer;
       const size = clamp(0.92 / Math.max(0.01, z) ** 0.26, 0.83, 1.34);
       const height = scale * size * (asleep ? 18 : 43);
       this.hits.push({ id: h.id, x, y, height, r: (asleep ? 19 : 10) * size * scale });
+      for (const [i, child] of carried.entries())
+        this.hits.push({
+          id: child.id,
+          x: x - facing * (9 + i * 7) * size,
+          y: y - 14 * size,
+          height: 20 * size,
+          r: 6 * size,
+        });
       shadow(x, y, (asleep ? 19 : 10) * size * scale, 10 * scale);
       layers.push({
         y: y + 0.1,
@@ -405,14 +502,43 @@ export class Island {
             prayer,
             mood: details?.mood,
             ill: details?.ill,
+            pregnant: details?.pregnant,
+            servant: details?.servant,
             holding: details?.holding,
             hue: this.scene.hue(h.peopleId),
           };
+          for (const [i, child] of carried.entries()) {
+            c.save();
+            c.translate(-9 - i * 7, -14);
+            c.rotate(-0.21);
+            const hue = this.scene.hue(child.peopleId);
+            const key = [
+              'rider',
+              child.id,
+              child.stage,
+              child.action,
+              hue,
+              child.appearance.clothingHue,
+              stampScale,
+            ].join();
+            this.stamps.stamp(c, key, 44, 44, stampScale, (b) => {
+              figure(b, child, { time: 0, stride: 0, speaking: false, prayer: false, hue });
+              oval(b, '#c78c53', 0, -4, 6, 5);
+              line(b, '#fff0c5', 1, -5, -6, 0, -4, 5, -6);
+            });
+            c.restore();
+          }
           // Background people share cached resting frames. Keep full limb animation
           // for nearby activity, the speaker and the selected or followed person.
           const overview = z < 0.52;
           const phase =
-            asleep || reduced || overview ? 0 : step ? Math.round(step * 2) : Math.floor(pose.time * 3) % 3;
+            asleep || reduced || overview
+              ? 0
+              : step
+                ? Math.round(step * 2)
+                : speaking || prayer || (h.action && h.action !== 'REST')
+                  ? Math.floor(pose.time * 2) % 2
+                  : 0;
           if (!focus && z < 2.15) {
             const res = overview || z <= 1.25 ? 1 : 2;
             const key = [
@@ -434,6 +560,8 @@ export class Island {
               asleep,
               h.roles.join(),
               pose.ill,
+              pose.pregnant,
+              pose.servant,
               (pose.mood ?? 60) < 35,
               pose.holding,
             ].join();
@@ -468,6 +596,11 @@ export class Island {
         reduced,
         lights.map(([x, y]) => [x * z + cam.x, (y - 7) * z + cam.y]),
         z,
+        [cam.x, cam.y, z].join(),
+        (x, y) => {
+          const tile = cam.tile(x, y);
+          return !!tile && reflections(this.land.tiles[tile[0] + tile[1] * cam.size]?.biome);
+        },
       );
     c.save();
     c.translate(cam.x, cam.y);
@@ -524,30 +657,42 @@ export class Island {
   }
 }
 
-function resource(c: Brush, kind: string, id: number, stamps: Stamps) {
-  if (kind === 'timber' || kind === 'fruit_tree' || kind === 'berry_bush') {
-    if (kind === 'timber') {
-      for (let i = 0; i < 3; i++) {
-        line(c, '#9b5e36', 3.2, -6, -2 * i, 6, -2 - 2 * i);
-        oval(c, '#edbe78', 6, -2 - 2 * i, 1.5);
+function resource(c: Brush, node: SceneNode, stamps: Stamps, season: string) {
+  const { kind, id, fill } = node;
+  const state = vegetation(kind, fill);
+  if (kind === 'timber') {
+    if (state === 'stumps') {
+      for (const x of [-5, 5]) {
+        line(c, '#77412b', 6, x, 0, x, -5);
+        oval(c, '#d49652', x, -5, 3.5, 1.6);
+        oval(c, '#8d5533', x, -5, 1.6, 0.8);
       }
     } else {
-      c.scale(0.9, 0.9);
-      stamps.stamp(c, 'fruit' + kind, 64, 80, 2, (b) => {
-        if (kind === 'fruit_tree') {
-          b.scale(0.75, 0.75);
-          plant(b, 'gold', 2, 'spring');
-          b.translate(0, -39);
-        } else plant(b, 'bush', 2, 'spring');
-        for (let i = 0; i < 5; i++) oval(b, '#ee5346', i * 3 - 6, -5 - Math.cos(i * 4) * 3, 1.4);
-      });
+      c.scale(fill === 1 ? 0.5 : 0.8, fill === 1 ? 0.5 : 0.8);
+      stamps.stamp(c, ['timber', id % 6, season].join(), 96, 104, 2, (b) =>
+        plant(b, id % 4 ? 'grove' : 'fir', id % 6, season),
+      );
     }
-  } else if (kind === 'reeds') plant(c, 'reed', id, 'summer');
-  else if (kind === 'wild_grain') {
-    for (let i = -2; i <= 2; i++) {
-      line(c, '#b0802c', 0.85, i, 0, i * 2, -9);
-      oval(c, '#f6bf51', i * 2, -10, 1.15, 3, i * 0.15);
-    }
+  } else if (kind === 'fruit_tree' || kind === 'berry_bush') {
+    stamps.stamp(c, ['fruit', kind, state, season].join(), 72, 84, 2, (b) => {
+      if (kind === 'fruit_tree') {
+        b.scale(0.72, 0.72);
+        plant(b, 'gold', 2, season);
+        b.translate(0, -43);
+      } else plant(b, 'bush', 2, season);
+      for (let i = 0; i < (state === 'stripped' ? 0 : state === 'few' ? 2 : 6); i++)
+        oval(b, '#e74837', i * 3 - 7, -6 - Math.cos(i * 4) * 3, 1.6);
+    });
+  } else if (kind === 'reeds' || kind === 'wild_grain') {
+    if (kind === 'reeds' && state === 'full') plant(c, 'reed', id, 'summer');
+    else
+      for (let i = -2; i <= 2; i++) {
+        const height = state === 'cut' ? 2 : state === 'short' ? 6 : 11;
+        line(c, kind === 'reeds' ? '#618443' : '#b0802c', 1, i, 0, i * 1.7, -height);
+        if (fill > 0 && kind === 'wild_grain') oval(c, '#f6bf51', i * 1.7, -height, 1.15, 2, i * 0.15);
+      }
+  } else if (!fill) {
+    return;
   } else if (kind === 'flint') poly(c, '#414150', -6, 0, 0, -8, 3, -1, 0, 1);
   else if (kind === 'stone') {
     c.scale(0.54, 0.54);
@@ -557,5 +702,5 @@ function resource(c: Brush, kind: string, id: number, stamps: Stamps) {
     oval(c, '#966536', 0, 0, 5, 2);
     oval(c, '#fff4cc', -1, -2, 1.4, 2);
   } else if (kind === 'clay') oval(c, '#b96545', 0, 0, 7, 2.8);
-  else if (kind === 'roots') poly(c, '#6d9346', -5, -5, 0, 0, 4, -6, 0, -3);
+  else if (kind === 'roots') poly(c, '#6d9346', -5, -4 * fill, 0, 0, 4, -5 * fill, 0, -3);
 }
