@@ -95,8 +95,10 @@ export class PathFinder {
     const reverseKey = this.cacheKey(to, from);
     if (this.cache.has(reverseKey)) {
       const back = this.cache.get(reverseKey) ?? null;
+      // Stored routes leave out the start tile and include the goal, so the
+      // opposite route drops its own start and ends on the new goal.
       const result = back
-        ? { tiles: back.tiles.slice().reverse(), cost: back.cost }
+        ? { tiles: [...back.tiles.slice(0, -1).reverse(), [to[0], to[1]] as [number, number]], cost: back.cost }
         : null;
       this.cache.set(key, result);
       return result;
@@ -172,7 +174,7 @@ export class PathFinder {
     const came = this.came;
     const seen = this.seenGen;
     const closed = this.closedGen;
-    const flood = this.riverLevel() <= 0.85;
+    const flood = this.riverLevel() > 0.85;
     const pass = this.passGridFor(flood);
     const costGrid = this.costGrid;
     const diagGrid = this.diagGrid;
@@ -296,7 +298,8 @@ export function pathFinderFor(state: { map?: { size: number; seed: number; biome
       Uint8Array.from(map.biome),
       () => state.weatherCursor?.riverLevel ?? 0.3,
       new Set(state.structures.filter((s) => s.kind === 'raft' && s.builtTick !== null).map((s) => `${s.x},${s.y}`)),
-      new Set(state.structures.filter((s) => ['hut', 'shrine', 'tomb'].includes(s.kind) && s.builtTick !== null).map((s) => `${s.x},${s.y}`)),
+      // C-SURVIVAL §9: buildings are not walls. People live in them, and wild food can grow where one stands.
+      new Set(),
     );
     finders.set(state as object, f);
   }

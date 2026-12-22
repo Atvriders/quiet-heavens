@@ -189,16 +189,38 @@ registerHabit({
 });
 
 // --- keeping the fire ------------------------------------------------------
+const HEARTH_RANGE = 3;
+/** The built fire pit nearest to this person's home, within HEARTH_RANGE tiles of it. */
+function hearthOf(state: WorldState, h: Human) {
+  let best: WorldState['structures'][number] | undefined;
+  let bestD = HEARTH_RANGE + 1;
+  for (const s of state.structures) {
+    if (s.kind !== 'fire_pit' || s.builtTick === null) continue;
+    const d = Math.max(Math.abs(s.x - h.homeX), Math.abs(s.y - h.homeY));
+    if (d < bestD) {
+      best = s;
+      bestD = d;
+    }
+  }
+  return best;
+}
 registerHabit({
   id: 'keeping_fire',
   window: [18 * 60, 6 * 60],
+  // C-SURVIVAL §7: your own hearth, not the first one in the world; and where there is none, light one.
   when: (state, h) => {
-    const pit = state.structures.find((s) => s.kind === 'fire_pit' && s.builtTick !== null);
-    const low = !pit || pit.litUntilTick === null || pit.litUntilTick - state.tick < 12;
-    return low && h.inventory.some((i) => i.item === 'wood');
+    if (countItem(h, 'wood') < 1) return false;
+    const pit = hearthOf(state, h);
+    if (pit) return pit.litUntilTick === null || pit.litUntilTick - state.tick < 12;
+    return h.needs.warmth < 80 && canStart(state, h, 'MAKE_FIRE', null);
   },
   chance: () => 0.8,
-  act: () => ({ kind: 'TEND_FIRE', target: null }),
+  act: (state, h) => {
+    const pit = hearthOf(state, h);
+    return pit
+      ? { kind: 'TEND_FIRE', target: { kind: 'structure', id: pit.id } }
+      : { kind: 'MAKE_FIRE', target: { kind: 'tile', x: h.homeX, y: h.homeY } };
+  },
 });
 
 // --- grief -----------------------------------------------------------------

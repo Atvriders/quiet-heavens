@@ -156,6 +156,18 @@ export function nearestLitFire(state: WorldState, h: Human): { id: number; x: nu
   return best;
 }
 
+/** C-SURVIVAL §6: the nearer of a lit fire and a roof. A fire may be up to 6 tiles further, because it warms faster. */
+export function warmPlace(state: WorldState, h: Human): TargetRef | null {
+  const far = (t: TargetRef | null) => {
+    const at = t ? targetTile(state, t, h) : null;
+    return at ? Math.max(Math.abs(at[0] - h.x), Math.abs(at[1] - h.y)) : Infinity;
+  };
+  const fire = nearestLitFire(state, h);
+  const byFire: TargetRef | null = fire ? { kind: 'structure', id: fire.id } : null;
+  const roof = nearestShelter(state, h);
+  return byFire && far(byFire) <= far(roof) + 6 ? byFire : roof;
+}
+
 export interface DecisionTrace {
   kind: string;
   score: number;
@@ -295,23 +307,28 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     if (nf && startAction(state, h, 'FORAGE', { kind: 'node', id: nf.id })) return true;
   }
   if (n.warmth < 40) {
-    const f = nearestLitFire(state, h);
-    if (f && reachable(state, h, { kind: 'structure', id: f.id }) && startAction(state, h, 'WARM', { kind: 'structure', id: f.id })) return true;
-    const sh = nearestShelter(state, h);
-    if (sh && reachable(state, h, sh) && startAction(state, h, 'WARM', sh)) return true;
+    const place = warmPlace(state, h);
+    if (place && reachable(state, h, place) && startAction(state, h, 'WARM', place)) return true;
   }
   // Bootstrap a shelter when the cold is a daily problem (SHELTER known).
-  if (n.warmth < 75 && h.knowledge.includes('SHELTER') && !state.structures.some((st) => st.kind === 'lean_to' || st.kind === 'hut')) {
-    if (countItem(h, 'wood') < 4 && startAction(state, h, 'GATHER_WOOD', null)) return true;
-    if (countItem(h, 'reeds') < 2 && startAction(state, h, 'GATHER_REEDS', null)) return true;
+  if (n.warmth < 75 && h.knowledge.includes('SHELTER') && !state.structures.some((st) => (st.kind === 'lean_to' || st.kind === 'hut') && Math.max(Math.abs(st.x - h.homeX), Math.abs(st.y - h.homeY)) <= 12)) {
+    if (countItem(h, 'wood') < 6 && startAction(state, h, 'GATHER_WOOD', null)) return true;
     if (startAction(state, h, 'BUILD', null)) return true;
   }
   // Convalesce by the fire while health recovers.
   if (n.health < 45) {
-    const f = nearestLitFire(state, h);
-    if (f && startAction(state, h, 'WARM', { kind: 'structure', id: f.id })) return true;
-    const sh = nearestShelter(state, h);
-    if (sh && startAction(state, h, 'WARM', sh)) return true;
+    // C-SURVIVAL §10: health only comes back above 50 food and 50 water, so eat and drink past that first.
+    if (n.satiety < 65) {
+      if (bestFood(h) && startAction(state, h, 'EAT', null)) return true;
+      const nf = nearestNode(state, FOOD_NODE_KINDS, h.x, h.y, 20);
+      if (nf && startAction(state, h, 'FORAGE', { kind: 'node', id: nf.id })) return true;
+    }
+    if (n.hydration < 65) {
+      const w = nearestWater(state, h.x, h.y);
+      if (w && startAction(state, h, 'DRINK', Math.max(Math.abs(w[0] - h.x), Math.abs(w[1] - h.y)) <= 1 ? null : { kind: 'tile', x: w[0], y: w[1] })) return true;
+    }
+    const place = warmPlace(state, h);
+    if (place && startAction(state, h, 'WARM', place)) return true;
   }
   // Come home before dark, or as soon as it turns cold, rather than sleeping out.
   if ((minuteOfDay(state.tick) >= 16 * 60 || n.warmth < 55) && Math.max(Math.abs(h.homeX - h.x), Math.abs(h.homeY - h.y)) > 5) {
@@ -454,15 +471,15 @@ function tryEmergency(state: WorldState, h: Human, kind: 'drink' | 'eat' | 'warm
     return false;
   }
   if (kind === 'warm') {
-    const f = nearestLitFire(state, h);
-    if (f) return startAction(state, h, 'WARM', { kind: 'structure', id: f.id });
-    // Build a fire if we know how and hold wood+stone; otherwise shelter.
+    const place = warmPlace(state, h);
+    const at = place ? targetTile(state, place, h) : null;
+    const near = at !== null && Math.max(Math.abs(at[0] - h.x), Math.abs(at[1] - h.y)) <= 10;
+    if (near) return startAction(state, h, 'WARM', place);
+    // Too far from any warm place: light a fire here if we know how and hold wood.
     if (h.knowledge.includes('FIRE') && countItem(h, 'wood') > 0) {
       if (startAction(state, h, 'MAKE_FIRE', null)) return true;
     }
-    const shelter = nearestShelter(state, h);
-    if (shelter) return startAction(state, h, 'WARM', shelter);
-    return false;
+    return place ? startAction(state, h, 'WARM', place) : false;
   }
   if (kind === 'sleep') return startAction(state, h, 'SLEEP', null);
   return startAction(state, h, 'FLEE', null);
@@ -477,7 +494,6 @@ const youngChildCache = new WeakMap<WorldState, { tick: number; arr: WorldState[
 export function careTargetFor(state: WorldState, h: Human): Human | null {
   const stage = stageFor(ageOf(h, state.tick));
   if (stage === 'infant' || stage === 'child') return null;
-  void state.households.find((hh) => hh.id === h.householdId);
   // P8.3: scan for infants once per tick, not once per idle adult.
   let cache = youngChildCache.get(state);
   if (!cache || cache.tick !== state.tick || cache.arr !== state.humans || cache.len !== state.humans.length) {
@@ -488,7 +504,13 @@ export function careTargetFor(state: WorldState, h: Human): Human | null {
     cache = { tick: state.tick, arr: state.humans, len: state.humans.length, young };
     youngChildCache.set(state, cache);
   }
-  const needy = cache.young.filter((o) => o.id !== h.id && (o.needs.hydration < 70 || o.needs.satiety < 70));
+  // C-SURVIVAL §8: your own household's small children first, wherever they are; a neighbour's only close by and badly off.
+  const needy = cache.young.filter((o) => {
+    if (o.id === h.id) return false;
+    const low = Math.min(o.needs.hydration, o.needs.satiety);
+    const own = h.children.includes(o.id) || (h.householdId !== null && o.householdId === h.householdId);
+    return own ? low < 70 : low < 40 && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 8;
+  });
   if (needy.length === 0) return null;
   needy.sort((a, b) => a.needs.hydration + a.needs.satiety - (b.needs.hydration + b.needs.satiety));
   return needy[0] ?? null;

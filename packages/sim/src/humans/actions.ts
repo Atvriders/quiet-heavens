@@ -217,7 +217,8 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   SLEEP: { minStage: 'infant', requires: () => true, duration: () => 1, work: () => 48 },
   REST: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 6 },
   SIT: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 6 },
-  WARM: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 6, range: 2 },
+  // C-SURVIVAL §6: step in under the roof (a roof shelters one tile around it; a fire warms two).
+  WARM: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 6, range: 1 },
   FORAGE: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 12, range: 1 },
   HUNT: { minStage: 'adult', requires: (s, h) => countItem(h, 'spear') > 0 && s.herds.some((x) => x.kind !== 'wolf'), duration: () => 1, work: () => 18, range: 2 },
   FISH: { minStage: 'child', requires: (_s, h) => countItem(h, 'spear') > 0 || countItem(h, 'basket') > 0, duration: () => 1, work: () => 18, range: 1 },
@@ -241,7 +242,7 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   GATHER_CLAY: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 12, range: 1 },
   CRAFT: { minStage: 'child', requires: (_s, h) => Object.values(CRAFT_RECIPES).some((r) => haveAll(h, r.needs)), duration: () => CRAFT_TICKS, work: () => CRAFT_TICKS },
   // C-STRUCTURES: work counts builder-ticks; one BUILD stint is at most 30 (see tickBuild).
-  BUILD: { minStage: 'adult', requires: () => true, duration: () => 1, work: () => 30, range: 1 },
+  BUILD: { minStage: 'adult', requires: (s, h, t) => hasBuildWork(s, h, t), duration: () => 1, work: () => 30, range: 1 },
   REPAIR: { minStage: 'child', requires: (s) => s.structures.some((x) => x.builtTick !== null && x.condition < 60), duration: () => 1, work: () => 12, range: 1 },
   MAKE_FIRE: { minStage: 'adult', requires: (s, h) => hasDiscovery(h, 'FIRE') && countItem(h, 'wood') > 0, duration: () => 1, work: () => 12, range: 2 },
   TEND_FIRE: {
@@ -448,9 +449,18 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
     return { kind: a.kind, target: a.target, completed: false };
   }
   if (dest && Math.max(Math.abs(dest[0] - h.x), Math.abs(dest[1] - h.y)) > range) {
+    const [px, py] = [h.x, h.y];
     if (!walk(h, dest)) {
       h.action = null;
       return { kind: a.kind, target: a.target, completed: false };
+    }
+    // C-SURVIVAL: a walk that does not move anyone for six ticks is dropped.
+    const still = h.x === px && h.y === py ? Number(a.data?.still ?? 0) + 1 : 0;
+    (a.data ??= {}).still = still;
+    if (still >= 6) {
+      h.action = null;
+      h.path = null;
+      h.pathIndex = 0;
     }
     return { kind: a.kind, target: a.target, completed: false };
   }
@@ -508,7 +518,7 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
       // A brush lean-to is woven from wood alone (C-STRUCTURES).
       const needs = s.data.brush === 1 ? [{ item: 'wood', qty: 6 }] : def.needs;
       if (haveAll(h, needs)) takeAll(h, needs);
-      else s = undefined; // cannot pay: the stint waits out
+      else s = undefined; // cannot pay
     }
     if (s) {
       // Count whole builder-ticks so 30 ticks of a 30-work hut lands exactly on 100%.
@@ -529,6 +539,11 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
     }
   } else if (s) {
     // Another builder finished it while this one was still on the stint.
+    h.action = null;
+    return { kind: a.kind, target: a.target, completed: false };
+  }
+  if (!s) {
+    // C-SURVIVAL: nothing to build is not work; free the person at once.
     h.action = null;
     return { kind: a.kind, target: a.target, completed: false };
   }
@@ -1008,8 +1023,24 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
   }
 }
 
-/** Start a new shelter at the builder's feet when the materials allow (SHELTER/HUT); materials are paid on the first work tick. */
-export function beginShelter(state: WorldState, h: Human): StructureState | null {
+/** C-SURVIVAL: BUILD needs something to build: a well site, paid or payable work beside you, or a shelter you can pay for. */
+export function hasBuildWork(state: WorldState, h: Human, target: TargetRef | null): boolean {
+  if (target?.kind === 'tile' && canBuildWellAt(state, target.x, target.y)) return true;
+  if (target?.kind === 'structure') {
+    const s = structureById(state, target.id);
+    return s !== undefined && s.progress < 100 && canPayFor(h, s);
+  }
+  const near = structureNeedingWork(state, h);
+  if (near) return canPayFor(h, near);
+  return shelterPlan(state, h) !== null;
+}
+
+function canPayFor(h: Human, s: StructureState): boolean {
+  if (s.progress > 0) return true;
+  return haveAll(h, s.data.brush === 1 ? [{ item: 'wood', qty: 6 }] : STRUCTURE_DEFS[s.kind].needs);
+}
+
+function shelterPlan(state: WorldState, h: Human): { kind: StructureKind; brush: boolean } | null {
   let kind: StructureKind | null = null;
   let brush = false;
   // ext: r3 C-STRUCTURES: a great ship is built on dry land from wood and reeds.
@@ -1029,7 +1060,14 @@ export function beginShelter(state: WorldState, h: Human): StructureState | null
     kind = 'lean_to';
     brush = true;
   }
-  if (kind === null) return null;
+  return kind === null ? null : { kind, brush };
+}
+
+/** Start a new shelter at the builder's feet when the materials allow (SHELTER/HUT); materials are paid on the first work tick. */
+export function beginShelter(state: WorldState, h: Human): StructureState | null {
+  const plan = shelterPlan(state, h);
+  if (!plan) return null;
+  const { kind, brush } = plan;
   const created = createStructure(state, kind, h.x, h.y, h.id);
   if (brush) {
     created.condition = 70;
