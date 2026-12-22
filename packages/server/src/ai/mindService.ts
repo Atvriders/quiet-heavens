@@ -269,16 +269,15 @@ export class MindService {
     const lod: Lod = req.tier === 'bulk' ? 'BACKGROUND' : req.tier === 'smart' ? 'FOCAL' : 'ACTIVE';
     const person = req.persons[0];
     const memories = person ? retrieve(this.store(worldId), person.id, req.memoryQuery, lod) : [];
+    // C-SPEED: Eco reads the request itself, so no prompt is built for it.
+    if (route.provider === 'eco') {
+      this.pushEco(worldId, req, memories);
+      return;
+    }
     const intrusive = typeof req.payload.intrusive === 'string' ? req.payload.intrusive : null;
     const heraldIdea = typeof req.payload.heraldIdea === 'string' ? req.payload.heraldIdea : null;
     const completion = renderRequest(req, memories, { model: route.model, intrusive, heraldIdea });
     this.pending.set(req.id, { worldId, req, completion });
-
-    if (route.provider === 'eco') {
-      this.pending.delete(req.id);
-      this.pushEco(worldId, req, memories);
-      return;
-    }
 
     const provider = route.provider;
     this.governor.submit({ ...req, model: route.model, provider }, async () => {

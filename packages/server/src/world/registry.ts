@@ -28,6 +28,9 @@ export interface RunnerHost {
   settings?: () => { ui: { autoPause: Record<string, boolean> } };
 }
 
+/** C-SPEED: real time one turn of the timer may take, so requests, the page and Pause are answered in between. */
+const TURN_MS = 80;
+
 /**
  * Paces one world: convert elapsed real time into ticks, step in chunks, persist snapshots and events,
  * and hand events to subscribers. Never waits for anything.
@@ -138,8 +141,11 @@ export class WorldRunner {
     return this.summary();
   }
 
-  /** The pacing core. `nowMs` is injectable so tests can stall the clock. */
-  pump(nowMs: number = this.host.now()): number {
+  /**
+   * The pacing core. `nowMs` is injectable so tests can stall the clock. `turnMs` is the real time this call
+   * may spend; it always does at least one game hour, and what it didn't get to waits for the next turn.
+   */
+  pump(nowMs: number = this.host.now(), turnMs = Infinity): number {
     if (this.dispatching || this.eraRunning) return 0;
     this.dispatching = true;
     try {
@@ -164,22 +170,31 @@ export class WorldRunner {
       }
       let remaining = due;
       let total = 0;
+      const turnStart = performance.now();
       this.feedPacing(nowMs);
-      while (remaining > 0) {
-        // Pause or a speed change must land promptly, not after the whole
-        // catch-up chunk: the chunk can be a second of max-speed ticks.
-        if (this.speed === 0) break;
-        // Mind results only land on game-hour boundaries (C-SIM).
-        if (this.sim.tick % 6 === 0) this.applyMinds();
-        const chunk = Math.min(remaining, 6 - (this.sim.tick % 6));
-        const events = this.sim.step(chunk);
-        this.persistEvents(events);
-        for (const l of this.listeners) l(events);
-        this.submitMinds(nowMs);
-        this.feedPacing(nowMs);
-        remaining -= chunk;
-        total += chunk;
-      }
+      // C-SPEED: everything one pump writes is one commit, not one per thought, reply and event.
+      this.host.db.tx(() => {
+        while (remaining > 0) {
+          // Pause or a speed change must land promptly, not after the whole
+          // catch-up chunk: the chunk can be a second of max-speed ticks.
+          if (this.speed === 0) break;
+          // Mind results only land on game-hour boundaries (C-SIM).
+          if (this.sim.tick % 6 === 0) this.applyMinds();
+          const chunk = Math.min(remaining, 6 - (this.sim.tick % 6));
+          const events = this.sim.step(chunk);
+          this.persistEvents(events);
+          for (const l of this.listeners) l(events);
+          this.submitMinds(nowMs);
+          this.feedPacing(nowMs);
+          remaining -= chunk;
+          total += chunk;
+          if (performance.now() - turnStart >= turnMs) {
+            // The one-second cap above keeps this from piling up.
+            this.tickAcc += remaining;
+            break;
+          }
+        }
+      });
       this.ticksThisSecond += total;
       if (nowMs - this.secondMark >= 1000) {
         this.ticksThisSecond = total;
@@ -194,7 +209,7 @@ export class WorldRunner {
 
   start(): void {
     if (this.timer) return;
-    this.timer = setInterval(() => this.pump(), 100);
+    this.timer = setInterval(() => this.pump(this.host.now(), TURN_MS), 100);
     this.timer.unref?.();
   }
 
