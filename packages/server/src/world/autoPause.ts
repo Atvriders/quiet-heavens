@@ -32,7 +32,7 @@ function triggerOf(state: WorldState, ev: SimEvent): PauseTrigger | null {
       return state.messengerId === ev.humanId || LEADERS.some((r) => who?.roles.includes(r)) ? 'death' : null;
     }
     case 'human.discovered':
-      return state.humans.some((h) => h.alive && h.id !== ev.humanId && h.knowledge.includes(ev.discovery)) ? null : 'discovery';
+      return (ev.first ?? !state.humans.some((h) => h.alive && h.id !== ev.humanId && h.knowledge.includes(ev.discovery))) ? 'discovery' : null;
     case 'whisper': {
       if (!ev.perceived) return null;
       const lately = state.murmur.whispers.some((w) => w.perceivedTick !== null && w.perceivedTick < ev.tick && ev.tick - w.perceivedTick < NEWS_AGAIN_TICKS);

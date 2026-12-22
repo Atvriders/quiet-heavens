@@ -25,7 +25,6 @@ export const STRINGS = {
   'ai.preset.trio': 'Trio (Opus + Haiku + DeepSeek)',
   'ai.preset.eco': 'Eco (no AI, no cost)',
   'ai.preset.custom': 'Custom',
-  'ledger.vows': 'The Vows',
 } as const;
 export type StringKey = keyof typeof STRINGS;
 

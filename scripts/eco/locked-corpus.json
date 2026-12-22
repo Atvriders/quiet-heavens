@@ -1,4 +1,5 @@
 {
+ "e2e/world-pauses.spec.ts": "76ffb498c722752fe0f8d3b2e7ea24641c9c7f37a6bd51284e762c5618680268",
  "packages/mind/eco/corpus/r3-01-openers-pairs.yaml": "7b8d5e43c151dbf3b5a5b97f1af72e39d130900c2433963a015b585bd32d13c4",
  "packages/mind/eco/corpus/r3-02-openers-moods.yaml": "65c97b4761aa774d634b40af35fa00bb4c53366d4879082a070b46d44ccb4140",
  "packages/mind/eco/corpus/r3-03-beats-food-weather.yaml": "3134930b4b11ff9dd7a29d04c4552b25d5f5aabd763ff35ed1b33b9e58f52028",
@@ -37,6 +38,7 @@
  "packages/sim/src/r4/kingdoms.test.ts": "79c865521628c7ae8e261c982011fab7b6f282661d06f1aca36fbd3111c50a3f",
  "packages/sim/src/r4/known.test.ts": "631c11201d10ac80065a4bbdbcffd6c2b2dbdb19cda03a3c51f4feb734f8f314",
  "packages/sim/src/r4/murmur.test.ts": "974b57f5b771763c8a6b34233c3f323284665d9fcdd42645934ed9f409681e57",
+ "packages/sim/src/r4/news.test.ts": "77abb0021e3c00f1674e33796fe2a8940e2b34284923652f4734b7b95d00d6fd",
  "packages/sim/src/r4/quotes.test.ts": "e373a6ebbdc585003595d0b99415340bb5424906d416ddde4676a90dbad3af0d",
  "packages/sim/src/r4/scene.test.ts": "7f9c27db5a2177cfb0dfe8d9339ee57039088b0c1212f156e48953d9bdcc9338",
  "packages/sim/src/r4/survival.test.ts": "27e880978ebec354d1174c4b1b136d71290ba7927d3690c841f1aa205c88a28f",

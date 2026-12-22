@@ -75,7 +75,7 @@ export function knowsAll(h: Human): Discovery[] {
 export function grant(state: WorldState, h: Human, d: Discovery): boolean {
   if (h.knowledge.includes(d)) return false;
   h.knowledge.push(d);
-  emit(state, 'human.discovered', { humanId: h.id, discovery: d });
+  emit(state, 'human.discovered', { humanId: h.id, discovery: d, first: !state.humans.some((o) => o.alive && o.id !== h.id && o.knowledge.includes(d)) });
   return true;
 }
 

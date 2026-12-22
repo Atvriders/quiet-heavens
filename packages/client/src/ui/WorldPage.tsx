@@ -6,6 +6,7 @@ import type {
   HeraldView,
   HumanView,
   MurmurView,
+  PauseNews,
   PinView,
   PressureView,
   SignObjectView,
@@ -26,6 +27,7 @@ import { TimeBar } from './TimeBar.js';
 import { ForecastPanel } from './ForecastPanel.js';
 import { Inspector } from './Inspector.js';
 import { CreateHumanDialog } from './CreateHumanDialog.js';
+import { PauseBanner } from './PauseBanner.js';
 import { Notifications } from './Notifications.js';
 import { Bubbles } from './Bubbles.js';
 import { AiStatusPanel } from './AiStatus.js';
@@ -69,7 +71,12 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [translate, setTranslate] = useState(true);
   const [showThoughts, setShowThoughts] = useState(true);
   const [typingDelay, setTypingDelay] = useState(true);
-  const [paused, setPaused] = useState<string | null>(null);
+  /** C-AUTOPAUSE: why the world stopped by itself; null while it runs, or when the player stopped it. Only the server sets it. */
+  const [pausedBy, setPausedBy] = useState<PauseNews | null>(null);
+  const [prayerId, setPrayerId] = useState<number | null>(null);
+  const [refused, setRefused] = useState<string | null>(null);
+  /** Everybody this page has seen: whoever has just died still has a name in the news. */
+  const names = useRef(new Map<number, string>());
   const [panel, setPanel] = useState<'voice' | 'prayers' | 'covenant' | 'ledger' | 'charts' | 'peoples' | 'stories' | 'murmur' | 'messenger' | 'chronicle' | 'vows' | 'signs' | 'herald' | null>(null);
   const [herald, setHerald] = useState<HeraldView | null>(null);
   const [selectedObject, setSelectedObject] = useState<SignObjectView | null>(null);
@@ -87,7 +94,13 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [showFastForward, setShowFastForward] = useState(false);
   const [meadow, setMeadow] = useState<[number, number] | null>(null);
   const [, setPinFrame] = useState(0);
-  const autoPause = { birth: true, death: true, discovery: false };
+
+  function showHumans(list: HumanView[]) {
+    for (const h of list) names.current.set(h.id, h.name);
+    humansRef.current = list;
+    setHumans(list);
+    stage.current?.setHumans(list);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -106,6 +119,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
           setStats(hello.stats);
           setWeather(hello.dyn.weather);
           setSpeed(hello.world.speed);
+          setPausedBy(hello.world.pausedBy ?? null);
           setMeadow(hello.map.meadow);
           s.setMap(hello.map);
           s.setWeather(hello.dyn.weather);
@@ -116,19 +130,13 @@ export function WorldPage({ worldId }: { worldId: string }) {
             setMurmur(hello.dyn.murmur);
           }
           setPressure(hello.dyn.pressure ?? null);
-          s.setHumans(hello.dyn.humans ?? []);
-          humansRef.current = hello.dyn.humans ?? [];
-          setHumans(hello.dyn.humans ?? []);
+          showHumans(hello.dyn.humans ?? []);
         } else if (msg.t === 'delta') {
           const delta = msg as unknown as { animals?: AnimalView[]; weather?: WeatherNow; humans?: HumanView[]; structures?: StructureView[]; pressure?: PressureView };
           if (delta.animals) s.setAnimals(delta.animals);
           if (delta.structures) s.setStructures(delta.structures);
           if (delta.pressure) setPressure(delta.pressure);
-          if (delta.humans) {
-            s.setHumans(delta.humans);
-            humansRef.current = delta.humans;
-            setHumans(delta.humans);
-          }
+          if (delta.humans) showHumans(delta.humans);
           if (delta.weather) {
             s.setWeather(delta.weather);
             setWeather(delta.weather);
@@ -136,7 +144,9 @@ export function WorldPage({ worldId }: { worldId: string }) {
         } else if (msg.t === 'stats') {
           setStats((msg as unknown as { stats: StatsView }).stats);
         } else if (msg.t === 'speed') {
-          setSpeed((msg as unknown as { speed: SpeedIndex }).speed);
+          const now = msg as unknown as { speed: SpeedIndex; pausedBy?: PauseNews | null };
+          setSpeed(now.speed);
+          setPausedBy(now.pausedBy ?? null);
         } else if (msg.t === 'era') {
           const e = msg as unknown as { fraction: number; year: number };
           setEraProgress({ fraction: e.fraction, year: e.year });
@@ -152,10 +162,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
             setEraProgress(null);
             void api
               .get<WorldSummary>(`/worlds/${worldId}`)
-              .then((w) => {
-                setWorld(w);
-                setSpeed(w.speed);
-              })
+              .then(setWorld)
               .catch(() => undefined);
           }
           // P6.4: a whisper makes a ripple (or a dissolve) over its target.
@@ -288,9 +295,18 @@ export function WorldPage({ worldId }: { worldId: string }) {
     stage.current?.follow(following);
   }, [following]);
 
+  /** The page shows the new speed when the server says so (`speed`), so the two never disagree. */
   async function setWorldSpeed(next: SpeedIndex) {
-    setSpeed(next);
-    await api.post<WorldSummary>(`/worlds/${worldId}/control`, { speed: next });
+    await api.post<WorldSummary>(`/worlds/${worldId}/control`, { speed: next }).catch((err: Error) => setRefused(err.message));
+  }
+
+  async function dontStopForThisAgain(news: PauseNews) {
+    try {
+      await api.put<SettingsView>('/settings', { ui: { autoPause: { [news.trigger]: false } } });
+      await setWorldSpeed(news.resumeSpeed);
+    } catch (err) {
+      setRefused((err as Error).message);
+    }
   }
 
   useEffect(() => {
@@ -298,14 +314,14 @@ export function WorldPage({ worldId }: { worldId: string }) {
       if ((e.target as HTMLElement)?.tagName === 'INPUT' || (e.target as HTMLElement)?.tagName === 'TEXTAREA') return;
       if (e.code === 'Space') {
         e.preventDefault();
-        void setWorldSpeed(speed === 0 ? 1 : 0);
+        void setWorldSpeed(speed === 0 ? (pausedBy?.resumeSpeed ?? 1) : 0);
       } else if (['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].includes(e.code)) {
         void setWorldSpeed(Number(e.code.slice(5)) as SpeedIndex);
       }
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [speed, worldId]);
+  }, [speed, pausedBy, worldId]);
 
   return (
     <section className="qh-world" aria-label="World">
@@ -425,17 +441,24 @@ export function WorldPage({ worldId }: { worldId: string }) {
             })
           : null}
       </div>
-      <Notifications
-        events={events}
-        autoPause={autoPause}
-        onPaused={(reason) => {
-          setPaused(reason);
-          void setWorldSpeed(0);
-        }}
-      />
-      {paused ? (
-        <div className="qh-autopause" role="status" data-testid="autopause">
-          Paused: {paused}. <button onClick={() => setPaused(null)}>Dismiss</button>
+      <Notifications events={events} nameOf={(id) => names.current.get(id) ?? 'Someone'} />
+      {pausedBy && speed === 0 ? (
+        <PauseBanner
+          news={pausedBy}
+          onGoOn={() => void setWorldSpeed(pausedBy.resumeSpeed)}
+          onOpenPrayer={(id) => {
+            setPrayerId(id);
+            setPanel('prayers');
+          }}
+          onDontStop={() => void dontStopForThisAgain(pausedBy)}
+        />
+      ) : null}
+      {refused ? (
+        <div className="qh-autopause" role="alert" data-testid="refused">
+          <span>{refused}</span>
+          <button type="button" className="qh-small" onClick={() => setRefused(null)}>
+            Dismiss
+          </button>
         </div>
       ) : null}
       {selected !== null ? (
@@ -491,11 +514,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
             // the new person must appear without waiting for the next event.
             void api
               .get<HumanView[]>(`/worlds/${worldId}/humans`)
-              .then((list) => {
-                humansRef.current = list;
-                setHumans(list);
-                stage.current?.setHumans(list);
-              })
+              .then(showHumans)
               .catch(() => undefined);
           }}
         />
@@ -547,7 +566,15 @@ export function WorldPage({ worldId }: { worldId: string }) {
         >
           Voice
         </button>
-        <button type="button" className="qh-small" data-testid="open-prayers" onClick={() => setPanel('prayers')}>
+        <button
+          type="button"
+          className="qh-small"
+          data-testid="open-prayers"
+          onClick={() => {
+            setPrayerId(null);
+            setPanel('prayers');
+          }}
+        >
           Prayers
         </button>
         <button type="button" className="qh-small" data-testid="open-covenant" onClick={() => setPanel('covenant')}>
@@ -563,7 +590,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
           Herald
         </button>
         <button type="button" className="qh-small" data-testid="open-ledger" onClick={() => setPanel('ledger')}>
-          The Vows
+          Ledger
         </button>
         <button type="button" className="qh-small" data-testid="open-charts" onClick={() => setPanel('charts')}>
           Charts
@@ -610,7 +637,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
               onClick={() =>
                 void api
                   .post(`/worlds/${worldId}/miracles`, { kind, targetId: selected })
-                  .catch((err) => setPaused((err as Error).message))
+                  .catch((err: Error) => setRefused(err.message))
               }
             >
               {kind.replace('_', ' ')}
@@ -627,7 +654,17 @@ export function WorldPage({ worldId }: { worldId: string }) {
           onClose={() => setPanel(null)}
         />
       ) : null}
-      {panel === 'prayers' ? <PrayersInbox worldId={worldId} /> : null}
+      {panel === 'prayers' ? (
+        <PrayersInbox
+          worldId={worldId}
+          openId={prayerId}
+          onAnswer={(humanId) => {
+            setSelected(humanId);
+            setVoiceMurmur(false);
+            setPanel('voice');
+          }}
+        />
+      ) : null}
       {panel === 'vows' ? (
         <VowsPanel
           worldId={worldId}
@@ -700,7 +737,6 @@ export function WorldPage({ worldId }: { worldId: string }) {
           onClose={() => setShowFastForward(false)}
           onDone={(w) => {
             setWorld(w);
-            setSpeed(w.speed);
             setEraProgress(null);
             setShowFastForward(false);
           }}

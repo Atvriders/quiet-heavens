@@ -188,12 +188,6 @@ export function hasDiscovery(h: Human, d: Discovery): boolean {
   return h.knowledge.includes(d);
 }
 
-export function grantDiscovery(state: WorldState, h: Human, d: Discovery): void {
-  if (h.knowledge.includes(d)) return;
-  h.knowledge.push(d);
-  emit(state, 'human.discovered', { humanId: h.id, discovery: d });
-}
-
 export const CRAFT_RECIPES: Record<string, { needs: Array<{ item: ItemKind; qty: number }>; discovery: Discovery | null; ticks: number }> = {
   stone_knife: { needs: [{ item: 'flint', qty: 1 }], discovery: 'STONE_TOOLS', ticks: 2 },
   axe: { needs: [{ item: 'flint', qty: 1 }, { item: 'wood', qty: 1 }], discovery: 'STONE_TOOLS', ticks: 3 },

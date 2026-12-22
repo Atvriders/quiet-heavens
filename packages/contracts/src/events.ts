@@ -10,7 +10,8 @@ export type SimEvent =
   | E<'human.born', { humanId: number; motherId: number; fatherId: number | null }>
   | E<'human.died', { humanId: number; cause: DeathCause }>
   | E<'human.bonded', { a: number; b: number }>
-  | E<'human.discovered', { humanId: number; discovery: Discovery }>
+  /** `first` (ext: r4): nobody else alive knew it. Being taught is `human.discovered` too. */
+  | E<'human.discovered', { humanId: number; discovery: Discovery; first?: boolean }>
   | E<'human.taught', { from: number; to: number; discovery: Discovery }>
   | E<'speech', { speakerId: number; toIds: number[]; english: string; native: string }>
   | E<'thought', { humanId: number; text: string }>

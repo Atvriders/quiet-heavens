@@ -75,7 +75,7 @@ proxies, and passphrase recovery, see [docs/OPERATIONS.md](docs/OPERATIONS.md).
 - Shape a new person on empty ground, with a name and a place in the world.
 - Speak through **The Voice** as meaning, by speech or commandment. Switch to **Messenger** mode to
   speak only through a chosen person — an irreversible choice for that age.
-- Answer or dismiss **Prayers**, watch **The Vows** ledger of your acts, read the **Covenant** your
+- Answer or dismiss **Prayers**, look through the **Ledger** of your acts, read the **Covenant** your
   people have built, and read the **Chronicle** of ages.
 - Use wonders (rain, calm, heal, bless harvest) where the world's vow allows them, or vow no
   wonders and let the world find its own way.
