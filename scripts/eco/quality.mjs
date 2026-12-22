@@ -198,6 +198,15 @@ function runWorld() {
     ['Elm', 'I have seen the idols at the edge of the village.'],
     ['Fern', 'Do not lie to your neighbour.'],
   ]);
+  // C-ASK: plain questions, which get plain and true answers.
+  addAt(26, [
+    ['Ash', 'What is your name, and how old are you?'],
+    ['Birch', 'Are you hungry?'],
+    ['Cedar', 'Where do you live?'],
+    ['Dune', 'Hello Dune, what are you doing?'],
+    ['Elm', 'Who are your friends?'],
+    ['Fern', 'Do you have any children?'],
+  ]);
 
   const GROUND_KEYS = ['name', 'other', 'child', 'partner', 'place', 'landmark', 'need', 'event', 'creator_noun'];
   const groundValues = (slots) => {

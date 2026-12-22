@@ -1,5 +1,7 @@
+import type { ActionKind } from './actions.js';
 import type { Discovery } from './culture.js';
-import type { Lod, Role, Sex, LifeStage } from './human.js';
+import type { Lod, Needs, Role, Sex, LifeStage } from './human.js';
+import type { Biome } from './world.js';
 
 export const MIND_KINDS = ['PLAN', 'REACT', 'CONVERSE_SCENE', 'CONVERSE_TURN', 'REFLECT', 'DECIDE', 'REPLY', 'NAME',
   'RETELL', 'COMPILE', 'MURMUR_PLAN', 'MURMUR_CHAT', 'CHRONICLE', 'BIOGRAPHY'] as const;
@@ -35,6 +37,40 @@ export interface PersonContext {
   ideaHint?: string | null;
   /** ext: r4 C-ECO-R4 §7: what anybody alive in their people knows how to do; Eco lines about anything else are not said */
   peopleKnowledge?: Discovery[];
+}
+/** ext: r4 C-ASK: somebody by name, and whether they still live. */
+export interface NamedPerson { name: string; alive: boolean }
+export type FactTie = 'self' | 'partner' | 'child' | 'parent' | 'sibling' | 'friend' | 'known' | 'rival' | 'stranger';
+/** ext: r4 C-ASK: a spot on the map, the way people speak of it. */
+export interface PlaceFacts { biome: Biome; landmark: string | null }
+/**
+ * ext: r4 C-ASK: what is true about a person when the Creator speaks to them. It goes with every REPLY request as
+ * payload.facts, so a plain question gets a true answer from the Eco engine and from an AI model alike.
+ */
+export interface PersonFacts {
+  /** 0 (worst) to 100, whole numbers */
+  needs: Needs;
+  ill: boolean;
+  pregnant: boolean;
+  /** what they are doing and with whom; null between two acts */
+  doing: { act: ActionKind; who: string | null } | null;
+  at: PlaceFacts;
+  /** `village` only when it has a name of its own */
+  home: PlaceFacts & { roof: boolean; village: string | null };
+  partner: NamedPerson | null;
+  mother: NamedPerson | null;
+  father: NamedPerson | null;
+  children: NamedPerson[];
+  siblings: NamedPerson[];
+  /** the living, the closest first, without their family */
+  friends: string[];
+  rivals: string[];
+  /** the living of their people, themselves included */
+  peopleCount: number;
+  /** is there food in their hands? */
+  food: boolean;
+  /** whoever the message names, in that order, at most two; `near`: they can see them */
+  about: Array<NamedPerson & { tie: FactTie; near: boolean }>;
 }
 export interface Situation {
   tick: number; calendarText: string; weatherText: string; placeText: string;

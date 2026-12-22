@@ -15,6 +15,8 @@ export * from './prompts/index.js';
 export * from './mock.js';
 export * from './eco/types.js';
 export * from './eco/corpus.js';
+export * from './eco/ask.js';
+export * from './facts.js';
 export * from './eco/features.js';
 export * from './eco/plans.js';
 export * from './eco/profiles.js';

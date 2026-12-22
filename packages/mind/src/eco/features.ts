@@ -1,11 +1,12 @@
 import { understandIntent } from './nlu/intent.js';
 import { clipText, TICKS_PER_DAY } from '@qh/contracts';
-import type { MemoryItem, MindRequest, PersonContext } from '@qh/contracts';
+import type { MemoryItem, MindRequest, PersonContext, PersonFacts } from '@qh/contracts';
 import type { EcoWorldView } from './types.js';
 import { NOTHING_RECENT, type RecentLines } from './recent.js';
 import { profileOf } from './profiles.js';
 import { entitiesIn } from './nlu/entities.js';
 import { knownTo, namedIn } from './known.js';
+import { answersTo, asksIn, type EcoAnswer } from './ask.js';
 
 /**
  * C-ECO-R3 §4: echo entities are NAMES only — people, landmarks, places and
@@ -240,6 +241,17 @@ function hotTopicsOf(req: MindRequest, person: PersonContext | null, memories: r
   return out;
 }
 
+/** C-ASK: what the Creator plainly asks, and what is true. Babies do not answer questions. */
+function plainAnswers(req: MindRequest, person: PersonContext | null, message: string): { answers: EcoAnswer[]; restIntent: string } {
+  const facts = req.payload.facts as PersonFacts | undefined;
+  if (!facts || !person || person.stage === 'infant') return { answers: [], restIntent: '' };
+  const asked = asksIn(message, person.name, facts.about);
+  const before = Array.isArray(req.payload.priorContacts) ? (req.payload.priorContacts as string[]) : [];
+  const nameBefore = before.some((text) => asksIn(text, person.name).questions.some((q) => q.ask === 'name' || q.ask === 'self'));
+  const answers = answersTo(asked, person, facts, moodBandOf(person), nameBefore);
+  return { answers, restIntent: answers.length > 0 && /\S\s+\S/.test(asked.rest) ? intentOf(asked.rest) : '' };
+}
+
 /** Builds the read-only world view the engine may use (C-ECO pipeline step 1). */
 export function extractFeatures(
   req: MindRequest,
@@ -318,6 +330,7 @@ export function extractFeatures(
     intent: intentOf(creatorMessage),
     contact: typeof req.payload.contact === 'string' ? req.payload.contact : 'first',
     creatorMessage,
+    ...plainAnswers(req, person, creatorMessage),
     creatorEntities: creatorEntitiesOf(req, creatorMessage),
     slots,
     recent,

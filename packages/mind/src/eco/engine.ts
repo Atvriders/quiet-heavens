@@ -15,7 +15,7 @@ import { ecoChronicle, ecoBiography } from './chronicle.js';
 import { compileCommandment } from './compile.js';
 import { retellText, type RetellSwap } from './retell.js';
 import { ecoMurmurChat, ecoMurmurPlan, type EcoMurmurPlanInput, type EcoMurmurChatOut } from '../templates/murmur.js';
-import type { EcoCorpus, EcoFragment, EcoPartRecord, EcoWorldView } from './types.js';
+import type { EcoCorpus, EcoFragment, EcoPart, EcoPartRecord, EcoWorldView } from './types.js';
 
 type FeatureRecord = Record<string, string | number | boolean>;
 
@@ -29,12 +29,12 @@ interface Chosen {
 const SPOKEN = new Set([
   'CONVERSE_SCENE/opener', 'CONVERSE_SCENE/beat', 'CONVERSE_SCENE/response', 'CONVERSE_SCENE/closer', 'CONVERSE_TURN/line',
   'REACT/line', 'DECIDE/line', 'PLAN/prayer',
-  'REPLY/opener', 'REPLY/core', 'REPLY/followup', 'REPLY/echo', 'REPLY/situation',
+  'REPLY/opener', 'REPLY/surprise', 'REPLY/answer', 'REPLY/aside', 'REPLY/core', 'REPLY/followup', 'REPLY/echo', 'REPLY/situation',
 ]);
 /** C-ECO-R4 §5: parts that are left out when this speaker used every fitting line in the last 30 days. */
 const OPTIONAL = new Set([
   'CONVERSE_SCENE/opener', 'CONVERSE_SCENE/closer', 'REACT/line', 'DECIDE/line',
-  'REPLY/opener', 'REPLY/followup', 'REPLY/echo', 'REPLY/situation',
+  'REPLY/opener', 'REPLY/surprise', 'REPLY/aside', 'REPLY/followup', 'REPLY/echo', 'REPLY/situation',
 ]);
 /** C-ECO-R4 §1: the longest single line. A longer one is not chosen; nothing is cut. */
 const MAX_LINE = 160;
@@ -144,6 +144,7 @@ export class EcoEngine {
     view: EcoWorldView,
     rng: Rng,
     extra: Record<string, string> = {},
+    preferred?: (f: EcoFragment) => boolean,
   ): Chosen | null {
     const feat = featuresOf(view, extra);
     const key = `${kind}/${part}`;
@@ -172,6 +173,7 @@ export class EcoEngine {
       const least = Math.min(...lengths.values());
       pool = short.length > 0 || optional ? short : pool.filter((f) => lengths.get(f.id) === least);
     }
+    if (preferred && pool.some(preferred)) pool = pool.filter(preferred);
     if (pool.length === 0) return null;
     const { recent, personId } = view;
     const unused = pool.filter((f) => recent.own(personId, f.id) === undefined);
@@ -255,7 +257,8 @@ export class EcoEngine {
       fragment.part === 'opener' ||
       fragment.part === 'closer' ||
       (fragment.tags.emotions ?? []).some((e) => e === 'joy' || e === 'hope');
-    const allowTic = !(fragment.kind === 'REPLY' && fragment.part === 'opener') && stageLimit(view.stage) === Infinity;
+    const plain = fragment.kind === 'REPLY' && ['opener', 'surprise', 'answer', 'aside'].includes(fragment.part);
+    const allowTic = !plain && stageLimit(view.stage) === Infinity;
     text = applyVoice(text, voice, rng, { allowTic, allowExclaim });
     return { fragment, text, parts: [{ fragmentId: fragment.id, text, slots }] };
   }
@@ -558,6 +561,8 @@ export class EcoEngine {
    * situation / echo / follow-up (in priority order) and an optional opener.
    * At most 3 sentences and 200 characters; optional parts are dropped whole
    * until it fits — the text is never clipped. No memory/event/story slots.
+   * C-ASK §3: plain questions get their true answers instead of a core; what
+   * else the message says gets its core after them.
    */
   private reply(_req: MindRequest, view: EcoWorldView, rng: Rng): unknown {
     const normalize = (s: string): string => s.toLowerCase().replace(/\s+/g, ' ').trim();
@@ -568,12 +573,34 @@ export class EcoEngine {
     const baseView: EcoWorldView = { ...view, slots };
     const sentenceCount = (text: string): number =>
       text.split(/(?<=[.!?…])\s+/).filter((s) => s.trim().length > 0).length;
-    const fits = (text: string): boolean => text.length <= 200 && sentenceCount(text) <= 3;
+    /** `more`: how many answers are still to come */
+    const fits = (text: string, more = 0): boolean => text.length <= 200 - 60 * more && sentenceCount(text) <= 3 - more;
     let replyText = '';
     let replyParts: EcoPartRecord[] = [];
     // C-ECO-R4 §2: children and adolescents answer with the core alone.
     const whole = stageLimit(view.stage) === Infinity;
-    for (let attempt = 0; attempt < 10; attempt++) {
+    for (let attempt = 0; attempt < 10 && view.answers.length > 0; attempt++) {
+      const spoken: Chosen[] = [];
+      /** Says one more line if it fits; a line with room for the answers to come is taken first. */
+      const add = (part: EcoPart, seen: EcoWorldView, extra: Record<string, string> = {}, more = 0): void => {
+        const withIt = (text: string): string => [...spoken.map((c) => c.text), text].join(' ');
+        const next = this.choose('REPLY', part, seen, rng, extra, (f) => fits(withIt(f.text), more));
+        if (next && fits(withIt(next.text))) spoken.splice(part === 'opener' || part === 'surprise' ? 0 : spoken.length, 0, next);
+      };
+      view.answers.forEach(({ ask, state, slots }, i) =>
+        add('answer', { ...baseView, slots: { ...baseView.slots, ...slots } }, { ask, state }, view.answers.length - 1 - i));
+      if (view.restIntent && view.restIntent !== 'unclear') add('core', { ...baseView, intent: view.restIntent });
+      // Whoever hears the voice for the first time says so before they answer.
+      if (whole && view.contact === 'first') add('surprise', baseView);
+      else if (whole && rng.next() < 0.15) add('opener', baseView);
+      if (whole && spoken.length === 1 && !spoken[0]!.text.endsWith('?') && rng.next() < 0.3) add('aside', baseView);
+      const text = spoken.map((c) => c.text).join(' ');
+      if (!text || (recent.has(normalize(text)) && attempt < 9)) continue;
+      replyText = text;
+      replyParts = spoken.flatMap((c) => c.parts);
+      break;
+    }
+    for (let attempt = 0; attempt < 10 && !replyText; attempt++) {
       const opener = whole && rng.next() < 0.35 ? this.choose('REPLY', 'opener', baseView, rng) : null;
       // C-ECO-R4 §6: a message that was not understood but names something gets a line about that name instead.
       const named = baseView.creatorEntities.slice(0, 3).join(' and ');

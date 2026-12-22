@@ -4,6 +4,7 @@ import { emit } from '../core/events.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
 import { createMindRequest } from '../mind/triggers.js';
 import type { Human } from '../humans/model.js';
+import { factsFor, namedIn } from './facts.js';
 import { canReach } from './reach.js';
 import { murmurOnCreatorMessage } from '../murmur/wake.js';
 
@@ -121,10 +122,9 @@ export function deliverCreatorMessage(
       (p) => p.humanId === h.id && p.status === 'open' && Math.floor((state.tick - p.tick) / 144) >= 1,
     ).length;
     const contact = contactState({ priorMessages, silentDays, unansweredPrayers });
-    const entityPeople = state.humans
-      .filter((x) => x.alive && x.id !== h.id)
-      .map((x) => x.name)
-      .slice(0, 12);
+    // C-ASK §2: whoever the message names comes first, so that nobody is missed in a big village.
+    const named = namedIn(state, h, m.text).map(({ who }) => who);
+    const entityPeople = [...new Set([...named, ...state.humans].filter((x) => x.alive && x.id !== h.id).map((x) => x.name))].slice(0, 12);
     const entityLandmarks = (state.map?.landmarks ?? []).map((l) => l.displayName).slice(0, 12);
     // C-ECO-R3 §4: echo names places and deities too, never concept keywords.
     const entityPlaces = [...new Set(state.settlements.map((s) => s.name))].slice(0, 12);
@@ -150,6 +150,7 @@ export function deliverCreatorMessage(
         entityLandmarks,
         entityPlaces,
         entityDeities,
+        facts: factsFor(state, h, m.text),
       },
       { priority: 0 },
     );
