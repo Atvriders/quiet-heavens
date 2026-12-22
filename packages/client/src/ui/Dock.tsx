@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 const labels = {
   voice: 'Voice',
   prayers: 'Prayers',
@@ -21,6 +22,7 @@ const groups: [string, Panel[]][] = [
 ];
 export function Dock({
   active,
+  camera,
   open,
   shape,
   canShape,
@@ -32,6 +34,7 @@ export function Dock({
   blocked,
   onWonder,
 }: {
+  camera: ReactNode;
   active: Panel | null;
   open: (p: Panel) => void;
   shape: () => void;
@@ -109,6 +112,7 @@ export function Dock({
       <button type="button" className="qh-years" data-testid="open-fast-forward" onClick={years}>
         Let years pass…
       </button>
+      {camera}
     </nav>
   );
 }

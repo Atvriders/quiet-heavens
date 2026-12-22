@@ -1,3 +1,4 @@
+import {CameraControls,CinemaExit} from './CameraControls.js';
 import {Village} from './Portrait.js';
 import { Dock, type Panel } from './Dock.js';
 import { Drawer } from './Drawer.js';
@@ -66,6 +67,9 @@ export function WorldPage({ worldId }: { worldId: string }) {
     const id = raw ? Number(raw) : NaN;
     return Number.isFinite(id) ? id : null;
   });
+  const [cinema,setCinema]=useState(false);
+  const [auto,setAuto]=useState(false);
+  useEffect(()=>{stage.current?.watchEvents(auto);},[auto]);
   const [following, setFollowing] = useState<number | null>(null);
   const [createAt, setCreateAt] = useState<[number, number] | null>(null);
   const [events, setEvents] = useState<SimEvent[]>([]);
@@ -83,6 +87,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [panel, setActivePanel] = useState<Panel | null>(null);
   const lastOpened = useRef<'card' | 'panel'>('card');
   function setPanel(next: Panel | null) {
+    if(next==='voice')setAuto(false);
     if (next) {
       lastOpened.current = 'panel';
       setShowForecast(false);
@@ -337,8 +342,9 @@ export function WorldPage({ worldId }: { worldId: string }) {
   }, [selected]);
 
   useEffect(() => {
+    if(following!=null&&!humans.some(h=>h.id===following&&h.alive)){setFollowing(null);return;}
     stage.current?.follow(following);
-  }, [following]);
+  }, [following,humans]);
 
   /** The page shows the new speed when the server says so (`speed`), so the two never disagree. */
   async function setWorldSpeed(next: SpeedIndex) {
@@ -358,7 +364,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if ((e.target as HTMLElement)?.tagName === 'INPUT' || (e.target as HTMLElement)?.tagName === 'TEXTAREA')
+      if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||(e.target as Element)?.closest?.('input,textarea,select,[contenteditable],[role=dialog]'))
         return;
       if (e.code === 'Space') {
         e.preventDefault();
@@ -374,6 +380,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
   useEffect(() => {
     function escape(e: KeyboardEvent) {
       if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('[aria-modal="true"]')) return;
+      if(cinema){setCinema(false);return;}
       if (showForecast) {
         setShowForecast(false);
         return;
@@ -392,9 +399,10 @@ export function WorldPage({ worldId }: { worldId: string }) {
     }
     window.addEventListener('keydown', escape);
     return () => window.removeEventListener('keydown', escape);
-  }, [panel, selected, selectedObject, showForecast]);
+  }, [panel, selected, selectedObject, showForecast,cinema]);
   return (
-    <Village.Provider value={{stage:stage.current,people:humans}}><section className="qh-world" data-front={lastOpened.current} aria-label="World">
+    <Village.Provider value={{stage:stage.current,people:humans}}><section className="qh-world" data-cinema={cinema} data-front={lastOpened.current} aria-label="World">
+      {cinema&&<CinemaExit leave={()=>setCinema(false)}/>}
       <FirmamentBar
         count={humans.filter((h) => h.alive).length}
         world={world}
@@ -406,7 +414,8 @@ export function WorldPage({ worldId }: { worldId: string }) {
           <AiStatusPanel status={ai} />
         </div>
       ) : null}
-      <div className="qh-map" ref={host} data-testid="world-canvas">
+      <div className="qh-map" ref={host} data-testid="world-canvas" data-following={following??undefined}
+       onPointerDownCapture={()=>setAuto(false)} onWheelCapture={()=>setAuto(false)}>
         {meadow&&humans.length===0&&!createAt&&!panel&&!showForecast&&<div className="qh-empty-island" data-testid="empty-island" data-map-cover>
          <strong>Who will live here?</strong>Tap open ground or choose <b>Shape a person</b> to begin in the meadow.
         </div>}
@@ -548,7 +557,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
           worldId={worldId}
           humanId={selected}
           onClose={() => setSelected(null)}
-          onFollow={(id) => setFollowing(id)}
+          onFollow={(id) => {setAuto(false);setFollowing(id);}}
           following={following === selected}
         />
       ) : null}
@@ -601,7 +610,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
           }}
         />
       ) : null}
-      <Dock
+      <Dock camera={<CameraControls stage={stage} auto={auto} setAuto={setAuto} selected={selected} following={following} follow={setFollowing} cinema={()=>setCinema(true)} leaveTalk={()=>{if(panel==='voice')setPanel(null);}}/>}
         active={panel}
         open={(next) => {
           if (next === 'voice') setVoiceMurmur(false);

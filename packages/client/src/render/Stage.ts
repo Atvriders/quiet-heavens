@@ -1,3 +1,4 @@
+import { nextShot, subject, type Shot } from './director.js';
 // Pixi's eval-free implementation is needed by the self-hosted CSP.
 import 'pixi.js/unsafe-eval';
 import { Application, RenderContainer, type CanvasRenderer } from 'pixi.js';
@@ -32,6 +33,11 @@ export class Stage {
   private ready = false;
   private onTile?: (x: number, y: number) => void;
   private onHuman?: (id: number) => void;
+  private watch = false;
+  private scenes: Shot[] = [];
+  private cuts: number[] = [];
+  private lastCut = 0;
+  private lastLocations = new Map<number, XY>();
   private speakerFrame?: { id: number; seat: XY };
   private selected: number | null = null;
   private followed: number | null = null;
@@ -90,6 +96,20 @@ export class Stage {
           dt = clamp(now - this.lastFrame, 1, 90);
         this.lastFrame = now;
         const cam = this.camera;
+        if (this.watch && this.scenes.length && !this.pointers.size) {
+          const shot = nextShot(this.scenes, now, this.lastCut, this.cuts);
+          if (shot) {
+            this.lastCut = now;
+            this.cuts = [...this.cuts.slice(-1), shot.id];
+            this.scenes = this.scenes.filter((s) => s.id !== shot.id && s.at >= now - 22000);
+            const current = this.island.tracks.get(shot.id);
+            cam.focus(current?.x ?? shot.x, (current?.y ?? shot.y) - 18, 2.3);
+            this.app.canvas.dataset.scene = shot.kind;
+            this.app.canvas.dataset.sceneSeq = String(shot.seq);
+          } else if (now - this.lastCut >= 8500) {
+            this.scenes = this.scenes.filter((s) => s.at >= now - 22000);
+          }
+        }
         const track = this.island.tracks.get(this.speakerFrame?.id ?? this.followed ?? -1);
         const [focusX, focusY] = this.speakerFrame?.seat ?? [cam.width / 2, cam.height / 2];
         if (track && !this.pointers.size) {
@@ -256,7 +276,30 @@ export class Stage {
     if (msg.t === 'hello') this.tick = (msg.world as { tick: number }).tick ?? 0;
     if (msg.t === 'stats') this.tick = (msg.stats as { tick: number }).tick;
     if (msg.t === 'delta' && typeof msg.tick === 'number') this.tick = msg.tick;
-    if (msg.t === 'event') this.island?.event(msg.event as SimEvent, performance.now());
+    if (msg.t === 'event') {
+      const ev = msg.event as SimEvent,
+        at = performance.now();
+      this.island?.event(ev, at);
+      const who = this.watch && subject(ev);
+      if (who && who.id != null) {
+        const id = who.id,
+          p = this.island?.tracks.get(id),
+          last = this.lastLocations.get(id);
+        if (p || last)
+          this.scenes = [
+            ...this.scenes.slice(-31),
+            {
+              at,
+              id,
+              kind: ev.type,
+              seq: ev.seq,
+              priority: who.priority,
+              x: p?.x ?? last![0],
+              y: p?.y ?? last![1],
+            },
+          ];
+      }
+    }
     if (msg.t === 'chat') {
       const { author, status } = msg.message as MessageView;
       if (author.kind === 'human' && status === 'delivered') {
@@ -294,6 +337,7 @@ export class Stage {
   setHumans(list: HumanView[]) {
     const island = this.island;
     if (!island) return;
+    if (this.watch) this.lastLocations = new Map([...island.tracks].map(([id, p]) => [id, [p.x, p.y]]));
     island.people(list, performance.now());
     if (this.firstGroup && island.humans.length) {
       this.firstGroup = false;
@@ -355,6 +399,49 @@ export class Stage {
     if (!this.island || !this.ready) return null;
     const rect = this.app.canvas.getBoundingClientRect();
     return this.camera.tile(clientX - rect.left, clientY - rect.top);
+  }
+  watchEvents(on: boolean) {
+    this.watch = on;
+    this.cuts = [];
+    this.scenes = [];
+    this.lastCut = 0;
+    this.lastLocations.clear();
+    if (!on && this.ready) {
+      delete this.app.canvas.dataset.scene;
+      delete this.app.canvas.dataset.sceneSeq;
+    }
+  }
+  view(kind: 'island' | 'person' | 'village', covered: DOMRect[]) {
+    if (!this.island) return;
+    const cam = this.camera;
+    if (kind === 'island') {
+      cam.focus(0, cam.size * 16, cam.overview);
+      return;
+    }
+    let [x, y] = foot(...this.island.land.map.meadow);
+    let z = 1.6;
+    if (kind === 'person') {
+      const p = this.island.tracks.get(this.selected ?? -1);
+      if (!p) return;
+      x = p.x;
+      y = p.y;
+      z = 3.6;
+    } else {
+      // Choose the most inhabited neighbourhood, even after a migration.
+      const groups = new Map<string, { x: number; y: number; n: number }>();
+      for (const h of this.island.humans) {
+        const key = [Math.floor(h.x / 8), Math.floor(h.y / 8)].join();
+        const g = groups.get(key) ?? { x: 0, y: 0, n: 0 };
+        g.n++;
+        g.x += h.x;
+        g.y += h.y;
+        groups.set(key, g);
+      }
+      const g = [...groups.values()].sort((a, b) => b.n - a.n)[0];
+      if (g) [x, y] = foot(g.x / g.n, g.y / g.n);
+    }
+    const [u, v] = cameraSeat(cam.width, cam.height, covered);
+    cam.focus(x + (cam.width / 2 - u) / z, y - 20 + (cam.height / 2 - v) / z, z);
   }
   centreOn(tx: number, ty: number) {
     this.camera.centre(...foot(tx, ty));

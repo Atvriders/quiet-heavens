@@ -497,3 +497,9 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
  .qh-modal-body{width:calc(100vw - 24px);padding:15px;max-height:90dvh}
  .qh-modal-body fieldset{display:flex;gap:20px}
 }
+.qh-camera{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.qh-camera button{display:grid;place-items:center}
+.qh-camera-hint,.qh-cinema-exit p{position:fixed;bottom:15%;left:50%;transform:translateX(-50%);background:#112f3a;color:#fff3d3;text-align:center;font-size:14px;width:max-content;max-width:80vw;border-radius:16px;padding:10px 16px;pointer-events:none}
+.qh-playing:has(.qh-world[data-cinema=true])>.qh-firmament,.qh-world[data-cinema=true]>:not(.qh-map,.qh-cinema-exit),.qh-world[data-cinema=true] .qh-map>:not(canvas){display:none!important}
+.qh-cinema-exit{position:absolute;inset:0;z-index:100;cursor:zoom-out}
+@media(max-width:1100px),(max-height:590px){.qh-camera{display:flex;align-items:center}.qh-dock .qh-camera button{min-width:42px}}
