@@ -112,7 +112,7 @@ export class EcoEngine {
         return ecoMurmurPlan(req.payload as Partial<EcoMurmurPlanInput>, rng, this.corpus.fragments);
       case 'MURMUR_CHAT':
         return ecoMurmurChat(
-          req.payload as { creatorMessage?: string; mood?: string; heraldKnown?: boolean },
+          req.payload as { creatorMessage?: string; mood?: string; heraldKnown?: boolean; recentReplies?: string[] },
           rng,
           this.corpus.fragments,
         ) as EcoMurmurChatOut;

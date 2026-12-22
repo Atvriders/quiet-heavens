@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { SCHEMAS } from '../schemas.js';
 import { loadCorpus } from './corpus.js';
 import { validateCorpus } from './validateCorpus.js';
-import { buildWhisper, fillWhisperSlots, murmurChatReply } from './murmur.js';
+import { buildWhisper, fillWhisperSlots, MOOD_PULL, murmurChatReply } from './murmur.js';
 import { ecoMurmurChat, ecoMurmurPlan } from '../templates/murmur.js';
 
 const corpus = loadCorpus();
@@ -16,10 +16,6 @@ const TACTICS = ['credit', 'silence', 'tangible', 'weather', 'grievance', 'fear'
 const MOODS = ['cold', 'amused', 'curious', 'defiant', 'weary'];
 const INTENTS = ['identity_claim', 'origin_question', 'greeting', 'commandment', 'comfort', 'praise_blessing', 'rebuke_threat', 'apology'];
 const GRAPHIC = /\b(blood|kill|die|dead|stab|cut|burn|rip|tear|gore|wound|corpse|slaughter)\b/i;
-// C-ECO-R3 locked corpus (CCR 3): r3.14-murmur.whisper.178 says "Hope is what keeps the wound open." — a
-// figurative use of "wound", not gore. The locked line is never edited; the guard still checks every other line.
-const LOCKED_FIGURATIVE_IDS = new Set(['r3.14-murmur.whisper.178']);
-const LOCKED_FIGURATIVE_TEXT = /keeps the wound open\.$/;
 
 function fixtures(): Array<{ text: string; intent: string }> {
   const path = fileURLToPath(new URL('../../eco/fixtures/creator-messages.yaml', import.meta.url));
@@ -97,7 +93,7 @@ describe('P6.5 whisper limits', () => {
     for (const f of whisperFragments) {
       expect(f.text.split(/\s+/).length).toBeLessThanOrEqual(20);
       expect(f.text.toLowerCase()).not.toContain('murmur');
-      if (!LOCKED_FIGURATIVE_IDS.has(f.id)) expect(f.text).not.toMatch(GRAPHIC);
+      expect(f.text).not.toMatch(GRAPHIC);
     }
     for (let seed = 1; seed <= 25; seed++) {
       const target = { ...TARGET, name: seed % 2 === 0 ? 'Ash' : 'Cedar', situation: ['crisis', 'want', 'doubt', 'calm'][seed % 4]! };
@@ -105,7 +101,7 @@ describe('P6.5 whisper limits', () => {
       for (const w of plan.whispers) {
         expect(w.text.split(/\s+/).length).toBeLessThanOrEqual(30);
         expect(w.text.toLowerCase()).not.toContain('murmur');
-        if (!LOCKED_FIGURATIVE_TEXT.test(w.text)) expect(w.text).not.toMatch(GRAPHIC);
+        expect(w.text).not.toMatch(GRAPHIC);
         expect(w.text).not.toMatch(/[{}]/);
         expect(w.text).not.toMatch(/\bundefined\b|\bnull\b/);
       }
@@ -114,48 +110,49 @@ describe('P6.5 whisper limits', () => {
 });
 
 describe('P6.5 MURMUR_CHAT varies by intent and mood', () => {
-  it('every mood × intent cell has corpus replies and the reply comes from that cell', () => {
+  it('every mood × intent cell has corpus replies, and the reply comes from the cell of the mood it is said in', () => {
     const list = fixtures();
     for (const mood of MOODS) {
       for (const intent of INTENTS) {
         const sample = list.find((f) => f.intent === intent);
         expect(sample, `fixture for ${intent}`).toBeDefined();
-        const picked = murmurChatReply(corpus.fragments, {
-          mood,
-          creatorMessage: sample!.text,
-          rng: Rng.fromSeed(1, `chat-${mood}-${intent}`),
-        });
-        expect(picked).not.toBeNull();
-        expect(picked!.mood).toBe(mood);
-        const cell = chatFragments.filter((f) => f.when.mood === mood && f.when.intent === intent).map((f) => f.text);
-        expect(cell.length).toBeGreaterThanOrEqual(2);
-        expect(cell).toContain(picked!.reply);
-        expect(SCHEMAS.MURMUR_CHAT.safeParse({ reply: picked!.reply, mood: picked!.mood }).success).toBe(true);
+        for (let seed = 1; seed <= 6; seed++) {
+          const picked = murmurChatReply(corpus.fragments, {
+            mood,
+            creatorMessage: sample!.text,
+            rng: Rng.fromSeed(seed, `chat-${mood}-${intent}`),
+          });
+          expect(picked).not.toBeNull();
+          // C-MURMUR-R4 §2: it keeps its mood, or moves to the one this kind of message pulls it toward.
+          expect([mood, MOOD_PULL[intent as keyof typeof MOOD_PULL]]).toContain(picked!.mood);
+          const cell = chatFragments.filter((f) => f.when.mood === picked!.mood && f.when.intent === intent).map((f) => f.text);
+          expect(cell.length).toBeGreaterThanOrEqual(2);
+          expect(cell).toContain(picked!.reply);
+          expect(SCHEMAS.MURMUR_CHAT.safeParse({ reply: picked!.reply, mood: picked!.mood }).success).toBe(true);
+        }
       }
     }
   });
 
   it('the same intent gets different replies across moods, and the same mood across intents', () => {
     const list = fixtures();
-    const byIntent = new Map<string, string>();
-    for (const intent of INTENTS) {
-      const sample = list.find((f) => f.intent === intent)!;
-      const replies = new Set<string>();
-      for (const mood of MOODS) {
-        const picked = murmurChatReply(corpus.fragments, { mood, creatorMessage: sample.text, rng: Rng.fromSeed(2, 'vary') });
-        replies.add(picked!.reply);
+    /** The first reply said in this mood (its mood may move, so a few seeds are tried). */
+    const replyIn = (mood: string, text: string): string => {
+      for (let seed = 1; seed <= 60; seed++) {
+        const picked = murmurChatReply(corpus.fragments, { mood, creatorMessage: text, rng: Rng.fromSeed(seed, 'vary') })!;
+        if (picked.mood === mood) return picked.reply;
       }
-      expect(replies.size, `moods for ${intent}`).toBeGreaterThanOrEqual(4);
-      byIntent.set(intent, [...replies][0]!);
-    }
-    const coldReplies = new Set<string>();
+      throw new Error(`never answered in the mood ${mood}`);
+    };
     for (const intent of INTENTS) {
       const sample = list.find((f) => f.intent === intent)!;
-      coldReplies.add(murmurChatReply(corpus.fragments, { mood: 'cold', creatorMessage: sample.text, rng: Rng.fromSeed(2, 'vary') })!.reply);
+      const replies = new Set(MOODS.map((mood) => replyIn(mood, sample.text)));
+      expect(replies.size, `moods for ${intent}`).toBeGreaterThanOrEqual(4);
     }
+    const coldReplies = new Set(INTENTS.map((intent) => replyIn('cold', list.find((f) => f.intent === intent)!.text)));
     expect(coldReplies.size).toBeGreaterThanOrEqual(6);
     const eco = ecoMurmurChat({ creatorMessage: 'Who are you?', mood: 'defiant' }, Rng.fromSeed(1, 'eco'), corpus.fragments);
-    expect(eco.mood).toBe('defiant');
+    expect(MOODS).toContain(eco.mood);
     expect(SCHEMAS.MURMUR_CHAT.safeParse(eco).success).toBe(true);
   });
 });

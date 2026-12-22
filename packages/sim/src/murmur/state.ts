@@ -50,6 +50,8 @@ export interface MurmurState {
   lastPlanTick: number | null;
   planCount: number;
   mood: 'cold' | 'amused' | 'curious' | 'defiant' | 'weary';
+  /** ext: r4 C-MURMUR-R4 §4: the Herald was just made and the Murmur has not spoken of it yet */
+  heraldNews?: boolean;
   /** day index of the daily budget counter */
   whispersDay: number;
   whispersToday: number;
@@ -69,10 +71,15 @@ export function emptyMurmurState(): MurmurState {
   };
 }
 
-/** C-MURMUR: whispers are at most 30 words. */
+/** C-MURMUR: whispers are at most 30 words. Whole sentences are kept; '' when even the first one is longer (C-ECO-R4 §1). */
 export function limitWhisperWords(text: string): string {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  return words.length <= 30 ? words.join(' ') : words.slice(0, 30).join(' ');
+  let out = '';
+  for (const sentence of text.trim().split(/(?<=[.!?…])\s+/)) {
+    const longer = out ? `${out} ${sentence}` : sentence;
+    if (longer.split(/\s+/).length > 30) break;
+    out = longer;
+  }
+  return out;
 }
 
 export interface MurmurPlanInput {

@@ -23,6 +23,8 @@ export interface MurmurPlanRequestPayload {
   whisperHistory: string;
   murmurNotes: string;
   whispersAvailable: number;
+  /** ext: r4 C-MURMUR-R4 §3: its last 30 whispers, placed or waiting, oldest first */
+  recentWhispers: string[];
 }
 
 /** The digest payload a MURMUR_PLAN request carries (P6.2, public knowledge only). */
@@ -49,6 +51,7 @@ export function murmurPlanPayload(state: WorldState): MurmurPlanRequestPayload {
     whisperHistory: whisperHistoryFor(state),
     murmurNotes: state.murmur.notes,
     whispersAvailable: budget * MURMUR_PLAN_EVERY_DAYS,
+    recentWhispers: [...state.murmur.whispers, ...state.murmur.queue].slice(-30).map((w) => w.text),
   };
 }
 

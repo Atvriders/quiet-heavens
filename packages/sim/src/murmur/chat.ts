@@ -21,8 +21,9 @@ export function requestMurmurChat(state: WorldState, input: MurmurChatInput): st
       messageId: input.messageId,
       creatorMessage: input.creatorMessage.slice(0, 2000),
       mood: state.murmur.mood,
-      // ext: r3 C-HERALD: the Murmur knows when the Herald exists.
-      heraldKnown: state.herald !== undefined,
+      // ext: r4 C-MURMUR-R4 §4: only its next reply after the Herald is made speaks of it.
+      heraldKnown: state.murmur.heraldNews === true,
+      recentReplies: state.murmur.chat.filter((m) => m.role === 'murmur').slice(-10).map((m) => m.text),
       chatHistory: input.chatHistory ?? 'Nothing yet.',
       murmurSummary: input.murmurSummary ?? 'Nothing yet.',
     },
@@ -40,6 +41,7 @@ export function applyMurmurChat(
   const threadId = typeof payload.threadId === 'number' ? payload.threadId : 0;
   const messageId = typeof payload.messageId === 'number' ? payload.messageId : 0;
   const creatorMessage = typeof payload.creatorMessage === 'string' ? payload.creatorMessage : '';
+  if (payload.heraldKnown === true) delete state.murmur.heraldNews;
   const reply = out.reply.trim().slice(0, 500);
   state.murmur.chat.push({ role: 'creator', text: creatorMessage.slice(0, 500) });
   state.murmur.chat.push({ role: 'murmur', text: reply });

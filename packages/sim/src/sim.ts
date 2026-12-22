@@ -451,6 +451,7 @@ export class Sim {
     if (this.state.config.vows.noWonders) throw new SimError('vow_no_wonders');
     if (this.state.herald) throw new SimError('herald_exists');
     this.state.herald = { createdTick: this.state.tick };
+    this.state.murmur.heraldNews = true;
     emit(this.state, 'herald.created', {});
     recordIntervention(this.state, 'herald', 0);
     return this.state.eventBuffer.splice(0);
