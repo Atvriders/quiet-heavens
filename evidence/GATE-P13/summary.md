@@ -1,11 +1,11 @@
-# Gate on commit 5dda9c9
+# Gate on commit da1d649
 
-A fresh clone, every check by itself, made by `codex/gate.mjs` in 4.9 minutes: **passed**.
+A fresh clone, every check by itself, made by `codex/gate.mjs` in 5.0 minutes: **passed**.
 
 | Check | Result | |
 |---|---|---|
 | `npm ci` | passed |  |
-| `npm run sweep` | passed | 785 tracked files, 0 violation(s) |
+| `npm run sweep` | passed | 787 tracked files, 0 violation(s) |
 | `npm run lint` | passed |  |
 | `npm run typecheck` | passed |  |
 | `npm test` | passed | 838 passed in 164 files |
