@@ -234,7 +234,7 @@ export class Island {
       if (!cam.visible(x, y, 100)) continue;
       const info = 'progress' in s ? this.scene.structures.get(s.id) : undefined;
       const hue = this.scene.peoples.get(info?.peopleId ?? -1)?.hue ?? (s.id % 4) * 19 + 3;
-      const progress = 'progress' in s ? s.progress : 100,
+      const progress = 'progress' in s && typeof s.progress === 'number' ? s.progress : 100,
         floating = 'floating' in s && !!s.floating;
       const [w, h] = footprint(s.kind);
       if (!floating && ['hut', 'granary', 'lean_to', 'well', 'temple', 'tomb', 'fire_pit'].includes(s.kind)) {
