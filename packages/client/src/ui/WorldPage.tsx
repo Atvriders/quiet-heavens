@@ -1,3 +1,4 @@
+import {Village} from './Portrait.js';
 import { Dock, type Panel } from './Dock.js';
 import { Drawer } from './Drawer.js';
 import { useEffect, useRef, useState } from 'react';
@@ -393,7 +394,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
     return () => window.removeEventListener('keydown', escape);
   }, [panel, selected, selectedObject, showForecast]);
   return (
-    <section className="qh-world" data-front={lastOpened.current} aria-label="World">
+    <Village.Provider value={{stage:stage.current,people:humans}}><section className="qh-world" data-front={lastOpened.current} aria-label="World">
       <FirmamentBar
         count={humans.filter((h) => h.alive).length}
         world={world}
@@ -540,7 +541,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
         </div>
       ) : null}
       {selected !== null ? (
-        <Inspector
+        <Inspector key={selected} inspect={inspect} onTalk={()=>{setVoiceMurmur(false);setPanel('voice');}}
           worldId={worldId}
           humanId={selected}
           onClose={() => setSelected(null)}
@@ -742,6 +743,6 @@ export function WorldPage({ worldId }: { worldId: string }) {
         eraRunning={eraProgress !== null || (world?.eraRunning ?? false)}
       />
       {showForecast ? <ForecastPanel worldId={worldId} onClose={() => setShowForecast(false)} /> : null}
-    </section>
+    </section></Village.Provider>
   );
 }

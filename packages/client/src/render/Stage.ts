@@ -315,6 +315,12 @@ export class Stage {
   onHumanClick(cb: (id: number) => void) {
     this.onHuman = cb;
   }
+  appearanceFor(h: HumanView) {
+    const scene = this.island?.scene,
+      state = scene?.people.get(h.id);
+    return { hue: scene?.hue(h.peopleId), mood: state?.mood, ill: state?.ill };
+  }
+
   speaker(id: number) {
     const p = this.island?.speaker(id);
     const { x, y, scale } = this.camera;

@@ -363,3 +363,27 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
  .qh-playing>.qh-firmament {z-index:42}
 }
 [data-testid="ledger-row"]::first-letter{text-transform:uppercase}
+
+/* People */
+.qh-portrait{display:block;flex:none;border-radius:50%;box-shadow:0 0 0 2px #f9eecd,0 0 0 3px #a87836}
+.qh-world .qh-person {color:#443520;scrollbar-gutter:stable;padding:18px;font-size:14px;line-height:1.45}
+.qh-person .qh-close {float:right;position:relative;z-index:1;min-width:34px;min-height:34px;padding:0;border-radius:50%;font-size:20px}
+.qh-identity{display:flex;align-items:center;gap:15px;min-width:0}
+.qh-identity>div{min-width:0;flex:1}
+.qh-identity h2{font:600 25px/1.1 Georgia,serif;margin:0 0 4px}
+.qh-person p,.qh-identity p{margin:4px 0}
+.qh-motive,.qh-loss{padding:6px 0 5px;font:italic 15px/1.35 Georgia,serif}
+.qh-person-actions{display:flex;gap:8px;margin-top:12px}
+.qh-person-actions button{flex:1;font-size:14px}
+.qh-person-actions button:first-child{background:#175d58;color:#fffcf1}
+.qh-person section{margin-top:15px;padding-top:12px;border-top:1px solid #725d372e}
+.qh-person h3{margin:0 0 8px;font-size:18px}
+.qh-person .qh-need span{width:77px}.qh-person .qh-need b{width:26px;text-align:right;font-variant-numeric:tabular-nums}
+.qh-person .qh-bar{height:7px}
+.qh-person .qh-bar i{background:#34716d}.qh-person .qh-bar-low i{background:#af7129}.qh-person .qh-bar-critical i{background:#a44231}
+.qh-connections{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:6px}
+.qh-connections button{display:flex;align-items:center;gap:9px;padding:9px;text-align:left;background:#faf0d8;color:#392816;border:1px solid #ac905f;font-size:13px;overflow-wrap:anywhere}
+.qh-connections small{display:block;color:#624927;font-size:12px}
+.qh-abilities,.qh-person .qh-traits{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(141px,1fr));gap:4px 14px}
+.qh-abilities li,.qh-person .qh-traits li{display:flex;justify-content:space-between;gap:4px;font-size:13px}
+.qh-person .qh-memories,.qh-person .qh-thoughts{padding-left:17px}

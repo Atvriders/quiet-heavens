@@ -291,3 +291,23 @@ export function figure(c: Brush, h: HumanView, pose: Pose) {
   if (pose.holding === 'wood' && !work) line(c, leather, 2.6, handX - 5, handY - 1, handX + 6, handY - 3);
   c.restore();
 }
+
+/** Same face and cloth as the map, cropped to the shoulders. */
+export function portrait(c: Brush, h: HumanView, hue?: number, mood?: number, ill?: boolean) {
+  const cloth = garb(h, hue);
+  c.fillStyle = grad(c, 0, 0, 25, 40, '#17394a', '#398487');
+  c.fillRect(0, 0, 40, 40);
+  oval(c, '#f4ce7740', 23, 14, 16);
+  c.translate(20, 18);
+  oval(c, cloth(32), 0, 22, 17, 13);
+  oval(c, cloth(55), -2, 22, 14, 12);
+  line(c, linen, 1.6, -9, 11, 0, 17, 9, 11);
+  oval(c, brass, 0, 17, 2);
+  if (h.stage === 'infant' || h.stage === 'child') c.scale(1.14, 1.14);
+  face(
+    c,
+    h,
+    { time: 1 - ((h.id * 1.317) % 3.95), stride: 0, speaking: false, prayer: false, hue, mood, ill },
+    !h.alive || h.action === 'SLEEP',
+  );
+}

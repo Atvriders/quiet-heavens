@@ -1,15 +1,7 @@
+import { PersonHeader } from './PersonHeader.js';
+import { Connections } from './Connections.js';
 import { DISCOVERY_NEWS, type CovenantRule, type StoryView, type PeopleView } from '@qh/contracts';
-import {
-  actions,
-  traits,
-  roles,
-  attention,
-  itemText,
-  phrase,
-  percent,
-  awareness,
-  sentence,
-} from './words.js';
+import { skills, traits, roles, attention, itemText, phrase, percent, awareness, sentence } from './words.js';
 import { useEffect, useState } from 'react';
 import type { HumanDetail, MemoryItem, NeedName } from '@qh/contracts';
 import { api } from '../api/http.js';
@@ -39,12 +31,16 @@ export function Inspector({
   onClose,
   onFollow,
   following,
+  inspect,
+  onTalk,
 }: {
   worldId: string;
   humanId: number;
   onClose: () => void;
   onFollow: (id: number | null) => void;
   following: boolean;
+  inspect: (id: number) => void;
+  onTalk: () => void;
 }) {
   const [rules, setRules] = useState<CovenantRule[]>([]);
   const [stories, setStories] = useState<StoryView[]>([]);
@@ -88,7 +84,13 @@ export function Inspector({
     const load = () =>
       api
         .get<HumanDetail>(`/worlds/${worldId}/humans/${humanId}`)
-        .then((d) => !cancelled && setDetail(d))
+        .then((d) => {
+          if (!cancelled) {
+            setError(null);
+            setDetail(d);
+            if (!d.alive && following) onFollow(null);
+          }
+        })
         .catch((e: Error) => !cancelled && setError(e.message));
     void load();
     const timer = setInterval(load, 1500);
@@ -96,7 +98,7 @@ export function Inspector({
       cancelled = true;
       clearInterval(timer);
     };
-  }, [worldId, humanId]);
+  }, [worldId, humanId, following]);
 
   useEffect(() => {
     let cancelled = false;
@@ -147,7 +149,7 @@ export function Inspector({
     setNextMemory(page.next);
   }
 
-  if (error) {
+  if (error && !detail) {
     return (
       <aside className="qh-inspector" aria-label="Person">
         <button className="qh-close" onClick={onClose} aria-label="Close">
@@ -169,38 +171,17 @@ export function Inspector({
   }
 
   return (
-    <aside className="qh-inspector" aria-label="Person" data-testid="inspector">
+    <aside className="qh-inspector qh-person" aria-label="Person" data-testid="inspector">
       <button className="qh-close" onClick={onClose} aria-label="Close">
         ×
       </button>
-      <header>
-        <h2 data-testid="inspector-name">{detail.name}</h2>
-        <p className="qh-sub">
-          {detail.sex === 'F' ? 'woman' : 'man'} · {detail.ageYears} years · {detail.stage}
-          {detail.alive ? '' : ' · dead'}
-        </p>
-        <p className="qh-sub" data-testid="inspector-action">
-          {detail.action ? sentence(actions[detail.action]) : 'At ease'} · mood {Math.round(detail.mood)}
-        </p>
-        {detail.status && detail.status !== 'free' ? (
-          <p className="qh-sub" data-testid="inspector-status">
-            status: {detail.status === 'servant' ? 'servant' : 'temple servant'}
-            {detail.servantToKingdomId != null
-              ? ' · ' + (peoples.find((p) => p.id === detail.servantToKingdomId)?.name ?? 'the kingdom')
-              : ''}
-          </p>
-        ) : null}
-        {detail.kingdom ? (
-          <p className="qh-sub" data-testid="inspector-kingdom">
-            kingdom · king {detail.kingdom.kingName ?? 'unknown'}
-            {detail.kingdom.divineRight ? ' (divine right)' : ''}
-          </p>
-        ) : null}
-        <button className="qh-small" onClick={() => onFollow(following ? null : detail.id)}>
-          {following ? 'Stop following' : 'Follow'}
-        </button>
-      </header>
-
+      <PersonHeader
+        detail={detail}
+        peoples={peoples}
+        following={following}
+        onTalk={onTalk}
+        onFollow={onFollow}
+      />
       <section aria-label="Needs">
         {NEED_ORDER.map((n) => (
           <div key={n} className="qh-need" data-testid={`need-${n}`}>
@@ -213,13 +194,26 @@ export function Inspector({
         ))}
       </section>
 
+      <Connections detail={detail} worldId={worldId} inspect={inspect} />
+      <section aria-label="Skills">
+        <h3>Skills</h3>
+        <ul className="qh-abilities">
+          {Object.entries(detail.skills)
+            .sort((a, b) => b[1] - a[1])
+            .map(([k, v]) => (
+              <li key={k}>
+                {skills[k as keyof typeof skills]} <b>{Math.round(v)} points</b>
+              </li>
+            ))}
+        </ul>
+      </section>
       <section aria-label="Traits">
         <h3>Temper</h3>
         <ul className="qh-traits">
           {Object.entries(detail.traits).map(([k, v]) => (
             <li key={k}>
               <span>{traits[k as keyof typeof traits]}</span>
-              <b>{Math.round(v * 100)}</b>
+              <b>{percent(v)}</b>
             </li>
           ))}
         </ul>
@@ -312,18 +306,6 @@ export function Inspector({
           )}
         </section>
       ) : null}
-
-      <section aria-label="Relationships">
-        <h3>Bonds</h3>
-        <ul className="qh-relationships">
-          {detail.relationships.length === 0 ? <li>no one yet</li> : null}
-          {detail.relationships.map((r) => (
-            <li key={r.otherId}>
-              {r.otherName} <em>{r.kin}</em> · affinity {Math.round(r.affinity)} · trust {Math.round(r.trust)}
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <section aria-label="Mind">
         <h3>Mind</h3>
