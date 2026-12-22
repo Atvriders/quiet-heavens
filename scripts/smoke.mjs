@@ -140,6 +140,11 @@ async function main() {
   if (settings.status !== 200) fail('settings', `status ${settings.status}`);
   if (settings.json?.ai?.preset !== 'eco') fail('settings', 'preset is not eco');
   if (settings.text.includes('apiKey')) fail('settings', 'apiKey field present');
+  // This unattended Eco world has no player to resume after a discovery.
+  // The browser pause suite separately exercises the normal defaults.
+  const autoPause = Object.fromEntries(Object.keys(settings.json.ui.autoPause).map((key) => [key, false]));
+  const continuous = await api('PUT', '/settings', { ui: { autoPause } });
+  if (continuous.status !== 200) fail('settings', 'could not disable automatic pauses for the smoke world');
   pass('settings');
 
   // 5-6. World steps need the worlds feature.
