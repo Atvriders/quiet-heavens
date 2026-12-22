@@ -80,6 +80,8 @@ export interface EcoMurmurPlanInput {
   people?: MurmurCandidate[];
   /** C-MURMUR-R4 §3: its last 30 whispers, oldest first */
   recentWhispers?: string[];
+  /** C-ECO-R4 §7: what anybody alive knows how to do; a whisper never names an unheard-of thing */
+  known?: string[];
 }
 
 export interface EcoMurmurPlanOut {
@@ -112,11 +114,12 @@ export function ecoMurmurPlan(
   const count = Math.min(available, 15);
   const whispers: EcoMurmurPlanOut['whispers'] = [];
   const said = Array.isArray(payload.recentWhispers) ? [...payload.recentWhispers] : [];
+  const known = Array.isArray(payload.known) ? new Set(payload.known) : undefined;
   for (let i = 0; i < count; i++) {
     const tactic: MurmurTactic =
       costTarget && i === 0 ? 'make_it_cost' : TACTIC_ORDER[i % TACTIC_ORDER.length]!;
     // P6.5: the corpus builds whispers from the target's real recent events.
-    const fromCorpus = fragments && fragments.length > 0 ? buildWhisperPart(fragments, tactic, target, rng, said) : null;
+    const fromCorpus = fragments && fragments.length > 0 ? buildWhisperPart(fragments, tactic, target, rng, said, known) : null;
     if (fromCorpus) {
       said.push(fromCorpus.text);
       whispers.push({

@@ -1,6 +1,7 @@
 import type { Rng } from '@qh/contracts';
 import type { EcoFragment, EcoPartRecord } from './types.js';
 import { intentOf } from './features.js';
+import { canSpeakOf, needsOf } from './known.js';
 import type { CreatorIntent } from './nlu/intent.js';
 
 /**
@@ -52,9 +53,12 @@ export function buildWhisperPart(
   target: WhisperTargetInfo,
   rng: Rng,
   recentWhispers: readonly string[] = [],
+  known?: ReadonlySet<string>,
 ): { text: string; parts: EcoPartRecord[] } | null {
   const situation = target.situation ?? 'calm';
-  const all = fragments.filter((f) => f.kind === 'MURMUR_PLAN' && f.part === 'whisper' && f.when.tactic === tactic);
+  const all = fragments.filter(
+    (f) => f.kind === 'MURMUR_PLAN' && f.part === 'whisper' && f.when.tactic === tactic && (!known || canSpeakOf(needsOf(f.text), known)),
+  );
   // C-MURMUR-R4 §3: not one of the recent whispers, while another fits.
   const unsaid = (list: readonly EcoFragment[]) =>
     list.filter((f) => {

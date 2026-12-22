@@ -1,5 +1,5 @@
 import type { Discovery } from '@qh/contracts';
-import { Rng } from '@qh/contracts';
+import { DISCOVERIES, Rng } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import type { Human } from '../humans/model.js';
@@ -137,10 +137,14 @@ export function tryDiscover(state: WorldState, h: Human, trigger: TriggerKind, c
   return found;
 }
 
-/** Group knowledge = union over the living (never cached). */
-export function groupKnowledge(state: WorldState): Discovery[] {
+/** Group knowledge = union over the living, of one people or of the whole world (never cached). */
+export function groupKnowledge(state: WorldState, peopleId?: number): Discovery[] {
   const set = new Set<Discovery>();
-  for (const h of state.humans) if (h.alive) for (const d of h.knowledge) set.add(d);
+  for (const h of state.humans) {
+    if (!h.alive || (peopleId !== undefined && h.peopleId !== peopleId)) continue;
+    for (const d of h.knowledge) set.add(d);
+    if (set.size === DISCOVERIES.length) break;
+  }
   return [...set];
 }
 

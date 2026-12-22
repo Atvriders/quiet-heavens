@@ -16,6 +16,7 @@ import { intelligibility, sharedWords as sharedBetween } from '../lexicon/intell
 import { STRUCTURE_NAMES } from '../build/basic.js';
 import { weatherNow } from '../weather/now.js';
 import { forEachHumanWithin } from '../social/spatial.js';
+import { groupKnowledge } from '../tech/discoveries.js';
 
 
 const TRAIT_WORD: Record<TraitName, string> = {
@@ -319,6 +320,7 @@ export function personContext(state: WorldState, h: Human): PersonContext {
     sharedWords: sharedWordsFor(state, h),
     lifeSummary: h.lifeSummary.slice(0, 400),
     ideaHint: h.proxyIdea ?? null,
+    peopleKnowledge: groupKnowledge(state, h.peopleId),
   };
 }
 

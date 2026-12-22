@@ -5,6 +5,7 @@ import type { EcoWorldView } from './types.js';
 import { NOTHING_RECENT, type RecentLines } from './recent.js';
 import { profileOf } from './profiles.js';
 import { entitiesIn } from './nlu/entities.js';
+import { knownTo, namedIn } from './known.js';
 
 /**
  * C-ECO-R3 §4: echo entities are NAMES only — people, landmarks, places and
@@ -289,6 +290,7 @@ export function extractFeatures(
   }
   const peopleId = belief.peopleId ?? 1;
   const peopleName = person?.peopleName ?? 'the people';
+  const named = namedIn(eventText, creatorMessage, placeText, situation?.nearbyText ?? '');
   const view: EcoWorldView = {
     worldSeed,
     personId: person?.id ?? 0,
@@ -319,6 +321,8 @@ export function extractFeatures(
     exampleWords: Array.isArray(req.payload.exampleWords) ? (req.payload.exampleWords as string[]) : [],
     hotTopics: hotTopicsOf(req, person, memories),
     situation: typeof req.payload.situation === 'string' && req.payload.situation ? req.payload.situation : undefined,
+    named,
+    known: knownTo(person, named),
   };
   // the voice name is per people, never global
   if (slots.voice_name !== undefined) slots.voice_name = view.voiceName;

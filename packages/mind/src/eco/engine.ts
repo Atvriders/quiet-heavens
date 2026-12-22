@@ -1,6 +1,7 @@
 import { Rng, type MemoryItem, type MindRequest, type PersonContext } from '@qh/contracts';
 import { loadCorpus } from './corpus.js';
 import { relationshipOf } from './features.js';
+import { canSpeakOf, knownTo, needsOf } from './known.js';
 import { profileGroup, profileOf } from './profiles.js';
 import { capitalizeSentences, expandGrammar, fillSlots, fixDoubledArticles, slotsIn } from './grammar.js';
 import { matches, scoreFragment, select } from './select.js';
@@ -73,6 +74,8 @@ export class EcoEngine {
   private swaps: RetellSwap[] | undefined;
   /** the corpus by "KIND/part", so a choice looks only at the lines that could be said there */
   private readonly byPart = new Map<string, EcoFragment[]>();
+  /** C-ECO-R4 §7: the discoveries a line depends on; only lines that depend on any are here */
+  private readonly needs = new Map<EcoFragment, ReturnType<typeof needsOf>>();
 
   constructor(private corpus: EcoCorpus = loadCorpus()) {
     for (const f of corpus.fragments) {
@@ -80,6 +83,8 @@ export class EcoEngine {
       const list = this.byPart.get(key);
       if (list) list.push(f);
       else this.byPart.set(key, [f]);
+      const needs = needsOf(f.text);
+      if (needs.length > 0) this.needs.set(f, needs);
     }
   }
 
@@ -143,6 +148,12 @@ export class EcoEngine {
     const key = `${kind}/${part}`;
     let pool = (this.byPart.get(key) ?? []).filter((f) => matches(f.when, feat) && this.slotsFor(f, view) !== null);
     const optional = OPTIONAL.has(key);
+    // C-ECO-R4 §7: nobody talks about a thing that their people have not worked out yet.
+    const { known } = view;
+    if (known) {
+      const sayable = pool.filter((f) => canSpeakOf(this.needs.get(f) ?? [], known));
+      if (sayable.length > 0 || optional) pool = sayable;
+    }
     // Round-2 decisions have decision-specific reasons; prefer them when present.
     if (extra.decision) {
       const specific = pool.filter((f) => String(f.when.decision ?? '') === extra.decision);
@@ -662,6 +673,7 @@ export class EcoEngine {
       profile: profileOf(person),
       stage: person.stage,
       moodBand: view.moodBand,
+      known: knownTo(person, view.named),
       slots: { ...view.slots },
     };
   }

@@ -33,6 +33,8 @@ export interface PersonContext {
   lifeSummary: string;           // ≤ 400 chars
   /** P6.3 C-MURMUR proxy idea hint (only on the next PLAN or REACT) */
   ideaHint?: string | null;
+  /** ext: r4 C-ECO-R4 §7: what anybody alive in their people knows how to do; Eco lines about anything else are not said */
+  peopleKnowledge?: Discovery[];
 }
 export interface Situation {
   tick: number; calendarText: string; weatherText: string; placeText: string;
