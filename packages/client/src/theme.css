@@ -133,6 +133,8 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* P3.7: mind layer */
 .qh-bubbles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.qh-bubble{animation:qh-bubble-in 160ms ease-out}
+@keyframes qh-bubble-in{from{opacity:0}to{opacity:1}}
 button.qh-bubble,.qh-bubble-full {
  position:absolute;box-sizing:border-box;display:block;text-align:left;white-space:normal;overflow-wrap:anywhere;
  color:#352a20;background:#fff2d1;border:1px solid #f4d297;border-radius:12px;padding:6px 10px;
