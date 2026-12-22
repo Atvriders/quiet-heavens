@@ -8,7 +8,7 @@ export interface ChronicleOutputLike {
 }
 
 /**
- * C-CHRONICLE: a validated CHRONICLE result becomes one chronicle entry and a
+ * P7.3: a validated CHRONICLE result becomes one chronicle entry and a
  * `chronicle.written` event (the server persists the row). Text is clamped to
  * the P-SCHEMAS limits (title 80, body 1200).
  */

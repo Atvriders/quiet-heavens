@@ -563,7 +563,7 @@ export class WorldRunner {
             'INSERT INTO ledger (world_id, seq, tick, kind, summary, details_json) VALUES (?, ?, ?, ?, ?, ?)',
           ).run(this.id, seq, tick, ledgerKind, summary, JSON.stringify(p));
         }
-        // C-PRAYER: a prayer said to the Creator becomes an inbox row.
+        // C-DB: a prayer said to the Creator becomes an inbox row.
         if (type === 'prayer') {
           const p = payload as { prayerId: number | null; humanId: number; text: string; to: string | number };
           if (p.to === 'creator' && typeof p.prayerId === 'number') {

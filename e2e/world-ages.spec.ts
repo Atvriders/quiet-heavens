@@ -143,7 +143,8 @@ test.describe.serial('ages', () => {
             throw new Error(`fast-forward failed: ${await page.getByTestId('ff-error').innerText()}`);
           }
           if ((await page.getByTestId('era-progress').count()) === 0) return 0;
-          const v = await page.getByTestId('era-progress').getAttribute('value');
+          // The skip can end between these two lines, and then nothing is left to read: look again.
+          const v = await page.getByTestId('era-progress').getAttribute('value', { timeout: 1_000 }).catch(() => null);
           return Number(v ?? 0);
         },
         { timeout: 60_000 },

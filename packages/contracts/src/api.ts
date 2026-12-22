@@ -13,7 +13,7 @@ export interface WorldSummary {
   /** ext: r2 C-HAVEN — worlds default to 'world'; a haven is marked 'haven' */
   kind?: 'world' | 'haven';
   parentWorldId?: string;
-  /** C-VOWS: the client shows the vow that forbids wonders */
+  /** C-MIRACLES: the client shows the vow that forbids wonders */
   vows: {
     noWonders: boolean;
     addressMode: 'anyone' | 'messenger';
@@ -70,7 +70,7 @@ export interface HuntView {
   reason: 'found' | 'timeout' | 'king_dead' | null;
   searcherCount: number;
 }
-/** P7.3 C-CHRONICLE: one history entry (live season or era chunk). */
+/** P7.3: one history entry (live season or era chunk). */
 export interface ChronicleEntry {
   id: number; tickFrom: number; tickTo: number; scope: 'world' | 'people'; peopleId: number | null;
   fromYear: number; toYear: number; title: string; text: string; source: 'llm' | 'template';

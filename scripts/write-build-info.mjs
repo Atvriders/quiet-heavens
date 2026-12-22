@@ -1,4 +1,4 @@
-// Writes packages/server/dist/build-info.json after tsc (C-OPS build info).
+// Writes packages/server/dist/build-info.json after tsc (design/04-ops.md, build info).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

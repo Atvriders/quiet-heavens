@@ -46,6 +46,9 @@ docker compose pull && docker compose up -d
 Database migrations run automatically on boot. Running worlds resume paused; start time again in
 the browser when ready.
 
+If 1.2.0 stopped each time a certain world was played (this could happen after a power cut), upgrade
+to 1.3.0 or later: that world then plays on from its last save.
+
 ## Backup
 
 The whole state is in the `quiet-heavens-data` volume: the SQLite database
@@ -133,7 +136,11 @@ nothing. See the README for the preset table and the cost formula.
 
 - The server needs a writable `DATA_DIR` (`/data` in the container); it exits with an error if the
   directory cannot be used.
-- `/data/quiet-heavens.db` is SQLite in WAL mode with a 5 second busy timeout.
+- `/data/quiet-heavens.db` is SQLite in WAL mode with a 5 second busy timeout and
+  `synchronous = NORMAL`: a power cut may lose the last moments, but never damages the database.
+- A world is saved at every pause, after every answer that comes while it is paused, and once every game
+  day (every ten game days at 100× and Max). After a crash or a power cut it goes on, paused, from its
+  last save. What you wrote since then is kept and answered again.
 - `/data/secret.key` is 32 random bytes, created on first boot with mode 0600, and used to protect
   stored secrets and sessions. Losing it makes stored provider keys unreadable; keep it with your
   backups and never commit it.

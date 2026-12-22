@@ -5,7 +5,7 @@ import { createMindRequest } from '../mind/triggers.js';
 import { CHRONICLE_PRIORITY } from './season.js';
 import { chronicleEventsText, eraEventText, type ChronicleEventView } from './text.js';
 
-/** C-CHRONICLE era: one request per people per 100 years, plus a world summary. */
+/** The chronicle of an era: one request per people per 100 years, plus a world summary. */
 export const ERA_CHRONICLE_CHUNK_YEARS = 100;
 
 export interface EraChronicleRequests {

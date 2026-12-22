@@ -268,7 +268,7 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   },
   // C-STRUCTURES: an idol takes stone 4 (or wood 4) and 24 ticks of CARVE.
   CARVE: { minStage: 'adult', requires: (s, h) => hasDiscovery(h, 'CARVING') && countItem(h, 'stone_knife') > 0 && (countItem(h, 'stone') >= 4 || countItem(h, 'wood') >= 4), duration: () => 1, work: () => 24 },
-  // C-ACTION: WRITE needs WRITING and stone 4 (stele) or clay 2 (tablet).
+  // C-ACTIONS: WRITE needs WRITING and stone 4 (stele) or clay 2 (tablet).
   WRITE: { minStage: 'adult', requires: (_s, h) => hasDiscovery(h, 'WRITING') && (countItem(h, 'stone') >= 4 || countItem(h, 'clay') >= 2), duration: () => 1, work: () => 18 },
   // ext: r3 C-CANON: COPY an inscription near onto a tablet (clay 2, work 6).
   COPY: {
@@ -287,7 +287,7 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
     duration: () => 1,
     work: () => 6,
   },
-  // C-ACTION: READ requires WRITING and an inscription within 1 (or an
+  // C-ACTIONS: READ requires WRITING and an inscription within 1 (or an
   // inscription target to walk to, for the reading habit's 2-tile reach).
   READ: {
     minStage: 'child',
@@ -832,7 +832,7 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       break;
     }
     case 'CARVE': {
-      // C-STORIES/C-RELIGION: the idol appears, inherits any stone flaw, asks a NAME.
+      // C-STORY/C-RELIGION: the idol appears, inherits any stone flaw, asks a NAME.
       const material = countItem(h, 'stone') >= 4 ? 'stone' : countItem(h, 'wood') >= 4 ? 'wood' : null;
       if (!material) break;
       removeItem(h, material, 4);

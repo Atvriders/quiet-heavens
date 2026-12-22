@@ -51,5 +51,6 @@
  "scripts/eco/check-lines.mjs": "2869ef2e8026def34bd41ad934797259f7956e010a20caad67b44293f6d5121a",
  "scripts/eco/check-lines.test.ts": "bb35699d94f6ef3d5a615aab442f7451cb9d1519538499773e9d53edb6cc0475",
  "scripts/eco/locked-corpus.test.ts": "9ed4c80457c0cc057704dd0befc75c248a7d462e273b66ed327ec8f4955ac1bf",
- "scripts/eco/no-generators.test.ts": "5b434a0e4b1e1e25f47a925daa930523009074b95337beab0804ba292312f2d1"
+ "scripts/eco/no-generators.test.ts": "5b434a0e4b1e1e25f47a925daa930523009074b95337beab0804ba292312f2d1",
+ "scripts/release-docs.test.ts": "914dc63245d0c1b01c579682bd23a0156c3e1c4905002db4856849c8fdff1645"
 }

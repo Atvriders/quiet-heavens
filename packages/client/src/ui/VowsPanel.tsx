@@ -3,7 +3,7 @@ import type { AgeState, WorldSummary } from '@qh/contracts';
 import { api, ApiError } from '../api/http.js';
 
 /**
- * C-INTERVENTIONS / C-VOWS: the vows chosen at creation, shown in one place.
+ * C-INTERVENTIONS: the vows chosen at creation, shown in one place.
  * The two changeable vows (No wonders, World not people) and the address mode
  * are logged as vow changes in the Ledger.
  */

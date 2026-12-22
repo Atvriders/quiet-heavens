@@ -426,7 +426,7 @@ export class Sim {
     return this.state.eventBuffer.splice(0);
   }
 
-  /** C-MIRACLES: refuse when the vow forbids wonders (C-VOWS) or people (C-INTERVENTIONS). */
+  /** C-MIRACLES: refuse when the vow forbids wonders, or people (C-INTERVENTIONS). */
   performMiracle(kind: MiracleKind, targetId: number | null): SimEvent[] {
     if (this.state.config.vows.noWonders) throw new SimError('vow_no_wonders');
     if (this.state.config.vows.worldNotPeople && kind === 'heal') {

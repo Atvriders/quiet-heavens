@@ -136,7 +136,7 @@ export interface WorldState {
   rules: unknown[];
   facts: HiddenFactState[];
   nextPrayerId: number;
-  /** prayers said to the Creator, oldest first (C-PRAYER) */
+  /** prayers said to the Creator, oldest first (C-DB) */
   prayers: PrayerState[];
   /** every covenant test fired so far (C-FAITH action component) */
   covenantTests: Array<{ humanId: number; day: number; ruleId: number; kept: boolean }>;
@@ -191,7 +191,7 @@ export interface WorldState {
   eraEvents: import('../era/events.js').EraEvent[];
   /** P7.2 C-ERA: the last era's aggregates (consumed by rematerialization) */
   eraModel: import('../era/model.js').EraModelState | null;
-  /** P7.3 C-CHRONICLE: every chronicle entry, oldest first */
+  /** P7.3: every chronicle entry, oldest first */
   chronicle: import('@qh/contracts').ChronicleEntry[];
   /** ext: r2 C-CONTEST: loser-deity offering multipliers for witnesses */
   offeringPenalties?: Array<{ humanId: number; deityId: number; untilTick: number; factor: number }>;
