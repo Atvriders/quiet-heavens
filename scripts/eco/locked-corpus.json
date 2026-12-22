@@ -31,6 +31,7 @@
  "packages/sim/src/r4/kingdoms.test.ts": "79c865521628c7ae8e261c982011fab7b6f282661d06f1aca36fbd3111c50a3f",
  "packages/sim/src/r4/known.test.ts": "631c11201d10ac80065a4bbdbcffd6c2b2dbdb19cda03a3c51f4feb734f8f314",
  "packages/sim/src/r4/murmur.test.ts": "974b57f5b771763c8a6b34233c3f323284665d9fcdd42645934ed9f409681e57",
+ "packages/sim/src/r4/quotes.test.ts": "e373a6ebbdc585003595d0b99415340bb5424906d416ddde4676a90dbad3af0d",
  "packages/sim/src/r4/survival.test.ts": "27e880978ebec354d1174c4b1b136d71290ba7927d3690c841f1aa205c88a28f",
  "scripts/eco/check-lines.d.mts": "c77c9795e08d728bf109b1e929db4ce0e89cfd84cca55a48770a7826ea759ffb",
  "scripts/eco/check-lines.mjs": "b2380798fa27f66a73660231b1503fb91e2b44afe87d1c91a9c2e2b7ea8a0dfd",

@@ -1,3 +1,4 @@
+import { clipText } from '@qh/contracts';
 /** P-BIOGRAPHY template payload subset (see P-BIOGRAPHY in 03-prompts.md). */
 export interface BiographyPersonInput {
   key: string;
@@ -44,17 +45,17 @@ export function templateBiography(payload: BiographyTemplatePayload): BiographyT
       if (role && role !== 'no office') parts.push(`The people knew them as ${role}.`);
       if (lineage && lineage !== 'no recorded line') parts.push(`They came of the line of ${lineage}.`);
       if (faith) parts.push(`They were counted ${faith}.`);
-      const lifeSummary = parts.join(' ').slice(0, 400);
+      const lifeSummary = clipText(parts.join(' '), 400);
       const memories = [
-        { text: `I was born among ${peopleName}.`.slice(0, 280), importance: 3 },
+        { text: `I was born among ${peopleName}.`, importance: 3 },
         {
           text: version
-            ? `The words of the Maker we keep: "${version.slice(0, 200)}"`.slice(0, 280)
-            : `We keep no words of the Maker in ${peopleName}.`.slice(0, 280),
+            ? `The words of the Maker we keep: "${clipText(version, 200)}"`
+            : `We keep no words of the Maker in ${peopleName}.`,
           importance: 6,
         },
       ];
-      const conception = (version ? `The Maker spoke, and we remember: "${version}"` : 'I have not heard the voice.').slice(0, 200);
+      const conception = version ? `The Maker spoke, and we remember: "${clipText(version, 140)}"` : 'I have not heard the voice.';
       return { key: p.key, lifeSummary, memories, conception };
     }),
   };

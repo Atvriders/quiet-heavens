@@ -32,3 +32,12 @@ export type StringKey = keyof typeof STRINGS;
 export function t(key: StringKey): string {
   return STRINGS[key];
 }
+
+/** C-TEXT: at most `max` characters. What is too long ends after a whole word, with "…" to say so. */
+export function clipText(text: string, max: number): string {
+  const whole = text.trim();
+  if (whole.length <= max) return whole;
+  const room = whole.slice(0, max - 1);
+  const words = /\s/.test(whole[max - 1]!) ? room : room.replace(/\s*\S*$/, '');
+  return `${(words || room).replace(/[\s,;:–—-]+$/, '')}…`;
+}

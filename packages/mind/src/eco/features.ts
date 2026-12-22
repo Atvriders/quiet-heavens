@@ -1,5 +1,5 @@
 import { understandIntent } from './nlu/intent.js';
-import { TICKS_PER_DAY } from '@qh/contracts';
+import { clipText, TICKS_PER_DAY } from '@qh/contracts';
 import type { MemoryItem, MindRequest, PersonContext } from '@qh/contracts';
 import type { EcoWorldView } from './types.js';
 import { NOTHING_RECENT, type RecentLines } from './recent.js';
@@ -277,10 +277,10 @@ export function extractFeatures(
     const discovery = person.knowledge[Math.abs(person.id * 13) % Math.max(1, person.knowledge.length)];
     if (discovery) slots.discovery = discovery.toLowerCase().replace(/_/g, ' ');
     const memory = memories[0]?.text;
-    if (memory) slots.event = memory.length > 70 ? `${memory.slice(0, 67)}…` : memory;
-    if (eventText) slots.event = eventText.length > 70 ? `${eventText.slice(0, 67)}…` : eventText;
+    if (memory) slots.event = clipText(memory, 70);
+    if (eventText) slots.event = clipText(eventText, 70);
     const told = typeof req.payload.tellerVersion === 'string' ? req.payload.tellerVersion : '';
-    if (told) slots.story_excerpt = told.length > 90 ? `${told.slice(0, 87)}…` : told;
+    if (told) slots.story_excerpt = clipText(told, 90);
     const noun = creatorNounOf(creatorMessage);
     if (noun) slots.creator_noun = noun;
   }

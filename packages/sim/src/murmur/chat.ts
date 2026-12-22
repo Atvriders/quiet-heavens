@@ -1,3 +1,4 @@
+import { clipText } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import { createMindRequest } from '../mind/triggers.js';
@@ -42,7 +43,7 @@ export function applyMurmurChat(
   const messageId = typeof payload.messageId === 'number' ? payload.messageId : 0;
   const creatorMessage = typeof payload.creatorMessage === 'string' ? payload.creatorMessage : '';
   if (payload.heraldKnown === true) delete state.murmur.heraldNews;
-  const reply = out.reply.trim().slice(0, 500);
+  const reply = clipText(out.reply, 500);
   state.murmur.chat.push({ role: 'creator', text: creatorMessage.slice(0, 500) });
   state.murmur.chat.push({ role: 'murmur', text: reply });
   state.murmur.chat = state.murmur.chat.slice(-40);

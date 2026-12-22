@@ -1,4 +1,4 @@
-import { BIOMES, Rng, TICKS_PER_YEAR, type MindRequest, type Role, type Sex } from '@qh/contracts';
+import { clipText, BIOMES, Rng, TICKS_PER_YEAR, type MindRequest, type Role, type Sex } from '@qh/contracts';
 import { createStructure, type StructureState } from '../build/basic.js';
 import type { HouseholdState, PeopleState, SettlementState, StoryState, WorldState } from '../core/state.js';
 import { fidelity as fidelityOf } from '../story/fidelity.js';
@@ -244,7 +244,7 @@ export function rematerialize(state: WorldState, model: EraModelState): Remateri
     const text = (own?.text ?? worldChron?.text ?? '').trim();
     historySummary.set(
       p.id,
-      text ? text.slice(0, 220) : `The people lived through the era of Years ${model.fromYear}–${model.toYear}.`,
+      text ? clipText(text, 220) : `The people lived through the era of Years ${model.fromYear}–${model.toYear}.`,
     );
   }
 
@@ -465,7 +465,7 @@ export function rematerialize(state: WorldState, model: EraModelState): Remateri
       emitMemoryWrite(state, h.id, {
         kind: 'story',
         text: sharedVersion
-          ? `The old words of the Maker, kept by ${people.name}: "${sharedVersion.slice(0, 200)}"`
+          ? `The old words of the Maker, kept by ${people.name}: "${clipText(sharedVersion, 200)}"`
           : `Our people, ${people.name}, have kept no words of the Maker.`,
         importance: 9,
         core: true,

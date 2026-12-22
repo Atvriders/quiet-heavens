@@ -1,3 +1,4 @@
+import { clipText } from '@qh/contracts';
 import type { Rng } from '@qh/contracts';
 import {
   CHRONICLE_FRAMES,
@@ -145,7 +146,7 @@ export function ecoChronicle(
       acc = next;
       kept += 1;
     }
-    text = kept > 0 ? acc : sentences[0]!.slice(0, 1200);
+    text = kept > 0 ? acc : clipText(sentences[0]!, 1200);
   }
   const textParts = sentenceParts.slice(0, kept).flat();
   return { title, text, textParts };
@@ -191,7 +192,7 @@ export function ecoBiography(
       role,
       lineage,
       faith,
-      version: version.slice(0, 140),
+      version: clipText(version, 140),
       age: p.ageYears !== undefined ? String(p.ageYears) : '',
     };
     const clauses: string[] = [];
@@ -214,7 +215,7 @@ export function ecoBiography(
       if (f) clauses.push(fillBio(f, slots));
     }
     let lifeSummary = clauses.join(' ');
-    if (lifeSummary.length > 400) lifeSummary = `${lifeSummary.slice(0, 399).trimEnd()}.`;
+    lifeSummary = clipText(lifeSummary, 400);
 
     const birth = pickBio(fragments, 'memory', 'birth', rng);
     const maker = version
@@ -228,9 +229,9 @@ export function ecoBiography(
       {
         text: (
           maker
-            ? fillBio(maker, { ...slots, version: version.slice(0, 160) })
+            ? fillBio(maker, { ...slots, version: clipText(version, 160) })
             : version
-              ? `The words of the Maker we keep: "${version.slice(0, 160)}"`
+              ? `The words of the Maker we keep: "${clipText(version, 160)}"`
               : `We keep no words of the Maker in ${peopleName}.`
         ).slice(0, 280),
         importance: 6,
@@ -243,7 +244,7 @@ export function ecoBiography(
       conc
         ? fillBio(conc, slots)
         : version
-          ? `The Maker spoke, and we remember: "${version.slice(0, 140)}"`
+          ? `The Maker spoke, and we remember: "${clipText(version, 140)}"`
           : 'I have not heard the voice.'
     ).slice(0, 200);
     out.people.push({ key: p.key, lifeSummary, memories, conception });

@@ -1,3 +1,4 @@
+import { clipText } from '@qh/contracts';
 /**
  * The Eco compiler (C-COVENANT): a deterministic reading of a commandment.
  *
@@ -172,7 +173,7 @@ export function compileCommandment(
     target: hit?.target ?? ANY(),
     when,
     frequency: null,
-    text: clean.slice(0, 160),
+    text: clipText(clean, 160),
     // A REQUIRE rule without a recognised deed is not checkable either.
     checkable: Boolean(hit?.checkable) && (mode === 'FORBID' || Boolean(hit)),
     compiledBy: undefined as never,

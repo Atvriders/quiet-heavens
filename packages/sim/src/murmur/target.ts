@@ -1,3 +1,4 @@
+import { clipText } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { forecast } from '../weather/now.js';
@@ -34,7 +35,7 @@ export function latestUnansweredPrayerFor(state: WorldState, h: Human): string |
     const p = state.prayers[i]!;
     if (p.humanId !== h.id || p.status !== 'open') continue;
     const t = p.text.trim();
-    if (t) return t.length > 90 ? `${t.slice(0, 87)}…` : t;
+    if (t) return clipText(t, 90);
   }
   return null;
 }

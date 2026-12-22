@@ -1,4 +1,5 @@
 import {
+  clipText,
   DEFAULT_WORLD_CONFIG,
   SPEED_TICKS_PER_SECOND,
   calendarAt,
@@ -543,7 +544,7 @@ export class WorldRunner {
               p.prayerId,
               p.humanId,
               tick,
-              p.text.slice(0, 400),
+              clipText(p.text, 400),
               'open',
               JSON.stringify(this.contextFor(h)),
             );
@@ -578,7 +579,7 @@ export class WorldRunner {
             seq,
             tick,
             'creator.reply',
-            p.text.slice(0, 120),
+            clipText(p.text, 120),
             JSON.stringify({ threadId: p.threadId, messageId: id, humanId: p.humanId }),
           );
         }
@@ -627,7 +628,7 @@ export class WorldRunner {
             seq,
             tick,
             'murmur.reply',
-            p.text.slice(0, 120),
+            clipText(p.text, 120),
             JSON.stringify({ threadId: p.threadId, messageId: id, mood: p.mood }),
           );
         }

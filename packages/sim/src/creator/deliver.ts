@@ -1,4 +1,4 @@
-import { contactState } from '@qh/contracts';
+import { clipText, contactState } from '@qh/contracts';
 import type { StoryState, WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
@@ -33,7 +33,7 @@ function originStory(
   const story: StoryState = {
     id: ++state.counters.story!,
     originKind: m.kind === 'commandment' ? 'commandment' : 'creator_message',
-    originalText: m.text.slice(0, 600),
+    originalText: clipText(m.text, 600),
     originTick: state.tick,
     // The Creator's words are the weightiest a person can carry (C-HABITS 6/8).
     importance: 10,
@@ -41,7 +41,7 @@ function originStory(
     ...(state.messengerId !== null ? { messengerId: state.messengerId } : {}),
     versions: recipients.map((h) => ({
       holderId: h.id,
-      text: m.text.slice(0, 600),
+      text: clipText(m.text, 600),
       fidelity: 1,
       generation: h.generation,
       learnedTick: state.tick,
@@ -94,7 +94,7 @@ export function deliverCreatorMessage(
     h.belief.trustInVoice = Math.min(1, h.belief.trustInVoice + 0.05);
     emitMemoryWrite(state, h.id, {
       kind: 'revelation',
-      text: `The voice that is not a sound said: "${m.text.trim().slice(0, 200)}"`,
+      text: `The voice that is not a sound said: "${clipText(m.text, 200)}"`,
       importance: 10,
       core: true,
       tags: [m.kind === 'commandment' ? 'commandment' : 'voice'],

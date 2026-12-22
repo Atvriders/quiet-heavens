@@ -1,3 +1,4 @@
+import { clipText } from '@qh/contracts';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
 import type { WorldState } from '../core/state.js';
 
@@ -25,11 +26,11 @@ export function applyBiography(state: WorldState, out: BiographyOutLike): number
     const h = state.humans.find((x) => x.id === id);
     if (!h) continue;
     if (typeof p.lifeSummary === 'string' && p.lifeSummary.trim()) {
-      h.lifeSummary = p.lifeSummary.trim().slice(0, 400);
+      h.lifeSummary = clipText(p.lifeSummary, 400);
       applied += 1;
     }
     if (typeof p.conception === 'string' && p.conception.trim()) {
-      h.belief.conception = p.conception.trim().slice(0, 200);
+      h.belief.conception = clipText(p.conception, 200);
     }
     if (Array.isArray(p.memories)) {
       for (const m of p.memories.slice(0, 3)) {

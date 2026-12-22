@@ -1,4 +1,4 @@
-import { TICKS_PER_DAY, TICKS_PER_YEAR, calendarAt, type HumanCreateInput, type HumanDetail, type HumanView, type PeopleView, type StatsView } from '@qh/contracts';
+import { TICKS_PER_DAY, TICKS_PER_YEAR, calendarAt, clipText, type HumanCreateInput, type HumanDetail, type HumanView, type PeopleView, type StatsView } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import type { Human } from './model.js';
 import { ageOf, clamp01, round3, stageFor } from './model.js';
@@ -99,7 +99,7 @@ function planFor(state: WorldState, h: Human): HumanDetail['plan'] {
   const steps = h.planSteps.map((s) => (s.target ? `${s.when}: ${s.action}` : `${s.when}: ${s.action}`));
   const first = h.planSteps[0]!;
   return {
-    summary: first.why && first.why.trim() ? first.why.slice(0, 100) : `${first.action} first`,
+    summary: first.why && first.why.trim() ? clipText(first.why, 160) : `${first.action} first`,
     steps,
     madeTick: h.mind.lastPlanTick ?? state.tick,
     source: first.source,

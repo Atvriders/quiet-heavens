@@ -1,4 +1,4 @@
-import { calendarAt, DAYS_PER_YEAR, TICKS_PER_DAY, TICKS_PER_YEAR, type MindRequest, type MindResult } from '@qh/contracts';
+import { clipText, calendarAt, DAYS_PER_YEAR, TICKS_PER_DAY, TICKS_PER_YEAR, type MindRequest, type MindResult } from '@qh/contracts';
 import { murmurPressure, requestMurmurChat, whisperHistoryFor } from '@qh/sim';
 import type { CreatorMessageInput } from '@qh/sim';
 import type { Db } from '../db/db.js';
@@ -55,7 +55,7 @@ export function insertCreatorMessage(db: Db, input: CreatorMessageInsert): numbe
       seq,
       input.tick,
       input.kind === 'commandment' ? 'covenant.commandment' : 'creator.message',
-      input.text.slice(0, 120),
+      clipText(input.text, 120),
       JSON.stringify({
         threadId: input.threadId,
         messageId: id,
