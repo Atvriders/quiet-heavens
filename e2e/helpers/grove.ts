@@ -1,8 +1,17 @@
 import { expect, type APIRequestContext, type BrowserContext } from '@playwright/test';
 import { apiSession } from './setup';
+export async function enableEco(request: APIRequestContext) {
+  const origin = 'http://127.0.0.1:3160';
+  const saved = await request.put(origin + '/api/settings', {
+    headers: { origin },
+    data: { ai: { preset: 'eco' } },
+  });
+  expect(saved.ok()).toBeTruthy();
+}
 export async function grove(request: APIRequestContext, context: BrowserContext) {
   const base = 'http://127.0.0.1:3160';
   await apiSession(request, context, base);
+  await enableEco(request);
   const created = await request.post(base + '/api/worlds', {
     data: { config: { name: 'Willow Grove', size: 'S', seed: 3 } },
   });
