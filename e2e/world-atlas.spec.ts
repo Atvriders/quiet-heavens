@@ -24,6 +24,10 @@ test('atlas overlays follow the island and leave no layer behind', async ({ requ
   await atlas.getByRole('button', { name: 'Weather' }).click();
   await expect(atlas).toContainText('River');
   await capture(page, '7-water');
+  await atlas.getByRole('button', { name: 'Buildings' }).click();
+  await atlas.locator('button[data-testid^="site-"]').first().click();
+  await expect(page.getByTestId('site-record')).toContainText('Condition');
+  await capture(page, 'a-buildings');
   await atlas.getByRole('button', { name: 'Close' }).click();
   await expect(layer).toHaveCount(0);
   expect(issues).toEqual([]);

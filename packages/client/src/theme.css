@@ -571,3 +571,5 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-returning .qh-record .qh-portrait{float:right;margin:0 0 6px 8px}
 .qh-returning .qh-snapshot{display:flex;justify-content:space-around;gap:6px;width:100%;padding:14px 6px;background:#184f49;color:#fff4d6;font-size:14px}
 .qh-snapshot b{display:block;font:600 23px Georgia,serif;margin-top:3px}
+.qh-atlas progress{width:100%;accent-color:#226252}
+.qh-atlas .qh-record[aria-pressed=true]{color:#fff;background:#225952}

@@ -1,3 +1,4 @@
+import { Sites } from './Sites.js';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { PeopleView, WeatherNow } from '@qh/contracts';
@@ -8,7 +9,7 @@ import { Village } from './Portrait.js';
 import { percent, sentence } from './words.js';
 import { understanding } from './atlas.js';
 
-const modes = ['Peoples', 'Faith', 'Languages', 'Weather'] as const;
+const modes = ['Peoples', 'Faith', 'Languages', 'Weather', 'Buildings'] as const;
 type Mode = (typeof modes)[number];
 const bands = ['#be5a39', '#efc95c', '#36d9bf'];
 const tone = (n: number) => (n < 1 / 3 ? bands[0]! : n < 2 / 3 ? bands[1]! : bands[2]!);
@@ -19,12 +20,14 @@ function colour(mode: Mode, p: PeopleView, source?: PeopleView) {
 }
 
 export function Atlas({
+  siteId,
   world,
   host,
   weather,
   close,
   visit,
 }: {
+  siteId: number | null;
   world: string;
   host: HTMLElement | null;
   weather: WeatherNow | null;
@@ -32,7 +35,8 @@ export function Atlas({
   visit: () => void;
 }) {
   const { stage, people } = useContext(Village);
-  const [mode, show] = useState<Mode>('Peoples');
+  const [focus, setFocus] = useState(siteId);
+  const [mode, show] = useState<Mode>(siteId != null ? 'Buildings' : 'Peoples');
   const [groups, setGroups] = useState<PeopleView[]>();
   const [failed, setFailed] = useState(false);
   const [sourceId, setSource] = useState<number>();
@@ -86,6 +90,22 @@ export function Atlas({
         if (day) stage.drawWater(c, water === 'dry' ? '#ffbd70' : water === 'flood' ? '#daacff' : '#76e9ff');
         return;
       }
+      if (mode === 'Buildings') {
+        for (const site of stage.buildings) {
+          const point = stage.screenFor(site.x, site.y);
+          if (!point) continue;
+          const chosen = site.id === focus;
+          c.beginPath();
+          c.ellipse(point.x, point.y, chosen ? 31 : 12, chosen ? 16 : 6, 0, 0, Math.PI * 2);
+          c.lineWidth = chosen ? 5 : 3;
+          c.strokeStyle = '#132f36';
+          c.stroke();
+          c.lineWidth = chosen ? 3 : 1.6;
+          c.strokeStyle = site.progress < 100 ? '#f5cf6c' : site.condition < 50 ? '#f67855' : '#c4fcdb';
+          c.stroke();
+        }
+        return;
+      }
       for (const p of people) {
         if (!p.alive) continue;
         const point = stage.speaker(p.id) ?? stage.screenFor(p.x, p.y);
@@ -133,7 +153,7 @@ export function Atlas({
     };
     frame = requestAnimationFrame(paint);
     return () => cancelAnimationFrame(frame);
-  }, [stage, host, groups, mode, people, source, day, water]);
+  }, [stage, host, groups, mode, people, source, day, water, focus]);
 
   return (
     <section className="qh-panel qh-atlas" aria-label="Atlas" data-testid="atlas">
@@ -151,7 +171,17 @@ export function Atlas({
           </button>
         ))}
       </div>
-      {mode === 'Weather' ? (
+      {mode === 'Buildings' ? (
+        <Sites
+          sites={stage?.buildings ?? []}
+          focus={focus}
+          visit={(s) => {
+            setFocus(s.id);
+            visit();
+            stage?.visit(s.x, s.y, coveredRects());
+          }}
+        />
+      ) : mode === 'Weather' ? (
         weather && day ? (
           <article>
             <h3>

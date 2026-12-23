@@ -450,6 +450,12 @@ export class Stage {
     const [u, v] = cameraSeat(cam.width, cam.height, covered);
     cam.focus(x + (cam.width / 2 - u) / z, y - 20 + (cam.height / 2 - v) / z, z);
   }
+  get buildings() {
+    return this.island?.structures ?? [];
+  }
+  buildingStatus(id: number) {
+    return this.island?.scene.structures.get(id);
+  }
   audible() {
     const cam = this.camera;
     const range = Math.min(460, cam.width / 2, cam.height / 2);

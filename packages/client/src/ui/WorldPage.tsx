@@ -100,6 +100,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [refused, setRefused] = useState<string | null>(null);
   /** Everybody this page has seen: whoever has just died still has a name in the news. */
   const names = useRef(new Map<number, string>());
+  const [siteId, setSiteId] = useState<number | null>(null);
   const [panel, setActivePanel] = useState<Panel | null>(() =>
     window.history.state?.returningTo === worldId ? 'previously' : null,
   );
@@ -277,7 +278,17 @@ export function WorldPage({ worldId }: { worldId: string }) {
     });
     s.onTileClick((x, y) => {
       if (moveModeRef.current) setMoveDest([x, y]);
-      else setCreateAt([x, y]);
+      else {
+        const site = s.buildings.find((b) => b.x === x && b.y === y);
+        if (!site) {
+          setCreateAt([x, y]);
+          return;
+        }
+        setSiteId(site.id);
+        setPanel('atlas');
+        setAuto(false);
+        setFollowing(null);
+      }
     });
     void api
       .get<WorldSummary>(`/worlds/${worldId}`)
@@ -728,6 +739,8 @@ export function WorldPage({ worldId }: { worldId: string }) {
           <Drawer key={panel}>
             {panel === 'atlas' && (
               <Atlas
+                key={siteId ?? 'atlas'}
+                siteId={siteId}
                 world={worldId}
                 host={host.current}
                 weather={weather}
@@ -800,7 +813,10 @@ export function WorldPage({ worldId }: { worldId: string }) {
             ) : null}
             {panel === 'peoples' ? (
               <PeoplesPanel
-                atlas={() => setPanel('atlas')}
+                atlas={() => {
+                  setSiteId(null);
+                  setPanel('atlas');
+                }}
                 worldId={worldId}
                 onClose={() => setPanel(null)}
               />
