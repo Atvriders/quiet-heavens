@@ -179,6 +179,8 @@ export interface Human {
   beliefsInherited?: boolean;
   /** ext: r5 C-CONVERSATION: who taught this person each discovery, and when. */
   discoveryTeachers?: Partial<Record<Discovery, { teacherId: number; tick: number }>>;
+  /** ext: r5 C-RELIGION: the deity this person has turned to, if any */
+  religiousAffiliation?: number | null;
   /** lines this person has said, so Eco never repeats one verbatim */
   recentLines: string[];
 }

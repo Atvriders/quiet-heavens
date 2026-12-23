@@ -138,6 +138,8 @@ export interface WorldState {
   /** once-per-day/window habit rolls (habit id -> window key + result) */
   habitRolls: Record<string, { key: string; ok: boolean }>;
   rules: unknown[];
+  /** ext: r5 C-RELIGION — conflicts already noticed, so each is announced once */
+  commandmentConflictsSeen?: string[];
   facts: HiddenFactState[];
   nextPrayerId: number;
   /** prayers said to the Creator, oldest first (C-DB) */

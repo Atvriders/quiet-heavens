@@ -5,6 +5,7 @@ import { calendarAt, type WeatherDay } from '@qh/contracts';
 import { ensureWeatherThrough, weatherDay } from '../weather/table.js';
 import { createMindRequest } from '../mind/triggers.js';
 import { resolvePromisesForMiracle } from './promises.js';
+import { answerMatchingPrayers } from './prayers.js';
 
 export type MiracleKind = 'rain' | 'calm' | 'heal' | 'bless_harvest';
 
@@ -42,6 +43,7 @@ export function performMiracle(
       tomorrow.sky = 'rain';
       tomorrow.precipMm = 15;
       tomorrow.override = 'miracle_rain';
+      answerMatchingPrayers(state, 'rain', targetId);
       reactToMiracle(state, witnesses(state, targetId), 'Rain came out of a clear sky.');
       break;
     }
@@ -49,6 +51,7 @@ export function performMiracle(
       ensureWeatherThrough(state, dayIndex);
       weatherDay(state, dayIndex).sky = 'cloudy';
       weatherDay(state, dayIndex).override = 'miracle_calm';
+      answerMatchingPrayers(state, 'calm', targetId);
       reactToMiracle(state, witnesses(state, targetId), 'The storm stopped as if it had been told to.');
       break;
     }
@@ -59,6 +62,7 @@ export function performMiracle(
       if (target) {
         target.needs.health = 100;
         target.illUntilTick = null;
+        answerMatchingPrayers(state, 'heal', target.id);
         reactToMiracle(state, witnesses(state, target.id), `${target.name} was made well.`);
       }
       break;
@@ -68,6 +72,7 @@ export function performMiracle(
         targetId !== null ? (state.humans.find((h) => h.id === targetId)?.peopleId ?? null) : null;
       const untilDay = dayIndex + (30 - (dayIndex % 30));
       state.harvestBlessing = { peopleId, untilDay };
+      answerMatchingPrayers(state, 'bless_harvest', targetId);
       reactToMiracle(state, witnesses(state, targetId), 'The fields came in heavy this season.');
       break;
     }

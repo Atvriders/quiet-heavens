@@ -1,5 +1,7 @@
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
+import { emit } from '../core/events.js';
+import { emitMemoryWrite } from '../mind/memoryEvents.js';
 
 /** Devotion thresholds and rates (C-RELIGION). */
 export const DEVOTION_DECAY_PER_DAY = 0.005;
@@ -9,14 +11,31 @@ export function devotionTo(h: Human, deityId: number): number {
   return h.belief.devotions.find((d) => d.deityId === deityId)?.devotion ?? 0;
 }
 
+export const CONVERSION_DEVOTION = 0.6;
+
 export function addDevotion(state: WorldState, h: Human, deityId: number, delta: number): number {
-  void state;
   let entry = h.belief.devotions.find((d) => d.deityId === deityId);
   if (!entry) {
     entry = { deityId, devotion: 0 };
     h.belief.devotions.push(entry);
   }
   entry.devotion = Math.max(0, Math.min(1, entry.devotion + delta));
+  // r5 C-RELIGION: a person may turn to a deity, but only their own devotion does it.
+  if (entry.devotion >= CONVERSION_DEVOTION && h.religiousAffiliation !== deityId) {
+    const deity = state.deities.find((d) => d.id === deityId);
+    if (deity) {
+      const old = h.religiousAffiliation ?? null;
+      h.religiousAffiliation = deityId;
+      emit(state, 'deity.converted', { humanId: h.id, deityId });
+      emitMemoryWrite(state, h.id, {
+        kind: 'reflection',
+        text: old === null ? `${h.name} turned to ${deity.name}.` : `${h.name} turned from one power to ${deity.name}.`,
+        importance: 7,
+        core: false,
+        tags: ['conversion', 'deity'],
+      });
+    }
+  }
   return entry.devotion;
 }
 

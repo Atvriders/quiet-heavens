@@ -19,7 +19,7 @@ export { canReach, reachableIds } from './creator/reach.js';
 export type { ReachVerdict } from './creator/reach.js';
 export { deliverCreatorMessage } from './creator/deliver.js';
 export type { CreatorMessageInput } from './creator/deliver.js';
-export { prayersDaily, unansweredDays, PRAYER_PATIENCE_DAYS, PRAYER_TRUST_DECAY } from './creator/prayers.js';
+export { prayersDaily, unansweredDays, closePrayer, answerMatchingPrayers, PRAYER_PATIENCE_DAYS, PRAYER_TRUST_DECAY } from './creator/prayers.js';
 export type { PrayerState } from './creator/prayers.js';
 export { needsText } from './humans/model.js';
 export type { Human } from './humans/model.js';
@@ -28,6 +28,7 @@ export {
   gateCovenant, keepProbability, knowsRule, recordTest, ruleMatches, targetKey, covenantActionsFor,
   excludeFor, isExcluded, requireBonus, covenantDaily,
 } from './covenant/checker.js';
+export { findCommandmentConflicts, commandmentConflictDaily, type CommandmentConflict } from './covenant/conflicts.js';
 export { faithDaily, worldFaith, peopleFaith, componentsFor, knowsCreator, ALPHA_MIN } from './metrics/faith.js';
 export type { FaithDay } from './metrics/faith.js';
 export { trySkySighting, tryRiverbedSighting, trySummitSighting, applySignatureTag, worldAwareness } from './metrics/awareness.js';

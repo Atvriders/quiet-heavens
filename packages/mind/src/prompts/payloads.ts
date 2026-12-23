@@ -57,7 +57,12 @@ export interface MurmurPlanPayload {
     situation?: 'crisis' | 'want' | 'doubt' | 'calm';
     latestAchievement?: string | null;
     unansweredPrayer?: string | null;
+    grief?: boolean; scarcity?: boolean; grievance?: string | null; failedPrediction?: string | null;
+    distrustedLeader?: string | null; doubt?: string | null; unansweredPrayers?: number; groupTension?: number;
   }>;
+  groupConflicts?: string[];
+  tacticHints?: string[];
+  conflictingCommandments?: boolean;
   forecastHint?: string | null;
   mood?: string;
   publicEvents?: string;

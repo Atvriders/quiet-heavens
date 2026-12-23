@@ -118,7 +118,11 @@ export type SimEvent =
   // ext: r5 C-CONVERSATION — promises made, kept and broken by the voice
   | E<'promise.made', { promiseId: number; humanId: number; text: string }>
   | E<'promise.kept', { promiseId: number; humanId: number; text: string }>
-  | E<'promise.broken', { promiseId: number; humanId: number; text: string }>;
+  | E<'promise.broken', { promiseId: number; humanId: number; text: string }>
+  // ext: r5 C-RELIGION — answered prayers, conflicting commandments and conversions
+  | E<'prayer.answered', { prayerId: number; humanId: number; text: string }>
+  | E<'covenant.conflict', { ruleA: number; ruleB: number; action: string }>
+  | E<'deity.converted', { humanId: number; deityId: number }>;
 type E<T extends string, P> = { seq: number; tick: number; type: T } & P;
 
 /** The Ledger is the subset with these types (plus server-side rows). */

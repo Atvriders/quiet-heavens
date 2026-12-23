@@ -41,7 +41,7 @@ import { pinsFor } from './views/pins.js';
 import { buildHuman } from './humans/utility.js';
 import { createHumanInputCheck, humanDetail, humanView, peoplesView, statsView } from './humans/views.js';
 import { humansDaily, humansHourly, humanTick } from './humans/tick.js';
-import { prayersDaily } from './creator/prayers.js';
+import { prayersDaily, closePrayer } from './creator/prayers.js';
 import { cropsDaily } from './farm/crops.js';
 import { devotionDaily } from './religion/devotion.js';
 import { prophecyDaily } from './religion/prophecy.js';
@@ -50,6 +50,7 @@ import { tensionDaily } from './groups/tension.js';
 import { mobTick } from './mob/mob.js';
 import { settlementsDaily, mergeDaily } from './groups/peoples.js';
 import { covenantDaily } from './covenant/checker.js';
+import { commandmentConflictDaily } from './covenant/conflicts.js';
 import { faithDaily } from './metrics/faith.js';
 import { harvestMultiplier, performMiracle, type MiracleKind } from './creator/miracles.js';
 import { recordIntervention } from './creator/interventions.js';
@@ -332,6 +333,7 @@ export class Sim {
     cropsDaily(this.state, season);
     prayersDaily(this.state, dayIndex);
     covenantDaily(this.state, dayIndex);
+    commandmentConflictDaily(this.state);
     faithDaily(this.state);
     timeFactsDaily(this.state, dayIndex);
     devotionDaily(this.state);
@@ -409,9 +411,10 @@ export class Sim {
 
   /** The server closes a prayer: dismissed by the Creator or answered. */
   resolvePrayer(prayerId: number, status: 'answered' | 'dismissed'): SimEvent[] {
+    const before = this.state.eventBuffer.length;
     const prayer = this.state.prayers.find((p) => p.id === prayerId);
-    if (prayer) prayer.status = status;
-    return [];
+    if (prayer) closePrayer(this.state, prayer, status);
+    return this.state.eventBuffer.splice(before);
   }
 
   /** C-COVENANT: a compiled commandment becomes rules this world lives by. */

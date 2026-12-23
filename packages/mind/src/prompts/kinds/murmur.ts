@@ -23,7 +23,7 @@ export function murmurPlanBlock(
   p: Partial<MurmurPlanPayload>,
   s: Situation | null,
 ): string {
-  return fill(MURMUR_PLAN_TEMPLATE, {
+  const base = fill(MURMUR_PLAN_TEMPLATE, {
     calendarText: s?.calendarText ?? 'unknown',
     weatherText: s?.weatherText ?? 'unknown',
     forecastText: p.forecastText,
@@ -33,6 +33,9 @@ export function murmurPlanBlock(
     whispersAvailable: p.whispersAvailable,
     SCHEMA_HINT: hint,
   });
+  const hints = Array.isArray(p.tacticHints) ? p.tacticHints.filter((h) => typeof h === 'string' && h.trim()) : [];
+  if (hints.length === 0) return base;
+  return `${base}\nPublic pressures you may use (true, known facts):\n${hints.map((h) => `- ${h}`).join('\n')}`;
 }
 
 export function murmurChatBlock(hint: string, p: Partial<MurmurChatPayload>): string {
