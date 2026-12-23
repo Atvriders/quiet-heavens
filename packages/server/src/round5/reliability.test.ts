@@ -34,7 +34,7 @@ function count(db: Db, sql: string, ...params: unknown[]): number {
 
 describe('R5.11 server reliability', () => {
   it('isolates a failing world, keeps other worlds running, ignores bad listeners and recovers from its snapshot', () => {
-    let now = 1_700_000_000_000;
+    const now = 1_700_000_000_000;
     const h = dbHost(() => now);
     try {
       const registry = new WorldRegistry({ db: h.db, now: h.now });
@@ -116,7 +116,7 @@ describe('R5.11 server reliability', () => {
   });
 
   it('rolls back a tick transaction on persistence failure and prevents duplicate events after recovery', () => {
-    let now = 1_700_000_000_000;
+    const now = 1_700_000_000_000;
     const h = dbHost(() => now);
     try {
       const registry = new WorldRegistry({ db: h.db, now: h.now });
@@ -151,7 +151,7 @@ describe('R5.11 server reliability', () => {
   });
 
   it('loads the newest valid snapshot when a newer snapshot is corrupt, and isolates an all-corrupt world', () => {
-    let now = 1_700_000_000_000;
+    const now = 1_700_000_000_000;
     const h = dbHost(() => now);
     try {
       const first = new WorldRegistry({ db: h.db, now: h.now });

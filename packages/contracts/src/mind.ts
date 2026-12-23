@@ -47,7 +47,7 @@ export interface PlaceFacts { biome: Biome; landmark: string | null }
  * ext: r4 C-ASK: what is true about a person when the Creator speaks to them. It goes with every REPLY request as
  * payload.facts, so a plain question gets a true answer from the Eco engine and from an AI model alike.
  */
-export interface PersonFacts {
+export interface PersonFacts extends ConversationFacts {
   /** 0 (worst) to 100, whole numbers */
   needs: Needs;
   ill: boolean;
@@ -109,8 +109,6 @@ export interface ConversationFacts {
   belief?: BeliefFacts;
 }
 
-/** Merges the optional r5 conversation fields into PersonFacts itself. */
-export interface PersonFacts extends ConversationFacts {}
 export type PersonFactsWithConversation = PersonFacts;
 export interface Situation {
   tick: number; calendarText: string; weatherText: string; placeText: string;

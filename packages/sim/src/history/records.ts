@@ -1,6 +1,5 @@
 import { calendarAt, clipText, type HistoricalEventView, type SimEvent } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
-import type { Human } from '../humans/model.js';
 
 /** ext: r5 C-HISTORY — a significant event kept with who/what/where/when, witnesses, cause and effects. */
 export type HistoricalEventState = HistoricalEventView;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_WORLD_CONFIG, TICKS_PER_DAY, TICKS_PER_YEAR, calendarAt, type SimEvent } from '@qh/contracts';
+import { DEFAULT_WORLD_CONFIG, TICKS_PER_DAY, calendarAt, type SimEvent } from '@qh/contracts';
 import { Sim } from '../index.js';
 import type { Human } from '../humans/model.js';
 import { giveBirth, kill } from '../humans/life.js';

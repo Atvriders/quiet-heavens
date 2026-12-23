@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_WORLD_CONFIG, TICKS_PER_DAY, type ItemKind } from '@qh/contracts';
+import { DEFAULT_WORLD_CONFIG, TICKS_PER_DAY } from '@qh/contracts';
 import { Sim } from '../index.js';
 import type { Human } from '../humans/model.js';
-import { addItemForce, countItem } from '../humans/items.js';
+import { countItem } from '../humans/items.js';
 import { completeAction, nearestPassable, startAction, tickAction } from '../humans/actions.js';
 import {
   STRUCTURE_DEFS,
@@ -24,7 +24,7 @@ import {
   planSite,
 } from '../build/sites.js';
 import { craftBonusFor, craftTicksFor, structureAuraDaily, teachingBonus } from '../build/effects.js';
-import { harvestField, plantField } from '../farm/crops.js';
+import { harvestField } from '../farm/crops.js';
 import { biomeNameOf } from '../humans/path.js';
 
 const NAMES = ['Ash', 'Briar', 'Cedar', 'Dune', 'Elm', 'Fern'];

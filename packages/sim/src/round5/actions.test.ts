@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACTION_KINDS, DEFAULT_WORLD_CONFIG, type ActionKind } from '@qh/contracts';
+import { ACTION_KINDS, DEFAULT_WORLD_CONFIG } from '@qh/contracts';
 import { Sim } from '../index.js';
 import type { Human } from '../humans/model.js';
 import { ACTION_RULES, canStart, completeAction, startAction, tickAction } from '../humans/actions.js';
@@ -8,13 +8,11 @@ import { createStructure } from '../build/basic.js';
 import { getRegardRaw, ensureTie } from '../social/relationships.js';
 import { biomeNameOf } from '../humans/path.js';
 
-const NAMES = ['Ash', 'Briar', 'Cedar', 'Dune', 'Elm', 'Fern'];
-
 function makeSim(seed = 71): Sim {
   return Sim.create({ worldId: `w_r5actions_${seed}`, config: { ...DEFAULT_WORLD_CONFIG, size: 'S', seed, name: 'actions' } as never });
 }
 
-function spawn(sim: Sim, name: string, sex: 'F' | 'M', index = 0): Human {
+function spawn(sim: Sim, name: string, sex: 'F' | 'M', _index = 0): Human {
   const [mx, my] = sim.state.map!.meadow;
   for (let r = 0; r < 8; r++) {
     for (let dy = -r; dy <= r; dy++) {

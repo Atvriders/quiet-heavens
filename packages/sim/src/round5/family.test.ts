@@ -21,7 +21,7 @@ function makeSim(seed = 81): Sim {
   return Sim.create({ worldId: `w_r5family_${seed}`, config: { ...DEFAULT_WORLD_CONFIG, size: 'S', seed, name: 'family' } as never });
 }
 
-function spawn(sim: Sim, name: string, sex: 'F' | 'M', index = 0, ageYears = 25): Human {
+function spawn(sim: Sim, name: string, sex: 'F' | 'M', _index = 0, ageYears = 25): Human {
   const [mx, my] = sim.state.map!.meadow;
   for (let r = 0; r < 8; r++) {
     for (let dy = -r; dy <= r; dy++) {

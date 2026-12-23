@@ -310,7 +310,7 @@ registerHabit({
     );
   },
   chance: (_state, h) => 0.2 + 0.3 * h.traits.diligence,
-  act: (state, h) => {
+  act: (state, _h) => {
     const day = Math.floor(state.tick / 144);
     const pen = state.structures.find((s) => s.kind === 'pen' && s.builtTick !== null && s.data.herdedDay !== day);
     return pen ? { kind: 'HERD', target: { kind: 'structure', id: pen.id } } : null;

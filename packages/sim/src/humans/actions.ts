@@ -40,7 +40,7 @@ import { createMindRequest } from '../mind/triggers.js';
 import type { CovenantRule } from '@qh/contracts';
 import type { ActionInstance, Human, PlanStep, TargetRef } from './model.js';
 import { clamp100, round3, stageAtLeast, stageFor, ageOf } from './model.js';
-import { addItem, addItemForce, bestFood, carriedUnits, carryCapacity, countItem, haveAll, NUTRITION, RAW, removeItem, takeAll } from './items.js';
+import { addItem, addItemForce, carriedUnits, carryCapacity, countItem, haveAll, NUTRITION, RAW, removeItem, takeAll } from './items.js';
 import { STRUCTURE_DEFS, createStructure, siteMissing, siteRequired, type StructureKind, type StructureState, recordBurnedStructure } from '../build/basic.js';
 import { depositToSite, planSite, siteShortfall } from '../build/sites.js';
 import { craftBonusFor, craftTicksFor, dockNear } from '../build/effects.js';
