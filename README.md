@@ -35,7 +35,23 @@ Your worlds go on where they stopped. There is nothing to set up again.
 
 You need Docker Engine with Docker Compose v2 (or a compatible Compose provider).
 
-1. Copy `docker-compose.yml` into a folder (or use this checkout).
+### Run the current checkout locally
+
+From the repository root, build the source in this checkout and wait for the health check.
+
+```sh
+docker compose -f compose.local.yml up --build --wait
+docker compose -f compose.local.yml logs quiet-heavens | grep "setup code"
+```
+
+Open `http://127.0.0.1:3060` and choose Eco for local play. The local project has its
+own saved worlds. It leaves the published data volume alone. If port 3060 is busy,
+change the host port in `compose.local.yml` and open the corresponding address.
+Use `docker compose -f compose.local.yml down` to stop it and retain its saves.
+
+### Run the published image
+
+1. Copy `docker-compose.yml` into a folder. This file pulls the published image.
 2. Start the container:
 
 ```sh
