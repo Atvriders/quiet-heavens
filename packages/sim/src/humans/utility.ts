@@ -4,7 +4,7 @@ import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import type { Human, PlanStep } from './model.js';
 import { clamp01, clamp100, fullNeeds, freshBelief, freshSkills, freshTraits, NAME_RE, round3, stageFor, ageOf, type TargetRef } from './model.js';
-import { canReachTarget, canStart, hasBuildingToDo, hasDiscovery, NODE_FOR_ITEM, startAction, targetTile, waterAccessTiles } from './actions.js';
+import { nearbyGame, canReachTarget, canStart, hasBuildingToDo, hasDiscovery, NODE_FOR_ITEM, startAction, targetTile, waterAccessTiles } from './actions.js';
 import { activeSiteFor, ensureDesiredSite, gatheringActionFor, placeForMaterial } from '../build/sites.js';
 import { siteMissing } from '../build/basic.js';
 import { canEat, hasSeed, nearestFoodStore } from '../farm/economy.js';
@@ -95,6 +95,7 @@ function nodesOfKinds(state: WorldState, kinds: readonly string[]): WorldState['
 interface NearestHit { tick: number; node: { id: number; x: number; y: number; qty: number } | null }
 const nearestCache = new WeakMap<WorldState, { arr: WorldState['nodes']; map: Map<string, Map<number, NearestHit>> }>();
 export const FOOD_NODE_KINDS: readonly string[] = ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs'];
+const FISH_NODE_KINDS: readonly string[] = ['fish'];
 const TIMBER_NODE_KINDS: readonly string[] = ['timber'];
 const STONE_NODE_KINDS: readonly string[] = ['stone', 'flint'];
 const REED_NODE_KINDS: readonly string[] = ['reeds'];
@@ -425,12 +426,20 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   const foodNode = nearestNode(state, FOOD_NODE_KINDS, h.x, h.y, Infinity);
   if (foodNode) push('FORAGE', { kind: 'node', id: foodNode.id }, weightOf('FORAGE', -2 * Math.max(Math.abs(foodNode.x - h.x), Math.abs(foodNode.y - h.y)) * 0.2));
   const workHour = minute < 17 * 60;
-  if (!night && workHour && (countItem(h, 'spear') > 0 || hasDiscovery(h, 'STONE_TOOLS')) && state.herds.some((x) => x.kind !== 'wolf' && x.size > 0)) {
-    push('HUNT', () => guessTarget(state, h, 'HUNT'), workBonus * 0.5 + weightOf('HUNT', h.traits.courage * 10 - 6));
-  }
-  if (!night && workHour && hasDiscovery(h, 'FISHING') && nearestNode(state, ['fish'], h.x, h.y, 40)) {
-    const fishNode = nearestNode(state, ['fish'], h.x, h.y, 40)!;
-    push('FISH', { kind: 'node', id: fishNode.id }, workBonus * 0.5 + weightOf('FISH', -2));
+  if (!night && workHour) {
+    // A hunt is worthwhile when a wild herd passes close and the household needs food.
+    const prey = nearbyGame(state, h);
+    if (prey && n.satiety < 80) {
+      const opportunity = h.traits.courage * 10 + (countItem(h, 'spear') > 0 ? 6 : 0);
+      push('HUNT', null, workBonus * 0.5 + weightOf('HUNT', opportunity));
+    }
+    if (hasDiscovery(h, 'FISHING')) {
+      const fishNode = nearestNode(state, FISH_NODE_KINDS, h.x, h.y, 40);
+      if (fishNode) {
+        const distance = Math.max(Math.abs(h.x - fishNode.x), Math.abs(h.y - fishNode.y));
+        push('FISH', { kind: 'node', id: fishNode.id }, workBonus * 0.5 + weightOf('FISH', -2 - 0.4 * distance));
+      }
+    }
   }
   push('SLEEP', night ? bedFor(state, h) : null, weightOf('SLEEP', night ? 40 : -30));
   push('REST', null, weightOf('REST', night ? -10 : 0));
@@ -679,12 +688,11 @@ function guessTarget(state: WorldState, h: Human, kind: Parameters<typeof startA
     return hearth ? { kind: 'structure', id: hearth.id } : null;
   }
   if (kind === 'HUNT') {
-    const herds = state.herds.filter((x) => x.kind !== 'wolf' && x.size > 0);
-    const herd = herds.sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)))[0];
-    return herd ? { kind: 'tile', x: herd.x, y: herd.y } : null;
+    const herd = nearbyGame(state, h);
+    return herd ? { kind: 'tile', x: Math.floor(herd.x), y: Math.floor(herd.y) } : null;
   }
   if (kind === 'FISH') {
-    const n = nearestNode(state, ['fish'], h.x, h.y, 40);
+    const n = nearestNode(state, FISH_NODE_KINDS, h.x, h.y, 40);
     return n ? { kind: 'node', id: n.id } : null;
   }
   if (kind === 'EAT') {

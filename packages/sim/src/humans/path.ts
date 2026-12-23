@@ -117,7 +117,7 @@ export class PathFinder {
   }
 
   passable(x: number, y: number): boolean {
-    if (x < 0 || y < 0 || x >= this.size || y >= this.size) return false;
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= this.size || y >= this.size) return false;
     const i = y * this.size + x;
     const kind = this.base[i]!;
     if (kind === 0) return false;
@@ -287,6 +287,10 @@ export function biomeNameOf(index: number): import('@qh/contracts').Biome {
 }
 
 const finders = new WeakMap<object, PathFinder>();
+
+export function forgetPaths(state: object): void {
+  finders.delete(state);
+}
 
 /** One finder per world (and map layout), so path results stay warm between callers. */
 export function pathFinderFor(state: { map?: { size: number; seed: number; biome: number[] } | null; structures: Array<{ kind: string; x: number; y: number; builtTick: number | null }>; weatherCursor: { riverLevel: number } | null }): PathFinder {

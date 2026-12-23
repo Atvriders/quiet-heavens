@@ -189,16 +189,17 @@ export function lifeDaily(state: WorldState, tweaks: LifeOptions = {}): void {
       h.sex === 'F' &&
       h.partnerId !== null &&
       age >= 16 &&
-      age <= 45 &&
+      age < 46 &&
       h.pregnantUntilTick === null &&
       (h.postpartumUntilTick === null || state.tick >= h.postpartumUntilTick) &&
       h.needs.health > 50 &&
       h.needs.satiety > 40
     ) {
       const father = humanById(state, h.partnerId);
-      if (father && !father.alive) { /* dead partner handled below as absent */ }
-      const sameHousehold = father && father.alive && father.householdId === h.householdId;
-      if (father && sameHousehold && father.needs.health > 50 && father.needs.satiety > 40) {
+      const fatherAge = father ? ageOf(father, state.tick) : -1;
+      const sameHousehold = h.householdId !== null && father?.householdId === h.householdId;
+      const eligible = father?.alive && father.partnerId === h.id && father.sex === 'M' && fatherAge >= 16 && fatherAge < 66;
+      if (eligible && sameHousehold && father.needs.health > 50 && father.needs.satiety > 40) {
         const pc = tweaks.conceptionChance ?? 0.006;
         if (take() < pc) conceive(state, h, father);
       }
@@ -232,7 +233,10 @@ export function lifeDaily(state: WorldState, tweaks: LifeOptions = {}): void {
           const regard = regardBetween(state, h.id, o.id);
           const regardBack = regardBetween(state, o.id, h.id);
           if (regard && regardBack && regard.affinity >= 60 && tie.familiarity >= 50 && regardBack.affinity >= 60) {
-            if (take() < 0.05) bondPair(state, h, o);
+            if (take() < 0.05) {
+              bondPair(state, h, o);
+              break; // Once bonded this person is no longer eligible for a second partner.
+            }
           }
         }
       }

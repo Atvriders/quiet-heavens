@@ -1,3 +1,4 @@
+import { forgetPaths } from '../humans/path.js';
 import { BIOMES, type Discovery, type CropStageView, type PenHerdView, type StructureView } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 
@@ -138,6 +139,7 @@ export function addProgress(state: WorldState, s: StructureState, amount: number
   s.progress = Math.min(100, s.progress + amount);
   if (s.progress >= 100 && s.builtTick === null) {
     s.builtTick = state.tick;
+    if (s.kind === 'raft') forgetPaths(state);
     s.builderId = builderId;
     return true;
   }
@@ -152,6 +154,7 @@ export function structureDecayDaily(state: WorldState): void {
     const sheltered = s.kind === 'shrine' || s.kind === 'tomb' || s.kind === 'stele';
     if (!sheltered) s.condition = Math.max(0, s.condition - def.decayPerDay);
   }
+  if (state.structures.some(s => s.kind === 'raft' && s.builtTick !== null && s.condition <= 0)) forgetPaths(state);
   state.structures = state.structures.filter(
     (s) => !(s.builtTick !== null && s.condition <= 0 && s.kind !== 'grave' && s.kind !== 'stele'),
   );

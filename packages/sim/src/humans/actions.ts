@@ -49,7 +49,7 @@ import { tryDiscover, tryTeach } from '../tech/discoveries.js';
 import { bumpRelationshipText, ensureTie, getRegardRaw, keepCompany, respectOf } from '../social/relationships.js';
 import { coinBondWord } from '../lexicon/coin.js';
 import { armful, openGround, sleepsOn, standClear } from './days.js';
-import { biomeNameOf, pathFinderFor } from './path.js';
+import { biomeNameOf, forgetPaths, pathFinderFor } from './path.js';
 
 /** Which tile an action happens at (null = where you stand). */
 // Id lookups for tiles: maps keyed by array identity + length (a push or a
@@ -267,6 +267,21 @@ function canTryThingsOut(h: Human): boolean {
 /** Chances of finding something out in one go at it. */
 const TRIES = 3;
 
+// Herd positions use half-tile centres. Pathfinding and people use tile indices.
+export function nearbyGame(state: WorldState, h: Human, radius = 6) {
+  let best: WorldState['herds'][number] | undefined;
+  let distance = radius + 1;
+  for (const herd of state.herds) {
+    if (herd.domesticated || herd.kind === 'wolf' || herd.size <= 0) continue;
+    const d = Math.max(Math.abs(Math.floor(herd.x) - h.x), Math.abs(Math.floor(herd.y) - h.y));
+    if (d < distance) {
+      best = herd;
+      distance = d;
+    }
+  }
+  return best;
+}
+
 export const CRAFT_TICKS = 12;
 
 export const ACTION_RULES: Record<ActionKind, ActionRule> = {
@@ -288,21 +303,26 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   WARM: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 6, range: 1 },
   FORAGE: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 12, range: 1 },
   HUNT: {
-    minStage: 'adult',
+    minStage: 'adolescent',
     requires: (s, h) =>
-      (countItem(h, 'spear') > 0 || countItem(h, 'stone_knife') > 0 || hasDiscovery(h, 'STONE_TOOLS')) &&
-      s.herds.some((x) => x.kind !== 'wolf' && x.size > 0),
+      (hasDiscovery(h, 'STONE_TOOLS') || countItem(h, 'spear') > 0 || countItem(h, 'stone_knife') > 0) &&
+      nearbyGame(s, h) !== undefined,
     duration: () => 1,
-    work: () => 18,
+    work: (_s, h) => 18 - Math.round(12 * h.skills.hunting / 100),
     range: 2,
   },
   FISH: {
     minStage: 'child',
-    requires: (s, h) =>
-      hasDiscovery(h, 'FISHING') &&
-      (countItem(h, 'spear') > 0 || countItem(h, 'basket') > 0 || s.nodes.some((n) => n.kind === 'fish' && n.qty > 0)),
+    requires: (s, h, target) => {
+      if (!hasDiscovery(h, 'FISHING')) return false;
+      if (target?.kind === 'node') {
+        const node = nodeById(s, target.id);
+        return node?.kind === 'fish' && node.qty > 0;
+      }
+      return s.nodes.some(n => n.kind === 'fish' && n.qty > 0);
+    },
     duration: () => 1,
-    work: () => 18,
+    work: () => 6,
     range: 1,
   },
   PLANT: {
@@ -518,6 +538,8 @@ export function canReachTarget(state: WorldState, h: Human, kind: ActionKind, ta
 export function startAction(state: WorldState, h: Human, kind: ActionKind, target: TargetRef | null): boolean {
   if (h.action) return false;
   if (!canStart(state, h, kind, target)) return false;
+  const game = kind === 'HUNT' ? nearbyGame(state, h) : undefined;
+  if (game) target = { kind: 'tile', x: Math.floor(game.x), y: Math.floor(game.y) };
   if (!canReachTarget(state, h, kind, target)) {
     riverObstacle(state, h, targetTile(state, target, h));
     return false;
@@ -527,7 +549,7 @@ export function startAction(state: WorldState, h: Human, kind: ActionKind, targe
   if (verdict === 'block') return false;
   const rule = ACTION_RULES[kind];
   const work = rule.work(state, h, target);
-  h.action = { kind, target, startedTick: state.tick, durationTicks: work, data: {} };
+  h.action = { kind, target, startedTick: state.tick, durationTicks: work, data: game ? { herdId: game.id } : {} };
   // C-DAYS §4: any stale begun step was interrupted; normal completion marks
   // the exact step done through the action's planIndex.
   for (const step of h.planSteps) if (step.fate === 'begun') step.fate = 'dropped';
@@ -598,7 +620,16 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
     return null;
   }
   let rawDest: [number, number] | null;
-  if (a.target && a.target.kind !== 'human' && typeof a.data?.destX === 'number' && typeof a.data?.destY === 'number') {
+  if (a.kind === 'HUNT' && a.data?.herdId != null) {
+    const game = state.herds.find(g => g.id === a.data?.herdId);
+    if (!game || game.domesticated || game.size <= 0 || Math.max(Math.abs(game.x-h.x),Math.abs(game.y-h.y)) > 8) {
+      markPlan(h, a, false);
+      h.action = null;
+      emit(state, 'human.hunt_failed', { humanId: h.id, herdId: game?.id ?? null, kind: game?.kind ?? null });
+      return { kind: a.kind, target: a.target, completed: false };
+    }
+    rawDest = [Math.floor(game.x), Math.floor(game.y)];
+  } else if (a.target && a.target.kind !== 'human' && typeof a.data?.destX === 'number' && typeof a.data?.destY === 'number') {
     rawDest = [a.data.destX as number, a.data.destY as number];
   } else {
     rawDest = targetTile(state, a.target, h);
@@ -764,6 +795,7 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
   if (ticks >= def.work) {
     s.progress = 100;
     s.builtTick = state.tick;
+    if (s.kind === 'raft') forgetPaths(state);
     s.builderId = h.id;
     s.delivered = siteRequired(s).map((n) => ({ item: n.item, qty: n.qty }));
     emit(state, 'structure.built', { structureId: s.id, kind: s.kind, x: s.x, y: s.y });
@@ -894,11 +926,11 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       break;
     }
     case 'HUNT': {
-      const prey = state.herds.find((x) => x.kind !== 'wolf' && x.size > 0 && Math.max(Math.abs(x.x - h.x), Math.abs(x.y - h.y)) <= 2);
+      const prey = nearbyGame(state, h, 2);
       if (prey) {
         recordRoleAct(h, 'HUNT', state.tick);
         const spear = countItem(h, 'spear') > 0;
-        const p = spear ? 0.25 + h.skills.hunting / 400 + h.traits.courage * 0.1 : 0.05 + h.skills.hunting / 800 + h.traits.courage * 0.05;
+        const p = 0.15 + 0.4 * (h.skills.hunting / 100) + (spear ? 0.25 : 0);
         if (rnd() < p) {
           prey.size = Math.max(0, prey.size - 1);
           addItemForce(state, h, 'meat', spear ? 3 : 2);
@@ -1606,16 +1638,15 @@ export function structureNeedingWork(state: WorldState, h: Human): StructureStat
 
 /** Nearest walkable tile to `tile` (so landmarks inside mountains can be visited). */
 export function nearestPassable(state: WorldState, tile: [number, number], range: number): [number, number] | null {
-  const size = state.map!.size;
-  const biome = (x: number, y: number) => (x < 0 || y < 0 || x >= size || y >= size ? 'ocean' : biomeNameOf(state.map!.biome[y * size + x]!));
-  const walkable = (x: number, y: number) => !['ocean', 'shallows', 'lake', 'river'].includes(biome(x, y));
-  for (let r = 0; r <= Math.max(range, 4); r++) {
+  const finder = pathFinderFor(state);
+  if (finder.passable(tile[0], tile[1])) return tile;
+  for (let r = 1; r <= Math.max(range, 4); r++) {
     for (let dy = -r; dy <= r; dy++)
       for (let dx = -r; dx <= r; dx++) {
         const x = tile[0] + dx;
         const y = tile[1] + dy;
         if (Math.abs(dx) < r && Math.abs(dy) < r) continue;
-        if (walkable(x, y)) return [x, y];
+        if (finder.passable(x, y)) return [x, y];
       }
   }
   return null;

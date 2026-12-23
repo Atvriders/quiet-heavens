@@ -113,8 +113,9 @@ describe('R5.1 civilization progression: triggers and effects', () => {
       const sim = makeSim(6);
       const h = spawn(sim, NAMES[4]!);
       h.knowledge = ['STONE_TOOLS'];
-      sim.state.herds = [{ id: 999, kind: 'deer', x: 1, y: 1, size: 1, state: 'graze', lastKillTick: null, lastDrinkTick: null }];
+      sim.state.herds = [{ id: 999, kind: 'deer', x: h.x, y: h.y, size: 1, state: 'graze', lastKillTick: null, lastDrinkTick: null }];
       sim.state.discoveryChanceMultiplier = 1e6;
+      sim.state.rng.humans![0] = 1; // Wild prey escapes.
       expect(startAction(sim.state, h, 'HUNT', null)).toBe(true);
       runTicks(sim, h, 24);
       expect(hasDiscovery(h, 'SPEAR')).toBe(true);
@@ -338,6 +339,7 @@ describe('R5.1 civilization progression: triggers and effects', () => {
       const sim = makeSim(34);
       const h = spawn(sim, NAMES[3]!);
       h.knowledge = ['STONE_TOOLS'];
+      sim.state.herds = [{ id: 999, kind: 'deer', x: h.x, y: h.y, size: 2, state: 'graze', lastKillTick: null, lastDrinkTick: null }];
       expect(canStart(sim.state, h, 'HUNT', null)).toBe(true);
     }
     // SPEAR -> hunt also succeeds better; here the rule accepts spear
@@ -346,6 +348,7 @@ describe('R5.1 civilization progression: triggers and effects', () => {
       const h = spawn(sim, NAMES[4]!);
       h.knowledge = ['SPEAR'];
       give(h, 'spear', 1);
+      sim.state.herds = [{ id: 999, kind: 'deer', x: h.x, y: h.y, size: 2, state: 'graze', lastKillTick: null, lastDrinkTick: null }];
       expect(canStart(sim.state, h, 'HUNT', null)).toBe(true);
     }
     // FISHING -> catch a fish
@@ -519,4 +522,22 @@ it('checks skill before taking fish, and leaves the resource alone on a miss',()
     expect(fish.qty).toBe(qty-(skill?1:0));
     expect(countItem(h,'fish')).toBe(skill?3:0);
   }
+});
+
+it('pursues wild game on whole tiles and spares domesticated herds', () => {
+  const sim = makeSim(6);
+  const h = spawn(sim, 'Briar');
+  h.knowledge = ['STONE_TOOLS'];
+  const deer = { id: 998, kind: 'deer' as const, x: h.x + 1.5, y: h.y + 0.5, size: 4, state: 'graze' as const, lastKillTick: null, lastDrinkTick: null };
+  const goats = { ...deer, kind: 'goat' as const, id: 999, domesticated: true };
+  sim.state.herds = [goats];
+  expect(canStart(sim.state, h, 'HUNT', null)).toBe(false);
+  sim.state.herds.push(deer);
+  expect(startAction(sim.state, h, 'HUNT', null)).toBe(true);
+  sim.state.rng.humans![0] = 3;
+  runTicks(sim, h, 20);
+  expect(goats.size).toBe(4);
+  expect(deer.size).toBe(3);
+  deer.x = h.x + 7;
+  expect(canStart(sim.state, h, 'HUNT', null)).toBe(false);
 });

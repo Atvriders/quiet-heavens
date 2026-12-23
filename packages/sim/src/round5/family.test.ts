@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_WORLD_CONFIG, TICKS_PER_DAY, TICKS_PER_YEAR } from '@qh/contracts';
 import { Sim } from '../index.js';
 import type { Human } from '../humans/model.js';
-import { giveBirth, kill } from '../humans/life.js';
+import { giveBirth, kill, lifeDaily } from '../humans/life.js';
 import {
   childPlansDaily,
   familyEducationDaily,
@@ -261,4 +261,20 @@ describe('R5.5 family, children and relationships', () => {
     expect(getRegardRaw(sim.state, b.id, a.id).trust).toBeLessThan(trustBefore);
     expect(sim.state.eventBuffer.some((e) => e.type === 'relationship.jealousy')).toBe(true);
   });
+});
+
+it('requires a reciprocal, age-eligible pair in a shared household before conception', () => {
+  for (const situation of ['separate', 'widowed', 'older', 'together']) {
+    const sim = makeSim(92);
+    const { mother, father } = couple(sim, 'Birch', 'Ash');
+    for (const h of [mother, father]) {
+      h.needs.satiety = 90;
+      h.needs.health = 90;
+    }
+    if (situation === 'separate') mother.householdId = father.householdId = null;
+    if (situation === 'widowed') father.partnerId = null;
+    if (situation === 'older') father.birthTick = -66 * TICKS_PER_YEAR;
+    lifeDaily(sim.state, { conceptionChance: 1 });
+    expect(mother.pregnantUntilTick !== null).toBe(situation === 'together');
+  }
 });
