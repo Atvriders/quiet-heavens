@@ -1,3 +1,4 @@
+import { Recovery } from './Recovery.js';
 import { useIslandSound } from './sound.js';
 import { Previously } from './Previously.js';
 import { Atlas } from './Atlas.js';
@@ -222,6 +223,14 @@ export function WorldPage({ worldId }: { worldId: string }) {
         } else if (msg.t === 'speed') {
           const now = msg as unknown as { speed: SpeedIndex; pausedBy?: PauseNews | null };
           setSpeed(now.speed);
+          if (now.speed === 0 && !now.pausedBy) {
+            void api
+              .get<WorldSummary>('/worlds/' + worldId)
+              .then((w) => {
+                if (!cancelled && w.fault) setWorld(w);
+              })
+              .catch(() => undefined);
+          }
           setPausedBy(now.pausedBy ?? null);
         } else if (msg.t === 'era') {
           const e = msg as unknown as { fraction: number; year: number };
@@ -398,6 +407,9 @@ export function WorldPage({ worldId }: { worldId: string }) {
   async function setWorldSpeed(next: SpeedIndex) {
     await api
       .post<WorldSummary>(`/worlds/${worldId}/control`, { speed: next })
+      .then((w) => {
+        if (w?.fault) setWorld(w);
+      })
       .catch((err: Error) => setRefused(err.message));
   }
 
@@ -412,6 +424,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (world?.fault) return;
       if (
         e.defaultPrevented ||
         e.ctrlKey ||
@@ -429,7 +442,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [speed, pausedBy, worldId]);
+  }, [speed, pausedBy, worldId, world?.fault]);
 
   useEffect(() => {
     function escape(e: KeyboardEvent) {
@@ -465,6 +478,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
     selected ?? (addressMode === 'messenger' ? age?.messengerId : humans.find((h) => h.alive)?.id) ?? null;
   return (
     <Village.Provider value={{ stage: stage.current, people: humans }}>
+      {world?.fault && <Recovery key={world.id} world={world} />}
       <section className="qh-world" data-cinema={cinema} data-front={lastOpened.current} aria-label="World">
         {cinema && <CinemaExit leave={() => setCinema(false)} />}
         <FirmamentBar

@@ -594,3 +594,11 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-history summary small{display:inline-block;color:#705331;margin:0 6px 5px 0}
 .qh-history p,.qh-custom p{font-size:14px;margin:6px 0}
 .qh-history button{margin:6px 6px 0 0}
+.qh-recovery{max-width:460px;width:calc(100vw - 32px);max-height:90dvh;box-sizing:border-box;padding:24px;border:1px solid #806634;border-radius:15px;background:#fcf3dc;color:#29291e}
+.qh-recovery h2{color:#233d35;margin:5px 0;font:600 27px Georgia,serif}
+.qh-recovery::backdrop{background:#0f2439bd}
+.qh-recovery label{display:flex;align-items:center;gap:12px}
+.qh-recovery input[type=checkbox]{flex:none;width:20px;height:20px;accent-color:#275951}
+.qh-recovery footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:20px}
+.qh-recovery a{color:#23524a}
+.qh-recovery [role=alert]{color:#882d14}

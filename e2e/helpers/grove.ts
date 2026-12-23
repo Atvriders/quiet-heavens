@@ -8,12 +8,19 @@ export async function enableEco(request: APIRequestContext) {
   });
   expect(saved.ok()).toBeTruthy();
 }
-export async function grove(request: APIRequestContext, context: BrowserContext) {
+export async function grove(request: APIRequestContext, context: BrowserContext, wonders = false) {
   const base = 'http://127.0.0.1:3160';
   await apiSession(request, context, base);
   await enableEco(request);
   const created = await request.post(base + '/api/worlds', {
-    data: { config: { name: 'Willow Grove', size: 'S', seed: 3 } },
+    data: {
+      config: {
+        name: 'Willow Grove',
+        size: 'S',
+        seed: 3,
+        ...(wonders ? { vows: { noWonders: false, addressMode: 'anyone', worldNotPeople: false } } : {}),
+      },
+    },
   });
   expect(created.ok()).toBeTruthy();
   const { id } = await created.json();

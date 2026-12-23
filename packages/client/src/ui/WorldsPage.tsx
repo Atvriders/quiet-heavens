@@ -1,18 +1,9 @@
+import type { WorldSummary } from '@qh/contracts';
 import { WorldThumbnail } from './WorldThumbnail.js';
 import { SkyTitle } from './SkyTitle.js';
 import { useEffect, useState } from 'react';
 import { api, ApiError } from '../api/http.js';
 import { navigate } from '../app/router.js';
-
-interface WorldSummary {
-  id: string;
-  name: string;
-  year: number;
-  season: string;
-  population: number;
-  kind?: 'world' | 'haven';
-  parentWorldId?: string;
-}
 
 export function WorldsPage() {
   const [worlds, setWorlds] = useState<WorldSummary[] | null>(null);
@@ -63,6 +54,7 @@ export function WorldsPage() {
               <WorldThumbnail id={w.id} />
               <div>
                 <strong>{w.name}</strong>
+                {w.fault && <p>Paused · Check saved copies</p>}
                 {w.kind === 'haven' && (
                   <span className="qh-haven-badge" data-testid="haven-badge">
                     Haven
