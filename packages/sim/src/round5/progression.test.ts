@@ -541,3 +541,16 @@ it('pursues wild game on whole tiles and spares domesticated herds', () => {
   deer.x = h.x + 7;
   expect(canStart(sim.state, h, 'HUNT', null)).toBe(false);
 });
+
+it('walks all the way to the bank before casting', () => {
+  const sim = makeSim(36);
+  const h = spawn(sim, 'Rowan');
+  const fish = sim.state.nodes.find(n => n.kind === 'fish')!;
+  const bank = nearestPassable(sim.state, [fish.x, fish.y], 1)!;
+  h.x = bank[0] + Math.sign(bank[0] - fish.x);
+  h.y = bank[1] + Math.sign(bank[1] - fish.y);
+  h.knowledge = ['FISHING'];
+  expect(startAction(sim.state, h, 'FISH', { kind: 'node', id: fish.id })).toBe(true);
+  tickAction(sim.state, h, (person, tile) => { [person.x, person.y] = tile; return true; });
+  expect(Math.max(Math.abs(h.x - fish.x),Math.abs(h.y - fish.y))).toBeLessThanOrEqual(1);
+});

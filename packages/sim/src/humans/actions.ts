@@ -268,10 +268,11 @@ function canTryThingsOut(h: Human): boolean {
 const TRIES = 3;
 
 // Herd positions use half-tile centres. Pathfinding and people use tile indices.
-export function nearbyGame(state: WorldState, h: Human, radius = 6) {
+export function nearbyGame(state: WorldState, h: Human, radius = 6, herdId?: number) {
   let best: WorldState['herds'][number] | undefined;
   let distance = radius + 1;
   for (const herd of state.herds) {
+    if (herdId != null && herd.id !== herdId) continue;
     if (herd.domesticated || herd.kind === 'wolf' || herd.size <= 0) continue;
     const d = Math.max(Math.abs(Math.floor(herd.x) - h.x), Math.abs(Math.floor(herd.y) - h.y));
     if (d < distance) {
@@ -531,6 +532,11 @@ export function canReachTarget(state: WorldState, h: Human, kind: ActionKind, ta
     ? (pathFinderFor(state).passable(tile[0], tile[1]) ? tile : null)
     : nearestPassable(state, tile, rule?.range ?? 0);
   if (!dest) return false;
+  if (kind === 'FISH') {
+    if (Math.max(Math.abs(dest[0] - tile[0]), Math.abs(dest[1] - tile[1])) > 1) return false;
+    if (Math.max(Math.abs(tile[0] - h.x), Math.abs(tile[1] - h.y)) <= 1) return true;
+    return pathFinderFor(state).find([h.x, h.y], dest) !== null;
+  }
   if (Math.max(Math.abs(dest[0] - h.x), Math.abs(dest[1] - h.y)) <= (rule?.range ?? 0)) return true;
   return pathFinderFor(state).find([h.x, h.y], dest) !== null;
 }
@@ -652,7 +658,9 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
     h.action = null;
     return { kind: a.kind, target: a.target, completed: false };
   }
-  if (dest && Math.max(Math.abs(dest[0] - h.x), Math.abs(dest[1] - h.y)) > range) {
+  // A bank tile is already one tile from the school. Do not apply reach twice.
+  const reach = a.kind === 'FISH' ? rawDest : dest;
+  if (dest && reach && Math.max(Math.abs(reach[0] - h.x), Math.abs(reach[1] - h.y)) > range) {
     const [px, py] = [h.x, h.y];
     if (!walk(h, dest)) {
       // C-TECH RAFT: a walk stopped by the river while carrying wood.
@@ -692,7 +700,7 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
   if (a.durationTicks > 0) return { kind: a.kind, target: a.target, completed: false };
   markPlan(h, a, true);
   h.action = null;
-  completeAction(state, h, a.kind, a.target);
+  completeAction(state, h, a.kind, a.target, typeof a.data?.herdId === 'number' ? a.data.herdId : undefined);
   return { kind: a.kind, target: a.target, completed: true };
 }
 
@@ -864,7 +872,7 @@ function personAt(state: WorldState, h: Human, target: TargetRef | null): Human 
   return o && o.alive && o.id !== h.id && beside(h, o) ? o : undefined;
 }
 
-export function completeAction(state: WorldState, h: Human, kind: ActionKind, target: TargetRef | null): void {
+export function completeAction(state: WorldState, h: Human, kind: ActionKind, target: TargetRef | null, herdId?: number): void {
   const r = state.rng['humans']!;
   const rnd = () => {
     // tiny xorshift helper on the humans stream state
@@ -926,7 +934,7 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       break;
     }
     case 'HUNT': {
-      const prey = nearbyGame(state, h, 2);
+      const prey = nearbyGame(state, h, 2, herdId);
       if (prey) {
         recordRoleAct(h, 'HUNT', state.tick);
         const spear = countItem(h, 'spear') > 0;
