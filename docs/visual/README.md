@@ -44,6 +44,21 @@ Watch events picks a subject from a simulation event and holds each shot for at 
 
 The age clock reads server progress. The summary uses the starting population and the final count, with links into the Chronicle, Ledger and saved person records. The client does not simulate the missing years.
 
+## Atlas, construction and sound
+
+The atlas projects each settlement and structure from its tile, uses the renderer’s water path for
+the weather layer and follows each living person on the map. Language scores use the selected
+community as the listener. Community awareness shows the highest observed individual level.
+The community comparison charts use only local faith and population readings.
+
+Buildings use construction stages from reported progress. Fields and hulls have their own forms.
+The site inspector accepts optional delivery counts. Missing counts stay blank. Walking figures
+carry the dominant inventory item from the scene when the drawing supports it.
+
+**Forecast** starts a Web Audio context on request. Local noise buffers respond to the sky,
+wind strength and distance from the camera to rivers and lit fires. Leaving the world or switching
+sound off closes the context. A hidden tab fades out.
+
 ## Reproduction on Node 24
 
 From a fresh checkout run the following commands.

@@ -68,7 +68,10 @@ proxies, and passphrase recovery, see [docs/OPERATIONS.md](docs/OPERATIONS.md).
   Select a person and press **F** to follow them. Tap a speech bubble to read the whole line.
 - Use **A** to watch events as they happen. Press **C** for cinema and tap to bring back the controls.
 - Open a portrait to trace family and friendships. Choose **Talk** to ask about someone's life,
-  even while the clock is paused.
+  even while the clock is paused. Choose **Group** to address several people in a shared thread.
+- Trace a family across generations, compare two lives in **Charts**, or explore settlement names,
+  languages, faith and building sites in **Peoples → Island atlas**.
+- Return to a saved island through **Previously**. Turn on local weather and fire sounds in **Forecast**.
 - Shape a new person on empty ground, with a name and a place in the world.
 - Speak through **The Voice** as meaning, by speech or commandment. Switch to **Messenger** mode to
   speak only through a chosen person — an irreversible choice for that age.

@@ -24,7 +24,9 @@ passphrase, the server owner can reset access (see [OPERATIONS.md](OPERATIONS.md
 ## Creating a world
 
 The **Worlds** page shows a small map for each saved world. Open one to return to it, or choose
-the new-world button to grow another island.
+the new-world button to grow another island. When you return to an inhabited world, **Previously**
+brings together the latest chapter, recent actions and any waiting prayers. Open a record to read
+the original, or choose **Close** to watch the world. Reopen it from **Chronicle → Previously**.
 
 - **Name** and **Seed** — the same seed and size grow the same island.
 - **Size** — Small (64×64), Medium (96×96), or Large (128×128).
@@ -60,7 +62,8 @@ from the automatic camera.
 
 Click a person to watch them. Repeated clicks on the same spot select people standing together.
 At night a number on a hut tells you how many people are sleeping inside. Click the hut to visit them.
-Click empty ground to shape a person.
+Select the ground at a structure’s feet to see its condition. On a busy tile, use
+**Peoples → Island atlas → Buildings** to choose the structure. Click empty ground to shape a person.
 
 Speech appears on cream paper, thoughts have dashed edges, and prayers have gold lettering.
 Hover, focus or tap to read a long message. When the village is busy, the person you selected gets
@@ -74,7 +77,9 @@ Press **⏸** to pause. **Space** pauses or resumes the world when you are not t
 Use the speed buttons or keys **1** through **5** to choose **1×**, **5×**, **20×**, **100×** or
 **Max**. At 1× a day takes a minute. At Max the server runs as fast as it can.
 
-**Forecast** opens a table of coming days with sky and wind. For longer stretches, choose
+**Forecast** opens a table of coming days with sky and wind. Turn on **Island sounds** here to
+hear local wind, rain and the sound of nearby fires and the river. Sound starts off each time you
+open a world. For longer stretches, choose
 **Let years pass…** in the world tools.
 
 The world stops by itself when something happens that you may want to answer: somebody prays to you or
@@ -105,7 +110,8 @@ People look after themselves; you never have to feed them or send them to bed.
 
 Select someone to see their portrait. Choose **Follow** to keep them in view or **Talk** to
 open a conversation. Select a portrait among their family or friends to visit that person.
-You can still read a person's memories after they die.
+The **Family tree** shows parents, partners and children. Choose a relative to trace their branch,
+then **Back** to return. You can still open a person's card and read their memories after they die.
 
 The inspector includes
 
@@ -144,6 +150,11 @@ Choose **Talk** on a person's card or select someone and open **Voice**. Check t
 to see who will hear you. At the start of a conversation, choose a suggested question to send
 it straight away, or type up to 2,000 characters. **Enter** sends and **Shift+Enter** starts a
 new line. You can also use the **Send** button.
+
+For a shared thread, select **Group**, check the people you want to hear you and open the
+conversation. **Listeners** lets you change the group. Choose just one listener to return to a
+private conversation. Each combination has its own message history. Changing listeners clears the
+draft. In messenger mode only your chosen messenger can hear you.
 
 Your message arrives as meaning. Tick **As a commandment** to give a divine commandment.
 People can answer while time stands still. Their replies appear in the thread with the original
@@ -185,6 +196,10 @@ Follow **Faith**, **Awareness** and **Population** for the world or switch to th
 person. In a person's history, a count of one represents that person alone. Move over a graph
 or focus it and use the arrow keys to read individual observations.
 
+Choose **Compare** to put two people’s faith on the same dates and compare their age, roles and
+temperament. The solid and dashed lines follow the two portraits. Choose **Peoples** for the faith
+and population of whole communities. Missing days leave gaps.
+
 ![Faith, awareness and population over time](img/06-charts.png)
 
 ### Peoples
@@ -192,6 +207,17 @@ or focus it and use the arrow keys to read individual observations.
 **Peoples** lists the peoples of the world and shows **Understanding across tongues**: a matrix of
 how well each people understands each other's languages. Peoples can split, drift, and merge over
 generations.
+
+### Island atlas
+
+Open **Peoples → Island atlas**. Choose a settlement to move the camera there.
+
+- **Peoples** colours each person by community.
+- **Faith** shows individual faith on the map and a community average in the list.
+- **Languages** shows how much the selected community understands of each tongue.
+- **Weather** highlights the river, lakes and fords with a reading of today's river level.
+- **Buildings** lists construction sites and completed structures. Select one to see its condition,
+  building progress, crop growth or fire. Material deliveries appear when a world reports them.
 
 ### Stories
 
