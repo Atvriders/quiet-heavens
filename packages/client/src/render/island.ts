@@ -45,7 +45,7 @@ type Spark = {
   start: number;
 };
 type Marks = { talk?: number; pray?: number };
-import { DepthCache, type Layer } from './depth.js';
+import { DepthCache, inDepth, type Layer } from './depth.js';
 
 export class Island {
   land: Landscape;
@@ -61,6 +61,7 @@ export class Island {
   tracks = new Map<number, Track>();
   private wildlife = new Map<number, Track>();
   private stamps = new Stamps();
+  private background?: { key: string; layers: Layer[]; shadows: number[] };
   private depth = new DepthCache();
   private shade?: { key: string; canvas: HTMLCanvasElement };
 
@@ -232,77 +233,102 @@ export class Island {
     const stampScale = z < 0.57 ? 1 : z < 1.8 ? 2 : 3;
     const town = new Set(this.structures.map((s) => s.x + s.y * cam.size));
     const wind = (weather?.day.windStrength ?? 0) + 1;
-    const timber = new Map<number, SceneNode>(),
-      covered = new Set<number>();
-    for (const n of this.scene.nodes.values()) {
-      const i = n.x + n.y * cam.size;
-      if (n.kind === 'timber') timber.set(i, n);
-      else if (n.kind === 'berry_bush' || n.kind === 'reeds') covered.add(i);
-    }
-    for (const t of this.scenery) {
-      const { x, y, kind, seed } = t;
-      const wood =
-        !t.landmark && (kind === 'fir' || kind === 'gold' || kind === 'grove')
-          ? timber.get(t.tile)
-          : undefined;
-      if (wood && wood.fill === 0) continue;
-      if ((kind === 'bush' || kind === 'reed') && covered.has(t.tile)) continue;
-      const scale = t.scale * (wood && vegetation(wood.kind, wood.fill) === 'thinned' ? 0.66 : 1);
-      if (wood) timber.delete(t.tile);
-      const rock = kind === 'crag' || kind === 'summit';
-      const little = kind === 'bush' || kind === 'reed' || kind === 'boulder' || kind === 'cactus';
-      if (
-        (!t.landmark && town.has(t.tile)) ||
-        (little && z < 0.34) ||
-        !cam.visible(x, y, scale * (rock ? 122 : 90))
-      )
-        continue;
-      const sway =
-        !reduced && z > 2.2 && ['fir', 'grove', 'gold', 'violet_tree', 'palm', 'reed'].includes(kind);
-      const w = rock ? 154 : little ? 42 : 96,
-        h = rock ? 132 : little ? 44 : 104;
-      shadow(x, y, (rock ? 52 : little ? 8 : 21) * scale, (little ? 3 : 22) * scale);
-      const opacity = little ? 1 : occluded(x, y, w * scale * 0.29, h * scale * 0.7);
-      layers.push({
-        x,
-        y,
-        radius: (rock ? 100 : little ? 24 : 58) * scale,
-        key: sway ? undefined : [kind, x, y, seed, scale, season, opacity].join(),
-        draw: (c) => {
-          c.save();
-          c.translate(x, y);
-          c.scale(scale, scale);
-          if (sway) c.rotate(Math.sin(time * 1.18 + seed + x * 0.014) * wind * 0.0057);
-          c.globalAlpha = opacity;
-          this.stamps.stamp(c, [kind, seed, season, stampScale].join(), w, h, stampScale, (b) =>
-            plant(b, kind, seed, season),
-          );
-          c.restore();
-        },
-      });
-    }
+    // A single visible set suffices. Discard it whenever the view,
+    // timber supply, town footprint or selected silhouette changes.
+    const overviewKey =
+      z < 0.55
+        ? [
+            cam.x,
+            cam.y,
+            z,
+            cam.width,
+            cam.height,
+            season,
+            this.scene.nodeRevision,
+            focus?.x,
+            focus?.y,
+            ...town,
+          ].join()
+        : null;
+    if (overviewKey && this.background?.key === overviewKey) {
+      for (const layer of this.background.layers) layers.push(layer);
+      for (const value of this.background.shadows) shadows.push(value);
+    } else {
+      const timber = new Map<number, SceneNode>(),
+        covered = new Set<number>();
+      for (const n of this.scene.nodes.values()) {
+        const i = n.x + n.y * cam.size;
+        if (n.kind === 'timber') timber.set(i, n);
+        else if (n.kind === 'berry_bush' || n.kind === 'reeds') covered.add(i);
+      }
+      for (const t of this.scenery) {
+        const { x, y, kind, seed } = t;
+        const wood =
+          !t.landmark && (kind === 'fir' || kind === 'gold' || kind === 'grove')
+            ? timber.get(t.tile)
+            : undefined;
+        if (wood && wood.fill === 0) continue;
+        if ((kind === 'bush' || kind === 'reed') && covered.has(t.tile)) continue;
+        const scale = t.scale * (wood && vegetation(wood.kind, wood.fill) === 'thinned' ? 0.66 : 1);
+        if (wood) timber.delete(t.tile);
+        const rock = kind === 'crag' || kind === 'summit';
+        const little = kind === 'bush' || kind === 'reed' || kind === 'boulder' || kind === 'cactus';
+        if (
+          (!t.landmark && town.has(t.tile)) ||
+          (little && z < 0.34) ||
+          !cam.visible(x, y, scale * (rock ? 122 : 90))
+        )
+          continue;
+        const sway =
+          !reduced && z > 2.2 && ['fir', 'grove', 'gold', 'violet_tree', 'palm', 'reed'].includes(kind);
+        const w = rock ? 154 : little ? 42 : 96,
+          h = rock ? 132 : little ? 44 : 104;
+        shadow(x, y, (rock ? 52 : little ? 8 : 21) * scale, (little ? 3 : 22) * scale);
+        const opacity = little ? 1 : occluded(x, y, w * scale * 0.29, h * scale * 0.7);
+        layers.push({
+          x,
+          y,
+          radius: (rock ? 100 : little ? 24 : 58) * scale,
+          key: sway ? undefined : [kind, x, y, seed, scale, season, opacity].join(),
+          draw: (c) => {
+            c.save();
+            c.translate(x, y);
+            c.scale(scale, scale);
+            if (sway) c.rotate(Math.sin(time * 1.18 + seed + x * 0.014) * wind * 0.0057);
+            c.globalAlpha = opacity;
+            this.stamps.stamp(c, [kind, seed, season, stampScale].join(), w, h, stampScale, (b) =>
+              plant(b, kind, seed, season),
+            );
+            c.restore();
+          },
+        });
+      }
 
-    for (const node of this.scene.nodes.values()) {
-      const [x, y] = foot(node.x, node.y);
-      const slot = node.x + node.y * cam.size;
-      const tree = node.kind === 'timber' && node.fill > 0;
-      if (node.kind === 'timber' && (!timber.has(slot) || town.has(slot))) continue;
-      if ((!tree && z < 0.43) || !cam.visible(x, y, tree ? 85 : 52)) continue;
-      const alpha = tree || node.kind === 'fruit_tree' ? occluded(x, y, 18, 49) : 1;
-      if (tree) shadow(x, y, 15, 14);
-      layers.push({
-        x,
-        y,
-        radius: tree || node.kind === 'fruit_tree' ? 50 : 22,
-        key: ['node', node.id, node.kind, node.fill, x, y, alpha, season].join(),
-        draw: (c) => {
-          c.save();
-          c.translate(x, y);
-          c.globalAlpha = alpha;
-          resource(c, node, this.stamps, season);
-          c.restore();
-        },
-      });
+      for (const node of this.scene.nodes.values()) {
+        const [x, y] = foot(node.x, node.y);
+        const slot = node.x + node.y * cam.size;
+        const tree = node.kind === 'timber' && node.fill > 0;
+        if (node.kind === 'timber' && (!timber.has(slot) || town.has(slot))) continue;
+        if ((!tree && z < 0.43) || !cam.visible(x, y, tree ? 85 : 52)) continue;
+        const alpha = tree || node.kind === 'fruit_tree' ? occluded(x, y, 18, 49) : 1;
+        if (tree) shadow(x, y, 15, 14);
+        layers.push({
+          x,
+          y,
+          radius: tree || node.kind === 'fruit_tree' ? 50 : 22,
+          key: ['node', node.id, node.kind, node.fill, x, y, alpha, season].join(),
+          draw: (c) => {
+            c.save();
+            c.translate(x, y);
+            c.globalAlpha = alpha;
+            resource(c, node, this.stamps, season);
+            c.restore();
+          },
+        });
+      }
+      this.background = overviewKey
+        ? { key: overviewKey, layers: inDepth(layers.slice()), shadows: shadows.slice() }
+        : undefined;
     }
     for (const s of [...this.structures, ...this.scene.artifacts.values()]) {
       const [x, y] = foot(s.x, s.y);

@@ -8,6 +8,7 @@ function sceneMap<T extends SceneList>() {
   return new Map<number, SceneRows[T][number]>();
 }
 export class Scene {
+  nodeRevision = 0;
   readonly people = sceneMap<'people'>();
   readonly peoples = sceneMap<'peoples'>();
   readonly structures = sceneMap<'structures'>();
@@ -22,6 +23,7 @@ export class Scene {
     return this.hue(this.structures.get(id)?.peopleId) ?? 32;
   }
   merge(msg: SceneMsg) {
+    if (msg.full || msg.nodes?.length || msg.removed?.nodes?.length) this.nodeRevision++;
     const patch = <T extends { id: number }>(
       items: Map<number, T>,
       rows: T[] | undefined,

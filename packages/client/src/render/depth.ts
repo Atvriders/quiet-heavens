@@ -44,14 +44,69 @@ export class PixelCache {
     this.pixels += n;
   }
 }
+/** At the widest zoom, most of each depth interval is static forest.
+ * Never group across an actor, a flame or an animated branch. */
+export function landscapeRuns<T extends Depth>(sorted: T[]) {
+  const runs: T[][] = [];
+  let current: T[] = [];
+  for (const layer of sorted) {
+    if (!layer.key) {
+      runs.push([layer]);
+      current = [];
+      continue;
+    }
+    if (!current.length || layer.y - current[0]!.y > 320) {
+      current = [];
+      runs.push(current);
+    }
+    current.push(layer);
+  }
+  return runs;
+}
+
 export class DepthCache {
+  private band(c: Brush, run: Layer[], res: number, e: number, f: number) {
+    let x = Infinity,
+      y = Infinity,
+      right = -Infinity,
+      bottom = -Infinity;
+    for (const layer of run) {
+      const r = layer.radius ?? 56;
+      x = Math.min(x, layer.x! - r);
+      right = Math.max(right, layer.x! + r);
+      y = Math.min(y, layer.y - r * 1.6);
+      bottom = Math.max(bottom, layer.y + r * 0.4);
+    }
+    const key = 'band|' + res + '|' + run.map((l) => l.key).join(';');
+    let image = this.cache.get(key);
+    if (!image) {
+      const b = surface((right - x) * res, (bottom - y) * res);
+      b.scale(res, res);
+      b.translate(-x, -y);
+      for (const layer of run) layer.draw(b);
+      image = b.canvas;
+      this.cache.put(key, image);
+    }
+    c.resetTransform();
+    c.drawImage(image, Math.round(x * res + e), Math.round(y * res + f));
+    c.setTransform(res, 0, 0, res, e, f);
+  }
+
   private cache = new PixelCache(12_000_000);
   private scale = 0;
   paint(c: Brush, layers: Layer[], res: number) {
     const stable = res === this.scale;
     this.scale = res;
     const { e, f } = c.getTransform();
-    for (const layer of inDepth(layers)) {
+    const sorted = inDepth(layers);
+    if (stable && res < 0.38) {
+      for (const run of landscapeRuns(sorted)) {
+        if (run.length >= 14) this.band(c, run, res, e, f);
+        else for (const layer of run) layer.draw(c);
+      }
+      return;
+    }
+    for (const layer of sorted) {
       if (!stable || res > 1.85 || !layer.key || layer.x === undefined) {
         layer.draw(c);
         continue;

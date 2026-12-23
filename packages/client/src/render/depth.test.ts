@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { inDepth, PixelCache } from './depth.js';
+import { inDepth, PixelCache, landscapeRuns } from './depth.js';
 it('keeps cached scenery in front of or behind a moving person', () => {
   const tree = { key: 'tree', y: 28 },
     hut = { key: 'hut', y: 45 };
@@ -17,4 +17,11 @@ it('stays within a fixed pixel budget across long pans and changing zoom levels'
     expect(cache.pixels).toBeLessThanOrEqual(60_000);
   }
   expect(cache.get('0')).toBeUndefined();
+});
+it('overview runs stop before every moving figure and keep sorted depth', () => {
+  const trees = Array.from({ length: 120 }, (_, i) => ({ key: String(i), y: i }));
+  const layers = inDepth([...trees, { y: 40.5 }, { y: 61.5 }]);
+  const runs = landscapeRuns(layers);
+  expect(runs.map((r) => r.length)).toEqual([41, 1, 21, 1, 58]);
+  expect(runs.flat()).toEqual(layers);
 });
