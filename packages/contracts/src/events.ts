@@ -122,7 +122,16 @@ export type SimEvent =
   // ext: r5 C-RELIGION — answered prayers, conflicting commandments and conversions
   | E<'prayer.answered', { prayerId: number; humanId: number; text: string }>
   | E<'covenant.conflict', { ruleA: number; ruleB: number; action: string }>
-  | E<'deity.converted', { humanId: number; deityId: number }>;
+  | E<'deity.converted', { humanId: number; deityId: number }>
+  // ext: r5 C-SOCIETY — exchange, territory, division of labour and culture
+  | E<'trade.exchange', {
+      fromHouseholdId: number; toHouseholdId: number; fromItem: string; toItem: string; fromQty: number; toQty: number;
+      peopleA: number; peopleB: number; x: number; y: number; crossSettlement?: boolean; crossPeople?: boolean;
+    }>
+  | E<'territory.dispute', { disputeId: number; aPeopleId: number; bPeopleId: number; aSettlementId: number; bSettlementId: number; x: number; y: number; overlap: number }>
+  | E<'territory.resolved', { disputeId: number; winnerPeopleId: number | null; reason: 'treaty' | 'abandoned' | 'timeout' }>
+  | E<'labour.changed', { peopleId: number; occupations: Array<{ occupation: string; count: number }> }>
+  | E<'culture.identity', { peopleId: number; summary: string; values: string[]; customs: string[]; lawCount: number; languageWords: number; writtenRecords: number; institutions: number }>;
 type E<T extends string, P> = { seq: number; tick: number; type: T } & P;
 
 /** The Ledger is the subset with these types (plus server-side rows). */

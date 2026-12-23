@@ -177,6 +177,9 @@ export interface WorldState {
   messengerLog?: Array<{ messengerId: number; ageIndex: number; startTick: number; endTick: number | null }>;
   /** coined words per household key (C-LEXICON) */
   householdLexicons: Record<string, Record<string, string>>;
+  /** ext: r5 C-SOCIETY: trade links and territorial disputes between settlements/peoples */
+  tradeLinks?: TradeLinkState[];
+  territorialDisputes?: TerritoryDisputeState[];
   focus: FocusState;
   mindRuntime: MindRuntime;
   /** MindRequests created but not yet applied, oldest first */
@@ -263,6 +266,19 @@ export interface PeopleState {
   chiefSuccessionCount?: number;
   lastChiefId?: number | null;
   servantToKingdomId?: number | null;
+  /** ext: r5 C-SOCIETY: cultural identity inferred from customs, language, laws and institutions */
+  identity?: {
+    values: string[];
+    customs: string[];
+    lawCount: number;
+    languageWords: number;
+    writtenRecords: number;
+    institutions: number;
+    summary: string;
+    updatedTick: number;
+  };
+  /** ext: r5 C-SOCIETY: living division of labour */
+  specializations?: Array<{ occupation: string; count: number }>;
 }
 
 export interface SettlementState {
@@ -275,6 +291,35 @@ export interface SettlementState {
   lastDwellingTick: number;
   /** ext: r3 C-CANON: day index of the last dawn recitation. */
   lastRecitationDay?: number;
+  /** ext: r5 C-SOCIETY: claimed land radius around the settlement */
+  territoryRadius?: number;
+  claimedTick?: number;
+}
+
+export interface TerritoryDisputeState {
+  id: number;
+  aPeopleId: number;
+  bPeopleId: number;
+  aSettlementId: number;
+  bSettlementId: number;
+  x: number;
+  y: number;
+  overlap: number;
+  startedTick: number;
+  resolvedTick: number | null;
+  resolution?: 'treaty' | 'abandoned' | 'timeout' | null;
+  winnerPeopleId?: number | null;
+}
+
+export interface TradeLinkState {
+  id: number;
+  aSettlementId: number;
+  bSettlementId: number;
+  aPeopleId: number;
+  bPeopleId: number;
+  firstTick: number;
+  lastTick: number;
+  exchanges: number;
 }
 
 /** ext: r3 C-KINGDOM: one kingdom's house, store and service. */

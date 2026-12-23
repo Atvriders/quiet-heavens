@@ -99,6 +99,12 @@ export {
 } from './murmur/digest.js';
 export type { PublicEvent } from './murmur/digest.js';
 export { murmurPlanPayload, murmurPlanDue, MURMUR_PLAN_EVERY_DAYS } from './murmur/plan.js';
+export { occupationFor, specializationsFor, labourDaily, OCCUPATIONS } from './society/labour.js';
+export type { Occupation } from './society/labour.js';
+export { culturalIdentityFor, cultureDaily, cultureTextFor, CULTURE_RECORD_WINDOW_YEARS } from './society/culture.js';
+export type { CulturalIdentityState } from './society/culture.js';
+export { exchangeDaily, exchangeLocal, exchangeCrossSettlement, TRADE_GOODS, LOCAL_TRADE_RADIUS, CROSS_SETTLEMENT_TRADE_RADIUS } from './society/exchange.js';
+export { territoryDaily, territoryRadiusFor, activeTerritorialDisputes, SETTLEMENT_BASE_RADIUS, SETTLEMENT_MAX_RADIUS, TERRITORY_TREATY_DAYS } from './society/territory.js';
 export type { MurmurPlanRequestPayload } from './murmur/plan.js';
 export { outcomesDaily, OUTCOME_DAYS } from './murmur/outcomes.js';
 export { spreadOverDays, scheduleWhispers } from './murmur/schedule.js';
