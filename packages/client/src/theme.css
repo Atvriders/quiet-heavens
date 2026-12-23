@@ -445,7 +445,7 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-chronicle-entry p:last-child::first-letter{font-size:1.55em;color:#82531b}
 .qh-drawer [data-testid=murmur-panel],.qh-drawer [data-testid=murmur-panel] .qh-panel-head{background:#2e2841;color:#f5e5ff}
 .qh-drawer [data-testid=murmur-panel] :is(h2,h3,.qh-sub,.qh-hint){color:#e6d7f8}
-.qh-drawer .qh-murmur-whisper{background:#483858;color:#fcf8ff}
+.qh-drawer .qh-murmur-whispers .qh-murmur-whisper{background:#483858;color:#fcf8ff}
 .qh-drawer .qh-murmur-whisper .qh-portrait{float:right}
 .qh-forecast-head{position:sticky;top:0;background:var(--qh-parchment);z-index:2}
 .qh-world .qh-forecast{padding:0 13px 12px}
