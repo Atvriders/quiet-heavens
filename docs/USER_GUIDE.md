@@ -21,6 +21,16 @@ passphrase, the server owner can reset access (see [OPERATIONS.md](OPERATIONS.md
 
 ![Login screen](img/01-login.png)
 
+## When a world needs recovery
+
+A world that stops after an error is marked **Paused · Check saved copies** in Worlds.
+Open it to see how many saves remain and whether the newest copy can be read. Other worlds
+can keep running. You can return to **Worlds** without changing the save.
+
+**Restore saved world** loads the newest usable copy and leaves the world paused. Changes
+after that save may be lost, and the server removes newer unreadable copies. Confirm only
+when you want to restore. If no copy is usable, keep the world data and check your backups.
+
 ## Creating a world
 
 The **Worlds** page shows a small map for each saved world. Open one to return to it, or choose
@@ -110,7 +120,9 @@ People look after themselves; you never have to feed them or send them to bed.
 
 Select someone to see their portrait. Choose **Follow** to keep them in view or **Talk** to
 open a conversation. Select a portrait among their family or friends to visit that person.
-The **Family tree** shows parents, partners and children. Choose a relative to trace their branch,
+The **Family tree** can show five generations, from grandparents through grandchildren.
+It includes siblings, partners, years of death and household traditions when recorded.
+Choose a relative to trace their branch,
 then **Back** to return. You can still open a person's card and read their memories after they die.
 
 The inspector includes
@@ -212,12 +224,18 @@ generations.
 
 Open **Peoples → Island atlas**. Choose a settlement to move the camera there.
 
-- **Peoples** colours each person by community.
+- **Peoples** colours each person by community. Outlines show recorded claims around settlements.
+  Expand **Daily life and customs** for work, shared values and laws. **Trade and territory**
+  lists recorded exchanges and disputes. Choose **Departure** or **Destination** to follow a journey.
 - **Faith** shows individual faith on the map and a community average in the list.
+  Choose a named god to see known followers, priests, prophets and offerings.
 - **Languages** shows how much the selected community understands of each tongue.
+  Expand **Shared words** to read its vocabulary.
 - **Weather** highlights the river, lakes and fords with a reading of today's river level.
 - **Buildings** lists construction sites and completed structures. Select one to see its condition,
-  building progress, crop growth or fire. Material deliveries appear when a world reports them.
+  building progress, crop growth, herds, food stores or fire. Material counts follow deliveries.
+- **Landmarks** lists the monuments, ships and artifacts marked on the map. Read their inscriptions,
+  look up related events or visit the site.
 
 ### Stories
 
@@ -252,6 +270,10 @@ a locked messenger) is shown to you.
 
 **Chronicle** reads the history of the world and its ages. Entries are added as ages pass and as
 the world changes; **Load older** brings earlier entries into view.
+
+Choose **Event records** for a searchable list of the latest 200 recorded events. Search by name
+or place and expand an event to see what caused it, who saw it and what happened next. When the
+record has a place or participants, you can visit the location or open a person's card.
 
 ## Let years pass… (fast-forward)
 

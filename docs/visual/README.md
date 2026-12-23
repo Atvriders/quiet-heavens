@@ -82,3 +82,13 @@ The visual check writes PNGs under `.tmp/visual/`. The island, meadow and founde
 ## Container build
 
 The existing Node 24 build includes the visual code in the Vite client bundle. PixiJS uses its CSP-compatible canvas path with local drawing primitives. It requires no new dependency, production native module, network asset, worker, volume, container port or change to the Dockerfile. Release checks still need the project's AMD64 and ARM64 image builds.
+
+## Reading the island
+
+The atlas uses the simulation's square distance rule for claims. It projects corners through
+the same camera as people and structures. A settlement without a recorded radius has no outline.
+Landmarks link only to the event IDs supplied with their pins. Family relationships, names
+and death dates can come from older saves. A missing relative stays unknown.
+
+Ordinary fights use both participants in the caption. The event camera follows the recorded
+initiator. Calendar dates in the Chronicle come from the event record, including across an era.
