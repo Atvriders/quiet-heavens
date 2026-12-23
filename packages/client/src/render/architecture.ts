@@ -1,3 +1,4 @@
+import { workStage } from './work.js';
 import { grad, line, oval, poly, sampler, shape, type Brush } from './paint.js';
 import { structureAlpha, wearOf } from './structures.js';
 
@@ -146,12 +147,55 @@ export function building(
   crop?: number | null,
 ) {
   c.globalAlpha *= structureAlpha({ condition, progress });
-  if (progress < 100) {
-    block(c, 0, 4, 21, 21, 2, wood, plank, deep);
-    const h = 5 + progress * 0.3;
-    for (const x of [-20, 0, 20]) line(c, deep, 2.4, x, 3 - Math.abs(x) / 2, x, 2 - h - Math.abs(x) / 2);
-    if (progress > 28) line(c, plank, 3, -20, -8 - h, 0, 2 - h, 20, -8 - h);
-    if (progress > 68) line(c, wood, 2.6, -20, -8 - h, 0, -17 - h, 20, -8 - h);
+  const stage = workStage(kind, progress);
+  if (stage !== 'finished') {
+    const fraction = Math.floor(progress / 10) / 10;
+    if (stage === 'ground') {
+      block(c, 0, 6, 21, 21, 1, '#a97546', plank, deep);
+      for (let i = 0; i < 1 + Math.floor(fraction * 6); i++) {
+        const u = 3 * i;
+        line(c, '#e3ad69', 1.9, -18 + u, -4 + u / 2, u, -13 + u / 2);
+      }
+      for (const x of [-20, 20]) line(c, wood, 2, x, -5, x, -12);
+      return;
+    }
+    if (stage === 'hull') {
+      line(c, deep, 3, -27, -7, 0, 4, 29, -10);
+      for (let i = 0; i < 2 + Math.floor(fraction * 8); i++) {
+        const x = -20 + 4 * i,
+          y = 1 - Math.abs(x) / 2;
+        line(c, wood, 2, x - 7, y - 10, x, y, x + 6, y - 6);
+        line(c, edge, 1, x, y - 1, x + 6, y - 7);
+      }
+      return;
+    }
+    block(c, 0, 4, 21, 21, 3, '#bd9567', plank, deep);
+    for (const x of [-19, 0, 19]) block(c, x, 5 - Math.abs(x) / 2, 3, 3, 3, '#ead1a0', '#916c51', '#694940');
+    if (stage === 'footings') return;
+    const h = 12 + Math.min(14, fraction * 20);
+    if (stage === 'walls' || stage === 'rafters') {
+      for (let j = 0; j < Math.floor(8 * fraction); j++) {
+        const y = 1 - j * 3;
+        line(c, plank, 3, -20, y - 10, 0, y, 20, y - 10);
+        line(c, wood, 1.4, -20, y - 11, 0, y - 1);
+      }
+    }
+    for (const x of [-20, 0, 20]) {
+      const y = 2 - Math.abs(x) / 2;
+      line(c, deep, 3, x, y, x, y - h);
+      line(c, edge, 0.9, x - 0.7, y - 1, x - 0.7, y - h);
+    }
+    line(c, plank, 2.7, -20, -8 - h, 0, 2 - h, 20, -8 - h);
+    line(c, wood, 1.8, 0, 1, 19, -7 - h);
+    if (stage === 'rafters') {
+      for (const sign of [-1, 1]) {
+        line(c, deep, 2.6, 0, -h - 21, sign * 21, -h - 8);
+        line(c, edge, 1.3, 0, -h - 22, sign * 21, -h - 9);
+      }
+      line(c, wood, 2.4, 0, -h - 21, 0, 2 - h);
+      for (let j = 0; j < Math.round((fraction - 0.6) * 16); j++)
+        line(c, '#ebbd67', 2, -20 + j * 2, -h - 9 - j, 0, -h + 1 - j * 2);
+    }
     return;
   }
   switch (kind) {

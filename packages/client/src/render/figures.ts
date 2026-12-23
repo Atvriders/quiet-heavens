@@ -1,3 +1,4 @@
+import { carried, loadInHand } from './work.js';
 import type { HumanView } from '@qh/contracts';
 import { figureScale, hairColor, skinColor } from './humans.js';
 import { grad, hex, line, mix, oval, poly, shape, type Brush } from './paint.js';
@@ -175,7 +176,11 @@ export function figure(c: Brush, h: HumanView, pose: Pose) {
     c.scale(0.8, 1);
   }
   if (pose.ill && !sleep) c.rotate(0.15);
+  const play = action === 'PLAY' && !walking;
+  const fishing = action === 'FISH' && !walking;
+  const hop = play ? Math.max(0, 1 - (((t * 1.25 + h.id) % 1) * 3 - 1.5) ** 2) : 0;
   const bob = walking ? -2.2 * Math.abs(step) : breath;
+  if (hop) c.translate(0, -hop * 4);
   // Boots and bent knees, two separate strides.
   for (const sign of [1, -1]) {
     const x = sign * (3.3 + step * 5.6),
@@ -199,7 +204,13 @@ export function figure(c: Brush, h: HumanView, pose: Pose) {
   }
   let handX = -7 - 5 * step,
     handY = -9;
-  if (work) {
+  if (play) {
+    handX = -10 - hop * 3;
+    handY = -13 - lift * 5;
+  } else if (fishing || action === 'HERD' || action === 'HUNT') {
+    handX = 6 + lift * 1.5;
+    handY = -15 + lift * 1.3;
+  } else if (work) {
     handX = 14 + 2.5 * lift;
     handY = -19 + 7 * lift;
   } else if (reach) {
@@ -224,7 +235,17 @@ export function figure(c: Brush, h: HumanView, pose: Pose) {
     handX = -10;
     handY = -17 + lift * 3;
   }
-  line(c, shadow, 3.9, 5, -19, 8, -14, prayer || read ? 7 : 9 + step * 4, prayer ? -19 : read ? -14 : -10);
+  line(
+    c,
+    shadow,
+    3.9,
+    5,
+    -19,
+    8,
+    -14,
+    prayer || read ? 7 : play ? 13 : 9 + step * 4,
+    prayer ? -19 : read ? -14 : play ? -17 + lift * 4 : -10,
+  );
   const bottom = dress ? -3 : -7;
   poly(c, cloth(28), -6, -21, 5, -21, 8, bottom, 1, bottom + 1, -9, bottom);
   poly(c, cloth(47), -6, -21, 4, -21, 5, bottom, 0, bottom + 1, -9, bottom, -6, -14);
@@ -239,6 +260,19 @@ export function figure(c: Brush, h: HumanView, pose: Pose) {
   oval(c, brass, 1, -16.7, 1.3);
   poly(c, '#c97d37', 0, -14.4, 3, -14.4, 3, -11.7, 0, -11.7);
   c.save();
+  if (!pose.servant) {
+    if (h.roles.includes('farmer') || h.roles.includes('carver')) {
+      poly(c, h.roles.includes('farmer') ? '#784e34' : '#88493b', -4, -14, 4, -14, 5, -5, -5, -5);
+      line(c, '#dab373', 0.85, -4, -10, 4, -10);
+    } else if (h.roles.includes('healer')) {
+      line(c, '#fff8d7', 3, 4, -20, -5, -10);
+      oval(c, '#5e8c5c', 0, -15, 1.4, 2.6, 0.8);
+    } else if (h.roles.includes('hunter') || h.roles.includes('ferryman')) {
+      line(c, leather, 2, 4, -20, -5, -11);
+      oval(c, h.roles.includes('hunter') ? '#743929' : '#316779', -5, -11, 3.7, 3.2);
+      oval(c, brass, -5, -12, 0.85);
+    }
+  }
   if (pose.servant) {
     line(c, '#453a54', 4, -4, -20, 4, -9);
     line(c, '#d5c8ae', 1, -5, -20, 3, -9);
@@ -280,15 +314,35 @@ export function figure(c: Brush, h: HumanView, pose: Pose) {
   } else if (drink || eat) {
     oval(c, eat ? '#cc5233' : '#96614d', handX + 1, handY - 1.6, 2.6, 2.2);
     oval(c, eat ? '#9cc34d' : '#8de0f0', handX + 1, handY - 3, 2.3, 0.7);
-  } else if (action === 'FISH' || action === 'HUNT') {
-    line(c, leather, 1.4, -7, -9, 14, -29);
-    if (action === 'FISH') line(c, '#fffedac2', 0.55, 14, -29, 22, -1);
-    else poly(c, '#6a6866', 11, -29, 18, -34, 14, -26);
+  } else if (fishing) {
+    const tipX = 21 + 3 * Math.sin(t * 1.7),
+      tipY = -29 + lift * 3;
+    line(c, leather, 1.5, handX - 4, handY + 3, handX, handY, tipX, tipY);
+    line(c, '#fffcdd', 0.65, tipX, tipY, 23, -3 + Math.sin(t * 3));
+    oval(c, '#eb8155', 23, -3 + Math.sin(t * 3), 1.3);
+  } else if (action === 'HUNT' || action === 'HERD') {
+    if (pose.holding === 'spear') loadInHand(c, 'spear', handX, handY);
+    else if (pose.holding === 'stone_knife') loadInHand(c, 'knife', handX, handY);
+    else if (action === 'HERD')
+      line(c, leather, 1.6, handX - 1, -2, handX, handY, handX + 2, -32, handX + 5, -33, handX + 6, -30);
+  } else if (action === 'HARVEST' && !walking) {
+    loadInHand(c, 'grain', handX, handY);
   }
   line(c, skin, 3.7, -6, -18, Math.min(-5, handX - 1), -12, handX, handY);
   line(c, cloth(54), 5.1, -6, -18, -6, -15);
   oval(c, skin, handX, handY, 2.05);
-  if (pose.holding === 'wood' && !work) line(c, leather, 2.6, handX - 5, handY - 1, handX + 6, handY - 3);
+  const item = carried(pose.holding);
+  if (
+    item &&
+    (walking || action === 'MOVE') &&
+    !prayer &&
+    !fight &&
+    !read &&
+    !sleep &&
+    action !== 'HUNT' &&
+    action !== 'HERD'
+  )
+    loadInHand(c, item, handX, handY);
   c.restore();
 }
 
