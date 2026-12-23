@@ -1,3 +1,4 @@
+import { roles } from './words.js';
 import { Portrait } from './Portrait.js';
 import { Followers } from './PanelPeople.js';
 import { useEffect, useRef, useState } from 'react';
@@ -30,6 +31,7 @@ export function MessengerPanel({
   const [pendingId, setPendingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [search, setSearch] = useState('');
   const [hunts, setHunts] = useState<HuntView[]>([]);
 
   useEffect(() => {
@@ -147,26 +149,46 @@ export function MessengerPanel({
         </p>
       ) : null}
       {addressMode === 'messenger' ? (
-        <ul className="qh-messenger-list" aria-label="Choose a messenger">
-          {living.map((h) => (
-            <li key={h.id}>
-              <button
-                type="button"
-                className="qh-small qh-messenger-candidate"
-                data-testid={`messenger-candidate-${h.id}`}
-                title={`Select ${h.name} as messenger`}
-                disabled={busy || locked}
-                onClick={() => {
-                  setError(null);
-                  setPendingId(h.id);
-                }}
-              >
-                <Portrait person={h} size={36} />
-                {h.name}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          {living.length > 5 && (
+            <input
+              className="qh-candidate-search"
+              type="search"
+              aria-label="Find a candidate"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Find a candidate…"
+            />
+          )}
+          <ul className="qh-messenger-list" aria-label="Choose a messenger">
+            {living
+              .filter((h) => living.length <= 5 || h.name.toLowerCase().includes(search.trim().toLowerCase()))
+              .map((h) => (
+                <li key={h.id}>
+                  <button
+                    type="button"
+                    className="qh-small qh-messenger-candidate"
+                    data-testid={`messenger-candidate-${h.id}`}
+                    title={`Select ${h.name} as messenger`}
+                    disabled={busy || locked}
+                    onClick={() => {
+                      setError(null);
+                      setPendingId(h.id);
+                    }}
+                  >
+                    <Portrait person={h} size={48} />
+                    <span>
+                      <b>{h.name}</b>
+                      <small>
+                        Age {h.ageYears} · Faith {Math.round(h.faith)}%
+                      </small>
+                      <small>{h.roles.map((r) => roles[r]).join(', ')}</small>
+                    </span>
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </>
       ) : (
         <p className="qh-sub">Switch to messenger mode to choose who carries your voice.</p>
       )}
@@ -177,7 +199,7 @@ export function MessengerPanel({
       ) : null}
       {pending ? (
         <ConfirmMessengerDialog
-          name={pending.name}
+          person={pending}
           busy={busy}
           onConfirm={() => void confirmSelection()}
           onCancel={() => setPendingId(null)}
@@ -188,16 +210,17 @@ export function MessengerPanel({
 }
 
 function ConfirmMessengerDialog({
-  name,
+  person,
   busy,
   onConfirm,
   onCancel,
 }: {
-  name: string;
+  person: HumanView;
   busy: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const { name } = person;
   const ref = useRef<HTMLDivElement | null>(null);
   useFocusTrap(ref, onCancel);
   return (
@@ -210,6 +233,7 @@ function ConfirmMessengerDialog({
       data-testid="messenger-confirm"
     >
       <div className="qh-panel">
+        <Portrait person={person} size={68} />
         <h2>Select {name} as messenger?</h2>
         <p className="qh-sub">Cannot be undone. Only {name} will hear you in this age.</p>
         <div className="qh-row">

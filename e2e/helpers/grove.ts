@@ -24,3 +24,9 @@ export async function grove(request: APIRequestContext, context: BrowserContext)
   }
   return { path, url: '/worlds/' + id + '?human=' + ids[0], ids };
 }
+export async function capture(page: import('@playwright/test').Page, name: string) {
+  if (process.env.QH_CONTACT_SHEET) {
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: '.tmp/review/' + name + '.png', animations: 'disabled' });
+  }
+}

@@ -1,4 +1,5 @@
-import { useContext } from 'react';
+import { FamilyTree } from './FamilyTree.js';
+import { useContext, useState } from 'react';
 import type { HumanDetail } from '@qh/contracts';
 import { Portrait, Village } from './Portrait.js';
 import { useRoster } from './names.js';
@@ -13,6 +14,7 @@ export function Connections({
   detail: HumanDetail;
   inspect: (id: number) => void;
 }) {
+  const [tree, toggle] = useState(false);
   const ties = new Map<number, string>();
   function family(id: number | null, role: string) {
     if (id != null && !ties.has(id)) ties.set(id, role);
@@ -29,6 +31,10 @@ export function Connections({
   return (
     <section aria-label="Relationships">
       <h3>Family and bonds</h3>
+      <button className="qh-small" aria-expanded={tree} data-testid="show-tree" onClick={() => toggle(!tree)}>
+        {tree ? 'Close family tree' : 'Family tree'}
+      </button>
+      {tree && <FamilyTree world={worldId} origin={d} inspect={inspect} />}
       {!ties.size && <p>No close ties yet. Friends and rivals emerge as people spend time together.</p>}
       <div className="qh-connections">
         {[...ties].map(([id, role]) => {

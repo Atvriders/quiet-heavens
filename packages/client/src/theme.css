@@ -539,3 +539,19 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-keyline{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
 .qh-keyline span:before{content:"";width:17px;display:inline-block;vertical-align:middle;margin-right:4px;border-top:3px solid}
 .qh-keyline span+span:before{border-top-style:dashed}
+.qh-lineage{text-align:center;margin:10px 0;background:#fff8e9;padding:10px;border:1px solid #ceb488;border-radius:13px;overflow-wrap:anywhere}
+.qh-lineage-nav{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.qh-lineage-nav button{white-space:normal}
+.qh-kin-row{color:#59462d;font-size:14px}
+.qh-kin-row>small{display:block;font-weight:600;margin:8px 0}
+.qh-kin-row+.qh-kin-row:before{content:"";margin:0 auto;display:block;height:16px;border-left:2px solid #a18860;width:0}
+.qh-kin-row>div{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.qh-kin-row .qh-kin{flex:0 1 86px;display:grid;justify-items:center;align-content:center;color:#312513;white-space:normal;min-width:0;background:#f7edd5;border:1px solid #a58b61;border-radius:9px;padding:5px;font-size:13px}
+.qh-kin-row .qh-kin:hover,.qh-kin-row .qh-kin[aria-current=true]{background:#185952;color:#fff}
+.qh-lineage p{margin:10px 0 0;font-size:13px}
+.qh-connections{margin-top:9px}
+.qh-candidate-search{width:100%;box-sizing:border-box;font-size:16px;padding:8px;border:1px solid #987c4c;background:#fffbef;color:#302111;border-radius:8px}
+.qh-drawer .qh-messenger-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));padding:0;gap:7px;list-style:none}
+.qh-drawer .qh-messenger-candidate{width:100%;height:100%;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;background:#fffaf0;border:1px solid #aa9167;color:#31261b;white-space:normal;padding:10px;font-size:16px}
+.qh-messenger-candidate small{font-size:13px;display:block;margin-top:3px}
+.qh-drawer .qh-messenger-candidate:enabled:hover{color:white;background:#185952}

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { grove } from './helpers/grove';
+import { capture, grove } from './helpers/grove';
 import type { ThreadView, MessageView } from '@qh/contracts';
 test('a paused group hears both names, private replies stay private after reopening', async ({
   page,
@@ -13,11 +13,13 @@ test('a paused group hears both names, private replies stay private after reopen
   await button('voice-text').fill('Only Ash');
   await button('choose-listeners').click();
   await button('listen-' + ids[1]).check();
+  await capture(page, '1-pick');
   await button('open-conversation').click();
   await expect(button('voice-text')).toHaveValue('');
   await button('voice-text').fill('What is your name?');
   await button('voice-send').click();
   await expect(button('voice-message')).toHaveCount(3);
+  await capture(page, '2-group');
   await expect(button('voice-messages')).toContainText('Ash:');
   await expect(button('voice-messages')).toContainText('Birch:');
   await page.reload();
@@ -36,7 +38,9 @@ test('a paused group hears both names, private replies stay private after reopen
   }
   await button('choose-listeners').click();
   await button('listen-' + ids[1]).check();
+  await capture(page, '1-pick');
   await button('open-conversation').click();
   await expect(button('voice-message')).toHaveCount(3);
+  await capture(page, '2-group');
   await expect(button('voice-messages')).not.toContainText('How are you?');
 });

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { grove } from './helpers/grove';
+import { capture, grove } from './helpers/grove';
 test('two different people share one date axis, and a people has its own history', async ({
   page,
   request,
@@ -39,6 +39,7 @@ test('two different people share one date axis, and a people has its own history
   await expect(graph).toBeVisible();
   const day = page.getByTestId('compare-trend').locator('h3');
   const first = await day.innerText();
+  await capture(page, '3-compare');
   await graph.press('ArrowLeft');
   await expect(day).not.toHaveText(first);
   await page.getByTestId('compare-peoples').click();
