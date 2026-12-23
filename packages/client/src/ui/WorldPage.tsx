@@ -740,6 +740,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
             {panel === 'atlas' && (
               <Atlas
                 pins={pins}
+                pressure={pressure}
                 key={siteId ?? 'atlas'}
                 siteId={siteId}
                 world={worldId}

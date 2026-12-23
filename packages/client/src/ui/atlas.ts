@@ -33,3 +33,15 @@ export function caption(e: SimEvent, name: (id: number) => string) {
     }
   }
 }
+
+// Territory uses the greater of the two tile distances (Chebyshev distance).
+export function claimCorners(b?: { centerX: number; centerY: number; radius: number }): [number, number][] {
+  if (!b || b.radius <= 0) return [];
+  const { centerX: x, centerY: y, radius: r } = b;
+  return [
+    [x - r, y - r],
+    [x + r, y - r],
+    [x + r, y + r],
+    [x - r, y + r],
+  ];
+}

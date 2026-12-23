@@ -1,3 +1,5 @@
+import { Society, Journeys } from './Society.js';
+import type { PressureView } from '@qh/contracts';
 import { Landmarks } from './Landmarks.js';
 import { Sites } from './Sites.js';
 import { useContext, useEffect, useRef, useState } from 'react';
@@ -8,7 +10,7 @@ import { riverBand } from '../render/terrain.js';
 import { coveredRects } from './Drawer.js';
 import { Village } from './Portrait.js';
 import { phrase, percent, sentence } from './words.js';
-import { understanding } from './atlas.js';
+import { claimCorners, understanding } from './atlas.js';
 
 const modes = ['Peoples', 'Faith', 'Languages', 'Weather', 'Buildings', 'Landmarks'] as const;
 type Mode = (typeof modes)[number];
@@ -23,6 +25,7 @@ function colour(mode: Mode, p: PeopleView, source?: PeopleView) {
 export function Atlas({
   siteId,
   pins,
+  pressure,
   world,
   host,
   weather,
@@ -30,6 +33,7 @@ export function Atlas({
   visit,
 }: {
   pins: PinView[];
+  pressure: PressureView | null;
   siteId: number | null;
   world: string;
   host: HTMLElement | null;
@@ -121,6 +125,30 @@ export function Atlas({
           c.stroke();
         }
         return;
+      }
+      if (mode === 'Peoples') {
+        c.save();
+        for (const group of groups ?? []) {
+          const colour = pigments.get(group.id)!;
+          for (const site of group.settlements) {
+            const points = claimCorners(site.boundary).map(([x, y]) => stage.screenFor(x, y));
+            if (points.length !== 4 || points.some((p) => !p)) continue;
+            c.beginPath();
+            points.forEach((p, i) => (i ? c.lineTo(p!.x, p!.y) : c.moveTo(p!.x, p!.y)));
+            c.closePath();
+            c.fillStyle = colour;
+            c.globalAlpha = 0.12;
+            c.fill();
+            c.globalAlpha = 0.9;
+            c.strokeStyle = '#132e39';
+            c.lineWidth = 3;
+            c.stroke();
+            c.strokeStyle = colour;
+            c.lineWidth = 1.7;
+            c.stroke();
+          }
+        }
+        c.restore();
       }
       for (const p of people) {
         if (!p.alive) continue;
@@ -254,7 +282,7 @@ export function Atlas({
               ? 'Each dot shows one person’s faith. Cards show the average for their people.'
               : mode === 'Languages'
                 ? 'Dots show how well the selected people understand each tongue. Grey means no reading.'
-                : 'Each dot marks a person. Choose a settlement below to visit it.'}
+                : 'Dots mark people. Outlines show recorded claims. Choose a settlement to visit it.'}
           </p>
           {mode !== 'Peoples' && (
             <div className="qh-legend">
@@ -273,6 +301,15 @@ export function Atlas({
           ) : !groups.length ? (
             <p>No peoples have formed yet.</p>
           ) : null}
+          {mode === 'Peoples' && pressure && (
+            <Journeys
+              routes={pressure.exoduses}
+              visit={(x, y) => {
+                visit();
+                stage?.visit(x, y, coveredRects());
+              }}
+            />
+          )}
           {groups?.map((p) => {
             const score = understanding(source, p.id);
             return (
@@ -310,6 +347,17 @@ export function Atlas({
                       )}
                     </details>
                   ))}
+                {mode === 'Peoples' && <Society group={p} peoples={groups ?? []} />}
+                {mode === 'Languages' && p.language && p.language.words > 0 && (
+                  <details className="qh-custom">
+                    <summary>Shared words · {p.language.words}</summary>
+                    {Object.entries(p.language.lexicon).map(([key, value]) => (
+                      <p key={key}>
+                        {sentence(phrase(key))} · {value}
+                      </p>
+                    ))}
+                  </details>
+                )}
                 {p.settlements.map((s) => (
                   <button
                     className="qh-small"

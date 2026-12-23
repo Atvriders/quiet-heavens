@@ -30,3 +30,13 @@ it('follows an ordinary fight using the recorded participants', () => {
   expect(subject(event)?.id).toBe(3);
   expect(caption(event, (id) => (id === 3 ? 'Ash' : 'Elm'))).toBe('Ash fought with Elm.');
 });
+import { claimCorners } from './atlas.js';
+it('maps a known square claim and leaves unclaimed territory blank', () => {
+  expect(claimCorners(undefined)).toEqual([]);
+  expect(claimCorners({ centerX: 5, centerY: 4, radius: 2 })).toEqual([
+    [3, 2],
+    [7, 2],
+    [7, 6],
+    [3, 6],
+  ]);
+});
