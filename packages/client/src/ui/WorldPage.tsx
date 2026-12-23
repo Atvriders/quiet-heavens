@@ -428,6 +428,8 @@ export function WorldPage({ worldId }: { worldId: string }) {
     window.addEventListener('keydown', escape);
     return () => window.removeEventListener('keydown', escape);
   }, [panel, selected, selectedObject, showForecast, cinema, passed]);
+  const listenerId =
+    selected ?? (addressMode === 'messenger' ? age?.messengerId : humans.find((h) => h.alive)?.id) ?? null;
   return (
     <Village.Provider value={{ stage: stage.current, people: humans }}>
       <section className="qh-world" data-cinema={cinema} data-front={lastOpened.current} aria-label="World">
@@ -699,9 +701,10 @@ export function WorldPage({ worldId }: { worldId: string }) {
           <Drawer key={panel}>
             {panel === 'voice' ? (
               <Voice
-                key={voiceMurmur ? 'murmur' : (selected ?? humans[0]?.id ?? 'empty')}
+                key={voiceMurmur ? 'murmur' : (listenerId ?? 'empty')}
                 worldId={worldId}
-                humanId={selected ?? humans[0]?.id ?? null}
+                humanId={listenerId}
+                messenger={addressMode === 'messenger' ? (age?.messengerId ?? null) : undefined}
                 murmur={voiceMurmur}
                 typingDelay={typingDelay}
                 onClose={() => setPanel(null)}

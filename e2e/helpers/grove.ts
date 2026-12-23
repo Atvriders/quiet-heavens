@@ -1,0 +1,26 @@
+import { expect, type APIRequestContext, type BrowserContext } from '@playwright/test';
+import { apiSession } from './setup';
+export async function grove(request: APIRequestContext, context: BrowserContext) {
+  const base = 'http://127.0.0.1:3160';
+  await apiSession(request, context, base);
+  const created = await request.post(base + '/api/worlds', {
+    data: { config: { name: 'Willow Grove', size: 'S', seed: 3 } },
+  });
+  expect(created.ok()).toBeTruthy();
+  const { id } = await created.json();
+  const path = base + '/api/worlds/' + id;
+  const {
+    meadow: [x, y],
+  } = await (await request.get(path + '/map')).json();
+  const ids: number[] = [];
+  for (const [name, sex] of [
+    ['Ash', 'F'],
+    ['Birch', 'M'],
+    ['Rowan', 'F'],
+  ]) {
+    const res = await request.post(path + '/humans', { data: { name, sex, x, y, surprise: true } });
+    expect(res.ok()).toBeTruthy();
+    ids.push((await res.json()).humanId);
+  }
+  return { path, url: '/worlds/' + id + '?human=' + ids[0], ids };
+}

@@ -513,3 +513,20 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-record span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-family:Georgia,serif}
 .qh-names{display:flex;flex-wrap:wrap;gap:6px}
 .qh-record:hover,.qh-connections button:hover,.qh-scopes button:not([aria-pressed=true]):hover,.qh-picker button:not([aria-pressed=true]):hover{color:#193d35;background:#d7eee3}
+
+/* A conversation belongs to the listeners named above it. */
+.qh-audience-buttons{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:49%}
+.qh-audience-buttons .qh-small{font-size:13px;padding:7px 9px}
+.qh-group-heading{min-width:0;flex:1}
+.qh-voices{display:flex;gap:4px 10px;max-height:86px;overflow:auto;flex-wrap:wrap;margin-top:6px}
+.qh-voices span,.qh-listener-list label{display:flex;align-items:center;gap:7px}
+.qh-voices span{font-size:14px;color:#254938}
+.qh-drawer .qh-listeners{display:flex;flex-direction:column;gap:10px}
+.qh-listeners :is(input[type=search],button),.qh-listener-list label{flex-shrink:0}
+.qh-listeners input[type=search]{font-size:16px;border:1px solid #937449;border-radius:8px;padding:8px;background:#fffbea;color:#302519}
+.qh-listeners p{margin:0}
+.qh-listener-list{overflow:auto;min-height:100px;flex:1}
+.qh-listener-list label{cursor:pointer;border-bottom:1px solid #dac8a2;padding:8px 4px}
+.qh-listener-list label:has(:checked){background:#e0ebd5}
+.qh-listener-list input{accent-color:#215a50;width:17px;height:17px}
+.qh-listener-list small{display:block;font-size:13px;color:#5b4932}

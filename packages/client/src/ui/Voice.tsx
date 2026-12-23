@@ -1,3 +1,5 @@
+import { conversation } from './audience.js';
+import { Listeners } from './Listeners.js';
 import { Portrait, Village } from './Portrait.js';
 import { coveredRects } from './Drawer.js';
 import { actions, sentence } from './words.js';
@@ -6,29 +8,51 @@ import { MESSAGE_MAX, type MessageView, type ThreadView } from '@qh/contracts';
 import { api } from '../api/http.js';
 import { replyTypingDelayMs } from './typingDelay.js';
 
-/**
- * The Voice (C-API threads + C-WS chat): speak to one person, with the option
- * of a commandment and of attaching a hidden fact from the inspector.
- */
-export function Voice({
-  worldId,
-  humanId,
-  murmur = false,
-  typingDelay = true,
-  onClose,
-}: {
+interface VoiceProps {
   worldId: string;
   humanId: number | null;
+  messenger?: number | null;
   murmur?: boolean;
   typingDelay?: boolean;
   onClose: () => void;
-}) {
+}
+
+export function Voice(props: VoiceProps) {
+  const [ids, setIds] = useState<number[]>(() =>
+    props.humanId === null || props.murmur ? [] : [props.humanId],
+  );
+  // Keep drafts, commandment mode and replies inside one audience.
+  return <Conversation key={ids.join(',')} {...props} ids={ids} choose={setIds} />;
+}
+
+function Conversation({
+  worldId,
+  ids,
+  choose,
+  messenger,
+  murmur = false,
+  typingDelay = true,
+  onClose,
+}: VoiceProps & { ids: number[]; choose: (ids: number[]) => void }) {
   const { people, stage } = useContext(Village);
-  const human = murmur ? undefined : people.find((p) => p.id === humanId);
+  const [editing, setEditing] = useState(false);
+  const listeners = ids.map((id) => people.find((p) => p.id === id));
+  const human = listeners[0];
+  const shared = ids.length > 1;
+  const restricted = messenger !== undefined && (shared || messenger === null || messenger !== human?.id);
+  const reason = murmur
+    ? null
+    : restricted
+      ? 'Only your chosen messenger can hear you.'
+      : !ids.length
+        ? 'Shape someone first.'
+        : listeners.some((p) => !p?.alive)
+          ? 'A listener is no longer here. Choose who should hear you.'
+          : null;
   const history = useRef<HTMLDivElement>(null);
   const heroId = human?.id;
   useLayoutEffect(() => {
-    if (!stage || heroId == null) return;
+    if (editing || !stage || heroId == null) return;
     const frame = () => stage.frameSpeaker(heroId, coveredRects());
     frame();
     const observer = new ResizeObserver(frame);
@@ -38,7 +62,7 @@ export function Voice({
       observer.disconnect();
       stage.frameSpeaker(null);
     };
-  }, [stage, heroId]);
+  }, [stage, heroId, editing]);
   const [thread, setThread] = useState<ThreadView | null>(null);
   const [messages, setMessages] = useState<MessageView[]>([]);
   const [text, setText] = useState('');
@@ -64,11 +88,7 @@ export function Voice({
   const load = useCallback(async () => {
     try {
       const threads = await api.get<ThreadView[]>(`/worlds/${worldId}/threads`);
-      const mine = murmur
-        ? (threads.find((t) => t.kind === 'murmur') ?? null)
-        : ((humanId !== null
-            ? threads.find((t) => t.participants.some((p) => p.id === humanId))
-            : threads[0]) ?? null);
+      const mine = conversation(threads, ids, murmur) ?? null;
       setThread(mine);
       if (!mine) {
         setMessages([]);
@@ -102,9 +122,14 @@ export function Voice({
       }
       setMessages(list);
     } catch (err) {
-      setError((err as Error).message);
+      setError(
+        (err as Error).message.replace(
+          /Human [0-9]+ cannot hear you.*/i,
+          'This conversation has closed. Check your listeners and vows.',
+        ),
+      );
     }
-  }, [worldId, humanId, murmur, typingDelay]);
+  }, [worldId, ids, murmur, typingDelay]);
 
   useEffect(() => {
     void load();
@@ -129,7 +154,7 @@ export function Voice({
   }, [thread, load]);
 
   const send = async (line = text) => {
-    if (!line.trim() || busy) return;
+    if (!line.trim() || busy || reason) return;
     setBusy(true);
     setHoldTyping(true);
     setError(null);
@@ -141,7 +166,7 @@ export function Voice({
         target = murmur
           ? await api.post<ThreadView>(`/worlds/${worldId}/threads`, { murmur: true })
           : await api.post<ThreadView>(`/worlds/${worldId}/threads`, {
-              humanIds: humanId !== null ? [humanId] : [],
+              humanIds: ids,
             });
         setThread(target);
       }
@@ -152,7 +177,12 @@ export function Voice({
       setText('');
       await load();
     } catch (err) {
-      setError((err as Error).message);
+      setError(
+        (err as Error).message.replace(
+          /Human [0-9]+ cannot hear you.*/i,
+          'This conversation has closed. Check your listeners and vows.',
+        ),
+      );
     } finally {
       setBusy(false);
       window.setTimeout(() => setHoldTyping(false), 900);
@@ -176,6 +206,17 @@ export function Voice({
     const el = history.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [visibleMessages.length, pending, delaying, holdTyping]);
+  if (editing)
+    return (
+      <Listeners
+        ids={ids}
+        apply={(next) => {
+          choose(next);
+          setEditing(false);
+        }}
+        cancel={() => setEditing(false)}
+      />
+    );
   return (
     <aside
       className="qh-panel qh-voice"
@@ -184,7 +225,23 @@ export function Voice({
       aria-label="The Voice"
     >
       <header className="qh-panel-head">
-        {human ? (
+        {shared ? (
+          <div className="qh-group-heading">
+            <h2>Group · {ids.length}</h2>
+            <div className="qh-voices">
+              {listeners.map((p, i) =>
+                p ? (
+                  <span key={p.id}>
+                    <Portrait person={p} size={28} />
+                    {p.name}
+                  </span>
+                ) : (
+                  <span key={ids[i]}>Absent</span>
+                ),
+              )}
+            </div>
+          </div>
+        ) : human ? (
           <div className="qh-identity">
             <Portrait person={human} size={52} />
             <div>
@@ -195,9 +252,21 @@ export function Voice({
         ) : (
           <h2>{murmur ? 'The Murmur' : 'The Voice'}</h2>
         )}
-        <button type="button" className="qh-small" onClick={onClose} data-testid="voice-close">
-          Close
-        </button>
+        <div className="qh-audience-buttons">
+          {!murmur && messenger === undefined && people.some((p) => p.alive) && (
+            <button
+              className="qh-small"
+              data-testid="choose-listeners"
+              disabled={busy}
+              onClick={() => setEditing(true)}
+            >
+              {shared ? 'Listeners' : 'Group'}
+            </button>
+          )}
+          <button type="button" className="qh-small" onClick={onClose} data-testid="voice-close">
+            Close
+          </button>
+        </div>
       </header>
       <div ref={history} aria-live="polite" className="qh-voice-messages" data-testid="voice-messages">
         {!visibleMessages.length &&
@@ -205,7 +274,9 @@ export function Voice({
           !busy &&
           !delaying &&
           !holdTyping &&
-          (human && !commandment ? (
+          (reason ? (
+            <p>{reason}</p>
+          ) : human && !shared && !commandment ? (
             <div className="qh-suggestions">
               <p>Ask {human.name} a question or write your own.</p>
               {[
@@ -228,7 +299,7 @@ export function Voice({
                 ? 'Speak into the quiet to hear the Murmur.'
                 : commandment
                   ? 'Give a commandment in your own words.'
-                  : 'Choose a person on the island to speak to them.'}
+                  : 'Everyone above will hear you. What would you like to say?'}
             </p>
           ))}
         {visibleMessages.map((m) => (
@@ -253,7 +324,9 @@ export function Voice({
           <p className="qh-voice-typing" data-testid="voice-typing">
             {murmur
               ? 'The Murmur is stirring…'
-              : (human?.name ?? thread?.participants[0]?.name ?? 'Someone') + ' is thinking…'}
+              : shared
+                ? 'Waiting for the group…'
+                : (human?.name ?? thread?.participants[0]?.name ?? 'Someone') + ' is thinking…'}
           </p>
         ) : null}
       </div>
@@ -267,6 +340,7 @@ export function Voice({
         As a commandment
       </label>
       <textarea
+        disabled={!!reason}
         value={text}
         onChange={(e) => setText(e.target.value)}
         maxLength={MESSAGE_MAX}
@@ -284,11 +358,12 @@ export function Voice({
       <button
         type="button"
         onClick={() => void send()}
-        disabled={busy || !text.trim() || (!murmur && humanId === null)}
+        disabled={busy || !text.trim() || !!reason}
         data-testid="voice-send"
       >
         Send
       </button>
+      {reason && messages.length > 0 && <p role="status">{reason}</p>}
       {error ? (
         <p className="qh-error" data-testid="voice-error">
           {error}
