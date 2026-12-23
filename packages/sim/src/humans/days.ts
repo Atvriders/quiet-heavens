@@ -181,7 +181,7 @@ export function armful(h: Human, item: ItemKind, left: number, atLeast = 0): num
 
 // --- §5 not the same thing all day --------------------------------------------------------------------------------
 
-const VARIED: ReadonlySet<string> = new Set(['GATHER_WOOD', 'GATHER_STONE', 'GATHER_REEDS', 'GATHER_CLAY', 'CRAFT', 'EXPLORE', 'WANDER', 'SIT', 'SIT_BY_WATER', 'PLAY', 'TALK']);
+const VARIED: ReadonlySet<string> = new Set(['HUNT', 'FISH', 'GATHER_WOOD', 'GATHER_STONE', 'GATHER_REEDS', 'GATHER_CLAY', 'CRAFT', 'EXPLORE', 'WANDER', 'SIT', 'SIT_BY_WATER', 'PLAY', 'TALK']);
 /** How much less the same thing is worth each time it has been done today; one long walk a day is enough for most. */
 export const SAME_AGAIN = 4;
 export const ANOTHER_WALK = 12;

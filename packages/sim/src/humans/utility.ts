@@ -428,8 +428,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   const workHour = minute < 17 * 60;
   if (!night && workHour) {
     // A hunt is worthwhile when a wild herd passes close and the household needs food.
-    const prey = nearbyGame(state, h);
-    if (prey && n.satiety < 80) {
+    if (n.satiety < 80 && !countItem(h, 'meat') && !countItem(h, 'cooked_meat') && nearbyGame(state, h)) {
       const opportunity = h.traits.courage * 10 + (countItem(h, 'spear') > 0 ? 6 : 0);
       push('HUNT', null, workBonus * 0.5 + weightOf('HUNT', opportunity));
     }

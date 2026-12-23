@@ -698,7 +698,11 @@ export function stepEraYear(
     for (const def of DISCOVERY_DEFS) {
       if (agg.knowledge.includes(def.discovery)) continue;
       if (!meetsPrerequisites(def, agg.knowledge)) continue;
-      if (rng.next() < ERA_TECH_CHANCE * Math.min(1, agg.pop / 20)) {
+      // Keep the standard roll sequence for existing worlds. Extra opportunities
+      // through an alternative prerequisite must not reroll births or deaths.
+      const alternative = def.requireAny && !def.prereqs.every((d) => agg.knowledge.includes(d));
+      const tech = alternative ? Rng.fromSeed(state.worldSeed >>> 0, `era-tech|${agg.peopleId}|${year}|${def.discovery}`) : rng;
+      if (tech.next() < ERA_TECH_CHANCE * Math.min(1, agg.pop / 20)) {
         agg.knowledge = sortKnowledge([...agg.knowledge, def.discovery]);
         recordEraEvent(state, { type: 'technology', year, peopleId: agg.peopleId, discovery: def.discovery });
       }
