@@ -17,7 +17,7 @@ import { addItem } from './items.js';
 import { bestFood, foodUnits } from './items.js';
 import { countItem } from './items.js';
 import { anyHumanWithin } from '../social/spatial.js';
-import { getRegardRaw, hasRivalNear } from '../social/relationships.js';
+import { getRegardRaw, hasRivalNear, tieBetween, tieNeighbors } from '../social/relationships.js';
 import { ritualSiteFor } from '../religion/worship.js';
 import { humanById } from '../core/humansIndex.js';
 import { waterRevision } from '../facts/water.js';
@@ -449,17 +449,24 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     push('TALK', () => someoneToVisit(state, h), weightOf('TALK', h.traits.sociability * 25 - 4));
     // R5.5: the soft-hearted sometimes try to make peace with a rival.
     if (h.traits.empathy > 0.3) {
-      const rival = state.humans
-        .filter((o) => {
-          if (!o.alive || o.id === h.id) return false;
-          const tie = state.ties.find((t) => (t.a === h.id && t.b === o.id) || (t.a === o.id && t.b === h.id));
-          const aff = getRegardRaw(state, h.id, o.id).affinity;
-          return tie?.bond === 'rival' && aff > -60 && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 10;
-        })
-        .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)) || a.id - b.id)[0];
+      let rival: Human | null = null;
+      let bestDistance = Infinity;
+      for (const tie of tieNeighbors(state, h.id)) {
+        if (tie.bond !== 'rival') continue;
+        const otherId = tie.a === h.id ? tie.b : tie.a;
+        const o = humanById(state, otherId);
+        if (!o || !o.alive || o.id === h.id) continue;
+        const aff = getRegardRaw(state, h.id, o.id).affinity;
+        if (aff <= -60) continue;
+        const d = Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y));
+        if (d > 10) continue;
+        if (d < bestDistance || (d === bestDistance && (rival === null || o.id < rival.id))) {
+          rival = o;
+          bestDistance = d;
+        }
+      }
       if (rival) {
-        const d = Math.max(Math.abs(rival.x - h.x), Math.abs(rival.y - h.y));
-        push('TALK', { kind: 'human', id: rival.id }, 6 + h.traits.empathy * 8 - d * 0.4);
+        push('TALK', { kind: 'human', id: rival.id }, 6 + h.traits.empathy * 8 - bestDistance * 0.4);
       }
     }
     // R5.4/R5.5: single adults court eligible neighbours and bond when trust allows.
@@ -474,7 +481,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
         })
         .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)) || a.id - b.id)[0];
       if (eligible) {
-        const tie = state.ties.find((t) => (t.a === h.id && t.b === eligible.id) || (t.a === eligible.id && t.b === h.id));
+        const tie = tieBetween(state, h.id, eligible.id);
         const affinity = getRegardRaw(state, h.id, eligible.id).affinity;
         const back = getRegardRaw(state, eligible.id, h.id).affinity;
         const dist = Math.max(Math.abs(eligible.x - h.x), Math.abs(eligible.y - h.y));

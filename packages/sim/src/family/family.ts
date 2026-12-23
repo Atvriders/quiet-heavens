@@ -5,7 +5,7 @@ import { ageOf, clamp01, round3, stageFor } from '../humans/model.js';
 import { emit } from '../core/events.js';
 import { humanById } from '../core/humansIndex.js';
 import { grant } from '../tech/discoveries.js';
-import { ensureTie, getRegardRaw } from '../social/relationships.js';
+import { ensureTie, getRegardRaw, tieBetween } from '../social/relationships.js';
 
 const YEAR_DAYS = Math.max(1, Math.round(TICKS_PER_YEAR / TICKS_PER_DAY));
 const YOUNG_DISCOVERIES = new Set<Discovery>([
@@ -492,7 +492,7 @@ export function relationshipDramaDaily(state: WorldState): void {
       if (!c.alive || c.id === a.id || c.id === b.id) continue;
       if (Math.max(Math.abs(c.x - a.x), Math.abs(c.y - a.y)) > 12) continue;
       if (c.parents.includes(a.id) || a.parents.includes(c.id) || c.parents.includes(b.id) || b.parents.includes(c.id)) continue;
-      const tie = state.ties.find((t) => (t.a === a.id && t.b === c.id) || (t.a === c.id && t.b === a.id));
+      const tie = tieBetween(state, a.id, c.id);
       if ((tie?.familiarity ?? 0) < 40) continue;
       const aff = getRegardRaw(state, a.id, c.id).affinity;
       if (aff > best) {

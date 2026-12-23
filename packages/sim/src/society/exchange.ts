@@ -4,7 +4,7 @@ import { ageOf, type Human } from '../humans/model.js';
 import { addItemForce, removeItem } from '../humans/items.js';
 import { emit } from '../core/events.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
-import { getRegardRaw } from '../social/relationships.js';
+import { getRegardRaw, regardBetween } from '../social/relationships.js';
 
 /** ext: r5 C-SOCIETY — goods people are willing to trade, and how much they keep back. */
 export const TRADE_GOODS: readonly ItemKind[] = [
@@ -151,7 +151,7 @@ export function exchangeLocal(state: WorldState): number {
         if (traded.has(b.hh.id)) continue;
         if (Math.max(Math.abs(a.rep.homeX - b.rep.homeX), Math.abs(a.rep.homeY - b.rep.homeY)) > LOCAL_TRADE_RADIUS) continue;
         // Hostile neighbours do not trade.
-        const rab = state.regards.find((r) => r.from === a.rep.id && r.to === b.rep.id);
+        const rab = regardBetween(state, a.rep.id, b.rep.id);
         if (rab && (rab.affinity <= -20 || rab.trust < 20)) continue;
         const pair = bestPair(a, b);
         if (!pair) continue;
