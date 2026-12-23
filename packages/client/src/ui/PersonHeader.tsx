@@ -35,7 +35,10 @@ export function PersonHeader({
   onFollow: (id: number | null) => void;
   onTalk: () => void;
 }) {
-  const role = d.roles.map((id) => roles[id]).join(', ');
+  const work = d.roles.map((id) => roles[id]);
+  if (d.occupation && d.occupation !== 'generalist' && !work.includes(d.occupation))
+    work.push(phrase(d.occupation));
+  const role = work.join(', ');
   const why = d.plan?.summary ?? d.recentThoughts.at(-1)?.text;
   return (
     <header className="qh-person-header">
@@ -54,6 +57,7 @@ export function PersonHeader({
           )}
         </div>
       </div>
+      {d.religiousAffiliationName && <p>Follows {d.religiousAffiliationName}</p>}
       {d.alive ? why && <p className="qh-motive">{phrase(why)}</p> : <Death detail={d} />}
       {d.status && d.status !== 'free' && (
         <p data-testid="inspector-status">

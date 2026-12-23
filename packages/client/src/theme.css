@@ -583,3 +583,7 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
  .qh-playing .qh-world-bar .qh-metrics{line-height:1.15}
  .qh-world .qh-ai-float{max-width:80vw}
 }
+.qh-inherited{text-align:left;border-top:1px solid #cdbb95;margin-top:12px}
+.qh-inherited h4{margin:12px 0 6px}
+.qh-inherited>div{display:grid;gap:3px;border-left:3px solid #9c7230;padding:4px 9px;margin-top:7px;font-size:14px}
+.qh-inherited small{color:#624c2e}
