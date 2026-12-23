@@ -54,19 +54,19 @@ export const CHRONICLE_QUIET = 'No event of note was written down in these years
 /** Hard cap on events per entry (keeps the body within the 1200-char schema). */
 export const CHRONICLE_MAX_EVENTS = 9;
 
-/** Common capitalized starters that check-lines H8 rejects after , ; : (no names). */
+/** Common sentence starters that need lowercase inside a clause. */
 const H8_COMMON_START =
   /^(?:A|An|The|It|There|This|That|We|They|He|She|My|Our|Your|Their|His|Her|Its|Keep|Go|Come|Let|Make|Take|Give|Bring|Leave|Stay|Sit|Look|Listen|Wait|Walk)\b/;
 
 /** Fills one frame with one event. `{text}` is the event description, verbatim
- * without its final period. When the frame puts a , ; or : right before
+ * without its final period. When the frame puts punctuation or “that” before
  * `{text}`, a common capitalized starter is lowercased (check-lines H8); names
  * and other words are untouched. */
 export function fillChronicleFrame(frame: string, ev: ChronicleEventInput): string {
   const raw = ev.text.replace(/\.+$/, '');
   const at = frame.indexOf('{text}');
   const before = at >= 0 ? frame.slice(0, at) : '';
-  const text = /[,;:]\s*$/.test(before) && H8_COMMON_START.test(raw)
+  const text = /(?:[,;:]|\bthat)\s*$/i.test(before) && H8_COMMON_START.test(raw)
     ? `${raw.charAt(0).toLowerCase()}${raw.slice(1)}`
     : raw;
   return frame

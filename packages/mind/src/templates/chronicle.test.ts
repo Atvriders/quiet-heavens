@@ -35,6 +35,15 @@ function sentencesOf(text: string): string[] {
 }
 
 describe('P7.3 CHRONICLE template', () => {
+  it('embeds a sentence after “that” without changing a person’s name', () => {
+    const frame = 'It was in Year {year} that {text}.';
+    const event = { type: 'structure.built', year: 1, text: 'A fire pit was built.' };
+    expect(fillChronicleFrame(frame, event)).toBe('It was in Year 1 that a fire pit was built.');
+    expect(fillChronicleFrame(frame, { ...event, text: 'Ash built a fire pit.' }))
+      .toBe('It was in Year 1 that Ash built a fire pit.');
+    expect(fillChronicleFrame('{text}.', event)).toBe(event.text);
+  });
+
   it('title is "Years from–to" and each event becomes one sentence', () => {
     const out = templateChronicle({ fromYear: 3, toYear: 10, events: EVENTS });
     expect(out.title).toBe('Years 3–10');
