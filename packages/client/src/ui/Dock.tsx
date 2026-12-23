@@ -14,8 +14,8 @@ const labels = {
   messenger: 'Messenger',
   chronicle: 'Chronicle',
 };
-export type Panel = keyof typeof labels;
-const groups: [string, Panel[]][] = [
+export type Panel = keyof typeof labels | 'atlas';
+const groups: [string, (keyof typeof labels)[]][] = [
   ['Listen', ['voice', 'prayers', 'murmur', 'messenger']],
   ['Guide', ['vows', 'covenant', 'signs', 'herald']],
   ['Remember', ['peoples', 'stories', 'ledger', 'charts', 'chronicle']],
@@ -62,7 +62,12 @@ export function Dock({
         <div className="qh-tools" key={name} role="group" aria-label={name}>
           <span>{name}</span>
           {tools.map((id) => (
-            <button key={id} data-testid={'open-' + id} aria-pressed={active === id} onClick={() => open(id)}>
+            <button
+              key={id}
+              data-testid={'open-' + id}
+              aria-pressed={active === id || (active === 'atlas' && id === 'peoples')}
+              onClick={() => open(id)}
+            >
               {labels[id]}
             </button>
           ))}

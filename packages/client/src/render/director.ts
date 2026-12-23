@@ -27,7 +27,7 @@ export function subject(ev: SimEvent) {
   }
   return undefined;
 }
-export function nextShot(queue: Shot[], now: number, last: number, recent: number[]) {
+export function nextShot<T extends Shot>(queue: T[], now: number, last: number, recent: number[]) {
   if (last && now - last < 8500) return;
   return queue
     .filter((s) => now - s.at <= 22000 && !recent.includes(s.id))

@@ -1,3 +1,5 @@
+import { Atlas } from './Atlas.js';
+import { caption } from './atlas.js';
 import { YearsPassed } from './YearsPassed.js';
 import type { Before, After } from './years.js';
 import { CameraControls, CinemaExit } from './CameraControls.js';
@@ -70,8 +72,15 @@ export function WorldPage({ worldId }: { worldId: string }) {
     return Number.isFinite(id) ? id : null;
   });
   const [cinema, setCinema] = useState(false);
+  const [shot, setShot] = useState<SimEvent | null>(null);
+  useEffect(() => {
+    if (!shot) return;
+    const timer = setTimeout(() => setShot(null), 7200);
+    return () => clearTimeout(timer);
+  }, [shot]);
   const [auto, setAuto] = useState(false);
   useEffect(() => {
+    if (!auto) setShot(null);
     stage.current?.watchEvents(auto);
   }, [auto]);
   const [following, setFollowing] = useState<number | null>(null);
@@ -139,6 +148,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
     let cancelled = false;
     const s = new Stage();
     stage.current = s;
+    s.onShot = setShot;
     void s.mount(host.current!).then(() => {
       if (cancelled) return;
       const ws = new WorldSocket(worldId);
@@ -572,7 +582,12 @@ export function WorldPage({ worldId }: { worldId: string }) {
               })
             : null}
         </div>
-        <Notifications events={events} nameOf={(id) => names.current.get(id) ?? 'Someone'} />
+        {auto && shot && !pausedBy && (
+          <div data-map-cover data-testid="scene-caption" className="qh-scene-caption" role="status">
+            {caption(shot, (id) => names.current.get(id) ?? 'Someone')}
+          </div>
+        )}
+        <Notifications events={events} muted={auto} nameOf={(id) => names.current.get(id) ?? 'Someone'} />
         {pausedBy && speed === 0 ? (
           <PauseBanner
             news={pausedBy}
@@ -699,6 +714,18 @@ export function WorldPage({ worldId }: { worldId: string }) {
         />
         {panel ? (
           <Drawer key={panel}>
+            {panel === 'atlas' && (
+              <Atlas
+                world={worldId}
+                host={host.current}
+                weather={weather}
+                close={() => setPanel(null)}
+                visit={() => {
+                  setFollowing(null);
+                  setAuto(false);
+                }}
+              />
+            )}
             {panel === 'voice' ? (
               <Voice
                 key={voiceMurmur ? 'murmur' : (listenerId ?? 'empty')}
@@ -759,7 +786,13 @@ export function WorldPage({ worldId }: { worldId: string }) {
             {panel === 'charts' ? (
               <Charts onClose={() => setPanel(null)} worldId={worldId} humanId={selected} />
             ) : null}
-            {panel === 'peoples' ? <PeoplesPanel worldId={worldId} onClose={() => setPanel(null)} /> : null}
+            {panel === 'peoples' ? (
+              <PeoplesPanel
+                atlas={() => setPanel('atlas')}
+                worldId={worldId}
+                onClose={() => setPanel(null)}
+              />
+            ) : null}
             {panel === 'stories' ? <StoryViewer worldId={worldId} onClose={() => setPanel(null)} /> : null}
             {panel === 'murmur' ? (
               <MurmurPanel

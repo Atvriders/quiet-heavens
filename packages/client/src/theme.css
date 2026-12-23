@@ -555,3 +555,14 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-drawer .qh-messenger-candidate{width:100%;height:100%;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;background:#fffaf0;border:1px solid #aa9167;color:#31261b;white-space:normal;padding:10px;font-size:16px}
 .qh-messenger-candidate small{font-size:13px;display:block;margin-top:3px}
 .qh-drawer .qh-messenger-candidate:enabled:hover{color:white;background:#185952}
+
+.qh-atlas-layer{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.qh-atlas article{border:1px solid #beab84;background:#fff9e9;border-radius:11px;padding:10px 13px;margin-top:10px}
+.qh-atlas label{display:grid;gap:5px;margin:12px 0}
+.qh-atlas select{min-width:0;color:#302519;background:#fff9ee;padding:8px;font-size:16px}
+.qh-legend{display:flex;flex-wrap:wrap;gap:12px}
+.qh-atlas i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #463c2f;margin-right:6px;vertical-align:middle}
+.qh-atlas p{margin:7px 0}
+.qh-atlas article button{margin:4px 5px 0 0}
+.qh-scene-caption{pointer-events:none;position:absolute;bottom:81px;left:50%;transform:translateX(-50%);padding:11px 17px;border-radius:11px;color:#fff4da;background:#102936f2;max-width:min(34vw,440px);text-align:center;font:17px/1.35 Georgia,serif;box-shadow:0 3px 12px #15242740;z-index:15}
+@media(max-width:1100px),(max-height:590px){.qh-scene-caption{bottom:125px;width:max-content;max-width:80%;font-size:15px}}

@@ -24,7 +24,15 @@ function toneOf(e: SimEvent): Tone | null {
 }
 
 /** C-PAGE-R4 §4: the last few births, deaths, discoveries and new peoples, in a sentence with names. It never pauses the world. */
-export function Notifications({ events, nameOf }: { events: SimEvent[]; nameOf: (humanId: number) => string }) {
+export function Notifications({
+  events,
+  nameOf,
+  muted,
+}: {
+  muted?: boolean;
+  events: SimEvent[];
+  nameOf: (humanId: number) => string;
+}) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [seen, setSeen] = useState<number>(0);
 
@@ -32,15 +40,25 @@ export function Notifications({ events, nameOf }: { events: SimEvent[]; nameOf: 
     const fresh = events.filter((e) => e.seq > seen);
     if (fresh.length === 0) return;
     setSeen(fresh[fresh.length - 1]!.seq);
+    if (muted) return;
     const next = fresh.flatMap((e): Toast[] => {
       const tone = toneOf(e);
       const text = tone && newsText(e, nameOf);
       return tone && text ? [{ id: e.seq, text, tone }] : [];
     });
     if (next.length > 0) setToasts((prev) => [...prev, ...next].slice(-4));
-  }, [events, seen, nameOf]);
+  }, [events, seen, nameOf, muted]);
 
-  if (toasts.length === 0) return null;
+  useEffect(() => {
+    if (!toasts.length) return;
+    if (muted) {
+      setToasts([]);
+      return;
+    }
+    const timer = setTimeout(() => setToasts([]), 6500);
+    return () => clearTimeout(timer);
+  }, [muted, toasts]);
+  if (muted || toasts.length === 0) return null;
   return (
     <div className="qh-toasts" role="status" aria-live="polite">
       {toasts.map((t) => (

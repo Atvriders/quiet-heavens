@@ -34,7 +34,8 @@ export class Stage {
   private onTile?: (x: number, y: number) => void;
   private onHuman?: (id: number) => void;
   private watch = false;
-  private scenes: Shot[] = [];
+  private scenes: (Shot & { event: SimEvent })[] = [];
+  onShot?: (event: SimEvent) => void;
   private cuts: number[] = [];
   private lastCut = 0;
   private lastLocations = new Map<number, XY>();
@@ -104,6 +105,7 @@ export class Stage {
             this.scenes = this.scenes.filter((s) => s.id !== shot.id && s.at >= now - 22000);
             const current = this.island.tracks.get(shot.id);
             cam.focus(current?.x ?? shot.x, (current?.y ?? shot.y) - 18, 2.3);
+            this.onShot?.(shot.event);
             this.app.canvas.dataset.scene = shot.kind;
             this.app.canvas.dataset.sceneSeq = String(shot.seq);
           } else if (now - this.lastCut >= 8500) {
@@ -292,6 +294,7 @@ export class Stage {
               at,
               id,
               kind: ev.type,
+              event: ev,
               seq: ev.seq,
               priority: who.priority,
               x: p?.x ?? last![0],
@@ -442,6 +445,23 @@ export class Stage {
     }
     const [u, v] = cameraSeat(cam.width, cam.height, covered);
     cam.focus(x + (cam.width / 2 - u) / z, y - 20 + (cam.height / 2 - v) / z, z);
+  }
+  drawWater(c: CanvasRenderingContext2D, colour: string) {
+    if (!this.island) return;
+    const { x, y, scale } = this.camera;
+    c.save();
+    c.setTransform(scale, 0, 0, scale, x, y);
+    c.fillStyle = colour;
+    c.globalAlpha = 0.66;
+    c.fill(this.island.land.stream);
+    c.restore();
+  }
+  visit(tx: number, ty: number, covered: DOMRect[]) {
+    const cam = this.camera,
+      [x, y] = foot(tx, ty),
+      [u, v] = cameraSeat(cam.width, cam.height, covered),
+      z = 1.7;
+    cam.focus(x + (cam.width / 2 - u) / z, y + (cam.height / 2 - v) / z, z);
   }
   centreOn(tx: number, ty: number) {
     this.camera.centre(...foot(tx, ty));

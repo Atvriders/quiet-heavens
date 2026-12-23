@@ -1,10 +1,19 @@
+import { highestAwareness } from './atlas.js';
 import { languageMatrix } from './panels.js';
 import { useEffect, useState } from 'react';
 import type { PeopleView } from '@qh/contracts';
 import { api } from '../api/http.js';
 
 /** P5.8 peoples panel: populations, faith, settlements and the intelligibility matrix. */
-export function PeoplesPanel({ worldId, onClose }: { worldId: string; onClose: () => void }) {
+export function PeoplesPanel({
+  worldId,
+  onClose,
+  atlas,
+}: {
+  atlas: () => void;
+  worldId: string;
+  onClose: () => void;
+}) {
   const [peoples, setPeoples] = useState<PeopleView[] | null>(null);
 
   useEffect(() => {
@@ -27,6 +36,9 @@ export function PeoplesPanel({ worldId, onClose }: { worldId: string; onClose: (
     <section className="qh-panel wide" data-testid="peoples-panel" aria-label="Peoples">
       <header className="qh-panel-head">
         <h2>Peoples</h2>
+        <button className="qh-small" onClick={atlas} data-testid="open-atlas">
+          Island atlas
+        </button>
         <button type="button" className="qh-small" onClick={onClose} aria-label="Close peoples">
           Close
         </button>
@@ -49,7 +61,7 @@ export function PeoplesPanel({ worldId, onClose }: { worldId: string; onClose: (
                 />
                 <strong>{p.name}</strong> <span className="qh-sub">({p.gloss})</span>
                 <span className="qh-people-stats">
-                  {p.population} people · faith {Math.round(p.faith)}% · awareness {Math.round(p.awareness)}%
+                  {p.population} people · faith {Math.round(p.faith)}% · {highestAwareness(p.awareness)}
                   {p.settlements.length > 0 ? ` · ${p.settlements.map((s) => s.name).join(', ')}` : ''}
                   {p.kingdom ? (
                     <span data-testid="people-kingdom">

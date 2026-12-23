@@ -154,7 +154,7 @@ export class Landscape {
   private hills: Path2D;
   private sand: Path2D;
   private scrub: Path2D;
-  private stream: Path2D;
+  readonly stream: Path2D;
   private cache?: { ctx: Brush; scale: number; x: number; y: number; key: string };
 
   constructor(readonly map: StaticMap) {
