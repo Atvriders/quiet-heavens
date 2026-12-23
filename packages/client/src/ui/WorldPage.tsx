@@ -1,7 +1,7 @@
-import {YearsPassed} from './YearsPassed.js';
-import type {Before,After} from './years.js';
-import {CameraControls,CinemaExit} from './CameraControls.js';
-import {Village} from './Portrait.js';
+import { YearsPassed } from './YearsPassed.js';
+import type { Before, After } from './years.js';
+import { CameraControls, CinemaExit } from './CameraControls.js';
+import { Village } from './Portrait.js';
 import { Dock, type Panel } from './Dock.js';
 import { Drawer } from './Drawer.js';
 import { useEffect, useRef, useState } from 'react';
@@ -69,9 +69,11 @@ export function WorldPage({ worldId }: { worldId: string }) {
     const id = raw ? Number(raw) : NaN;
     return Number.isFinite(id) ? id : null;
   });
-  const [cinema,setCinema]=useState(false);
-  const [auto,setAuto]=useState(false);
-  useEffect(()=>{stage.current?.watchEvents(auto);},[auto]);
+  const [cinema, setCinema] = useState(false);
+  const [auto, setAuto] = useState(false);
+  useEffect(() => {
+    stage.current?.watchEvents(auto);
+  }, [auto]);
   const [following, setFollowing] = useState<number | null>(null);
   const [createAt, setCreateAt] = useState<[number, number] | null>(null);
   const [events, setEvents] = useState<SimEvent[]>([]);
@@ -89,8 +91,8 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [panel, setActivePanel] = useState<Panel | null>(null);
   const lastOpened = useRef<'card' | 'panel'>('card');
   function setPanel(next: Panel | null) {
-    if(next)setPassed(null);
-    if(next==='voice')setAuto(false);
+    if (next) setPassed(null);
+    if (next === 'voice') setAuto(false);
     if (next) {
       lastOpened.current = 'panel';
       setShowForecast(false);
@@ -119,9 +121,9 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [age, setAge] = useState<AgeState | null>(null);
   const [addressMode, setAddressMode] = useState<'anyone' | 'messenger'>('anyone');
   const [eraProgress, setEraProgress] = useState<{ fraction: number; year: number } | null>(null);
-  const beforeYears=useRef<Before|null>(null);
-  const endYears=useRef<After|null>(null);
-  const [passed,setPassed]=useState<{start:Before;end:After}|null>(null);
+  const beforeYears = useRef<Before | null>(null);
+  const endYears = useRef<After | null>(null);
+  const [passed, setPassed] = useState<{ start: Before; end: After } | null>(null);
   const [showFastForward, setShowFastForward] = useState(false);
   const [meadow, setMeadow] = useState<[number, number] | null>(null);
   const [, setPinFrame] = useState(0);
@@ -210,8 +212,8 @@ export function WorldPage({ worldId }: { worldId: string }) {
           if (ev.type === 'era.started') {
             setEraProgress({ fraction: 0, year: (ev as unknown as { fromYear?: number }).fromYear ?? 1 });
           } else if (ev.type === 'era.finished') {
-            endYears.current=ev;
-            setPassed(old=>old&&old.end.toYear===ev.toYear?{...old,end:ev}:old);
+            endYears.current = ev;
+            setPassed((old) => (old && old.end.toYear === ev.toYear ? { ...old, end: ev } : old));
             setBubbles([]);
             setEraProgress(null);
             void api
@@ -352,9 +354,12 @@ export function WorldPage({ worldId }: { worldId: string }) {
   }, [selected]);
 
   useEffect(() => {
-    if(following!=null&&!humans.some(h=>h.id===following&&h.alive)){setFollowing(null);return;}
+    if (following != null && !humans.some((h) => h.id === following && h.alive)) {
+      setFollowing(null);
+      return;
+    }
     stage.current?.follow(following);
-  }, [following,humans]);
+  }, [following, humans]);
 
   /** The page shows the new speed when the server says so (`speed`), so the two never disagree. */
   async function setWorldSpeed(next: SpeedIndex) {
@@ -374,7 +379,13 @@ export function WorldPage({ worldId }: { worldId: string }) {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||(e.target as Element)?.closest?.('input,textarea,select,[contenteditable],[role=dialog]'))
+      if (
+        e.defaultPrevented ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.metaKey ||
+        (e.target as Element)?.closest?.('input,textarea,select,[contenteditable],[role=dialog]')
+      )
         return;
       if (e.code === 'Space') {
         e.preventDefault();
@@ -390,8 +401,14 @@ export function WorldPage({ worldId }: { worldId: string }) {
   useEffect(() => {
     function escape(e: KeyboardEvent) {
       if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('[aria-modal="true"]')) return;
-      if(cinema){setCinema(false);return;}
-      if(passed){setPassed(null);return;}
+      if (cinema) {
+        setCinema(false);
+        return;
+      }
+      if (passed) {
+        setPassed(null);
+        return;
+      }
       if (showForecast) {
         setShowForecast(false);
         return;
@@ -410,377 +427,436 @@ export function WorldPage({ worldId }: { worldId: string }) {
     }
     window.addEventListener('keydown', escape);
     return () => window.removeEventListener('keydown', escape);
-  }, [panel, selected, selectedObject, showForecast,cinema,passed]);
+  }, [panel, selected, selectedObject, showForecast, cinema, passed]);
   return (
-    <Village.Provider value={{stage:stage.current,people:humans}}><section className="qh-world" data-cinema={cinema} data-front={lastOpened.current} aria-label="World">
-      {cinema&&<CinemaExit leave={()=>setCinema(false)}/>}
-      <FirmamentBar
-        count={humans.filter((h) => h.alive).length}
-        world={world}
-        stats={stats}
-        weather={weather}
-      />
-      {ai && ai.preset !== 'eco' ? (
-        <div className="qh-ai-float" data-map-cover>
-          <AiStatusPanel status={ai} />
-        </div>
-      ) : null}
-      <div className="qh-map" ref={host} data-testid="world-canvas" data-following={following??undefined}
-       onPointerDownCapture={()=>setAuto(false)} onWheelCapture={()=>setAuto(false)}>
-        {meadow&&humans.length===0&&!createAt&&!panel&&!showForecast&&<div className="qh-empty-island" data-testid="empty-island" data-map-cover>
-         <strong>Who will live here?</strong>Tap open ground or choose <b>Shape a person</b> to begin in the meadow.
-        </div>}
-        <Bubbles
-          bubbles={bubbles}
-          humans={humans}
-          stage={stage.current}
-          translate={translate}
-          showThoughts={showThoughts}
+    <Village.Provider value={{ stage: stage.current, people: humans }}>
+      <section className="qh-world" data-cinema={cinema} data-front={lastOpened.current} aria-label="World">
+        {cinema && <CinemaExit leave={() => setCinema(false)} />}
+        <FirmamentBar
+          count={humans.filter((h) => h.alive).length}
+          world={world}
+          stats={stats}
+          weather={weather}
         />
-        {pins.map((pin) => {
-          const pos = stage.current?.screenFor(pin.x + 0.5, pin.y + 0.5);
-          if (!pos) return null;
-          const style = pinStyle(pin, pos);
-          return (
-            <span
-              key={`${pin.kind}-${pin.id}`}
-              className="qh-map-pin"
-              data-testid="map-pin"
-              data-pin-kind={pin.kind}
-              style={{ left: style.left, top: style.top, color: style.color }}
-              title={pinTitle(pin)}
-            >
-              <span aria-hidden="true">{PIN_GLYPH[pin.kind]}</span> {pin.label}
-            </span>
-          );
-        })}
-        {herald?.pending
-          ? (() => {
-              const target = humans.find((h) => h.id === herald.pending!.targetId);
-              const pos = target ? stage.current?.screenFor(target.x + 0.5, target.y + 0.5) : null;
-              if (!pos || !target) return null;
-              return (
-                <span
-                  className="qh-herald-light"
-                  data-testid="herald-light"
-                  style={{ left: pos.x, top: pos.y }}
-                  title={`The Herald waits for ${target.name}`}
-                  aria-hidden="true"
-                />
-              );
-            })()
-          : null}
-        {murmurRipples.map((r) => {
-          const pos = stage.current?.screenFor(r.x + 0.5, r.y + 0.5);
-          if (!pos) return null;
-          return (
-            <span
-              key={r.id}
-              className={r.perceived ? 'qh-whisper-ripple' : 'qh-whisper-dissolve'}
-              data-testid={r.perceived ? 'murmur-ripple' : 'murmur-dissolve'}
-              style={{ left: pos.x, top: pos.y }}
-              aria-hidden="true"
-            />
-          );
-        })}
-        {pressure && stage.current
-          ? pressure.exoduses
-              .filter((ex) => !ex.arrived)
-              .map((ex) => {
-                const a = stage.current?.screenFor(ex.fromX + 0.5, ex.fromY + 0.5);
-                const b = stage.current?.screenFor(ex.toX + 0.5, ex.toY + 0.5);
-                if (!a || !b) return null;
+        {ai && ai.preset !== 'eco' ? (
+          <div className="qh-ai-float" data-map-cover>
+            <AiStatusPanel status={ai} />
+          </div>
+        ) : null}
+        <div
+          className="qh-map"
+          ref={host}
+          data-testid="world-canvas"
+          data-following={following ?? undefined}
+          onPointerDownCapture={() => setAuto(false)}
+          onWheelCapture={() => setAuto(false)}
+        >
+          {meadow && humans.length === 0 && !createAt && !panel && !showForecast && (
+            <div className="qh-empty-island" data-testid="empty-island" data-map-cover>
+              <strong>Who will live here?</strong>Tap open ground or choose <b>Shape a person</b> to begin in
+              the meadow.
+            </div>
+          )}
+          <Bubbles
+            bubbles={bubbles}
+            humans={humans}
+            stage={stage.current}
+            translate={translate}
+            showThoughts={showThoughts}
+          />
+          {pins.map((pin) => {
+            const pos = stage.current?.screenFor(pin.x + 0.5, pin.y + 0.5);
+            if (!pos) return null;
+            const style = pinStyle(pin, pos);
+            return (
+              <span
+                key={`${pin.kind}-${pin.id}`}
+                className="qh-map-pin"
+                data-testid="map-pin"
+                data-pin-kind={pin.kind}
+                style={{ left: style.left, top: style.top, color: style.color }}
+                title={pinTitle(pin)}
+              >
+                <span aria-hidden="true">{PIN_GLYPH[pin.kind]}</span> {pin.label}
+              </span>
+            );
+          })}
+          {herald?.pending
+            ? (() => {
+                const target = humans.find((h) => h.id === herald.pending!.targetId);
+                const pos = target ? stage.current?.screenFor(target.x + 0.5, target.y + 0.5) : null;
+                if (!pos || !target) return null;
                 return (
-                  <svg
-                    key={`exodus-${ex.id}`}
-                    className="qh-exodus-route"
-                    data-testid="exodus-route"
-                    aria-label="The exodus route"
+                  <span
+                    className="qh-herald-light"
+                    data-testid="herald-light"
+                    style={{ left: pos.x, top: pos.y }}
+                    title={`The Herald waits for ${target.name}`}
+                    aria-hidden="true"
+                  />
+                );
+              })()
+            : null}
+          {murmurRipples.map((r) => {
+            const pos = stage.current?.screenFor(r.x + 0.5, r.y + 0.5);
+            if (!pos) return null;
+            return (
+              <span
+                key={r.id}
+                className={r.perceived ? 'qh-whisper-ripple' : 'qh-whisper-dissolve'}
+                data-testid={r.perceived ? 'murmur-ripple' : 'murmur-dissolve'}
+                style={{ left: pos.x, top: pos.y }}
+                aria-hidden="true"
+              />
+            );
+          })}
+          {pressure && stage.current
+            ? pressure.exoduses
+                .filter((ex) => !ex.arrived)
+                .map((ex) => {
+                  const a = stage.current?.screenFor(ex.fromX + 0.5, ex.fromY + 0.5);
+                  const b = stage.current?.screenFor(ex.toX + 0.5, ex.toY + 0.5);
+                  if (!a || !b) return null;
+                  return (
+                    <svg
+                      key={`exodus-${ex.id}`}
+                      className="qh-exodus-route"
+                      data-testid="exodus-route"
+                      aria-label="The exodus route"
+                      role="img"
+                    >
+                      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+                      <circle cx={b.x} cy={b.y} r={6} />
+                    </svg>
+                  );
+                })
+            : null}
+          {pressure && stage.current
+            ? pressure.markedDoors.map((m) => {
+                const pos = stage.current?.screenFor(m.x + 0.5, m.y + 0.5);
+                if (!pos) return null;
+                return (
+                  <span
+                    key={`mark-${m.persecutionId}-${m.structureId}`}
+                    className="qh-map-marked"
+                    data-testid="map-marked-door"
+                    style={{ left: pos.x, top: pos.y }}
+                    title="A marked door"
+                    aria-label="A marked door"
                     role="img"
                   >
-                    <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
-                    <circle cx={b.x} cy={b.y} r={6} />
-                  </svg>
+                    Marked door
+                  </span>
                 );
               })
-          : null}
-        {pressure && stage.current
-          ? pressure.markedDoors.map((m) => {
-              const pos = stage.current?.screenFor(m.x + 0.5, m.y + 0.5);
-              if (!pos) return null;
-              return (
-                <span
-                  key={`mark-${m.persecutionId}-${m.structureId}`}
-                  className="qh-map-marked"
-                  data-testid="map-marked-door"
-                  style={{ left: pos.x, top: pos.y }}
-                  title="A marked door"
-                  aria-label="A marked door"
-                  role="img"
-                >
-                  Marked door
-                </span>
-              );
-            })
-          : null}
-        {pressure && stage.current
-          ? pressure.burnedStructures.map((b) => {
-              const pos = stage.current?.screenFor(b.x + 0.5, b.y + 0.5);
-              if (!pos) return null;
-              return (
-                <span
-                  key={`burn-${b.structureId}-${b.tick}`}
-                  className="qh-map-burned"
-                  data-testid="map-burned-structure"
-                  style={{ left: pos.x, top: pos.y }}
-                  title={`Burned ${b.kind.replace(/_/g, ' ')}`}
-                  aria-label={`Burned ${b.kind.replace(/_/g, ' ')}`}
-                  role="img"
-                >
-                  Burned {b.kind.replace(/_/g, ' ')}
-                </span>
-              );
-            })
-          : null}
-      </div>
-      <Notifications events={events} nameOf={(id) => names.current.get(id) ?? 'Someone'} />
-      {pausedBy && speed === 0 ? (
-        <PauseBanner
-          news={pausedBy}
-          onGoOn={() => void setWorldSpeed(pausedBy.resumeSpeed)}
-          onOpenPrayer={(id) => {
-            setPrayerId(id);
-            setPanel('prayers');
-          }}
-          onDontStop={() => void dontStopForThisAgain(pausedBy)}
-        />
-      ) : null}
-      {refused ? (
-        <div className="qh-autopause" role="alert" data-testid="refused">
-          <span>{refused}</span>
-          <button type="button" className="qh-small" onClick={() => setRefused(null)}>
-            Dismiss
-          </button>
-        </div>
-      ) : null}
-      {selected !== null ? (
-        <Inspector key={selected} inspect={inspect} onTalk={()=>{setVoiceMurmur(false);setPanel('voice');}}
-          worldId={worldId}
-          humanId={selected}
-          onClose={() => setSelected(null)}
-          onFollow={(id) => {setAuto(false);setFollowing(id);}}
-          following={following === selected}
-        />
-      ) : null}
-      {selectedObject ? (
-        <ObjectInspector
-          worldId={worldId}
-          object={selectedObject}
-          world={world}
-          moveMode={moveMode}
-          moveDest={moveDest}
-          onMoveThis={() => {
-            setSelected(null);
-            setMoveMode(true);
-            setMoveDest(null);
-          }}
-          onCancelMove={() => {
-            setMoveMode(false);
-            setMoveDest(null);
-          }}
-          onClose={() => {
-            setSelectedObject(null);
-            setMoveMode(false);
-            setMoveDest(null);
-          }}
-          onMoved={() => {
-            setSelectedObject(null);
-            setMoveMode(false);
-            setMoveDest(null);
-            void api
-              .get<PinView[]>(`/worlds/${worldId}/pins`)
-              .then(setPins)
-              .catch(() => undefined);
-          }}
-        />
-      ) : null}
-      {createAt ? (
-        <CreateHumanDialog
-          worldId={worldId}
-          tile={createAt}
-          onClose={() => setCreateAt(null)}
-          onCreated={(id) => {
-            setCreateAt(null);
-            inspect(id);
-            // Refresh right away: a paused world emits no further WS delta, so
-            // the new person must appear without waiting for the next event.
-            void api
-              .get<HumanView[]>(`/worlds/${worldId}/humans`)
-              .then(showHumans)
-              .catch(() => undefined);
-          }}
-        />
-      ) : null}
-      <Dock camera={<CameraControls stage={stage} auto={auto} setAuto={setAuto} selected={selected} following={following} follow={setFollowing} cinema={()=>setCinema(true)} leaveTalk={()=>{if(panel==='voice')setPanel(null);}}/>}
-        active={panel}
-        open={(next) => {
-          if (next === 'voice') setVoiceMurmur(false);
-          if (next === 'prayers') setPrayerId(null);
-          setPanel(next);
-        }}
-        canShape={!!meadow || humans.length > 0}
-        shape={() => {
-          const first = humans[0];
-          setCreateAt(meadow ?? (first ? [first.x, first.y] : null));
-        }}
-        years={() => setShowFastForward(true)}
-        translate={translate}
-        thoughts={showThoughts}
-        toggle={toggleUi}
-        wonders={world?.vows.noWonders === false}
-        blocked={!!world?.vows.worldNotPeople}
-        onWonder={(kind) =>
-          void api
-            .post('/worlds/' + worldId + '/miracles', { kind, targetId: selected })
-            .catch((err: Error) => setRefused(err.message))
-        }
-      />
-      {panel ? (
-        <Drawer key={panel}>
-          {panel === 'voice' ? (
-            <Voice key={voiceMurmur?'murmur':selected??humans[0]?.id??'empty'}
-              worldId={worldId}
-              humanId={selected ?? humans[0]?.id ?? null}
-              murmur={voiceMurmur}
-              typingDelay={typingDelay}
-              onClose={() => setPanel(null)}
-            />
-          ) : null}
-          {panel === 'prayers' ? (
-            <PrayersInbox
-              onClose={() => setPanel(null)}
-              worldId={worldId}
-              openId={prayerId}
-              onAnswer={(humanId) => {
-                setSelected(humanId);
-                setVoiceMurmur(false);
-                setPanel('voice');
-              }}
-            />
-          ) : null}
-          {panel === 'vows' ? (
-            <VowsPanel
-              worldId={worldId}
-              world={world}
-              addressMode={addressMode}
-              onWorld={setWorld}
-              onAddressMode={setAddressMode}
-              onAge={setAge}
-              onClose={() => setPanel(null)}
-            />
-          ) : null}
-          {panel === 'signs' ? (
-            <SignsPanel
-              worldId={worldId}
-              onPick={(object) => {
-                setSelectedObject(object);
-                setMoveMode(false);
-                setMoveDest(null);
-                setPanel(null);
-              }}
-              onClose={() => setPanel(null)}
-            />
-          ) : null}
-          {panel === 'herald' ? (
-            <HeraldPanel
-              worldId={worldId}
-              humans={humans}
-              herald={herald}
-              onHerald={setHerald}
-              onClose={() => setPanel(null)}
-            />
-          ) : null}
-          {panel === 'covenant' ? <CovenantPanel onClose={() => setPanel(null)} worldId={worldId} /> : null}
-          {panel === 'ledger' ? <LedgerPanel onClose={() => setPanel(null)} worldId={worldId} /> : null}
-          {panel === 'charts' ? (
-            <Charts onClose={() => setPanel(null)} worldId={worldId} humanId={selected} />
-          ) : null}
-          {panel === 'peoples' ? <PeoplesPanel worldId={worldId} onClose={() => setPanel(null)} /> : null}
-          {panel === 'stories' ? <StoryViewer worldId={worldId} onClose={() => setPanel(null)} /> : null}
-          {panel === 'murmur' ? (
-            <MurmurPanel
-              worldId={worldId}
-              initial={murmur}
-              onOpenThread={() => {
-                setVoiceMurmur(true);
-                setPanel('voice');
-              }}
-              onClose={() => setPanel(null)}
-            />
-          ) : null}
-          {panel === 'messenger' ? (
-            <MessengerPanel
-              worldId={worldId}
-              humans={humans}
-              age={age}
-              addressMode={addressMode}
-              onAddressMode={setAddressMode}
-              onAge={(next) => {
-                setAge(next);
-                // Choosing a messenger flips StatsView.followers from null to the
-                // new messenger's follower count (the chosen person follows).
-                setStats((prev) =>
-                  prev && prev.followers === null && next.messengerId !== null
-                    ? { ...prev, followers: 1 }
-                    : prev,
+            : null}
+          {pressure && stage.current
+            ? pressure.burnedStructures.map((b) => {
+                const pos = stage.current?.screenFor(b.x + 0.5, b.y + 0.5);
+                if (!pos) return null;
+                return (
+                  <span
+                    key={`burn-${b.structureId}-${b.tick}`}
+                    className="qh-map-burned"
+                    data-testid="map-burned-structure"
+                    style={{ left: pos.x, top: pos.y }}
+                    title={`Burned ${b.kind.replace(/_/g, ' ')}`}
+                    aria-label={`Burned ${b.kind.replace(/_/g, ' ')}`}
+                    role="img"
+                  >
+                    Burned {b.kind.replace(/_/g, ' ')}
+                  </span>
                 );
+              })
+            : null}
+        </div>
+        <Notifications events={events} nameOf={(id) => names.current.get(id) ?? 'Someone'} />
+        {pausedBy && speed === 0 ? (
+          <PauseBanner
+            news={pausedBy}
+            onGoOn={() => void setWorldSpeed(pausedBy.resumeSpeed)}
+            onOpenPrayer={(id) => {
+              setPrayerId(id);
+              setPanel('prayers');
+            }}
+            onDontStop={() => void dontStopForThisAgain(pausedBy)}
+          />
+        ) : null}
+        {refused ? (
+          <div className="qh-autopause" role="alert" data-testid="refused">
+            <span>{refused}</span>
+            <button type="button" className="qh-small" onClick={() => setRefused(null)}>
+              Dismiss
+            </button>
+          </div>
+        ) : null}
+        {selected !== null ? (
+          <Inspector
+            key={selected}
+            inspect={inspect}
+            onTalk={() => {
+              setVoiceMurmur(false);
+              setPanel('voice');
+            }}
+            worldId={worldId}
+            humanId={selected}
+            onClose={() => setSelected(null)}
+            onFollow={(id) => {
+              setAuto(false);
+              setFollowing(id);
+            }}
+            following={following === selected}
+          />
+        ) : null}
+        {selectedObject ? (
+          <ObjectInspector
+            worldId={worldId}
+            object={selectedObject}
+            world={world}
+            moveMode={moveMode}
+            moveDest={moveDest}
+            onMoveThis={() => {
+              setSelected(null);
+              setMoveMode(true);
+              setMoveDest(null);
+            }}
+            onCancelMove={() => {
+              setMoveMode(false);
+              setMoveDest(null);
+            }}
+            onClose={() => {
+              setSelectedObject(null);
+              setMoveMode(false);
+              setMoveDest(null);
+            }}
+            onMoved={() => {
+              setSelectedObject(null);
+              setMoveMode(false);
+              setMoveDest(null);
+              void api
+                .get<PinView[]>(`/worlds/${worldId}/pins`)
+                .then(setPins)
+                .catch(() => undefined);
+            }}
+          />
+        ) : null}
+        {createAt ? (
+          <CreateHumanDialog
+            worldId={worldId}
+            tile={createAt}
+            onClose={() => setCreateAt(null)}
+            onCreated={(id) => {
+              setCreateAt(null);
+              inspect(id);
+              // Refresh right away: a paused world emits no further WS delta, so
+              // the new person must appear without waiting for the next event.
+              void api
+                .get<HumanView[]>(`/worlds/${worldId}/humans`)
+                .then(showHumans)
+                .catch(() => undefined);
+            }}
+          />
+        ) : null}
+        <Dock
+          camera={
+            <CameraControls
+              stage={stage}
+              auto={auto}
+              setAuto={setAuto}
+              selected={selected}
+              following={following}
+              follow={setFollowing}
+              cinema={() => setCinema(true)}
+              leaveTalk={() => {
+                if (panel === 'voice') setPanel(null);
               }}
-              onClose={() => setPanel(null)}
             />
-          ) : null}
-          {panel === 'chronicle' ? (
-            <ChronicleReader worldId={worldId} onClose={() => setPanel(null)} />
-          ) : null}
-        </Drawer>
-      ) : null}
-      {passed&&!panel&&<Drawer>
-        <YearsPassed worldId={worldId} start={passed.start} end={passed.end} close={()=>setPassed(null)} open={setPanel} inspect={inspect}
-         visit={()=>{setPassed(null);setFollowing(null);setAuto(false);stage.current?.view('village',[]);}}/>
-      </Drawer>}
-      {showFastForward ? (
-        <FastForwardDialog
-          worldId={worldId}
-          progress={eraProgress}
-          onStart={()=>{
-            beforeYears.current={year:stats?.calendar.year??world?.year??1,tick:stats?.tick??world?.tick??0,people:humansRef.current.filter(h=>h.alive).map(({id,name})=>({id,name}))};
-            endYears.current=null;
-            setAuto(false);setPassed(null);
+          }
+          active={panel}
+          open={(next) => {
+            if (next === 'voice') setVoiceMurmur(false);
+            if (next === 'prayers') setPrayerId(null);
+            setPanel(next);
           }}
-          onClose={() => setShowFastForward(false)}
-          onDone={(w) => {
-            const start=beforeYears.current;
-            if(start){
-              setPanel(null);setShowForecast(false);lastOpened.current='panel';
-              setPassed({start,end:endYears.current??{fromYear:start.year,toYear:w.year,population:w.population}});
-              beforeYears.current=null;
-            }
-            setWorld(w);
-            setEraProgress(null);
-            setShowFastForward(false);
+          canShape={!!meadow || humans.length > 0}
+          shape={() => {
+            const first = humans[0];
+            setCreateAt(meadow ?? (first ? [first.x, first.y] : null));
           }}
+          years={() => setShowFastForward(true)}
+          translate={translate}
+          thoughts={showThoughts}
+          toggle={toggleUi}
+          wonders={world?.vows.noWonders === false}
+          blocked={!!world?.vows.worldNotPeople}
+          onWonder={(kind) =>
+            void api
+              .post('/worlds/' + worldId + '/miracles', { kind, targetId: selected })
+              .catch((err: Error) => setRefused(err.message))
+          }
         />
-      ) : null}
-      <TimeBar
-        speed={speed}
-        onSpeed={(s) => void setWorldSpeed(s)}
-        onForecast={() => {
-          setPanel(null);
-          setShowForecast((v) => !v);
-        }}
+        {panel ? (
+          <Drawer key={panel}>
+            {panel === 'voice' ? (
+              <Voice
+                key={voiceMurmur ? 'murmur' : (selected ?? humans[0]?.id ?? 'empty')}
+                worldId={worldId}
+                humanId={selected ?? humans[0]?.id ?? null}
+                murmur={voiceMurmur}
+                typingDelay={typingDelay}
+                onClose={() => setPanel(null)}
+              />
+            ) : null}
+            {panel === 'prayers' ? (
+              <PrayersInbox
+                onClose={() => setPanel(null)}
+                worldId={worldId}
+                openId={prayerId}
+                onAnswer={(humanId) => {
+                  setSelected(humanId);
+                  setVoiceMurmur(false);
+                  setPanel('voice');
+                }}
+              />
+            ) : null}
+            {panel === 'vows' ? (
+              <VowsPanel
+                worldId={worldId}
+                world={world}
+                addressMode={addressMode}
+                onWorld={setWorld}
+                onAddressMode={setAddressMode}
+                onAge={setAge}
+                onClose={() => setPanel(null)}
+              />
+            ) : null}
+            {panel === 'signs' ? (
+              <SignsPanel
+                worldId={worldId}
+                onPick={(object) => {
+                  setSelectedObject(object);
+                  setMoveMode(false);
+                  setMoveDest(null);
+                  setPanel(null);
+                }}
+                onClose={() => setPanel(null)}
+              />
+            ) : null}
+            {panel === 'herald' ? (
+              <HeraldPanel
+                worldId={worldId}
+                humans={humans}
+                herald={herald}
+                onHerald={setHerald}
+                onClose={() => setPanel(null)}
+              />
+            ) : null}
+            {panel === 'covenant' ? <CovenantPanel onClose={() => setPanel(null)} worldId={worldId} /> : null}
+            {panel === 'ledger' ? <LedgerPanel onClose={() => setPanel(null)} worldId={worldId} /> : null}
+            {panel === 'charts' ? (
+              <Charts onClose={() => setPanel(null)} worldId={worldId} humanId={selected} />
+            ) : null}
+            {panel === 'peoples' ? <PeoplesPanel worldId={worldId} onClose={() => setPanel(null)} /> : null}
+            {panel === 'stories' ? <StoryViewer worldId={worldId} onClose={() => setPanel(null)} /> : null}
+            {panel === 'murmur' ? (
+              <MurmurPanel
+                worldId={worldId}
+                initial={murmur}
+                onOpenThread={() => {
+                  setVoiceMurmur(true);
+                  setPanel('voice');
+                }}
+                onClose={() => setPanel(null)}
+              />
+            ) : null}
+            {panel === 'messenger' ? (
+              <MessengerPanel
+                worldId={worldId}
+                humans={humans}
+                age={age}
+                addressMode={addressMode}
+                onAddressMode={setAddressMode}
+                onAge={(next) => {
+                  setAge(next);
+                  // Choosing a messenger flips StatsView.followers from null to the
+                  // new messenger's follower count (the chosen person follows).
+                  setStats((prev) =>
+                    prev && prev.followers === null && next.messengerId !== null
+                      ? { ...prev, followers: 1 }
+                      : prev,
+                  );
+                }}
+                onClose={() => setPanel(null)}
+              />
+            ) : null}
+            {panel === 'chronicle' ? (
+              <ChronicleReader worldId={worldId} onClose={() => setPanel(null)} />
+            ) : null}
+          </Drawer>
+        ) : null}
+        {passed && !panel && (
+          <Drawer>
+            <YearsPassed
+              worldId={worldId}
+              start={passed.start}
+              end={passed.end}
+              close={() => setPassed(null)}
+              open={setPanel}
+              inspect={inspect}
+              visit={() => {
+                setPassed(null);
+                setFollowing(null);
+                setAuto(false);
+                stage.current?.view('village', []);
+              }}
+            />
+          </Drawer>
+        )}
+        {showFastForward ? (
+          <FastForwardDialog
+            worldId={worldId}
+            progress={eraProgress}
+            onStart={() => {
+              beforeYears.current = {
+                year: stats?.calendar.year ?? world?.year ?? 1,
+                tick: stats?.tick ?? world?.tick ?? 0,
+                people: humansRef.current.filter((h) => h.alive).map(({ id, name }) => ({ id, name })),
+              };
+              endYears.current = null;
+              setAuto(false);
+              setPassed(null);
+            }}
+            onClose={() => setShowFastForward(false)}
+            onDone={(w) => {
+              const start = beforeYears.current;
+              if (start) {
+                setPanel(null);
+                setShowForecast(false);
+                lastOpened.current = 'panel';
+                setPassed({
+                  start,
+                  end: endYears.current ?? { fromYear: start.year, toYear: w.year, population: w.population },
+                });
+                beforeYears.current = null;
+              }
+              setWorld(w);
+              setEraProgress(null);
+              setShowFastForward(false);
+            }}
+          />
+        ) : null}
+        <TimeBar
+          speed={speed}
+          onSpeed={(s) => void setWorldSpeed(s)}
+          onForecast={() => {
+            setPanel(null);
+            setShowForecast((v) => !v);
+          }}
 
-        eraRunning={eraProgress !== null || (world?.eraRunning ?? false)}
-      />
-      {showForecast ? <ForecastPanel worldId={worldId} onClose={() => setShowForecast(false)} /> : null}
-    </section></Village.Provider>
+          eraRunning={eraProgress !== null || (world?.eraRunning ?? false)}
+        />
+        {showForecast ? <ForecastPanel worldId={worldId} onClose={() => setShowForecast(false)} /> : null}
+      </section>
+    </Village.Provider>
   );
 }
