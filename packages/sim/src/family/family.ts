@@ -115,7 +115,7 @@ export function familyMembersFor(state: WorldState, h: Human): FamilyMemberView[
 }
 
 export function familyTraditionsFor(state: WorldState, h: Human): FamilyTraditionView[] {
-  return ensureTraditions(state)
+  return (state.familyTraditions ?? [])
     .filter((t) => (h.householdId !== null && t.householdId === h.householdId) || t.passedTo.includes(h.id) || t.createdBy === h.id)
     .map((t) => ({
       id: t.id,
@@ -325,6 +325,7 @@ export function familyEducationDaily(state: WorldState): number {
         if (roll < chance) {
           const discovery = missing[(h.id + dayIndex) % missing.length]!;
           if (grant(state, h, discovery)) {
+            (h.discoveryTeachers ??= {})[discovery] = { teacherId: parent.id, tick: state.tick };
             emit(state, 'human.taught', { from: parent.id, to: h.id, discovery });
             emit(state, 'family.taught', { fromId: parent.id, toId: h.id, discovery });
             remember(h, `${parent.name} taught you ${discovery.charAt(0)}${discovery.slice(1).toLowerCase()}.`);

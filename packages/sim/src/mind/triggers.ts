@@ -262,7 +262,12 @@ function hotTopicsFor(state: WorldState, h: Human): string[] {
  * followed by the player → CONVERSE_TURN for that person; otherwise a scene.
  */
 function conversationTriggers(state: WorldState): void {
-  const living = state.humans.filter((h) => h.alive && isAdultish(h, state.tick));
+  // r5 C-CONVERSATION: adults talk with anyone nearby; children join short scenes with family or carers.
+  const living = state.humans.filter((h) => {
+    if (!h.alive) return false;
+    if (isAdultish(h, state.tick)) return true;
+    return stageFor(ageOf(h, state.tick)) === 'child' && ageOf(h, state.tick) >= 4;
+  });
   const m = intervalMultiplier(state);
   // pairs already waiting for a scene: a set keeps the dense-village walk fast
   const pending = new Set<number>();
@@ -282,6 +287,13 @@ function conversationTriggers(state: WorldState): void {
   forEachPairWithin(state, living, 2, (a0, b0) => {
     const a = a0.id <= b0.id ? a0 : b0;
     const b = a0.id <= b0.id ? b0 : a0;
+    const childPair = !isAdultish(a, state.tick) || !isAdultish(b, state.tick);
+    if (childPair) {
+      const family =
+        a.parents.includes(b.id) || b.parents.includes(a.id) || a.carerId === b.id || b.carerId === a.id ||
+        (a.householdId !== null && a.householdId === b.householdId);
+      if (!family) return;
+    }
     if (busy.has(a.id) || busy.has(b.id)) return;
     if (a.action?.kind === 'SLEEP' || b.action?.kind === 'SLEEP') return;
     if (a.action?.kind === 'FLEE' || b.action?.kind === 'FLEE') return;

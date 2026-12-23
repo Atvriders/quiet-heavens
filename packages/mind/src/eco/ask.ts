@@ -1,4 +1,4 @@
-import type { NamedPerson, PersonContext, PersonFacts } from '@qh/contracts';
+import type { Discovery, NamedPerson, PersonContext, PersonFacts } from '@qh/contracts';
 import { doingText, hereText, homeText, listOf, numberWord } from '../facts.js';
 import { DISCOVERY_WORDS } from '../prompts/persona.js';
 import { wordsOf } from './nlu/intent.js';
@@ -39,6 +39,21 @@ export const ASK_STATES = {
   food: ['yes', 'no'],
   knows: ['some', 'none'],
   pregnant: ['yes', 'no'],
+  // ext: r5 C-CONVERSATION — questions about the day, plans, belief, promises and memory
+  today: ['some', 'none'],
+  tomorrow: ['planned', 'none'],
+  ambition: ['some', 'none'],
+  fear: ['something', 'none'],
+  events: ['some', 'none'],
+  creator_told: ['some', 'none'],
+  promise: ['open', 'kept', 'broken', 'none'],
+  prediction: ['open', 'fulfilled', 'failed', 'none'],
+  belief: ['faith', 'doubt', 'none'],
+  teacher: ['some', 'none'],
+  can: ['yes', 'no'],
+  occupation: ['any'],
+  kin_where: ['alive', 'dead', 'none'],
+  dead: ['some', 'none'],
 } as const satisfies Record<string, readonly string[]>;
 export type Ask = keyof typeof ASK_STATES;
 
@@ -68,7 +83,7 @@ const kin = (word: string): string[] => [
   `what (?:is|was|are|were) your ${word}(?:'s?|s) names?`,
   `${HAVE} (?:a |any )?${word}`,
   `do you (?:remember|know|miss|love) your ${word}`,
-  `(?:is|are) your ${word} (?:alive|dead|living|gone)`,
+  `(?:is|are) your ${word} (?:alive|dead|living|gone)`, `what happened to your ${word}`,
   `how (?:is|are) your ${word}`,
   `(?:tell me |what |how )?about your ${word}`,
 ];
@@ -114,8 +129,12 @@ const QUESTIONS: ReadonlyArray<readonly [Question, readonly string[]]> = [
   ]],
   ['afraid', [
     `are you (?:not )?(?:feeling )?(?:afraid|scared|frightened|terrified|worried|nervous|safe|in danger)(?: of ${THING})?`,
-    'do you feel (?:afraid|scared|frightened|safe|fear)', `do you fear ${THING}`, 'how (?:afraid|scared) are you', 'what are you (?:afraid|scared|frightened) of',
+    'do you feel (?:afraid|scared|frightened|safe|fear)', `do you fear ${THING}`, 'how (?:afraid|scared) are you',
+  ]],
+  ['fear', [
+    'what are you (?:afraid|scared|frightened) of(?: most| the most)?',
     'what (?:do you fear|scares you|frightens you)(?: most| the most)?',
+    'what is your (?:greatest |biggest |worst )?(?:fear|terror)', 'what are your (?:fears|worries)',
   ]],
   ['lonely', [
     'are you (?:not )?(?:feeling )?(?:lonely|alone|all alone|on your own|by yourself)', 'do you (?:feel|get) (?:lonely|alone)', `${HAVE} ${ONE} to talk to`,
@@ -132,6 +151,24 @@ const QUESTIONS: ReadonlyArray<readonly [Question, readonly string[]]> = [
     'what are you (?:doing|up to|working on|busy with|making|building)', 'what have you been (?:doing|up to)', 'what do you do(?: all day)?',
     'what (?:work|job) do you do', 'what is your (?:work|job|trade|task)',
     'are you (?:busy|working|sleeping|asleep|awake|resting)', 'where are you (?:going|headed|heading|walking|off to)',
+  ]],
+  ['today', [
+    'what did you do(?: this morning| this afternoon| yesterday)?', 'what have you done(?: today)?',
+    'how did you spend (?:your )?day', 'what did you spend (?:your )?day (?:on|doing)', 'how has your day gone',
+  ]],
+  ['tomorrow', [
+    'what (?:will|would) you (?:do|be doing) tomorrow', 'what are you (?:going to |planning to )?(?:do|be doing) tomorrow',
+    'what do you (?:intend|plan|hope) to do tomorrow', 'what is your plan for tomorrow', 'what are your plans for tomorrow',
+    'what will tomorrow bring', 'tomorrow',
+  ]],
+  ['ambition', [
+    'what do you (?:want|hope|wish) to (?:do|become|be)(?: with your life| one day| in life)?',
+    'what are your (?:dreams|ambitions|hopes|goals)', 'what is your (?:dream|ambition|goal|hope)', 'what do you hope for(?: in the future)?',
+    'what would you like to (?:do|become|be)(?: one day| in the future)', 'where do you see yourself(?: in the future)?',
+  ]],
+  ['occupation', [
+    'what is your (?:occupation|profession|craft|vocation)', 'what do you do for (?:a living|work|your living)',
+    'how do you make a living', 'how do you earn your bread', 'what is your daily work',
   ]],
   ['where', ['where are you', 'where (?:can|do) i find you', 'where are you (?:standing|sitting|right)']],
   ['home', [
@@ -194,9 +231,60 @@ const QUESTIONS: ReadonlyArray<readonly [Question, readonly string[]]> = [
   ]],
   ['knows', [
     'what (?:can|could) you (?:do|make)', 'what do (?:you|your people) know(?: how to (?:do|make))?', 'what have (?:you|your people) learned', 'what are you good at',
-    'what skills do you have', 'what are you able to do',
+    'what skills do you have', 'what are your (?:skills|talents|abilities|crafts)', 'what are you able to do',
   ]],
   ['pregnant', ['are you (?:pregnant|with child|expecting)', 'are you (?:having|carrying|going to have) a (?:baby|child)', 'is there a (?:baby|child) (?:coming|on the way)']],
+  ['belief', [
+    'what do you believe(?: [a-z0-9 ]{1,30})?', 'what are your (?:beliefs?|faith)', 'tell me about your (?:beliefs?|faith)',
+    'what is your faith', 'do you have faith', 'do you believe me', 'do you trust me',
+    'why (?:do|did|will) (?:not )?you (?:not )?(?:believe|trust) (?:me|my words|what i say|the voice|in me)',
+    'why (?:do|did|will) you (?:not )?(?:believe|trust) (?:me|my words|what i say|the voice|in me)',
+  ]],
+  ['events', [
+    'what (?:has )?happened(?: to (?:your )?(?:village|people|home|family|kin)| here| around here)?',
+    'what (?:important |big |great )?(?:thing|event|news|events|things) (?:has |have )?happened(?: [a-z0-9 ]{0,30})?',
+    'what (?:is |was )?the most important (?:thing|event) (?:that )?(?:has |have )?happened(?: [a-z0-9 ]{0,30})?',
+    'tell me what happened(?: [a-z0-9 ]{0,30})?', 'what do you remember(?: most)?', 'what is the news(?: of your people)?',
+  ]],
+  ['creator_told', [
+    'what did (?:the )?(?:creator|voice|god|maker) (?:previously |first |originally |last |once |earlier |before )?(?:tell|say to|speak to) you(?: [a-z0-9 ]{0,30})?',
+    'what have i told you(?: [a-z0-9 ]{0,20})?', 'what did i tell you(?: [a-z0-9 ]{0,20})?',
+    'what has (?:the )?(?:voice|creator) said to you(?: [a-z0-9 ]{0,20})?',
+    'do you remember (?:what|the words) i (?:told|said)(?: to you)?', 'what did you hear from (?:me|the creator|the voice)',
+  ]],
+  ['dead', [
+    'who (?:died|has died|have died|is dead|are dead)', 'which of your (?:family|people|kin) (?:died|has died)',
+    'did (?:anyone|any of your (?:family|people|kin)) die', 'has anyone died', 'tell me about (?:your )?dead',
+    'who did you lose', 'who have you lost', 'what happened to (?:the )?dead', 'who is gone',
+  ]],
+  ['promise', [
+    'do you remember what i promised(?: you)?', 'do you remember what you promised(?: me)?',
+    'do you remember (?:the|your|my|our|any) promise',
+    'what did you promise(?: me)?', 'what have you promised(?: me)?', 'did you promise(?: me)?(?: anything)?',
+    'have you promised(?: me)?(?: anything)?', 'what was your promise(?: to me)?',
+    'did you keep your (?:promise|word)', 'have you kept your (?:promise|word)', 'what happened to your promise',
+  ]],
+  ['prediction', [
+    'did your (?:prediction|prophecy|foretelling|vision) (?:come true|happen|prove true|prove right|come to pass)',
+    'has your (?:prediction|prophecy|foretelling|vision) (?:come true|happened|proved true|come to pass)',
+    'was your (?:prediction|prophecy|vision) (?:right|true|fulfilled|correct)',
+    'what happened to your (?:prediction|prophecy|vision)', 'did what you (?:foretold|predicted|prophesied) (?:come true|happen)',
+    'what did you (?:foretell|prophesy|predict)', 'what was your (?:prediction|prophecy)',
+  ]],
+  ['teacher', [
+    'who (?:taught|showed) you(?: [a-z0-9]+){0,6}', 'where did you learn(?: [a-z0-9]+){0,6}',
+    'who was your teacher', 'who told you how to(?: [a-z0-9]+){0,4}',
+  ]],
+  ['can', [
+    '(?:can|could) you (?:make|build|craft|do|start|light|grow|plant|farm|fish|hunt|cook|carve|weave|write|read|heal|keep|raise|count|dig|cut|shape|swim|sail)(?: (?:a |an |the )?[a-z0-9 ]{0,40})?',
+    'do you know how to (?:make|build|craft|do|start|light|grow|plant|farm|fish|hunt|cook|carve|weave|write|read|heal|keep|raise|count|dig|cut|shape|swim|sail)(?: (?:a |an |the )?[a-z0-9 ]{0,40})?',
+    'are you able to (?:make|build|craft|do|start|light|grow|plant|farm|fish|hunt|cook|carve|weave|write|read|heal|keep|raise|count|dig|cut|shape|swim|sail)(?: (?:a |an |the )?[a-z0-9 ]{0,40})?',
+    'have you learned (?:how )?to (?:make|build|craft|do|start|light|grow|plant|farm|fish|hunt|cook|carve|weave|write|read|heal|keep|raise|count|dig|cut|shape|swim|sail)(?: (?:a |an |the )?[a-z0-9 ]{0,40})?',
+  ]],
+  ['kin_where', [
+    'where (?:is|was|are|were) your (?:mother|mom|mum|mama|father|dad|papa|parents|partner|wife|husband|spouse|child|son|daughter|children|kids|siblings?|brother|sister|family)',
+    'where (?:does|do|did) your (?:mother|father|partner|child|children|family|parents|siblings?) live',
+  ]],
 ];
 const READERS = QUESTIONS.map(([ask, forms]) => [ask, new RegExp(`^(?:${forms.join('|')})$`)] as const);
 /** These are about somebody the message names, who stands in the forms as <x>. */
@@ -244,11 +332,65 @@ function shorter(text: string, name: string): string[] {
   return out;
 }
 
+export interface AskedQuestion {
+  ask: Question;
+  who?: PersonFacts['about'][number];
+  /** r5: which relative a kin_where question asks about */
+  kin?: 'mother' | 'father' | 'parents' | 'partner' | 'child' | 'children' | 'siblings' | 'family';
+  /** r5: what a can question asks whether this person knows how to do */
+  capability?: { label: string; discovery: Discovery | null };
+}
 export interface Asked {
   /** 'self' ("Tell me about yourself.") asks for the name and the age */
-  questions: Array<{ ask: Question; who?: PersonFacts['about'][number] }>;
+  questions: AskedQuestion[];
   /** what else the message says */
   rest: string;
+}
+
+const CAPABILITY_RULES: ReadonlyArray<readonly [RegExp, string, Discovery]> = [
+  [/\bfire\b|\bflame\b|\bkindling\b/, 'make fire', 'FIRE'],
+  [/\bhut\b|\bhouse\b|\bcabin\b/, 'build a hut', 'HUT'],
+  [/\bshelter\b|\blean to\b|\broof\b/, 'build a shelter', 'SHELTER'],
+  [/\bbasket/, 'weave a basket', 'BASKETRY'],
+  [/\bpot\b|\bpottery\b|\bclay\b/, 'shape a pot', 'POTTERY'],
+  [/\bfish/, 'fish', 'FISHING'],
+  [/\bfarm\b|\bgrain\b|\bcrop\b|\bplant\b/, 'grow grain', 'FARMING'],
+  [/\bcook\b|\bmeal\b/, 'cook food', 'COOKING'],
+  [/\bcarv|\bfigure\b|\bstatue\b/, 'carve a figure', 'CARVING'],
+  [/\braft\b/, 'make a raft', 'RAFT'],
+  [/\bweav|\bcloth\b/, 'weave cloth', 'WEAVING'],
+  [/\bwrite\b|\bmarks?\b|\btablet\b/, 'write marks', 'WRITING'],
+  [/\bread\b/, 'read marks', 'WRITING'],
+  [/\bheal|\bherbs?\b|\bmedicine\b/, 'heal with herbs', 'MEDICINE'],
+  [/\banimals?\b|\bgoats?\b|\bherd\b|\btame\b|\bkeep\b/, 'keep animals', 'DOMESTICATION'],
+  [/\bspear\b/, 'make a spear', 'SPEAR'],
+  [/\bstone\b|\bknife\b|\baxe\b|\btools?\b/, 'work stone', 'STONE_TOOLS'],
+  [/\bcount\b|\btally\b/, 'count marks', 'COUNTING'],
+  [/\bstars?\b|\bsky\b/, 'read the stars', 'ASTRONOMY'],
+  [/\btombs?\b|\bgrave\b|\bbury\b/, 'build a tomb', 'TOMBS'],
+  [/\bcut stone\b|\bmason|\bmasonry\b/, 'cut stone', 'MASONRY'],
+];
+
+/** What a "Can you …?" question is really asking about, and which discovery would make it true. */
+function capabilityOf(t: string): { label: string; discovery: Discovery | null } {
+  const m = /^(?:(?:can|could) you|do you know how to|are you able to|have you learned (?:how )?to)\s+(.+)$/.exec(t);
+  if (!m) return { label: 'do that', discovery: null };
+  const phrase = m[1]!.replace(/^(?:a|an|the) /, '').trim();
+  for (const [re, label, discovery] of CAPABILITY_RULES) if (re.test(phrase)) return { label, discovery };
+  return { label: phrase || 'do that', discovery: null };
+}
+
+/** Which relative a "Where is your …?" question asks about. */
+function relationOf(t: string): AskedQuestion['kin'] | undefined {
+  if (/\b(?:mother|mom|mum|mama)\b/.test(t)) return 'mother';
+  if (/\b(?:father|dad|papa)\b/.test(t)) return 'father';
+  if (t.includes('parents')) return 'parents';
+  if (/\b(?:partner|wife|husband|spouse|mate)\b/.test(t)) return 'partner';
+  if (/\b(?:children|kids|sons|daughters)\b/.test(t)) return 'children';
+  if (/\b(?:child|son|daughter)\b/.test(t)) return 'child';
+  if (/\b(?:siblings?|brothers?|sisters?)\b/.test(t)) return 'siblings';
+  if (/\bfamily\b/.test(t)) return 'family';
+  return undefined;
 }
 
 /** The plain questions in a message, at most three, and the rest of it. `about`: whoever the message names. */
@@ -264,7 +406,13 @@ export function asksIn(message: string, name: string, about: PersonFacts['about'
       if (found) return { ask: found[0], who };
     }
     const found = READERS.find(([, form]) => form.test(t));
-    return found ? { ask: found[0] } : null;
+    if (!found) return null;
+    if (found[0] === 'can') return { ask: 'can', capability: capabilityOf(t) };
+    if (found[0] === 'kin_where') {
+      const kin = relationOf(t);
+      return kin ? { ask: 'kin_where', kin } : null;
+    }
+    return { ask: found[0] };
   };
   /** a question; '' when there are only greetings; null for anything else. `asking`: it stands before a question mark */
   const read = (text: string, asking: boolean): Asked['questions'][number] | '' | null => {
@@ -287,7 +435,7 @@ export function asksIn(message: string, name: string, about: PersonFacts['about'
   const out: Asked = { questions: [], rest: '' };
   const rest: string[] = [];
   const add = (q: ReturnType<typeof read>): void => {
-    if (q && !out.questions.some((o) => o.ask === q.ask && o.who === q.who)) out.questions.push(q);
+    if (q && !out.questions.some((o) => o.ask === q.ask && o.who === q.who && o.kin === q.kin && o.capability?.label === q.capability?.label)) out.questions.push(q);
   };
   for (const [i, sentence] of (message.match(/[^.!?;:\n…]+[.!?;:\n…]*/g) ?? []).entries()) {
     // Nobody asks in short a dozen times over, and guessing what was left out takes time.
@@ -361,7 +509,33 @@ export function answersTo(asked: Asked, person: PersonContext, f: PersonFacts, m
     const have = [partner(), children(), parents(), siblings()].filter((a) => !['none', 'young'].includes(a.state));
     return have.length ? have.slice(0, 2) : [say('family', 'none')];
   };
-  const answer = ({ ask, who }: Asked['questions'][number]): EcoAnswer | EcoAnswer[] => {
+  const lowerFirst = (text: string): string => (text ? `${text.charAt(0).toLowerCase()}${text.slice(1)}` : text);
+  const kinWhere = (kin: AskedQuestion['kin']): EcoAnswer => {
+    const relative = (p: NamedPerson | null, label: string, word: string, place?: string): EcoAnswer => {
+      if (!p) return say('kin_where', 'none', { parent_word: word });
+      const name = label === 'My child' || label === 'My sibling' ? `${label} ${p.name}` : label;
+      if (!p.alive) return say('kin_where', 'dead', { other: name });
+      return say('kin_where', 'alive', { other: name, here: lowerFirst(place ?? f.kinWhere?.[kin ?? 'family'] ?? 'not far from here') });
+    };
+    if (kin === 'mother') return relative(f.mother, 'My mother', 'mother', f.kinWhere?.mother);
+    if (kin === 'father') return relative(f.father, 'My father', 'father', f.kinWhere?.father);
+    if (kin === 'partner') return relative(f.partner, 'My partner', 'partner', f.kinWhere?.partner);
+    if (kin === 'child' || kin === 'children') {
+      const p = f.children.find((c) => c.alive) ?? f.children[0] ?? null;
+      return relative(p, 'My child', 'children', f.kinWhere?.children);
+    }
+    if (kin === 'siblings') {
+      const p = f.siblings.find((c) => c.alive) ?? f.siblings[0] ?? null;
+      return relative(p, 'My sibling', 'siblings', f.kinWhere?.siblings);
+    }
+    if (kin === 'parents') {
+      const p = f.mother ?? f.father;
+      return relative(p, p === f.mother ? 'My mother' : 'My father', 'parents', f.kinWhere?.parents);
+    }
+    const p = f.partner ?? f.mother ?? f.father ?? f.children[0] ?? null;
+    return relative(p, p === f.partner ? 'My partner' : p === f.mother ? 'My mother' : p === f.father ? 'My father' : 'My child', 'family', f.kinWhere?.family);
+  };
+  const answer = ({ ask, who, kin, capability }: AskedQuestion): EcoAnswer | EcoAnswer[] => {
     switch (ask) {
       case 'name': return name();
       case 'age': return age();
@@ -398,6 +572,41 @@ export function answersTo(asked: Asked, person: PersonContext, f: PersonFacts, m
       case 'food': return say(ask, f.food ? 'yes' : 'no');
       case 'knows': return some(ask, 'knows', person.knowledge.map((d) => DISCOVERY_WORDS[d]));
       case 'pregnant': return say(ask, f.pregnant ? 'yes' : 'no');
+      case 'today': return f.todayText ? say(ask, 'some', { doing: lowerFirst(f.todayText) }) : say(ask, 'none');
+      case 'tomorrow': return f.tomorrowText ? say(ask, 'planned', { doing: lowerFirst(f.tomorrowText) }) : say(ask, 'none');
+      case 'ambition': return f.ambitionText ? say(ask, 'some', { doing: lowerFirst(f.ambitionText) }) : say(ask, 'none');
+      case 'fear': return f.fearText ? say(ask, 'something', { doing: lowerFirst(f.fearText) }) : say(ask, 'none');
+      case 'events': return f.eventText ? say(ask, 'some', { doing: lowerFirst(f.eventText) }) : say(ask, 'none');
+      case 'creator_told': return f.creatorToldText ? say(ask, 'some', { doing: lowerFirst(f.creatorToldText) }) : say(ask, 'none');
+      case 'promise':
+        return f.promise ? say(ask, f.promise.status, { doing: lowerFirst(f.promise.text) }) : say(ask, 'none');
+      case 'prediction':
+        return f.prediction ? say(ask, f.prediction.status, { doing: lowerFirst(f.prediction.text) }) : say(ask, 'none');
+      case 'belief': {
+        if (f.belief) {
+          if (!f.belief.heardVoice) return say(ask, 'none');
+          if (f.belief.doubtReason) return say(ask, 'doubt', { doing: lowerFirst(f.belief.doubtReason) });
+          if (f.belief.faith >= 35 && f.belief.trust >= 0.3) return say(ask, 'faith');
+          return say(ask, 'doubt', { doing: 'something in my heart will not settle' });
+        }
+        // Fallback for older saves/tests without the optional r5 belief block: read the persona's own words.
+        const creator = person.creatorText.toLowerCase();
+        if (creator.includes('never heard')) return say(ask, 'none');
+        if (/doubt|not sure|anyone is there/.test(creator)) return say(ask, 'doubt', { doing: 'something in my heart will not settle' });
+        return creator ? say(ask, 'faith') : say(ask, 'none');
+      }
+      case 'teacher': return f.teacherText ? say(ask, 'some', { other: f.teacherText }) : say(ask, 'none');
+      case 'can': {
+        const label = capability?.label || 'do that';
+        const ok = Boolean(capability?.discovery && person.knowledge.includes(capability.discovery));
+        return say(ask, ok ? 'yes' : 'no', { knows: label });
+      }
+      case 'occupation': {
+        const occ = f.occupation ?? (person.knowledge[0] ? DISCOVERY_WORDS[person.knowledge[0]] : 'helping my people');
+        return say(ask, 'any', { doing: lowerFirst(occ) });
+      }
+      case 'kin_where': return kinWhere(kin);
+      case 'dead': return f.dead && f.dead.length > 0 ? say(ask, 'some', { other: listOf(f.dead) }) : say(ask, 'none');
     }
   };
   const same = (a: EcoAnswer, b: EcoAnswer): boolean => JSON.stringify(a) === JSON.stringify(b);

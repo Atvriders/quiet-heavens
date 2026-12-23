@@ -4,6 +4,7 @@ import { emit } from '../core/events.js';
 import { calendarAt, type WeatherDay } from '@qh/contracts';
 import { ensureWeatherThrough, weatherDay } from '../weather/table.js';
 import { createMindRequest } from '../mind/triggers.js';
+import { resolvePromisesForMiracle } from './promises.js';
 
 export type MiracleKind = 'rain' | 'calm' | 'heal' | 'bless_harvest';
 
@@ -71,6 +72,7 @@ export function performMiracle(
       break;
     }
   }
+  resolvePromisesForMiracle(state, kind, targetId);
   emit(state, 'miracle', { kind, targetId });
 }
 

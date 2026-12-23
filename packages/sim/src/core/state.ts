@@ -125,6 +125,8 @@ export interface WorldState {
   households: HouseholdState[];
   /** ext: r5 C-FAMILY — household traditions of craft, story, faith and custom */
   familyTraditions?: FamilyTraditionState[];
+  /** ext: r5 C-CONVERSATION — promises the voice made to people, and how they fared */
+  creatorPromises?: import('../creator/promises.js').CreatorPromiseState[];
   regards: RegardState[];
   ties: TieState[];
   stories: StoryState[];

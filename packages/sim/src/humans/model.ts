@@ -177,6 +177,8 @@ export interface Human {
   devotionInherited?: boolean;
   /** ext: r5 C-FAMILY: parental beliefs about the Creator have been absorbed at age 6. */
   beliefsInherited?: boolean;
+  /** ext: r5 C-CONVERSATION: who taught this person each discovery, and when. */
+  discoveryTeachers?: Partial<Record<Discovery, { teacherId: number; tick: number }>>;
   /** lines this person has said, so Eco never repeats one verbatim */
   recentLines: string[];
 }

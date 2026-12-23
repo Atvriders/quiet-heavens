@@ -7,6 +7,7 @@ import type { Human } from '../humans/model.js';
 import { factsFor, namedIn } from './facts.js';
 import { canReach } from './reach.js';
 import { murmurOnCreatorMessage } from '../murmur/wake.js';
+import { recordCreatorPromises } from './promises.js';
 
 export interface CreatorMessageInput {
   threadId: number;
@@ -88,6 +89,7 @@ export function deliverCreatorMessage(
     .filter((h): h is Human => h !== undefined);
   if (recipients.length === 0) return;
   originStory(state, m, recipients);
+  recordCreatorPromises(state, m, recipients);
   for (const h of recipients) {
     const priorContacts = priorContactsOf(state, h, m.messageId);
     h.belief.heardVoice = true;

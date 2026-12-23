@@ -114,7 +114,11 @@ export type SimEvent =
   | E<'family.beliefs_inherited', { humanId: number; parentIds: number[] }>
   | E<'family.adopted', { humanId: number; carerId: number; householdId: number | null }>
   | E<'story.inherited', { storyId: number; fromId: number; toId: number; fidelity: number }>
-  | E<'family.taught', { fromId: number; toId: number; discovery: Discovery }>;
+  | E<'family.taught', { fromId: number; toId: number; discovery: Discovery }>
+  // ext: r5 C-CONVERSATION — promises made, kept and broken by the voice
+  | E<'promise.made', { promiseId: number; humanId: number; text: string }>
+  | E<'promise.kept', { promiseId: number; humanId: number; text: string }>
+  | E<'promise.broken', { promiseId: number; humanId: number; text: string }>;
 type E<T extends string, P> = { seq: number; tick: number; type: T } & P;
 
 /** The Ledger is the subset with these types (plus server-side rows). */

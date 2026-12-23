@@ -79,6 +79,27 @@ export function factsText(f: PersonFacts): string {
     return [...names.slice(0, 8), ...(names.length > 8 ? [`${numberWord(names.length - 8)} more`] : [])].join(', ');
   };
   const about = f.about.filter((p) => p.tie !== 'self').map((p) => `${alive(p)} is ${TIE[p.tie] ?? `your ${p.tie}`}${p.near ? ', and near you now' : ''}`);
+  const extra: string[] = [];
+  if (f.todayText !== undefined) extra.push(f.todayText ? `today you were ${f.todayText}` : 'today you did little worth naming');
+  if (f.tomorrowText !== undefined) extra.push(f.tomorrowText ? `tomorrow you mean to be ${f.tomorrowText}` : 'you have no plan for tomorrow');
+  if (f.ambitionText !== undefined) extra.push(f.ambitionText ? `you hope one day to be ${f.ambitionText}` : 'you have no settled ambition');
+  if (f.fearText !== undefined) extra.push(f.fearText ? `you fear ${f.fearText}` : 'you can name no fear');
+  if (f.eventText !== undefined) extra.push(f.eventText ? `what you remember most is: ${f.eventText}` : 'nothing important happened to your people lately');
+  if (f.creatorToldText !== undefined) extra.push(f.creatorToldText ? `the voice last told you: "${f.creatorToldText}"` : 'the voice has not spoken to you before');
+  if (f.teacherText !== undefined) extra.push(f.teacherText ? `your teacher was ${f.teacherText}` : 'nobody taught you what you know');
+  if (f.occupation !== undefined) extra.push(f.occupation ? `your daily work is ${f.occupation}` : 'you have no settled work');
+  if (f.skills && f.skills.length > 0) extra.push(`your skills: ${f.skills.join(', ')}`);
+  if (f.dead !== undefined) extra.push(f.dead.length ? `your dead: ${f.dead.join(', ')}` : 'none of your close family has died');
+  if (f.promise !== undefined) extra.push(f.promise ? `the voice made you this promise (${f.promise.status}): "${f.promise.text}"` : 'the voice has made you no promise');
+  if (f.prediction !== undefined) extra.push(f.prediction ? `your last prophecy was ${f.prediction.status}: "${f.prediction.text}"` : 'you have never prophesied');
+  if (f.belief) {
+    const b = f.belief;
+    extra.push(
+      b.heardVoice
+        ? `you have heard the voice; faith ${b.faith}, trust ${b.trust}${b.doubtReason ? `; your doubt says: ${b.doubtReason}` : ''}`
+        : 'you have never heard the voice',
+    );
+  }
   const parts = [
     f.doing ? `you are ${doingText(f.doing).replace(' I have ', ' you have ')}` : 'you are between two tasks',
     `you live ${homeText(f.home)}, ${f.home.roof ? 'under a roof' : 'without a roof'}`,
@@ -92,6 +113,7 @@ export function factsText(f: PersonFacts): string {
     ...(f.ill ? ['you are ill'] : []),
     ...(f.pregnant ? ['you are pregnant'] : []),
     ...about,
+    ...extra,
   ];
   return `True at this moment, if it asks: ${parts.join('; ')}.`;
 }

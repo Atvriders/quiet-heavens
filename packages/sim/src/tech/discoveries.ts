@@ -174,6 +174,7 @@ export function tryTeach(state: WorldState, teacher: Human, student: Human): Dis
   state.rng.discovery = rng.s;
   if (roll >= p) return null;
   grant(state, student, target);
+  (student.discoveryTeachers ??= {})[target] = { teacherId: teacher.id, tick: state.tick };
   teacher.skills.speaking = Math.min(100, teacher.skills.speaking + 0.5);
   emit(state, 'human.taught', { from: teacher.id, to: student.id, discovery: target });
   return target;
@@ -196,6 +197,7 @@ export function observeHourly(state: WorldState, watcher: Human): Discovery | nu
   const missing = teacher.knowledge.filter((d) => !watcher.knowledge.includes(d));
   const d = missing[Math.floor(roll / 0.02 * missing.length)] ?? missing[0]!;
   grant(state, watcher, d);
+  (watcher.discoveryTeachers ??= {})[d] = { teacherId: teacher.id, tick: state.tick };
   return d;
 }
 
