@@ -94,4 +94,9 @@ export const PAGE_EVENT_TYPES = [
   'rescued', 'persecution.list', 'persecution.marked', 'persecution.burned', 'persecution.ended', 'exodus.departed',
   'exodus.arrived', 'recitation', 'messenger_denounced', 'kingdom.founded', 'made_servants', 'taken_to_serve',
   'missionary_preached', 'hunt.started', 'hunt.ended', 'household_punished',
+  // ext: r5 C-PAGE-R5 — ordinary fights, relationships, faith and society events for the visual layer
+  'human.fought', 'human.argued', 'human.courted', 'relationship.friends', 'relationship.rivals',
+  'relationship.reconciled', 'relationship.jealousy', 'family.remembrance', 'family.tradition', 'family.adopted',
+  'promise.made', 'promise.kept', 'promise.broken', 'prayer.answered', 'covenant.conflict', 'deity.converted',
+  'trade.exchange', 'territory.dispute', 'territory.resolved', 'labour.changed', 'culture.identity',
 ] as const satisfies readonly SimEventType[];

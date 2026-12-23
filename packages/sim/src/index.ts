@@ -12,6 +12,8 @@ export { tryIgnite, FIRE_DURATION_TICKS, FIRE_REGROW_DELAY_DAYS, regrowNodes } f
 export { animalsFor, carryingCapacity } from './ecology/animals.js';
 export { herdHungry } from './ecology/nodes.js';
 export { buildStaticMap } from './views/staticMap.js';
+export { historyView } from './views/history.js';
+export { deitiesView, peoplesView } from './humans/views.js';
 export { createMindRequest } from './mind/triggers.js';
 export { expiredAt, dayEndTick, dayStartTick } from './mind/expire.js';
 export { recomputeLod, lodScore, intervalMultiplier, effectiveLod } from './mind/lod.js';

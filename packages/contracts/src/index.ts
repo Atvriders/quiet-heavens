@@ -6,6 +6,7 @@ export * from './human.js';
 export * from './actions.js';
 export * from './social.js';
 export * from './culture.js';
+export * from './history.js';
 export * from './covenant.js';
 export * from './belief.js';
 export * from './mind.js';

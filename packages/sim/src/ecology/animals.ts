@@ -180,5 +180,17 @@ export function animalsFor(state: WorldState): AnimalView[] {
   return state.herds
     .slice()
     .sort((a, b) => a.id - b.id)
-    .map((h) => ({ id: h.id, kind: h.kind, x: h.x, y: h.y, herdId: h.id, state: h.state }));
+    .map((h) => ({
+      id: h.id,
+      kind: h.kind,
+      x: h.x,
+      y: h.y,
+      herdId: h.id,
+      state: h.state,
+      size: h.size,
+      ownerId: h.ownerId ?? null,
+      peopleId: h.peopleId ?? null,
+      penId: h.penId ?? null,
+      domesticated: h.domesticated === true,
+    }));
 }

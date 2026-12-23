@@ -79,6 +79,11 @@ export interface HerdState {
   lastKillTick: number | null;
   /** tick when the herd last drank */
   lastDrinkTick: number | null;
+  /** ext: r5 C-HERDING — domesticated goats stay tied to a pen, owner and people */
+  domesticated?: boolean;
+  ownerId?: number | null;
+  peopleId?: number | null;
+  penId?: number | null;
 }
 
 export interface FireState {

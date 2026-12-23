@@ -39,7 +39,8 @@ import { animalsFor } from './ecology/animals.js';
 import { buildStaticMap } from './views/staticMap.js';
 import { pinsFor } from './views/pins.js';
 import { buildHuman } from './humans/utility.js';
-import { createHumanInputCheck, humanDetail, humanView, peoplesView, statsView } from './humans/views.js';
+import { createHumanInputCheck, deitiesView, humanDetail, humanView, peoplesView, statsView } from './humans/views.js';
+import { historyView } from './views/history.js';
 import { humansDaily, humansHourly, humanTick } from './humans/tick.js';
 import { prayersDaily, closePrayer } from './creator/prayers.js';
 import { cropsDaily } from './farm/crops.js';
@@ -583,6 +584,8 @@ export class Sim {
       if (!h) throw new SimError('not_found');
       return humanDetail(this.state, h);
     },
+    deities: (): import('@qh/contracts').DeityView[] => deitiesView(this.state),
+    history: (): import('@qh/contracts').HistoricalEventView[] => historyView(this.state),
     peoples: (): PeopleView[] => peoplesView(this.state),
     stats: (): StatsView => statsView(this.state),
     weatherNow: (): WeatherNow => computeWeatherNow(this.state),
@@ -643,7 +646,7 @@ export class Sim {
     dynamicSnapshot: (): DynamicSnapshot => ({
       humans: this.views.humans(),
       animals: animalsFor(this.state),
-      structures: this.state.structures.map(structureView),
+      structures: this.state.structures.map((s) => structureView(s, this.state)),
       weather: computeWeatherNow(this.state),
       age: this.views.age(),
       murmur: this.views.murmur(),

@@ -1,26 +1,9 @@
-import { calendarAt, clipText, type SimEvent } from '@qh/contracts';
+import { calendarAt, clipText, type HistoricalEventView, type SimEvent } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 
 /** ext: r5 C-HISTORY — a significant event kept with who/what/where/when, witnesses, cause and effects. */
-export interface HistoricalEventState {
-  id: number;
-  type: string;
-  tick: number;
-  year: number;
-  season: string;
-  dayOfSeason: number;
-  peopleIds: number[];
-  humanIds: number[];
-  witnessIds: number[];
-  place: { x: number; y: number; settlementId: number | null; label: string | null } | null;
-  cause: string | null;
-  consequences: string[];
-  beliefEffects: string[];
-  relationshipEffects: string[];
-  summary: string;
-  source: 'sim' | 'era' | 'creator';
-}
+export type HistoricalEventState = HistoricalEventView;
 
 export const HISTORY_LIMIT = 1000;
 export const HISTORY_WITNESS_RADIUS = 6;

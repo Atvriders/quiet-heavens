@@ -36,6 +36,8 @@ export interface HumanView {
   id: number; name: string; sex: Sex; ageYears: number; stage: LifeStage; peopleId: number;
   x: number; y: number; action: ActionKind | null; lod: Lod; alive: boolean; roles: Role[];
   faith: number; awareness: 0 | 1 | 2 | 3; appearance: Appearance;
+  /** ext: r5 C-SOCIETY — the work this person is known for, inferred from roles, skills and knowledge */
+  occupation?: string;
 }
 export interface RelationshipView {
   otherId: number; otherName: string; kin: Kin; bond: Bond;
@@ -85,4 +87,9 @@ export interface HumanDetail extends HumanView {
   /** ext: r5 C-FAMILY — family tree including deceased relatives and family traditions */
   family?: FamilyMemberView[];
   familyTraditions?: FamilyTraditionView[];
+  /** ext: r5 C-RELIGION — the deity this person turned to, when one did */
+  religiousAffiliation?: number | null;
+  religiousAffiliationName?: string | null;
+  /** ext: r5 C-LEXICON — this person's own words by concept */
+  lexicon?: Record<string, string>;
 }

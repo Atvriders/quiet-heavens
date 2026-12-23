@@ -3,9 +3,10 @@ import type { Human } from '../humans/model.js';
 import { addItem } from '../humans/items.js';
 import { calendarAt, type Season } from '@qh/contracts';
 import { canalNearField } from '../build/effects.js';
+import { FIELD_RIPEN_DAYS } from '../build/basic.js';
 
 /** C-STRUCTURES: a field ripens 40 days after planting. */
-export const CROP_DAYS = 40;
+export const CROP_DAYS = FIELD_RIPEN_DAYS;
 /** base grain from one harvest; ×1.5 wet, ×0.3 drought */
 export const CROP_BASE = 20;
 

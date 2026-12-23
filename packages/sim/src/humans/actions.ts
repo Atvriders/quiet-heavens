@@ -1046,6 +1046,11 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
           .filter((x) => x.kind === 'goat' && x.size > 0)
           .sort((a, b) => Math.max(Math.abs(a.x - pen.x), Math.abs(a.y - pen.y)) - Math.max(Math.abs(b.x - pen.x), Math.abs(b.y - pen.y)) || a.id - b.id)[0];
         if (goats && Math.max(Math.abs(goats.x - pen.x), Math.abs(goats.y - pen.y)) <= 24) {
+          // ext: r5 C-HERDING — owned goats stay tied to this pen, herder and people.
+          goats.domesticated = true;
+          goats.penId = pen.id;
+          goats.ownerId = pen.ownerId ?? h.id;
+          goats.peopleId = h.peopleId;
           // C-FOOD: the herder brings the nearest goats toward the pen.
           const dx = Math.sign(pen.x - goats.x);
           const dy = Math.sign(pen.y - goats.y);

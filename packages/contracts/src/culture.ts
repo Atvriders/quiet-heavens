@@ -15,18 +15,67 @@ export interface StoryView { id: number; originKind: 'creator_message' | 'comman
   originalText: string; originTick: number; versions: Array<{ holderId: number; text: string; fidelity: number;
   generation: number; learnedTick: number; fromId: number | null; written: boolean }> }
 
+export interface OccupationCount { occupation: string; count: number }
+export interface CulturalIdentityView {
+  values: string[];
+  customs: string[];
+  lawCount: number;
+  languageWords: number;
+  writtenRecords: number;
+  institutions: number;
+  summary: string;
+  updatedTick: number;
+}
+export interface ReligiousLeaderView { humanId: number; name: string; role: 'priest' | 'prophet'; deityIds: number[] }
+export interface TradeLinkView {
+  id: number; aSettlementId: number; bSettlementId: number; aPeopleId: number; bPeopleId: number;
+  aSettlementName?: string | null; bSettlementName?: string | null;
+  firstTick: number; lastTick: number; exchanges: number;
+}
+export interface TerritoryDisputeView {
+  id: number; aPeopleId: number; bPeopleId: number; aSettlementId: number; bSettlementId: number;
+  x: number; y: number; overlap: number; startedTick: number; resolvedTick: number | null;
+  resolution: 'treaty' | 'abandoned' | 'timeout' | null; winnerPeopleId: number | null;
+}
+export interface LanguageView { words: number; lexicon: Record<string, string>; soundRules: number[] }
+
 export interface PeopleView { id: number; name: string; gloss: string; hue: number; foundedTick: number; parentId: number | null;
-  population: number; faith: number; awareness: number; settlements: Array<{ id: number; name: string; x: number; y: number }>;
+  population: number; faith: number; awareness: number; settlements: SettlementView[];
   intelligibility: Array<{ peopleId: number; value: number }>;
   /** P7.4: scaled down at rematerialization (total cap 300) */
   represented?: boolean;
   /** ext: r3 C-KINGDOM — set once this people has a kingdom and a king */
-  kingdom?: { kingId: number; kingName: string | null; divineRight: boolean; foundedTick: number } | null }
+  kingdom?: { kingId: number; kingName: string | null; divineRight: boolean; foundedTick: number } | null;
+  /** ext: r5 C-SOCIETY — living division of labour by occupation */
+  specializations?: OccupationCount[];
+  /** ext: r5 C-SOCIETY — values, customs, laws, records and institutions built from real state */
+  identity?: CulturalIdentityView;
+  /** ext: r5 C-LEXICON — the people's shared words and sound rules */
+  language?: LanguageView;
+  /** ext: r5 C-RELIGION — deities born to or adopted by this people */
+  deities?: DeityView[];
+  /** ext: r5 C-RELIGION — living priests and prophets and the deities they serve */
+  religiousLeaders?: ReligiousLeaderView[];
+  /** ext: r5 C-SOCIETY — cross-settlement trade links touching this people */
+  tradeLinks?: TradeLinkView[];
+  /** ext: r5 C-SOCIETY — territorial disputes touching this people, active and resolved */
+  territorialDisputes?: TerritoryDisputeView[];
+}
 
 export const DEITY_DOMAINS = ['river', 'sun', 'stone', 'sky', 'ancestor', 'voice'] as const;
 export type DeityDomain = (typeof DEITY_DOMAINS)[number];
 
-export interface DeityView { id: number; name: string; gloss: string; domain: DeityDomain; peopleId: number; bornTick: number }
+export interface DeityView {
+  id: number; name: string; gloss: string; domain: DeityDomain; peopleId: number; bornTick: number;
+  /** ext: r5 C-RELIGION — how the deity came to be */
+  origin?: { kind: 'idol'; artifactId: number } | { kind: 'ancestor'; humanId: number } | { kind: 'prophecy'; humanId: number };
+  /** ext: r5 C-RELIGION — offerings kept for the deity */
+  store?: Array<{ item: string; qty: number }>;
+  /** ext: r5 C-RELIGION — living people affiliated by conversion or devotion */
+  followers?: number;
+  priests?: number[];
+  prophets?: number[];
+}
 
 export interface ProphecyView { id: number; claimantId: number; text: string; kind: 'rain_within' | 'drought_returns' | 'other' | 'rain_on';
   dueTick: number; deityId: number | 'creator' | null; resolved: boolean; fulfilled: boolean | null;
@@ -40,10 +89,33 @@ export interface Persecution { id: number; persecutorId: number; counterId: numb
 
 export interface MobView { id: number; inciterId: number; targetId: number; memberIds: number[]; formedTick: number; active: boolean }
 
-export interface SettlementView { id: number; peopleId: number; name: string; x: number; y: number }
+export interface SettlementView {
+  id: number; peopleId: number; name: string; x: number; y: number;
+  foundedTick?: number;
+  peopleName?: string;
+  /** ext: r5 C-SOCIETY — claimed radius, only after territoryDaily has established it */
+  territoryRadius?: number;
+  claimedTick?: number | null;
+  /** ext: r5 C-SOCIETY — a boundary is known only while a claimed radius exists */
+  boundary?: { kind: 'claimed_radius'; centerX: number; centerY: number; radius: number; claimedTick: number | null };
+}
 
 export type PinKind = 'idol' | 'tomb' | 'temple' | 'stele' | 'ship' | 'tablet';
-export interface PinView { id: number; kind: PinKind; label: string; x: number; y: number; year: number }
+export interface PinView {
+  id: number; kind: PinKind; label: string; x: number; y: number; year: number;
+  /** ext: r5 C-HISTORY — underlying entity ids and monument evidence, when known */
+  artifactId?: number;
+  structureId?: number;
+  peopleId?: number | null;
+  makerId?: number | null;
+  deityId?: number | null;
+  storyId?: number | null;
+  text?: string | null;
+  condition?: number | null;
+  builtTick?: number | null;
+  /** ext: r5 C-HISTORY — history records at the monument's site or made by its maker */
+  historyEventIds?: number[];
+}
 
 export const SEASONS_FOR_RULES: Season[] = ['spring', 'summer', 'autumn', 'winter'];
 
