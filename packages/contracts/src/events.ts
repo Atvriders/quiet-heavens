@@ -79,7 +79,59 @@ export type SimEvent =
   | E<'mind.expired', { requestId: string; kind: MindKind }>
   | E<'chronicle.written', { id: number; tickFrom: number; tickTo: number; scope: 'world' | 'people'; peopleId: number | null; fromYear: number; toYear: number; title: string; text: string; source: 'llm' | 'template' }>
   // r4: no longer sent. Pauses are decided by the server and travel with the speed (C-AUTOPAUSE, news.ts).
-  | E<'autopause', { reason: string }>;
+  | E<'autopause', { reason: string }>
+  // ext: r5 C-ACTIONS / C-CONSTRUCTION / C-FOOD — significant action outcomes
+  | E<'human.courted', { fromId: number; toId: number; affinity: number; familiarity: number }>
+  | E<'human.climbed', { humanId: number; landmarkId: string | null; x: number; y: number }>
+  | E<'human.crossed', { humanId: number; fromX: number; fromY: number; toX: number; toY: number }>
+  | E<'human.migrated', { humanId: number; fromX: number; fromY: number; toX: number; toY: number }>
+  | E<'human.inspected', { humanId: number; targetKind: string | null; targetId: number | string | null; x: number; y: number }>
+  | E<'human.dug', { humanId: number; x: number; y: number }>
+  | E<'human.explored', { humanId: number; x: number; y: number }>
+  | E<'human.broke_open', { humanId: number; targetKind: string; targetId: number }>
+  | E<'human.hunted', { humanId: number; herdId: number; kind: string; meat: number; x: number; y: number }>
+  | E<'human.hunt_failed', { humanId: number; herdId: number | null; kind: string | null }>
+  | E<'human.fished', { humanId: number; nodeId: number; qty: number; x: number; y: number }>
+  | E<'human.fish_failed', { humanId: number }>
+  | E<'human.cooked', { humanId: number; item: string; x: number; y: number }>
+  | E<'human.fought', { a: number; b: number; humanId: number; otherId: number; damage: number }>
+  | E<'human.argued', { a: number; b: number; humanId: number; otherId: number; damage: number }>
+  | E<'mob.joined', { humanId: number; pending?: boolean; mobId?: number | null }>
+  | E<'structure.planned', { structureId: number; kind: string; x: number; y: number; required: Array<{ item: string; qty: number }> }>
+  | E<'structure.delivered', { structureId: number; kind: string; builderId: number; qty: number; legacy?: boolean }>
+  | E<'structure.abandoned', { structureId: number; kind: string; x: number; y: number }>
+  | E<'food.stored', { humanId: number; structureId: number; qty: number }>
+  | E<'food.withdrawn', { humanId: number; structureId: number; item: string; qty: number; seed?: boolean }>
+  | E<'food.shared', { fromId?: number; structureId?: number; toId: number; item: string; qty: number; household?: boolean; seed?: boolean }>
+  | E<'food.spoiled', { structureId?: number; humanId?: number; item: string; qty: number; stored?: boolean }>
+  // ext: r5 C-FAMILY — relationships, family history and traditions
+  | E<'relationship.friends', { a: number; b: number; affinity: number; familiarity: number }>
+  | E<'relationship.rivals', { a: number; b: number; affinity: number; trust: number }>
+  | E<'relationship.reconciled', { a: number; b: number; affinity: number }>
+  | E<'relationship.jealousy', { humanId: number; partnerId: number; otherId: number }>
+  | E<'family.remembrance', { humanId: number; deceasedId: number; anniversary: boolean }>
+  | E<'family.tradition', { traditionId: number; kind: string; label: string; passedTo: number | null; familyId: number | null }>
+  | E<'family.beliefs_inherited', { humanId: number; parentIds: number[] }>
+  | E<'family.adopted', { humanId: number; carerId: number; householdId: number | null }>
+  | E<'story.inherited', { storyId: number; fromId: number; toId: number; fidelity: number }>
+  | E<'family.taught', { fromId: number; toId: number; discovery: Discovery }>
+  // ext: r5 C-CONVERSATION — promises made, kept and broken by the voice
+  | E<'promise.made', { promiseId: number; humanId: number; text: string }>
+  | E<'promise.kept', { promiseId: number; humanId: number; text: string }>
+  | E<'promise.broken', { promiseId: number; humanId: number; text: string }>
+  // ext: r5 C-RELIGION — answered prayers, conflicting commandments and conversions
+  | E<'prayer.answered', { prayerId: number; humanId: number; text: string }>
+  | E<'covenant.conflict', { ruleA: number; ruleB: number; action: string }>
+  | E<'deity.converted', { humanId: number; deityId: number }>
+  // ext: r5 C-SOCIETY — exchange, territory, division of labour and culture
+  | E<'trade.exchange', {
+      fromHouseholdId: number; toHouseholdId: number; fromItem: string; toItem: string; fromQty: number; toQty: number;
+      peopleA: number; peopleB: number; x: number; y: number; crossSettlement?: boolean; crossPeople?: boolean;
+    }>
+  | E<'territory.dispute', { disputeId: number; aPeopleId: number; bPeopleId: number; aSettlementId: number; bSettlementId: number; x: number; y: number; overlap: number }>
+  | E<'territory.resolved', { disputeId: number; winnerPeopleId: number | null; reason: 'treaty' | 'abandoned' | 'timeout' }>
+  | E<'labour.changed', { peopleId: number; occupations: Array<{ occupation: string; count: number }> }>
+  | E<'culture.identity', { peopleId: number; summary: string; values: string[]; customs: string[]; lawCount: number; languageWords: number; writtenRecords: number; institutions: number }>;
 type E<T extends string, P> = { seq: number; tick: number; type: T } & P;
 
 /** The Ledger is the subset with these types (plus server-side rows). */

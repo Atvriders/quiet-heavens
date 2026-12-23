@@ -1,7 +1,15 @@
-import { BIOMES, type StructureView } from '@qh/contracts';
+import { BIOMES, type CropStageView, type PenHerdView, type StructureView } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 
+/** ext: r5 C-FARMING — days from planting until a field is ripe (shared with crops.ts). */
+export const FIELD_RIPEN_DAYS = 40;
+
 export type StructureKind = 'fire_pit' | 'lean_to' | 'hut' | 'granary' | 'temple' | 'raft' | 'ship' | 'grave' | 'pile' | 'cairn' | 'workbench' | 'loom' | 'kiln' | 'shrine' | 'tomb' | 'dock' | 'field' | 'pen' | 'stockade' | 'tablet' | 'stele' | 'canal' | 'well';
+
+export interface StructureMaterial {
+  item: string;
+  qty: number;
+}
 
 export interface StructureState {
   id: number;
@@ -19,6 +27,9 @@ export interface StructureState {
   data: Record<string, number>;
   /** ext: r2 C-PERSECUTION: items kept in the structure are lost when it burns */
   storage?: Array<{ item: string; qty: number }>;
+  /** ext: r5 C-CONSTRUCTION — materials the site requires and what has been delivered. */
+  required?: StructureMaterial[];
+  delivered?: StructureMaterial[];
 }
 
 export interface StructureDef {
@@ -78,6 +89,33 @@ export function createStructure(state: WorldState, kind: StructureKind, x: numbe
   };
   state.structures.push(s);
   return s;
+}
+
+/** C-CONSTRUCTION: the materials a site or legacy structure requires (brush lean-tos need only wood 6). */
+export function siteRequired(s: StructureState): StructureMaterial[] {
+  if (s.required) return s.required;
+  if (s.data.brush === 1) return [{ item: 'wood', qty: 6 }];
+  const needs = STRUCTURE_DEFS[s.kind]?.needs ?? [];
+  return needs.map((n) => ({ item: n.item, qty: n.qty }));
+}
+
+export function siteDeliveredQty(s: StructureState, item: string): number {
+  return s.delivered?.find((d) => d.item === item)?.qty ?? 0;
+}
+
+/** C-CONSTRUCTION: required minus delivered, in required order. */
+export function siteMissing(s: StructureState): StructureMaterial[] {
+  const required = siteRequired(s);
+  const missing: StructureMaterial[] = [];
+  for (const req of required) {
+    const got = s.builtTick !== null ? req.qty : siteDeliveredQty(s, req.item);
+    if (got < req.qty) missing.push({ item: req.item, qty: req.qty - got });
+  }
+  return missing;
+}
+
+export function siteReady(s: StructureState): boolean {
+  return s.builtTick !== null || siteMissing(s).length === 0;
 }
 
 /** ext: r2 P10.7: remember a burned/collapsed structure for the map overlay. */
@@ -161,7 +199,45 @@ export function artifactDecayDaily(state: WorldState): void {
   state.artifacts = state.artifacts.filter((a) => a.kind !== 'tablet' || (a.condition ?? 100) > 0);
 }
 
-export function structureView(s: StructureState): StructureView {
+function cropStageFor(s: StructureState, day: number | null): CropStageView {
+  const plantedDay = typeof s.data.plantedDay === 'number' ? s.data.plantedDay : null;
+  const ripe = s.data.ripe === 1;
+  const tended = typeof s.data.tended === 'number' ? Math.max(0, Math.min(5, s.data.tended)) : 0;
+  let stage: CropStageView['stage'] = plantedDay === null ? 'bare' : ripe ? 'ripe' : 'planted';
+  let growth = plantedDay === null ? 0 : ripe ? 100 : 0;
+  if (plantedDay !== null && day !== null && !ripe) {
+    const elapsed = Math.max(0, day - plantedDay);
+    growth = Math.max(0, Math.min(99, Math.round((elapsed / FIELD_RIPEN_DAYS) * 100)));
+    stage = elapsed >= FIELD_RIPEN_DAYS ? 'ripe' : elapsed > 0 ? 'growing' : 'planted';
+  }
+  return {
+    stage,
+    plantedDay,
+    readyDay: plantedDay === null ? null : plantedDay + FIELD_RIPEN_DAYS,
+    tended,
+    growth,
+  };
+}
+
+function penHerdFor(s: StructureState, state: WorldState | undefined): PenHerdView {
+  const owned = state ? state.herds.filter((h) => h.penId === s.id && h.size > 0) : [];
+  return {
+    herdId: owned.length > 0 ? owned[0]!.id : null,
+    headCount: owned.reduce((sum, h) => sum + h.size, 0),
+    herdedDay: typeof s.data.herdedDay === 'number' ? s.data.herdedDay : null,
+    yieldDay: typeof s.data.herdYieldDay === 'number' ? s.data.herdYieldDay : null,
+    cycles: typeof s.data.herdCount === 'number' ? s.data.herdCount : 0,
+  };
+}
+
+export function structureView(s: StructureState, state?: WorldState): StructureView {
+  const def = STRUCTURE_DEFS[s.kind];
+  const required = siteRequired(s);
+  const missing = siteMissing(s);
+  const delivered = required.map((r) => ({ item: r.item, qty: s.builtTick !== null ? r.qty : Math.min(r.qty, siteDeliveredQty(s, r.item)) }));
+  const stage: NonNullable<StructureView['stage']> =
+    s.builtTick !== null ? (s.condition < 50 ? 'damaged' : 'built') : s.progress > 0 || delivered.some((d) => d.qty > 0) ? 'building' : 'site';
+  const day = state ? Math.floor(state.tick / 144) : null;
   return {
     id: s.id,
     kind: s.kind,
@@ -171,7 +247,19 @@ export function structureView(s: StructureState): StructureView {
     progress: s.progress,
     condition: s.condition,
     ownerId: s.ownerId,
+    builderId: s.builderId,
+    builtTick: s.builtTick,
+    litUntilTick: s.litUntilTick,
+    stage,
+    required,
+    delivered,
+    missing,
+    workDone: Math.round(s.data.workTicks ?? (s.progress * (def?.work ?? 0)) / 100),
+    workTotal: def?.work ?? 0,
+    ...(s.storage && s.storage.length > 0 ? { storage: s.storage.map((x) => ({ item: x.item, qty: x.qty })) } : {}),
     ...(s.kind === 'ship' ? { floating: s.data.floating === 1, capacity: SHIP_CAPACITY } : {}),
+    ...(s.kind === 'field' ? { crop: cropStageFor(s, day) } : {}),
+    ...(s.kind === 'pen' ? { herd: penHerdFor(s, state) } : {}),
   };
 }
 

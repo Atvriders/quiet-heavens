@@ -6,7 +6,7 @@ import { NOTHING_RECENT, type RecentLines } from './recent.js';
 import { profileOf } from './profiles.js';
 import { entitiesIn } from './nlu/entities.js';
 import { knownTo, namedIn } from './known.js';
-import { answersTo, asksIn, type EcoAnswer } from './ask.js';
+import { answersTo, asksIn, type AskedQuestion, type EcoAnswer } from './ask.js';
 
 /**
  * C-ECO-R3 §4: echo entities are NAMES only — people, landmarks, places and
@@ -241,12 +241,42 @@ function hotTopicsOf(req: MindRequest, person: PersonContext | null, memories: r
   return out;
 }
 
+/** r5 C-CONVERSATION: a pronoun follow-up borrows the topic of the last question this person heard. */
+function followUpFor(message: string, before: readonly string[]): AskedQuestion | null {
+  const text = message.toLowerCase().replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!text) return null;
+  const why = /^(?:and )?(?:why|how so|why not)$/.test(text);
+  if (why) {
+    for (let i = before.length - 1; i >= 0; i--) {
+      if (/\b(?:believe|trust|faith|creator|voice|god)\b/i.test(before[i]!)) return { ask: 'belief' };
+    }
+    return null;
+  }
+  if (!/\b(?:she|her|he|him|they|them)\b/.test(text)) return null;
+  if (!/\b(?:where|find|went|gone|is|are|live|living)\b/.test(text)) return null;
+  for (let i = before.length - 1; i >= 0; i--) {
+    const prior = before[i]!.toLowerCase();
+    if (/\b(?:mother|mom|mum|mama)\b/.test(prior)) return { ask: 'kin_where', kin: 'mother' };
+    if (/\b(?:father|dad|papa)\b/.test(prior)) return { ask: 'kin_where', kin: 'father' };
+    if (/\b(?:parents?)\b/.test(prior)) return { ask: 'kin_where', kin: 'parents' };
+    if (/\b(?:partner|wife|husband|spouse)\b/.test(prior)) return { ask: 'kin_where', kin: 'partner' };
+    if (/\b(?:children|kids|child|son|daughter)\b/.test(prior)) return { ask: 'kin_where', kin: 'children' };
+    if (/\b(?:siblings?|brothers?|sisters?)\b/.test(prior)) return { ask: 'kin_where', kin: 'siblings' };
+    if (/\b(?:family|kin)\b/.test(prior)) return { ask: 'kin_where', kin: 'family' };
+  }
+  return null;
+}
+
 /** C-ASK: what the Creator plainly asks, and what is true. Babies do not answer questions. */
 function plainAnswers(req: MindRequest, person: PersonContext | null, message: string): { answers: EcoAnswer[]; restIntent: string } {
   const facts = req.payload.facts as PersonFacts | undefined;
   if (!facts || !person || person.stage === 'infant') return { answers: [], restIntent: '' };
-  const asked = asksIn(message, person.name, facts.about);
   const before = Array.isArray(req.payload.priorContacts) ? (req.payload.priorContacts as string[]) : [];
+  let asked = asksIn(message, person.name, facts.about);
+  if (asked.questions.length === 0) {
+    const follow = followUpFor(message, before);
+    if (follow) asked = { questions: [follow], rest: '' };
+  }
   const nameBefore = before.some((text) => asksIn(text, person.name).questions.some((q) => q.ask === 'name' || q.ask === 'self'));
   const answers = answersTo(asked, person, facts, moodBandOf(person), nameBefore);
   return { answers, restIntent: answers.length > 0 && /\S\s+\S/.test(asked.rest) ? intentOf(asked.rest) : '' };

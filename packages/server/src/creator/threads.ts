@@ -81,6 +81,7 @@ export class ThreadService {
     return {
       id: row.id,
       kind: row.kind === 'murmur' ? 'murmur' : 'humans',
+      conversation: row.kind === 'murmur' ? 'murmur' : participants.length > 1 ? 'group' : 'private',
       participants,
       lastMessageTick: last?.tick ?? null,
       pending: pending?.n ?? 0,

@@ -1,6 +1,7 @@
 import { calendarAt, tickAt } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { createMindRequest } from '../mind/triggers.js';
+import { historyEventsBetween, humanName } from '../history/records.js';
 import { chronicleEventsText, type ChronicleEventView } from './text.js';
 
 /** The live chronicle: one CHRONICLE request per season (30 days). */
@@ -19,9 +20,35 @@ export function seasonChronicleDaily(state: WorldState, dayIndex: number): void 
   const tickFrom = dayIndex <= SEASON_DAYS ? 0 : tickAt(dayIndex - SEASON_DAYS, 0);
   const calFrom = calendarAt(tickFrom);
   const calTo = calendarAt(tickTo);
-  const events: ChronicleEventView[] = state.publicLog
+  const publicEvents: ChronicleEventView[] = state.publicLog
     .filter((e) => e.tick > tickFrom && e.tick <= tickTo)
     .map((e) => ({ type: e.kind ?? 'event', year: calendarAt(e.tick).year, text: e.text.replace(/\.+$/, '') }));
+  // r5 C-HISTORY: structured records keep who, where, witnesses, cause and consequences
+  // for the same season. They are views of public events, never private thoughts.
+  const historical: ChronicleEventView[] = historyEventsBetween(state, tickFrom, tickTo)
+    .filter((e) => e.type !== 'whisper' && e.type !== 'thought')
+    .slice(-80)
+    .map((e) => ({
+      type: 'event',
+      year: e.year,
+      text: e.summary.replace(/\.+$/, ''),
+      eventId: e.id,
+      who: e.humanIds.map((id) => humanName(state, id)),
+      ...(e.place ? { where: e.place.label ?? `${e.place.x},${e.place.y}` } : {}),
+      ...(e.witnessIds.length > 0 ? { witnesses: e.witnessIds.length } : {}),
+      ...(e.cause ? { cause: e.cause } : {}),
+      ...(e.consequences.length > 0 ? { consequences: e.consequences } : {}),
+      ...(e.beliefEffects.length > 0 ? { beliefEffects: e.beliefEffects } : {}),
+      ...(e.relationshipEffects.length > 0 ? { relationshipEffects: e.relationshipEffects } : {}),
+    }));
+  const seen = new Set(publicEvents.map((e) => `${e.year}:${e.text}`));
+  const events: ChronicleEventView[] = [...publicEvents];
+  for (const h of historical) {
+    const key = `${h.year}:${h.text}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    events.push(h);
+  }
   createMindRequest(
     state,
     'CHRONICLE',

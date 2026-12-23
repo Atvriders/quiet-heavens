@@ -1,0 +1,129 @@
+import { TICKS_PER_DAY, clipText } from '@qh/contracts';
+import type { WorldState } from '../core/state.js';
+import type { Human } from '../humans/model.js';
+import { emit } from '../core/events.js';
+import { emitMemoryWrite } from '../mind/memoryEvents.js';
+import type { MiracleKind } from './miracles.js';
+import type { CreatorMessageInput } from './deliver.js';
+
+/** ext: r5 C-CONVERSATION — one explicit promise the voice made to one person. */
+export interface CreatorPromiseState {
+  id: number;
+  humanId: number;
+  text: string;
+  madeTick: number;
+  status: 'open' | 'kept' | 'broken';
+}
+
+/** How long an open promise may stand before silence turns it into a broken promise. */
+export const PROMISE_PATIENCE_DAYS = 30;
+const MAX_PROMISES_PER_PERSON = 12;
+
+const PROMISE_SENTENCE = /\b(?:i promise\b|i vow\b|i swear\b|i give you my word\b|you have my word\b)/i;
+const MIRACLE_WORDS: Record<MiracleKind, RegExp> = {
+  rain: /\b(?:rain|shower|water|wet|drink|sky)\b/i,
+  calm: /\b(?:storm|calm|quiet|wind|peace)\b/i,
+  heal: /\b(?:heal|healed|sick|ill|illness|pain|wound|well)\b/i,
+  bless_harvest: /\b(?:harvest|crop|grain|food|field|fields|bread)\b/i,
+};
+
+function promiseSentences(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0 && PROMISE_SENTENCE.test(s) && !s.endsWith('?'))
+    .map((s) => {
+      const rest = s
+        .replace(/^(?:i promise(?: you)?|i vow|i swear|i give you my word|you have my word)\b[:,]?\s*/i, '')
+        .replace(/[.!?]+$/, '')
+        .trim();
+      return clipText(rest.length > 0 ? rest : s, 160);
+    });
+}
+
+/** Called by deliverCreatorMessage once the recipients and origin story are known. */
+export function recordCreatorPromises(
+  state: WorldState,
+  m: CreatorMessageInput,
+  recipients: readonly Human[],
+): void {
+  const sentences = promiseSentences(m.text);
+  if (sentences.length === 0) return;
+  state.creatorPromises ??= [];
+  for (const h of recipients) {
+    for (const sentence of sentences) {
+      const existing = state.creatorPromises.filter((p) => p.humanId === h.id);
+      if (existing.some((p) => p.text === sentence && p.status === 'open')) continue;
+      state.counters.creatorPromise = (state.counters.creatorPromise ?? 0) + 1;
+      const id = state.counters.creatorPromise;
+      state.creatorPromises.push({ id, humanId: h.id, text: sentence, madeTick: state.tick, status: 'open' });
+      emit(state, 'promise.made', { promiseId: id, humanId: h.id, text: sentence });
+      const mine: CreatorPromiseState[] = state.creatorPromises.filter((p) => p.humanId === h.id);
+      if (mine.length > MAX_PROMISES_PER_PERSON) {
+        const drop: CreatorPromiseState = mine.find((p) => p.status !== 'open') ?? mine[0]!;
+        state.creatorPromises = state.creatorPromises.filter((p) => p.id !== drop.id);
+      }
+    }
+  }
+}
+
+/** The latest promise made to this person, or null. */
+export function latestPromiseFor(state: WorldState, humanId: number): CreatorPromiseState | null {
+  const list = (state.creatorPromises ?? []).filter((p) => p.humanId === humanId);
+  return list.length > 0 ? list[list.length - 1]! : null;
+}
+
+/** A real miracle can fulfill a promise whose words name what the wonder did. */
+export function resolvePromisesForMiracle(
+  state: WorldState,
+  kind: MiracleKind,
+  targetId: number | null,
+): void {
+  if (!state.creatorPromises?.length) return;
+  const target = targetId !== null ? state.humans.find((h) => h.id === targetId) : undefined;
+  const affected = new Set<number>();
+  for (const h of state.humans) {
+    if (!h.alive) continue;
+    if (targetId === null) affected.add(h.id);
+    else if (kind === 'bless_harvest' && target && h.peopleId === target.peopleId) affected.add(h.id);
+    else if (target && Math.max(Math.abs(h.x - target.x), Math.abs(h.y - target.y)) <= 10) affected.add(h.id);
+  }
+  const words = MIRACLE_WORDS[kind];
+  for (const p of state.creatorPromises) {
+    if (p.status !== 'open' || !affected.has(p.humanId) || !words.test(p.text)) continue;
+    p.status = 'kept';
+    emit(state, 'promise.kept', { promiseId: p.id, humanId: p.humanId, text: p.text });
+    emitMemoryWrite(state, p.humanId, {
+      kind: 'revelation',
+      text: `The voice promised "${clipText(p.text, 120)}" and it was done.`,
+      importance: 8,
+      core: false,
+      tags: ['promise', 'kept', kind],
+    });
+  }
+}
+
+/** Daily: a promise left unkept past its patience is remembered as broken. */
+export function updateCreatorPromisesDaily(state: WorldState): void {
+  if (!state.creatorPromises?.length) return;
+  const limit = PROMISE_PATIENCE_DAYS * TICKS_PER_DAY;
+  for (const p of state.creatorPromises) {
+    if (p.status !== 'open' || state.tick - p.madeTick < limit) continue;
+    const h = state.humans.find((x) => x.id === p.humanId && x.alive);
+    if (!h) {
+      p.status = 'broken';
+      continue;
+    }
+    p.status = 'broken';
+    emit(state, 'promise.broken', { promiseId: p.id, humanId: p.humanId, text: p.text });
+    h.belief.doubts.push('A promise was not kept.');
+    if (h.belief.doubts.length > 8) h.belief.doubts.splice(0, h.belief.doubts.length - 8);
+    emitMemoryWrite(state, p.humanId, {
+      kind: 'revelation',
+      text: `The voice promised "${clipText(p.text, 120)}" and the promise was not kept.`,
+      importance: 8,
+      core: false,
+      tags: ['promise', 'broken'],
+    });
+  }
+}

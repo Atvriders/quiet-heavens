@@ -7,6 +7,7 @@ import { eraChronicleRequests } from '../chronicle/era.js';
 import { rematerialize } from './rematerialize.js';
 import { carryChiefs } from './chiefs.js';
 import { checkEraAgeEnd, stepEraYear, totalPopulation } from './model.js';
+import { recordHistoricalEvent } from '../history/records.js';
 
 export interface EraRunResult {
   events: SimEvent[];
@@ -31,6 +32,10 @@ export function runEraYears(
   state.eraFraction = 0;
   const model = eraConvert(state, years);
   emit(state, 'era.started', { fromYear, toYear });
+  recordHistoricalEvent(state, {
+    type: 'era.started', year: fromYear, cause: 'time passed', consequences: [`A span of ${years} years began.`],
+    summary: `The era of Years ${fromYear}–${toYear} began.`, source: 'era',
+  });
   for (let y = 0; y < years; y++) {
     stepEraYear(model, state, y);
     state.tick += TICKS_PER_YEAR;
@@ -45,7 +50,12 @@ export function runEraYears(
   if (model.murmurAwake && state.murmurAwakeTick === null) wakeMurmur(state);
   model.toYear = toYear;
   state.eraModel = model;
-  emit(state, 'era.finished', { fromYear, toYear, population: totalPopulation(model) });
+  const population = totalPopulation(model);
+  emit(state, 'era.finished', { fromYear, toYear, population });
+  recordHistoricalEvent(state, {
+    type: 'era.finished', year: toYear, consequences: [`${population} people lived at its end.`],
+    summary: `The era of Years ${fromYear}–${toYear} ended with ${population} people.`, source: 'era',
+  });
   state.eraFraction = null;
   const chronicle = eraChronicleRequests(state, model);
   const remat = rematerialize(state, model);

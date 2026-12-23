@@ -66,7 +66,14 @@ export function pauseFor(state: WorldState, events: readonly SimEvent[], on: Par
     best = {
       trigger,
       tick: ev.tick,
-      humanId: 'humanId' in ev ? ev.humanId : ev.type === 'whisper' ? ev.targetId : ev.type === 'people.founded' ? ev.leaderId : null,
+      humanId:
+        'humanId' in ev && typeof ev.humanId === 'number'
+          ? ev.humanId
+          : ev.type === 'whisper'
+            ? ev.targetId
+            : ev.type === 'people.founded'
+              ? ev.leaderId
+              : null,
       prayerId: ev.type === 'prayer' ? ev.prayerId : null,
       text,
     };

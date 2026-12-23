@@ -34,6 +34,11 @@ export function pressureView(state: WorldState): PressureView {
         toX: ex.toX,
         toY: ex.toY,
         arrived: ex.arrivedTick !== null,
+        leaderName: leader?.name ?? null,
+        sourcePeopleId: ex.sourcePeopleId,
+        goatHerdIds: [...ex.goatHerdIds],
+        startedTick: ex.startedTick,
+        arrivedTick: ex.arrivedTick,
       };
     }),
   };

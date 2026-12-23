@@ -47,7 +47,7 @@ export interface PlaceFacts { biome: Biome; landmark: string | null }
  * ext: r4 C-ASK: what is true about a person when the Creator speaks to them. It goes with every REPLY request as
  * payload.facts, so a plain question gets a true answer from the Eco engine and from an AI model alike.
  */
-export interface PersonFacts {
+export interface PersonFacts extends ConversationFacts {
   /** 0 (worst) to 100, whole numbers */
   needs: Needs;
   ill: boolean;
@@ -72,6 +72,44 @@ export interface PersonFacts {
   /** whoever the message names, in that order, at most two; `near`: they can see them */
   about: Array<NamedPerson & { tie: FactTie; near: boolean }>;
 }
+
+/** ext: r5 C-CONVERSATION: an optional set of deeper, state-backed answers. Every field is optional so older
+ * PersonFacts literals stay valid and older saves never fail. */
+export interface PromiseFact {
+  text: string;
+  status: 'open' | 'kept' | 'broken';
+}
+export interface PredictionFact {
+  text: string;
+  status: 'open' | 'fulfilled' | 'failed';
+}
+export interface BeliefFacts {
+  heardVoice: boolean;
+  faith: number;
+  trust: number;
+  stance: number;
+  doubtReason: string | null;
+  unansweredPrayers: number;
+}
+export interface ConversationFacts {
+  todayText?: string | null;
+  tomorrowText?: string | null;
+  ambitionText?: string | null;
+  fearText?: string | null;
+  eventText?: string | null;
+  creatorToldText?: string | null;
+  teacherText?: string | null;
+  occupation?: string | null;
+  skills?: string[];
+  dead?: string[];
+  /** ext: r5 C-CONVERSATION: where close kin are, in the words people use */
+  kinWhere?: Partial<Record<'mother' | 'father' | 'parents' | 'partner' | 'child' | 'children' | 'siblings' | 'family', string>>;
+  promise?: PromiseFact | null;
+  prediction?: PredictionFact | null;
+  belief?: BeliefFacts;
+}
+
+export type PersonFactsWithConversation = PersonFacts;
 export interface Situation {
   tick: number; calendarText: string; weatherText: string; placeText: string;
   nearbyText: string;            // people/animals/structures within 6 tiles

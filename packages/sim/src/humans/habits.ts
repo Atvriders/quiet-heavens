@@ -174,13 +174,17 @@ registerHabit({
 // --- cooking ---------------------------------------------------------------
 registerHabit({
   id: 'cooking',
+  window: [6 * 60, 20 * 60],
   when: (state, h) =>
     h.knowledge.includes('COOKING') &&
     h.needs.satiety < 80 &&
     (h.inventory.some((i) => i.item === 'meat' || i.item === 'fish')) &&
     litFireWithin(state, h, 6) !== undefined,
-  chance: () => 1,
-  act: () => ({ kind: 'COOK', target: null }),
+  chance: () => 0.6,
+  act: (state, h) => {
+    const fire = litFireWithin(state, h, 6);
+    return fire ? { kind: 'COOK', target: { kind: 'structure', id: fire.id } } : null;
+  },
 });
 
 // --- upkeep ----------------------------------------------------------------
@@ -295,10 +299,22 @@ registerHabit({
 // --- herding (dormant until DOMESTICATION) ----------------------------------
 registerHabit({
   id: 'herding',
-  when: (_state, h) =>
-    h.knowledge.includes('DOMESTICATION') && _state.structures.some((s) => s.kind === 'pen'),
+  window: [6 * 60, 15 * 60],
+  oncePer: 'day',
+  when: (state, h) => {
+    const day = Math.floor(state.tick / 144);
+    return (
+      h.knowledge.includes('DOMESTICATION') &&
+      state.herds.some((x) => x.kind === 'goat' && x.size > 0) &&
+      state.structures.some((s) => s.kind === 'pen' && s.builtTick !== null && s.data.herdedDay !== day)
+    );
+  },
   chance: (_state, h) => 0.2 + 0.3 * h.traits.diligence,
-  act: () => ({ kind: 'HERD', target: null }),
+  act: (state, _h) => {
+    const day = Math.floor(state.tick / 144);
+    const pen = state.structures.find((s) => s.kind === 'pen' && s.builtTick !== null && s.data.herdedDay !== day);
+    return pen ? { kind: 'HERD', target: { kind: 'structure', id: pen.id } } : null;
+  },
 });
 
 // --- climbing to look ------------------------------------------------------

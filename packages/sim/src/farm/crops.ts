@@ -2,9 +2,11 @@ import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { addItem } from '../humans/items.js';
 import { calendarAt, type Season } from '@qh/contracts';
+import { canalNearField } from '../build/effects.js';
+import { FIELD_RIPEN_DAYS } from '../build/basic.js';
 
 /** C-STRUCTURES: a field ripens 40 days after planting. */
-export const CROP_DAYS = 40;
+export const CROP_DAYS = FIELD_RIPEN_DAYS;
 /** base grain from one harvest; ×1.5 wet, ×0.3 drought */
 export const CROP_BASE = 20;
 
@@ -34,7 +36,12 @@ export function harvestField(state: WorldState, h: Human, field: { data: Record<
   if (field.data.ripe !== 1) return 0;
   const day = calendarAt(state.tick).dayIndex;
   const regime = state.weatherTable[day - (-60)]?.regime ?? 'normal';
-  const qty = cropYield(regime);
+  // C-CONSTRUCTION/C-FOOD: tending adds up to a quarter again; a canal beside
+  // the field carries water through a dry year.
+  const base = cropYield(regime);
+  const tended = typeof field.data.tended === 'number' ? Math.max(0, Math.min(5, field.data.tended)) : 0;
+  const withTending = Math.round(base * (1 + 0.05 * tended));
+  const qty = canalNearField(state, field as { x?: number; y?: number }) ? Math.round(withTending * 1.3) : withTending;
   addItem(state, h, 'grain', qty);
   delete field.data.plantedDay;
   field.data.ripe = 0;

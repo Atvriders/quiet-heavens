@@ -1,5 +1,7 @@
 import type { Discovery } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
+import { eraEventText } from '../chronicle/text.js';
+import { recordHistoricalEvent } from '../history/records.js';
 
 /**
  * C-ERA event list (feeds the chronicle). Every entry belongs to one era year
@@ -25,5 +27,21 @@ export type EraEvent =
 /** Appends one era event to the world's era log (survives in snapshots). */
 export function recordEraEvent(state: WorldState, ev: EraEvent): EraEvent {
   state.eraEvents.push(ev);
+  const peopleName = (id: number) => state.people.find((p) => p.id === id)?.name ?? 'a people';
+  const peopleIds = 'peopleId' in ev ? [ev.peopleId, ...('parentId' in ev ? [ev.parentId] : []), ...('intoId' in ev ? [ev.intoId] : [])] : [];
+  const place = ev.type === 'settlement' ? { x: ev.x, y: ev.y, settlementId: null, label: null } : null;
+  const summary = `${eraEventText(ev, peopleName)} (${ev.year})`;
+  recordHistoricalEvent(state, {
+    type: ev.type === 'drought' ? 'era.drought' : `era.${ev.type}`,
+    year: ev.year,
+    peopleIds,
+    place,
+    cause: ev.type === 'drought' ? 'weather' : ev.type === 'famine' ? 'failed food' : ev.type === 'epidemic' ? 'sickness' : ev.type === 'notable_death' ? 'death' : 'era change',
+    consequences: [eraEventText(ev, peopleName)],
+    beliefEffects: ev.type === 'prophet' || ev.type === 'cult' || ev.type === 'temple' || ev.type === 'idol' ? ['Religious life changed.'] : [],
+    relationshipEffects: ev.type === 'split' || ev.type === 'merge' ? ['Peoples were separated or joined.'] : [],
+    summary,
+    source: 'era',
+  });
   return ev;
 }

@@ -2,6 +2,7 @@ import { TICKS_PER_DAY, type RelationshipView } from '@qh/contracts';
 import type { WorldState, RegardState, TieState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { clamp100, round3 } from '../humans/model.js';
+import { emit } from '../core/events.js';
 
 const PAIR_STRIDE = 10_000_000;
 function pairKey(from: number, to: number): number {
@@ -371,12 +372,38 @@ export function socialHourly(state: WorldState): void {
 export function keepCompany(state: WorldState, a: Human, b: Human): void {
   const tie = ensureTie(state, a.id, b.id);
   tie.familiarity = round3(Math.min(100, tie.familiarity + 2));
+  const rivals = tie.bond === 'rival';
   for (const [one, other] of [[a, b], [b, a]] as const) {
     one.needs.social = clamp100(one.needs.social + 15);
     const regard = getRegardRaw(state, one.id, other.id);
-    regard.affinity = round3(Math.min(100, regard.affinity + 2));
+    // R5.5: reconciliation is slow but real; ordinary company also builds trust.
+    regard.affinity = round3(Math.min(100, regard.affinity + (rivals ? 4 : 2)));
+    regard.trust = round3(Math.min(100, regard.trust + (rivals ? 3 : 0.5)));
     regard.lastTalkTick = state.tick;
   }
+  if (rivals) {
+    const ra = getRegardRaw(state, a.id, b.id);
+    const rb = getRegardRaw(state, b.id, a.id);
+    if (ra.affinity >= 0 && rb.affinity >= 0 && ra.trust >= 30 && rb.trust >= 30) {
+      tie.bond = tie.familiarity >= 30 ? 'friend' : 'none';
+      a.recentMoments = [...a.recentMoments, `You and ${b.name} have made peace.`].slice(-8);
+      b.recentMoments = [...b.recentMoments, `You and ${a.name} have made peace.`].slice(-8);
+      emit(state, 'relationship.reconciled', { a: a.id, b: b.id, affinity: Math.min(ra.affinity, rb.affinity) });
+    }
+  }
+}
+
+/** R5.5: is a rival of this person standing nearby? Cooperation is cooler when one is. */
+export function hasRivalNear(state: WorldState, h: Human, radius = 3): boolean {
+  return state.humans.some((o) => {
+    if (!o.alive || o.id === h.id || Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) > radius) return false;
+    const tie = tieBetween(state, h.id, o.id);
+    return tie?.bond === 'rival';
+  });
+}
+
+export function trustBetween(state: WorldState, from: number, to: number): number {
+  return getRegardRaw(state, from, to).trust;
 }
 
 /** Relationship rows for the inspector. */
@@ -402,6 +429,9 @@ export function relationshipsFor(state: WorldState, h: Human): RelationshipView[
         respect: ra.respect,
         familiarity: tie.familiarity,
         towardMe: { affinity: rb.affinity, trust: rb.trust, respect: rb.respect },
+        alive: o.alive,
+        deathTick: o.deathTick,
+        deathCause: o.deathCause,
       };
     });
 }

@@ -6,6 +6,34 @@ import type { ProviderId, PresetId, Settings } from './settings.js';
 import type { PauseNews } from './news.js';
 import type { Tier } from './mind.js';
 
+/** ext: r5 C-RELIABILITY — a paused world's diagnostic record when its simulation or storage failed. */
+export interface WorldFaultView {
+  code: string;
+  message: string;
+  tick: number;
+  at: string;
+  count: number;
+  /** bounded stack trace for local diagnosis; never required by the UI */
+  stack?: string;
+}
+
+/** ext: r5 C-RELIABILITY — snapshot/event diagnostics for one world. */
+export interface SnapshotDiagnosticsView {
+  worldId: string;
+  tick: number;
+  speed: SpeedIndex;
+  eraRunning: boolean;
+  fault: WorldFaultView | null;
+  snapshotTick: number | null;
+  snapshotSchema: number | null;
+  snapshotBytes: number | null;
+  snapshotCreatedAt: string | null;
+  snapshotValid: boolean;
+  snapshotIssues: string[];
+  snapshots: number;
+  events: number;
+}
+
 export interface WorldSummary {
   id: string; name: string; seed: number; size: WorldSize; createdAt: string;
   tick: number; year: number; season: Season; dayOfSeason: number; speed: SpeedIndex; running: boolean;
@@ -24,10 +52,14 @@ export interface WorldSummary {
   interventions: number;
   /** ext: r4 C-AUTOPAUSE — why the world paused itself; null when it is running or the player paused it */
   pausedBy: PauseNews | null;
+  /** ext: r5 C-RELIABILITY — present when this world faulted and was isolated/paused */
+  fault?: WorldFaultView | null;
 }
 export interface ThreadView {
   id: number; kind: 'humans' | 'murmur'; participants: Array<{ id: number; name: string; alive: boolean }>;
   lastMessageTick: number | null; pending: number; // messages awaiting replies
+  /** ext: r5 C-CONVERSATION — group threads are separate rows from private ones; Murmur has its own kind */
+  conversation?: 'private' | 'group' | 'murmur';
 }
 export interface MessageView {
   id: number; threadId: number; tick: number;
@@ -76,18 +108,57 @@ export interface ChronicleEntry {
   fromYear: number; toYear: number; title: string; text: string; source: 'llm' | 'template';
 }
 export interface AnimalView { id: number; kind: 'deer' | 'goat' | 'wolf'; x: number; y: number; herdId: number;
-  state: 'graze' | 'walk' | 'flee' | 'drink' | 'sleep' | 'hunt' }
+  state: 'graze' | 'walk' | 'flee' | 'drink' | 'sleep' | 'hunt';
+  /** ext: r5 C-HERDING — head count and ownership when a herd has been domesticated at a pen */
+  size?: number; ownerId?: number | null; peopleId?: number | null; penId?: number | null; domesticated?: boolean }
+/** ext: r5 C-CONSTRUCTION — one material line for a construction site. */
+export interface StructureMaterialView { item: string; qty: number }
+/** ext: r5 C-FARMING — the growing stage of a field, derived from real field data. */
+export interface CropStageView {
+  stage: 'bare' | 'planted' | 'growing' | 'ripe';
+  plantedDay: number | null;
+  readyDay: number | null;
+  tended: number;
+  /** 0..100; ripe at 100 */
+  growth: number;
+}
+/** ext: r5 C-HERDING — the domesticated herd and daily yield state of a pen. */
+export interface PenHerdView {
+  herdId: number | null;
+  headCount: number;
+  herdedDay: number | null;
+  yieldDay: number | null;
+  cycles: number;
+}
 export interface StructureView { id: number; kind: string; x: number; y: number; condition: number; progress: number;
   name: string | null; ownerId: number | null;
+  /** ext: r5 C-CONSTRUCTION — who worked the site, when it was finished and when a fire was last lit */
+  builderId?: number | null; builtTick?: number | null; litUntilTick?: number | null;
   /** ext: r3 C-STRUCTURES — a ship floats once water reaches its tile */
-  floating?: boolean; capacity?: number }
+  floating?: boolean; capacity?: number;
+  /** ext: r5 C-CONSTRUCTION — site/building/built/damaged and material accounting */
+  stage?: 'site' | 'building' | 'built' | 'damaged';
+  required?: StructureMaterialView[];
+  delivered?: StructureMaterialView[];
+  missing?: StructureMaterialView[];
+  workDone?: number;
+  workTotal?: number;
+  /** ext: r5 C-FOOD — goods kept in a granary, pile, temple or shrine */
+  storage?: StructureMaterialView[];
+  /** ext: r5 C-FARMING — present for fields */
+  crop?: CropStageView;
+  /** ext: r5 C-HERDING — present for pens */
+  herd?: PenHerdView }
 /** ext: r2 P10.7 — the world-pressure overlays (marked doors, burned structures, exodus routes). */
 export interface MarkedDoorView { persecutionId: number; structureId: number; targetId: number; x: number; y: number;
   markedTick: number; burnTick: number }
 export interface BurnedStructureView { structureId: number; kind: string; x: number; y: number;
   targetId: number | null; tick: number }
 export interface ExodusRouteView { id: number; leaderId: number; memberIds: number[]; fromX: number; fromY: number;
-  toX: number; toY: number; arrived: boolean }
+  toX: number; toY: number; arrived: boolean;
+  /** ext: r5 C-SOCIETY — a travelling group's people, leader, animals and dates when known */
+  leaderName?: string | null; sourcePeopleId?: number | null; goatHerdIds?: number[];
+  startedTick?: number | null; arrivedTick?: number | null }
 export interface PressureView { markedDoors: MarkedDoorView[]; burnedStructures: BurnedStructureView[];
   exoduses: ExodusRouteView[] }
 export interface DynamicSnapshot { humans: HumanView[]; animals: AnimalView[]; structures: StructureView[];

@@ -175,6 +175,12 @@ export interface Human {
   /** true once the lexicon was copied (with drift) at age twelve */
   lexiconLearned: boolean;
   devotionInherited?: boolean;
+  /** ext: r5 C-FAMILY: parental beliefs about the Creator have been absorbed at age 6. */
+  beliefsInherited?: boolean;
+  /** ext: r5 C-CONVERSATION: who taught this person each discovery, and when. */
+  discoveryTeachers?: Partial<Record<Discovery, { teacherId: number; tick: number }>>;
+  /** ext: r5 C-RELIGION: the deity this person has turned to, if any */
+  religiousAffiliation?: number | null;
   /** lines this person has said, so Eco never repeats one verbatim */
   recentLines: string[];
 }

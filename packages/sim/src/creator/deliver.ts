@@ -7,6 +7,8 @@ import type { Human } from '../humans/model.js';
 import { factsFor, namedIn } from './facts.js';
 import { canReach } from './reach.js';
 import { murmurOnCreatorMessage } from '../murmur/wake.js';
+import { recordCreatorPromises } from './promises.js';
+import { recordHistoricalEvent } from '../history/records.js';
 
 export interface CreatorMessageInput {
   threadId: number;
@@ -71,6 +73,16 @@ export function deliverCreatorMessage(
     kind: m.kind,
     factId: m.factId,
   });
+  recordHistoricalEvent(state, {
+    type: m.kind === 'commandment' ? 'commandment' : 'creator.message',
+    humanIds: [...m.toIds],
+    witnessIds: [...m.toIds],
+    cause: 'Creator spoke',
+    consequences: [m.kind === 'commandment' ? 'A commandment was given.' : 'The voice was heard.'],
+    beliefEffects: ['Those who heard remembered the voice.'],
+    summary: `The voice spoke: "${clipText(m.text, 100)}".`,
+    source: 'creator',
+  });
   // C-MURMUR: the Murmur wakes on the Creator's first message.
   murmurOnCreatorMessage(state);
   if (m.kind === 'commandment') {
@@ -88,6 +100,7 @@ export function deliverCreatorMessage(
     .filter((h): h is Human => h !== undefined);
   if (recipients.length === 0) return;
   originStory(state, m, recipients);
+  recordCreatorPromises(state, m, recipients);
   for (const h of recipients) {
     const priorContacts = priorContactsOf(state, h, m.messageId);
     h.belief.heardVoice = true;

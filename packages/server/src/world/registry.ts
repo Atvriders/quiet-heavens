@@ -9,7 +9,9 @@ import {
   type SimEvent,
   type SpeedIndex,
   type WorldConfig,
+  type WorldFaultView,
   type WorldSummary,
+  type SnapshotDiagnosticsView,
 } from '@qh/contracts';
 import { Sim, biomeName, needsText, peopleFaith, worldAwareness } from '@qh/sim';
 import type { CreatorMessageInput, Human } from '@qh/sim';
@@ -18,6 +20,7 @@ import type { MindService } from '../ai/mindService.js';
 import { insertWorldFile } from '../export/import.js';
 import { pauseFor } from './autoPause.js';
 import { pruneRetention, replayUndeliveredCreatorMessages } from './durability.js';
+import { latestValidSnapshot, snapshotDiagnostics } from './diagnostics.js';
 import { newWorldId } from './ids.js';
 
 export { newWorldId } from './ids.js';
@@ -46,6 +49,28 @@ function dayIndexFromPayload(payload: Record<string, unknown>): number {
   return typeof payload.dayIndex === 'number' ? payload.dayIndex : 0;
 }
 
+/** Normalize persisted config JSON without letting a malformed field abort loading other worlds. */
+function normalizeLoadedConfig(raw: Partial<WorldConfig>, fallbackName: string): WorldConfig {
+  const size = raw.size === 'S' || raw.size === 'M' || raw.size === 'L' ? raw.size : DEFAULT_WORLD_CONFIG.size;
+  const vows = raw.vows && typeof raw.vows === 'object' ? raw.vows : undefined;
+  const murmur = raw.murmur && typeof raw.murmur === 'object' ? raw.murmur : undefined;
+  const base: WorldConfig = {
+    ...DEFAULT_WORLD_CONFIG,
+    ...raw,
+    name: typeof raw.name === 'string' && raw.name.length > 0 ? raw.name : fallbackName || DEFAULT_WORLD_CONFIG.name,
+    seed: typeof raw.seed === 'number' && Number.isFinite(raw.seed) ? raw.seed >>> 0 : 0,
+    size,
+    vows: {
+      ...DEFAULT_WORLD_CONFIG.vows,
+      ...(vows ?? {}),
+      addressMode: vows?.addressMode === 'messenger' ? 'messenger' : 'anyone',
+    },
+    murmur: { ...DEFAULT_WORLD_CONFIG.murmur, ...(murmur ?? {}) },
+    sigil: raw.sigil ?? DEFAULT_WORLD_CONFIG.sigil,
+  };
+  return base;
+}
+
 export class WorldRunner {
   sim: Sim;
   speed: SpeedIndex = 0;
@@ -55,6 +80,8 @@ export class WorldRunner {
   private speedListeners: Array<(speed: SpeedIndex, pausedBy: PauseNews | null) => void> = [];
   /** C-AUTOPAUSE: why the world stopped itself; null once it runs again. */
   pausedBy: PauseNews | null = null;
+  /** ext: r5 C-RELIABILITY — set when this world failed; non-null blocks running until recovery. */
+  fault: WorldFaultView | null = null;
   /** true while an era (fast-forward) is running; the pump is frozen */
   eraRunning = false;
   private lastSnapshotDay = -1;
@@ -89,15 +116,126 @@ export class WorldRunner {
     return this.host.mind;
   }
 
+  private safeTick(): number {
+    const tick = this.sim?.state?.tick;
+    return typeof tick === 'number' && Number.isFinite(tick) ? tick : 0;
+  }
+
+  /** ext: r5 C-RELIABILITY — isolate a failure in this world, pause it and keep diagnostics. */
+  private noteError(err: unknown, fallbackCode: string): void {
+    const error = err instanceof Error ? err : new Error(String(err));
+    const rawCode = (err as { code?: unknown } | null)?.code;
+    const code = typeof rawCode === 'string' && rawCode.length > 0 ? rawCode : fallbackCode;
+    const previousCount = this.fault?.count ?? 0;
+    this.fault = {
+      code,
+      message: error.message.slice(0, 500) || fallbackCode,
+      tick: this.safeTick(),
+      at: new Date(this.host.now()).toISOString(),
+      count: previousCount + 1,
+      ...(error.stack ? { stack: error.stack.slice(0, 2000) } : {}),
+    };
+    this.speed = 0;
+    this.tickAcc = 0;
+    this.pausedBy = null;
+    this.lastPumpMs = this.host.now();
+    // Keep the live world consistent with the last durable snapshot while
+    // preserving the fault diagnostics; full recovery also takes back rows
+    // written after that snapshot.
+    this.restoreSnapshotMemory();
+    this.notifySpeed();
+  }
+
+  private restoreSnapshotMemory(): boolean {
+    try {
+      const found = latestValidSnapshot(this.host.db, this.id, 3);
+      if (!found.valid) return false;
+      this.sim = found.valid.sim;
+      this.lastSnapshotDay = calendarAt(this.sim.tick).dayIndex;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** ext: r5 C-RELIABILITY — restore the latest valid snapshot, replay undelivered messages and clear the fault. */
+  recover(): boolean {
+    if (!this.fault) return true;
+    try {
+      const found = latestValidSnapshot(this.host.db, this.id, 20);
+      if (!found.valid) return false;
+      // Remove proven-unusable newer snapshots so recovery leaves the newest row valid.
+      this.host.db.prepare('DELETE FROM snapshots WHERE world_id = ? AND tick > ?').run(this.id, found.valid.row.tick);
+      this.sim = found.valid.sim;
+      this.deferredResults = [];
+      this.createdTickById.clear();
+      this.tickAcc = 0;
+      this.lastPumpMs = this.host.now();
+      this.lastSnapshotDay = calendarAt(this.sim.tick).dayIndex;
+      this.fault = null;
+      replayUndeliveredCreatorMessages(this.host.db, this, found.valid.row.tick);
+      this.pausedBy = null;
+      this.speed = 0;
+      this.notifySpeed();
+      return true;
+    } catch (err) {
+      this.noteError(err, 'recovery_error');
+      return false;
+    }
+  }
+
+  diagnostics(): SnapshotDiagnosticsView {
+    return snapshotDiagnostics(this.host.db, this);
+  }
+
+  private notifyEvents(events: SimEvent[]): void {
+    for (const listener of this.listeners) {
+      try {
+        listener(events);
+      } catch {
+        // A bad subscriber must not stop the world or other subscribers.
+      }
+    }
+  }
+
+  private notifySpeed(): void {
+    for (const listener of this.speedListeners) {
+      try {
+        listener(this.speed, this.pausedBy);
+      } catch {
+        // Isolate subscribers.
+      }
+    }
+  }
+
+  private notifyEra(fraction: number, year: number): void {
+    for (const listener of this.eraListeners) {
+      try {
+        listener(fraction, year);
+      } catch {
+        // Isolate subscribers.
+      }
+    }
+  }
+
   setSpeed(speed: SpeedIndex): void {
-    // Snapshot when pausing (C-SIM autosave on pause).
-    if (speed === 0 && this.speed !== 0) this.snapshot('pause');
+    // A faulted world stays paused until an explicit recovery.
+    if (this.fault && speed !== 0) return;
+    // Snapshot when pausing (C-SIM autosave on pause), unless the world is faulted.
+    if (speed === 0 && this.speed !== 0 && !this.fault) {
+      try {
+        this.snapshot('pause');
+      } catch (err) {
+        this.noteError(err, 'snapshot_error');
+        return;
+      }
+    }
     const changed = speed !== this.speed;
     this.speed = speed;
     if (speed !== 0) this.pausedBy = null;
     this.lastPumpMs = this.host.now();
     this.tickAcc = 0;
-    if (changed) for (const l of this.speedListeners) l(speed, this.pausedBy);
+    if (changed) this.notifySpeed();
   }
 
   /** C-WS: every change of speed, whoever made it, with the reason when the world paused itself. */
@@ -138,6 +276,7 @@ export class WorldRunner {
    * the duration and resumes paused (S12).
    */
   async runEra(years: number): Promise<WorldSummary> {
+    if (this.fault) throw new Error('world_faulted');
     if (this.eraRunning) throw new Error('era_running');
     if (!Number.isInteger(years) || years < 1 || years > 1000) throw new Error('invalid_input');
     this.setSpeed(0);
@@ -149,10 +288,10 @@ export class WorldRunner {
           try {
             const res = this.sim.runEra(years, (fraction) => {
               const year = fromYear + Math.max(0, Math.min(years - 1, Math.round(fraction * years) - 1));
-              for (const l of this.eraListeners) l(fraction, year);
+              this.notifyEra(fraction, year);
             });
             this.persistEvents(res.events);
-            for (const l of this.listeners) l(res.events);
+            this.notifyEvents(res.events);
             if (res.mindRequests.length > 0) this.host.mind?.submit(this.id, res.mindRequests);
             // Eco (and any already-resolved) era chronicle/biography results apply
             // right away so the chronicle has entries when the world pauses.
@@ -164,6 +303,9 @@ export class WorldRunner {
           }
         });
       });
+    } catch (err) {
+      this.noteError(err, 'era_error');
+      throw err;
     } finally {
       this.eraRunning = false;
     }
@@ -175,7 +317,7 @@ export class WorldRunner {
    * may spend; it always does at least one game hour, and what it didn't get to waits for the next turn.
    */
   pump(nowMs: number = this.host.now(), turnMs = Infinity): number {
-    if (this.dispatching || this.eraRunning) return 0;
+    if (this.fault || this.dispatching || this.eraRunning) return 0;
     this.dispatching = true;
     try {
       const perSecond = SPEED_TICKS_PER_SECOND[this.speed];
@@ -213,7 +355,7 @@ export class WorldRunner {
           const chunk = Math.min(remaining, 6 - (this.sim.tick % 6));
           const events = this.sim.step(chunk);
           this.persistEvents(events);
-          for (const l of this.listeners) l(events);
+          this.notifyEvents(events);
           this.submitMinds(nowMs);
           this.feedPacing(nowMs);
           remaining -= chunk;
@@ -232,6 +374,10 @@ export class WorldRunner {
       }
       if (total > 0) this.maybeSnapshot();
       return total;
+    } catch (err) {
+      // ext: r5 C-RELIABILITY — one bad world pauses with diagnostics; the server and other worlds continue.
+      this.noteError(err, 'pump_error');
+      return 0;
     } finally {
       this.dispatching = false;
     }
@@ -239,14 +385,25 @@ export class WorldRunner {
 
   start(): void {
     if (this.timer) return;
-    this.timer = setInterval(() => this.pump(this.host.now(), TURN_MS), 100);
+    this.timer = setInterval(() => {
+      try {
+        this.pump(this.host.now(), TURN_MS);
+      } catch (err) {
+        this.noteError(err, 'timer_error');
+      }
+    }, 100);
     this.timer.unref?.();
   }
 
   stop(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
-    this.snapshot('shutdown');
+    if (this.fault) return; // never overwrite the last good snapshot with a faulted state
+    try {
+      this.snapshot('shutdown');
+    } catch (err) {
+      this.noteError(err, 'shutdown_error');
+    }
   }
 
   /** Expire and apply mind results at a game-hour boundary. */
@@ -285,7 +442,7 @@ export class WorldRunner {
     this.createdTickById.delete(result.requestId);
     if (events.length > 0) {
       this.persistEvents(events);
-      for (const l of this.listeners) l(events);
+      this.notifyEvents(events);
     }
   }
 
@@ -361,6 +518,8 @@ export class WorldRunner {
   }
 
   snapshot(reason: string): void {
+    // Never replace the last good snapshot with a faulted world's state.
+    if (this.fault) return;
     const tick = this.sim.tick;
     const bytes = this.sim.snapshot();
     const db = this.host.db;
@@ -387,13 +546,19 @@ export class WorldRunner {
    * crash never takes it back.
    */
   recordEvents(events: SimEvent[]): void {
-    this.host.db.tx(() => {
-      this.persistEvents(events);
-      if (!this.eraRunning) this.snapshot('act');
-    });
+    if (this.fault) throw new Error('world_faulted');
+    try {
+      this.host.db.tx(() => {
+        this.persistEvents(events);
+        if (!this.eraRunning) this.snapshot('act');
+      });
+    } catch (err) {
+      this.noteError(err, 'record_error');
+      throw err;
+    }
     // Tell the WebSocket hub too, so paused worlds still update (for example
     // the P12.1 Interventions counter after a miracle).
-    if (events.length > 0) for (const l of this.listeners) l(events);
+    if (events.length > 0) this.notifyEvents(events);
   }
 
   /** P7.6: track a replayed MindRequest so its result applies at the next hour boundary. */
@@ -722,9 +887,15 @@ export class WorldRunner {
 
   /** A Creator message delivered now: persisted, ledgered and broadcast. */
   deliverCreatorMessage(m: CreatorMessageInput): void {
-    const events = this.sim.deliverCreatorMessage(m);
-    this.persistEvents(events);
-    for (const l of this.listeners) l(events);
+    if (this.fault) throw new Error('world_faulted');
+    try {
+      const events = this.sim.deliverCreatorMessage(m);
+      this.persistEvents(events);
+      this.notifyEvents(events);
+    } catch (err) {
+      this.noteError(err, 'delivery_error');
+      throw err;
+    }
   }
 
   /** What the inbox shows beside the words (C-API PrayerView.context). */
@@ -745,38 +916,71 @@ export class WorldRunner {
   }
 
   summary(): WorldSummary {
-    const cal = calendarAt(this.sim.tick);
-    const stats = this.sim.views.stats();
-    return {
-      id: this.id,
-      name: this.config.name,
-      seed: this.config.seed,
-      size: this.config.size,
-      createdAt: this.createdAt,
-      tick: this.sim.tick,
-      year: cal.year,
-      season: cal.season,
-      dayOfSeason: cal.dayOfSeason,
-      speed: this.speed,
-      running: this.speed > 0,
-      // ext: r4 C-AUTOPAUSE
-      pausedBy: this.pausedBy,
-      population: stats.population,
-      eraRunning: this.eraRunning,
-      murmurAwake: this.sim.views.murmur().awake,
-      // ext: r2 C-HAVEN
-      kind: this.sim.state.config.kind ?? 'world',
-      ...(this.sim.state.config.parentWorldId !== undefined
-        ? { parentWorldId: this.sim.state.config.parentWorldId }
-        : {}),
-      // ext: r3 C-INTERVENTIONS
-      interventions: this.sim.state.interventions ?? 0,
-      vows: {
-        noWonders: this.sim.state.config.vows.noWonders,
-        addressMode: this.sim.state.config.vows.addressMode,
-        worldNotPeople: this.sim.state.config.vows.worldNotPeople ?? false,
-      },
-    };
+    try {
+      const cal = calendarAt(this.sim.tick);
+      const stats = this.sim.views.stats();
+      return {
+        id: this.id,
+        name: this.config.name,
+        seed: this.config.seed,
+        size: this.config.size,
+        createdAt: this.createdAt,
+        tick: this.sim.tick,
+        year: cal.year,
+        season: cal.season,
+        dayOfSeason: cal.dayOfSeason,
+        speed: this.speed,
+        running: this.speed > 0,
+        // ext: r4 C-AUTOPAUSE
+        pausedBy: this.pausedBy,
+        // ext: r5 C-RELIABILITY
+        fault: this.fault ? { ...this.fault } : null,
+        population: stats.population,
+        eraRunning: this.eraRunning,
+        murmurAwake: this.sim.views.murmur().awake,
+        // ext: r2 C-HAVEN
+        kind: this.sim.state.config.kind ?? 'world',
+        ...(this.sim.state.config.parentWorldId !== undefined
+          ? { parentWorldId: this.sim.state.config.parentWorldId }
+          : {}),
+        // ext: r3 C-INTERVENTIONS
+        interventions: this.sim.state.interventions ?? 0,
+        vows: {
+          noWonders: this.sim.state.config.vows.noWonders,
+          addressMode: this.sim.state.config.vows.addressMode,
+          worldNotPeople: this.sim.state.config.vows.worldNotPeople ?? false,
+        },
+      };
+    } catch {
+      // A broken simulation state must not take down the world list.
+      const tick = this.safeTick();
+      const cal = calendarAt(tick);
+      return {
+        id: this.id,
+        name: this.config?.name ?? 'world',
+        seed: this.config?.seed ?? 0,
+        size: this.config?.size ?? 'S',
+        createdAt: this.createdAt,
+        tick,
+        year: cal.year,
+        season: cal.season,
+        dayOfSeason: cal.dayOfSeason,
+        speed: this.speed,
+        running: this.speed > 0,
+        pausedBy: this.pausedBy,
+        fault: this.fault ? { ...this.fault } : null,
+        population: 0,
+        eraRunning: this.eraRunning,
+        murmurAwake: false,
+        kind: this.config?.kind ?? 'world',
+        interventions: 0,
+        vows: {
+          noWonders: this.config?.vows?.noWonders ?? true,
+          addressMode: this.config?.vows?.addressMode ?? 'anyone',
+          worldNotPeople: this.config?.vows?.worldNotPeople ?? false,
+        },
+      };
+    }
   }
 }
 
@@ -793,20 +997,101 @@ export class WorldRegistry {
 
   loadAll(): void {
     const rows = this.host.db
-      .prepare('SELECT id, config_json, created_at FROM worlds WHERE deleted = 0 ORDER BY created_at')
-      .all() as Array<{ id: string; config_json: string; created_at: string }>;
+      .prepare('SELECT id, name, config_json, created_at FROM worlds WHERE deleted = 0 ORDER BY created_at')
+      .all() as Array<{ id: string; name: string; config_json: string; created_at: string }>;
     for (const row of rows) {
       if (this.runners.has(row.id)) continue;
-      const config = JSON.parse(row.config_json) as WorldConfig;
-      const snap = this.host.db
-        .prepare('SELECT tick, data FROM snapshots WHERE world_id = ? ORDER BY tick DESC LIMIT 1')
-        .get(row.id) as { tick: number; data: Uint8Array } | undefined;
-      const sim = snap ? Sim.restore(new Uint8Array(snap.data)) : Sim.create({ worldId: row.id, config });
-      const runner = new WorldRunner(this.host, row.id, row.created_at, sim, config);
-      runner.speed = 0; // after a restart worlds resume paused
-      // S16: replay Creator messages whose reply had not landed by the snapshot.
-      replayUndeliveredCreatorMessages(this.host.db, runner, snap ? snap.tick : -1);
-      this.runners.set(row.id, runner);
+      try {
+        let config: WorldConfig;
+        let configIssue: string | null = null;
+        try {
+          const raw = JSON.parse(row.config_json) as Partial<WorldConfig> | null;
+          if (!raw || typeof raw !== 'object') throw new Error('config is not an object');
+          config = normalizeLoadedConfig(raw, row.name);
+        } catch (err) {
+          configIssue = `world config could not be loaded: ${err instanceof Error ? err.message : String(err)}`;
+          config = normalizeLoadedConfig({}, row.name);
+        }
+        const found = latestValidSnapshot(this.host.db, row.id, 20);
+        let sim: Sim;
+        let restoredTick = -1;
+        let fault: WorldFaultView | null = null;
+        if (found.valid) {
+          sim = found.valid.sim;
+          restoredTick = found.valid.row.tick;
+          if (found.issues.length > 0) {
+            fault = {
+              code: 'snapshot_fallback',
+              message: `Latest snapshot was unusable; restored tick ${restoredTick}. ${found.issues[0]}`,
+              tick: restoredTick,
+              at: new Date(this.host.now()).toISOString(),
+              count: 1,
+              stack: found.issues.join('\n').slice(0, 2000),
+            };
+          }
+        } else if (found.rows === 0) {
+          // Legacy/manual world rows without a snapshot keep the old fresh-start behaviour.
+          sim = Sim.create({ worldId: row.id, config });
+        } else {
+          sim = Sim.create({ worldId: row.id, config });
+          fault = {
+            code: 'snapshot_invalid',
+            message: found.issues[0] ?? 'No valid snapshot could be restored.',
+            tick: 0,
+            at: new Date(this.host.now()).toISOString(),
+            count: 1,
+            stack: found.issues.join('\n').slice(0, 2000),
+          };
+        }
+        if (configIssue) {
+          fault = {
+            code: 'config_invalid',
+            message: configIssue,
+            tick: sim.state.tick,
+            at: new Date(this.host.now()).toISOString(),
+            count: 1,
+          };
+        }
+        const runner = new WorldRunner(this.host, row.id, row.created_at, sim, config);
+        runner.speed = 0; // after a restart worlds resume paused
+        runner.fault = fault;
+        // S16: replay Creator messages whose reply had not landed by the snapshot.
+        // A faulted world defers replay until explicit recovery so it is never done twice.
+        if (!runner.fault) {
+          try {
+            replayUndeliveredCreatorMessages(this.host.db, runner, restoredTick);
+          } catch (err) {
+            runner.fault = {
+              code: 'replay_error',
+              message: err instanceof Error ? err.message : String(err),
+              tick: restoredTick,
+              at: new Date(this.host.now()).toISOString(),
+              count: 1,
+              ...(err instanceof Error && err.stack ? { stack: err.stack.slice(0, 2000) } : {}),
+            };
+          }
+        }
+        this.runners.set(row.id, runner);
+      } catch (err) {
+        // A single bad world must never stop the other worlds or server boot.
+        try {
+          const config = normalizeLoadedConfig({}, row.name);
+          const sim = Sim.create({ worldId: row.id, config });
+          const runner = new WorldRunner(this.host, row.id, row.created_at, sim, config);
+          runner.speed = 0;
+          runner.fault = {
+            code: 'load_error',
+            message: err instanceof Error ? err.message : String(err),
+            tick: 0,
+            at: new Date(this.host.now()).toISOString(),
+            count: 1,
+            ...(err instanceof Error && err.stack ? { stack: err.stack.slice(0, 2000) } : {}),
+          };
+          this.runners.set(row.id, runner);
+        } catch {
+          // Skip an unrecoverable row rather than aborting startup.
+        }
+      }
     }
   }
 
@@ -877,6 +1162,12 @@ export class WorldRegistry {
   }
 
   closeAll(): void {
-    for (const r of this.runners.values()) r.stop();
+    for (const r of this.runners.values()) {
+      try {
+        r.stop();
+      } catch {
+        // One world's shutdown failure must not prevent the others from closing.
+      }
+    }
   }
 }

@@ -6,6 +6,15 @@ export interface ChronicleEventView {
   type: string;
   year: number;
   text: string;
+  /** ext: r5 C-HISTORY — evidence that makes the event traceable */
+  eventId?: number;
+  who?: string[];
+  where?: string;
+  witnesses?: number;
+  cause?: string;
+  consequences?: string[];
+  beliefEffects?: string[];
+  relationshipEffects?: string[];
 }
 
 const DISCOVERY_WORDS: Partial<Record<Discovery, string>> = {
@@ -67,7 +76,19 @@ export function eraEventText(ev: EraEvent, nameOf: (peopleId: number) => string)
   }
 }
 
-/** Renders event views for the P-CHRONICLE prompt ("Year N: text" lines). */
+/** Renders event views for the P-CHRONICLE prompt ("Year N: text" lines), with their real evidence. */
 export function chronicleEventsText(events: readonly ChronicleEventView[]): string {
-  return events.map((e) => `Year ${e.year}: ${e.text}`).join('\n');
+  return events
+    .map((e) => {
+      const evidence: string[] = [];
+      if (e.who && e.who.length > 0) evidence.push(`who: ${e.who.join(', ')}`);
+      if (e.where) evidence.push(`where: ${e.where}`);
+      if (e.cause) evidence.push(`cause: ${e.cause}`);
+      if (e.witnesses !== undefined && e.witnesses > 0) evidence.push(`witnesses: ${e.witnesses}`);
+      if (e.consequences && e.consequences.length > 0) evidence.push(`effects: ${e.consequences.join('; ')}`);
+      if (e.beliefEffects && e.beliefEffects.length > 0) evidence.push(`belief: ${e.beliefEffects.join('; ')}`);
+      if (e.relationshipEffects && e.relationshipEffects.length > 0) evidence.push(`relationships: ${e.relationshipEffects.join('; ')}`);
+      return `Year ${e.year}: ${e.text}${evidence.length > 0 ? ` [${evidence.join(' | ')}]` : ''}`;
+    })
+    .join('\n');
 }

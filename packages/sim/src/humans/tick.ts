@@ -15,6 +15,11 @@ import { weatherDay } from '../weather/table.js';
 import { socialHourly } from '../social/relationships.js';
 import { observeHourly, dailyTriggers, tryDiscover } from '../tech/discoveries.js';
 import { structureDecayDaily } from '../build/basic.js';
+import { abandonStaleSites } from '../build/sites.js';
+import { structureAuraDaily } from '../build/effects.js';
+import { foodEconomyDaily } from '../farm/economy.js';
+import { familyDaily } from '../family/family.js';
+import { updateCreatorPromisesDaily } from '../creator/promises.js';
 import { illnessDaily, lightningFire } from './needs.js';
 import { Rng } from '@qh/contracts';
 import { recomputePeopleLexicon } from '../lexicon/coin.js';
@@ -180,13 +185,24 @@ export function humansHourly(state: WorldState): void {
 export function humansDaily(state: WorldState, season: 'spring' | 'summer' | 'autumn' | 'winter'): SimEvent[] {
   lifeDaily(state);
   structureDecayDaily(state);
-  const goats = state.herds.some((x) => x.kind === 'goat');
+  abandonStaleSites(state);
+  structureAuraDaily(state);
+  foodEconomyDaily(state);
   for (const h of state.humans) {
     if (!h.alive) continue;
-    dailyTriggers(state, h, season, goats && state.structures.some((s) => s.kind === 'pen'));
+    // C-TECH DOMESTICATION: goats living near the settlement, not goats already penned.
+    const goatsNear = state.herds.some(
+      (x) => x.kind === 'goat' && x.size > 0 && Math.max(Math.abs(x.x - h.homeX), Math.abs(x.y - h.homeY)) <= 24,
+    );
+    dailyTriggers(state, h, season, goatsNear);
     // A plan is for one day (C-MIND PLAN expiry); the next dawn brings a new one.
     h.planSteps = [];
   }
+  // C-CONVERSATION: promises left unkept become broken promises people remember.
+  updateCreatorPromisesDaily(state);
+  // C-FAMILY: households, remembrance, inherited beliefs, education, drama and
+  // children's plans happen after the day's plan slots were cleared above.
+  familyDaily(state);
   if (calendarAt(state.tick).dayIndex % 120 === 0) {
     for (const p of state.people) recomputePeopleLexicon(state, p.id);
   }

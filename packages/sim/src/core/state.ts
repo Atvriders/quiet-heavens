@@ -79,6 +79,11 @@ export interface HerdState {
   lastKillTick: number | null;
   /** tick when the herd last drank */
   lastDrinkTick: number | null;
+  /** ext: r5 C-HERDING — domesticated goats stay tied to a pen, owner and people */
+  domesticated?: boolean;
+  ownerId?: number | null;
+  peopleId?: number | null;
+  penId?: number | null;
 }
 
 export interface FireState {
@@ -123,6 +128,10 @@ export interface WorldState {
   mobs: MobState[];
   pendingMob: PendingMobState | null;
   households: HouseholdState[];
+  /** ext: r5 C-FAMILY — household traditions of craft, story, faith and custom */
+  familyTraditions?: FamilyTraditionState[];
+  /** ext: r5 C-CONVERSATION — promises the voice made to people, and how they fared */
+  creatorPromises?: import('../creator/promises.js').CreatorPromiseState[];
   regards: RegardState[];
   ties: TieState[];
   stories: StoryState[];
@@ -134,6 +143,8 @@ export interface WorldState {
   /** once-per-day/window habit rolls (habit id -> window key + result) */
   habitRolls: Record<string, { key: string; ok: boolean }>;
   rules: unknown[];
+  /** ext: r5 C-RELIGION — conflicts already noticed, so each is announced once */
+  commandmentConflictsSeen?: string[];
   facts: HiddenFactState[];
   nextPrayerId: number;
   /** prayers said to the Creator, oldest first (C-DB) */
@@ -171,6 +182,11 @@ export interface WorldState {
   messengerLog?: Array<{ messengerId: number; ageIndex: number; startTick: number; endTick: number | null }>;
   /** coined words per household key (C-LEXICON) */
   householdLexicons: Record<string, Record<string, string>>;
+  /** ext: r5 C-SOCIETY: trade links and territorial disputes between settlements/peoples */
+  tradeLinks?: TradeLinkState[];
+  territorialDisputes?: TerritoryDisputeState[];
+  /** ext: r5 C-HISTORY: significant events with who/what/where/when, witnesses, cause and effects */
+  history?: import('../history/records.js').HistoricalEventState[];
   focus: FocusState;
   mindRuntime: MindRuntime;
   /** MindRequests created but not yet applied, oldest first */
@@ -257,6 +273,19 @@ export interface PeopleState {
   chiefSuccessionCount?: number;
   lastChiefId?: number | null;
   servantToKingdomId?: number | null;
+  /** ext: r5 C-SOCIETY: cultural identity inferred from customs, language, laws and institutions */
+  identity?: {
+    values: string[];
+    customs: string[];
+    lawCount: number;
+    languageWords: number;
+    writtenRecords: number;
+    institutions: number;
+    summary: string;
+    updatedTick: number;
+  };
+  /** ext: r5 C-SOCIETY: living division of labour */
+  specializations?: Array<{ occupation: string; count: number }>;
 }
 
 export interface SettlementState {
@@ -269,6 +298,35 @@ export interface SettlementState {
   lastDwellingTick: number;
   /** ext: r3 C-CANON: day index of the last dawn recitation. */
   lastRecitationDay?: number;
+  /** ext: r5 C-SOCIETY: claimed land radius around the settlement */
+  territoryRadius?: number;
+  claimedTick?: number;
+}
+
+export interface TerritoryDisputeState {
+  id: number;
+  aPeopleId: number;
+  bPeopleId: number;
+  aSettlementId: number;
+  bSettlementId: number;
+  x: number;
+  y: number;
+  overlap: number;
+  startedTick: number;
+  resolvedTick: number | null;
+  resolution?: 'treaty' | 'abandoned' | 'timeout' | null;
+  winnerPeopleId?: number | null;
+}
+
+export interface TradeLinkState {
+  id: number;
+  aSettlementId: number;
+  bSettlementId: number;
+  aPeopleId: number;
+  bPeopleId: number;
+  firstTick: number;
+  lastTick: number;
+  exchanges: number;
 }
 
 /** ext: r3 C-KINGDOM: one kingdom's house, store and service. */
@@ -341,6 +399,19 @@ export interface HouseholdState {
   memberIds: number[];
   homeStructureId: number | null;
   createdTick: number;
+}
+
+export interface FamilyTraditionState {
+  id: number;
+  householdId: number | null;
+  peopleId: number;
+  kind: 'craft' | 'story' | 'faith' | 'custom';
+  label: string;
+  discovery?: import('@qh/contracts').Discovery;
+  storyId?: number;
+  createdBy?: number;
+  createdTick: number;
+  passedTo: number[];
 }
 
 export interface RegardState {

@@ -12,6 +12,8 @@ export { tryIgnite, FIRE_DURATION_TICKS, FIRE_REGROW_DELAY_DAYS, regrowNodes } f
 export { animalsFor, carryingCapacity } from './ecology/animals.js';
 export { herdHungry } from './ecology/nodes.js';
 export { buildStaticMap } from './views/staticMap.js';
+export { historyView } from './views/history.js';
+export { deitiesView, peoplesView } from './humans/views.js';
 export { createMindRequest } from './mind/triggers.js';
 export { expiredAt, dayEndTick, dayStartTick } from './mind/expire.js';
 export { recomputeLod, lodScore, intervalMultiplier, effectiveLod } from './mind/lod.js';
@@ -19,7 +21,7 @@ export { canReach, reachableIds } from './creator/reach.js';
 export type { ReachVerdict } from './creator/reach.js';
 export { deliverCreatorMessage } from './creator/deliver.js';
 export type { CreatorMessageInput } from './creator/deliver.js';
-export { prayersDaily, unansweredDays, PRAYER_PATIENCE_DAYS, PRAYER_TRUST_DECAY } from './creator/prayers.js';
+export { prayersDaily, unansweredDays, closePrayer, answerMatchingPrayers, PRAYER_PATIENCE_DAYS, PRAYER_TRUST_DECAY } from './creator/prayers.js';
 export type { PrayerState } from './creator/prayers.js';
 export { needsText } from './humans/model.js';
 export type { Human } from './humans/model.js';
@@ -28,6 +30,7 @@ export {
   gateCovenant, keepProbability, knowsRule, recordTest, ruleMatches, targetKey, covenantActionsFor,
   excludeFor, isExcluded, requireBonus, covenantDaily,
 } from './covenant/checker.js';
+export { findCommandmentConflicts, commandmentConflictDaily, type CommandmentConflict } from './covenant/conflicts.js';
 export { faithDaily, worldFaith, peopleFaith, componentsFor, knowsCreator, ALPHA_MIN } from './metrics/faith.js';
 export type { FaithDay } from './metrics/faith.js';
 export { trySkySighting, tryRiverbedSighting, trySummitSighting, applySignatureTag, worldAwareness } from './metrics/awareness.js';
@@ -98,6 +101,12 @@ export {
 } from './murmur/digest.js';
 export type { PublicEvent } from './murmur/digest.js';
 export { murmurPlanPayload, murmurPlanDue, MURMUR_PLAN_EVERY_DAYS } from './murmur/plan.js';
+export { occupationFor, specializationsFor, labourDaily, OCCUPATIONS } from './society/labour.js';
+export type { Occupation } from './society/labour.js';
+export { culturalIdentityFor, cultureDaily, cultureTextFor, CULTURE_RECORD_WINDOW_YEARS } from './society/culture.js';
+export type { CulturalIdentityState } from './society/culture.js';
+export { exchangeDaily, exchangeLocal, exchangeCrossSettlement, TRADE_GOODS, LOCAL_TRADE_RADIUS, CROSS_SETTLEMENT_TRADE_RADIUS } from './society/exchange.js';
+export { territoryDaily, territoryRadiusFor, activeTerritorialDisputes, SETTLEMENT_BASE_RADIUS, SETTLEMENT_MAX_RADIUS, TERRITORY_TREATY_DAYS } from './society/territory.js';
 export type { MurmurPlanRequestPayload } from './murmur/plan.js';
 export { outcomesDaily, OUTCOME_DAYS } from './murmur/outcomes.js';
 export { spreadOverDays, scheduleWhispers } from './murmur/schedule.js';
@@ -160,6 +169,8 @@ export type {
 export { recordEraEvent } from './era/events.js';
 export type { EraEvent } from './era/events.js';
 export { seasonChronicleDaily, SEASON_DAYS, CHRONICLE_PRIORITY } from './chronicle/season.js';
+export { recordHistoricalEvent, recordHistoryFromEvents, historicalEvidenceText, historyEventsBetween, HISTORY_LIMIT, HISTORY_WITNESS_RADIUS } from './history/records.js';
+export type { HistoricalEventState, HistoricalEventInput } from './history/records.js';
 export { eraChronicleRequests, ERA_CHRONICLE_CHUNK_YEARS } from './chronicle/era.js';
 export { applyChronicle } from './chronicle/apply.js';
 export { eraEventText, chronicleEventsText } from './chronicle/text.js';

@@ -39,9 +39,10 @@ import { animalsFor } from './ecology/animals.js';
 import { buildStaticMap } from './views/staticMap.js';
 import { pinsFor } from './views/pins.js';
 import { buildHuman } from './humans/utility.js';
-import { createHumanInputCheck, humanDetail, humanView, peoplesView, statsView } from './humans/views.js';
+import { createHumanInputCheck, deitiesView, humanDetail, humanView, peoplesView, statsView } from './humans/views.js';
+import { historyView } from './views/history.js';
 import { humansDaily, humansHourly, humanTick } from './humans/tick.js';
-import { prayersDaily } from './creator/prayers.js';
+import { prayersDaily, closePrayer } from './creator/prayers.js';
 import { cropsDaily } from './farm/crops.js';
 import { devotionDaily } from './religion/devotion.js';
 import { prophecyDaily } from './religion/prophecy.js';
@@ -50,6 +51,11 @@ import { tensionDaily } from './groups/tension.js';
 import { mobTick } from './mob/mob.js';
 import { settlementsDaily, mergeDaily } from './groups/peoples.js';
 import { covenantDaily } from './covenant/checker.js';
+import { commandmentConflictDaily } from './covenant/conflicts.js';
+import { territoryDaily } from './society/territory.js';
+import { exchangeDaily } from './society/exchange.js';
+import { labourDaily } from './society/labour.js';
+import { cultureDaily } from './society/culture.js';
 import { faithDaily } from './metrics/faith.js';
 import { harvestMultiplier, performMiracle, type MiracleKind } from './creator/miracles.js';
 import { recordIntervention } from './creator/interventions.js';
@@ -89,6 +95,7 @@ import { expiredAt } from './mind/expire.js';
 import { deliverCreatorMessage, type CreatorMessageInput } from './creator/deliver.js';
 import { runEraYears } from './era/run.js';
 import { seasonChronicleDaily } from './chronicle/season.js';
+import { recordHistoryFromEvents } from './history/records.js';
 
 export class SimError extends Error {
   constructor(public code: string) {
@@ -307,6 +314,8 @@ export class Sim {
         const tickEvents = this.state.eventBuffer.splice(0);
         // P6.2: the public record the Murmur reads (never private thoughts).
         recordPublicEvents(this.state, tickEvents);
+        // r5 C-HISTORY: keep structured evidence of significant events.
+        recordHistoryFromEvents(this.state, tickEvents);
         out.push(...tickEvents);
       }
     }
@@ -332,6 +341,7 @@ export class Sim {
     cropsDaily(this.state, season);
     prayersDaily(this.state, dayIndex);
     covenantDaily(this.state, dayIndex);
+    commandmentConflictDaily(this.state);
     faithDaily(this.state);
     timeFactsDaily(this.state, dayIndex);
     devotionDaily(this.state);
@@ -341,6 +351,10 @@ export class Sim {
     rolesDaily(this.state, dayIndex);
     kingdomDaily(this.state, dayIndex);
     settlementsDaily(this.state, dayIndex);
+    territoryDaily(this.state);
+    exchangeDaily(this.state);
+    labourDaily(this.state);
+    cultureDaily(this.state);
     tensionDaily(this.state, dayIndex);
     mergeDaily(this.state, dayIndex);
     murmurDaily(this.state, dayIndex);
@@ -404,14 +418,19 @@ export class Sim {
   deliverCreatorMessage(m: CreatorMessageInput): SimEvent[] {
     const before = this.state.eventBuffer.length;
     deliverCreatorMessage(this.state, m);
-    return this.state.eventBuffer.splice(before);
+    const events = this.state.eventBuffer.splice(before);
+    recordHistoryFromEvents(this.state, events);
+    return events;
   }
 
   /** The server closes a prayer: dismissed by the Creator or answered. */
   resolvePrayer(prayerId: number, status: 'answered' | 'dismissed'): SimEvent[] {
+    const before = this.state.eventBuffer.length;
     const prayer = this.state.prayers.find((p) => p.id === prayerId);
-    if (prayer) prayer.status = status;
-    return [];
+    if (prayer) closePrayer(this.state, prayer, status);
+    const events = this.state.eventBuffer.splice(before);
+    recordHistoryFromEvents(this.state, events);
+    return events;
   }
 
   /** C-COVENANT: a compiled commandment becomes rules this world lives by. */
@@ -434,7 +453,9 @@ export class Sim {
     }
     performMiracle(this.state, kind, targetId);
     recordIntervention(this.state, 'miracle', targetId ?? 0);
-    return this.state.eventBuffer.splice(0);
+    const events = this.state.eventBuffer.splice(0);
+    recordHistoryFromEvents(this.state, events);
+    return events;
   }
 
   /** ext: r3 C-SIGNS: move an object with a history to a land/shallows tile. */
@@ -563,6 +584,8 @@ export class Sim {
       if (!h) throw new SimError('not_found');
       return humanDetail(this.state, h);
     },
+    deities: (): import('@qh/contracts').DeityView[] => deitiesView(this.state),
+    history: (): import('@qh/contracts').HistoricalEventView[] => historyView(this.state),
     peoples: (): PeopleView[] => peoplesView(this.state),
     stats: (): StatsView => statsView(this.state),
     weatherNow: (): WeatherNow => computeWeatherNow(this.state),
@@ -623,7 +646,7 @@ export class Sim {
     dynamicSnapshot: (): DynamicSnapshot => ({
       humans: this.views.humans(),
       animals: animalsFor(this.state),
-      structures: this.state.structures.map(structureView),
+      structures: this.state.structures.map((s) => structureView(s, this.state)),
       weather: computeWeatherNow(this.state),
       age: this.views.age(),
       murmur: this.views.murmur(),
