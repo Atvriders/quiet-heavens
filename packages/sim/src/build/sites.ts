@@ -190,6 +190,10 @@ function graveNeedingTomb(state: WorldState, h: Human): StructureState | undefin
   );
 }
 
+function canPlanGranary(h: Human): boolean {
+  return STRUCTURE_DEFS.granary.requires!.every((d) => knows(h, d));
+}
+
 /** The next structure this settlement needs, or null when it already has one or an active site. */
 export function desiredConstruction(state: WorldState, h: Human): StructureKind | null {
   if (!h.alive) return null;
@@ -217,7 +221,7 @@ export function desiredConstruction(state: WorldState, h: Human): StructureKind 
   if (knows(h, 'FARMING') && nearStructures(state, h, 'field', 14).length < fieldsWanted) return 'field';
   if (knows(h, 'STONE_TOOLS') && nearStructures(state, h, 'workbench', 14).length === 0) return 'workbench';
   if (knows(h, 'DOMESTICATION') && goatNear(state, h) && nearStructures(state, h, 'pen', 18).length === 0) return 'pen';
-  if (knows(h, 'POTTERY') && nearStructures(state, h, 'granary', 16).length === 0) return 'granary';
+  if (canPlanGranary(h) && nearStructures(state, h, 'granary', 16).length === 0) return 'granary';
   if (knows(h, 'POTTERY') && nearStructures(state, h, 'granary', 16).length > 0 && nearStructures(state, h, 'kiln', 12).length === 0) return 'kiln';
   if (knows(h, 'WEAVING') && nearStructures(state, h, 'loom', 12).length === 0) return 'loom';
   if (
@@ -306,7 +310,7 @@ function locationFor(state: WorldState, h: Human, kind: StructureKind): SitePlac
 
 /** Create a material-aware construction site (never a finished structure). */
 export function planSite(state: WorldState, h: Human, kind: StructureKind, placement?: SitePlacement): StructureState | null {
-  if (kind === 'grave' || kind === 'fire_pit') return null;
+  if (kind === 'grave' || kind === 'fire_pit' || (kind === 'granary' && !canPlanGranary(h))) return null;
   const loc = placement ?? locationFor(state, h, kind);
   if (!loc) return null;
   if (placement === undefined && structureAt(state, loc.x, loc.y) !== undefined) return null;

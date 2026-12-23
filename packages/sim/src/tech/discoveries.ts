@@ -8,7 +8,6 @@ import { firstHumanWithin } from '../social/spatial.js';
 import { getRegardRaw, tieBetween } from '../social/relationships.js';
 import { humanById } from '../core/humansIndex.js';
 import { minuteOfDay } from '../humans/days.js';
-import { biomeNameOf } from '../humans/path.js';
 import { teachingBonus } from '../build/effects.js';
 
 export type TriggerKind =
@@ -37,6 +36,7 @@ export type TriggerKind =
 export interface DiscoveryDef {
   discovery: Discovery;
   prereqs: Discovery[];
+  requireAny?: boolean;
   trigger: TriggerKind;
   chance: number;
   /** which trait scales the chance: chance × (0.5 + trait) */
@@ -57,7 +57,7 @@ export const DISCOVERY_DEFS: DiscoveryDef[] = [
   { discovery: 'POTTERY', prereqs: ['FIRE'], trigger: 'clay', chance: 0.05, trait: 'curiosity' },
   { discovery: 'DOMESTICATION', prereqs: ['FARMING'], trigger: 'goat_days', chance: 0.02, trait: 'curiosity' },
   { discovery: 'CARVING', prereqs: ['STONE_TOOLS'], trigger: 'idle', chance: 0.01, trait: 'pride' },
-  { discovery: 'RAFT', prereqs: ['STONE_TOOLS', 'BASKETRY'], trigger: 'blocked_by_river', chance: 0.05, trait: 'curiosity' },
+  { discovery: 'RAFT', prereqs: ['STONE_TOOLS', 'BASKETRY'], requireAny: true, trigger: 'blocked_by_river', chance: 0.05, trait: 'curiosity' },
   { discovery: 'COUNTING', prereqs: [], trigger: 'storage', chance: 0.01, trait: 'curiosity' },
   { discovery: 'MEDICINE', prereqs: [], trigger: 'care_sick', chance: 0.03, trait: 'curiosity' },
   { discovery: 'ASTRONOMY', prereqs: ['FARMING', 'COUNTING'], trigger: 'sky', chance: 0.05, trait: 'curiosity' },
@@ -66,6 +66,10 @@ export const DISCOVERY_DEFS: DiscoveryDef[] = [
   { discovery: 'MASONRY', prereqs: ['CARVING'], trigger: 'devotees', chance: 0.02, trait: 'curiosity' },
   { discovery: 'TOMBS', prereqs: ['CARVING'], trigger: 'bury_respected', chance: 0.3, trait: 'curiosity' },
 ];
+
+export function meetsPrerequisites(def: DiscoveryDef, knowledge: readonly Discovery[]): boolean {
+  return def.requireAny ? def.prereqs.some((d) => knowledge.includes(d)) : def.prereqs.every((d) => knowledge.includes(d));
+}
 
 export function defsFor(trigger: TriggerKind): DiscoveryDef[] {
   return DISCOVERY_DEFS.filter((d) => d.trigger === trigger);
@@ -128,7 +132,7 @@ export function tryDiscover(state: WorldState, h: Human, trigger: TriggerKind, c
   for (const def of DISCOVERY_DEFS) {
     if (def.trigger !== trigger) continue;
     if (h.knowledge.includes(def.discovery)) continue;
-    if (!def.prereqs.every((p) => h.knowledge.includes(p))) continue;
+    if (!meetsPrerequisites(def, h.knowledge)) continue;
     let p = def.chance * (def.trait ? 0.5 + h.traits[def.trait] : 1);
     if (ctx.idea === def.discovery) p *= 5;
     p *= multiplier;
@@ -231,27 +235,6 @@ export function deityWithTenDevotees(state: WorldState, h: Human): boolean {
   return false;
 }
 
-/** Is there river water close enough to have blocked a walk? */
-export function riverWithin(state: WorldState, h: Human, range = 3): boolean {
-  if (!state.map) return false;
-  const { biome, size } = state.map;
-  for (let dy = -range; dy <= range; dy++) {
-    for (let dx = -range; dx <= range; dx++) {
-      const x = Math.floor(h.x) + dx;
-      const y = Math.floor(h.y) + dy;
-      if (x < 0 || y < 0 || x >= size || y >= size) continue;
-      const id = biome[y * size + x]!;
-      if (biomeNameOf(id) === 'river') return true;
-    }
-  }
-  return false;
-}
-
-/** A built fire pit within range (clay worked beside a hearth). */
-export function firePitWithin(state: WorldState, h: Human, range = 6): boolean {
-  return state.structures.some((s) => s.kind === 'fire_pit' && s.builtTick !== null && Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)) <= range);
-}
-
 /** Daily triggers that have no action call site (spring, winter, storage...). */
 export function dailyTriggers(state: WorldState, h: Human, season: 'spring' | 'summer' | 'autumn' | 'winter', goatsNear: boolean): void {
   if (season === 'spring') tryDiscover(state, h, 'spring', {});
@@ -259,10 +242,6 @@ export function dailyTriggers(state: WorldState, h: Human, season: 'spring' | 's
   if (season === 'winter' && h.needs.warmth < 60 && h.inventory.some((i) => i.item === 'reeds')) tryDiscover(state, h, 'winter', {});
   if (goatsNear) tryDiscover(state, h, 'goat_days', {});
   if (storesOf(state, h) >= 20) tryDiscover(state, h, 'storage', {});
-  // C-TECH RAFT: a failed crossing while carrying wood.
-  if (h.inventory.some((i) => i.item === 'wood') && riverWithin(state, h, 3)) tryDiscover(state, h, 'blocked_by_river', {});
-  // C-TECH POTTERY: working clay near a fire.
-  if (h.inventory.some((i) => i.item === 'clay') && firePitWithin(state, h, 6)) tryDiscover(state, h, 'clay', {});
   // C-TECH MASONRY: ten devotees of one deity.
   if (deityWithTenDevotees(state, h)) tryDiscover(state, h, 'devotees', {});
   // C-DAYS §9: idle is whoever sat about in the daytime; at midnight, when this is rolled, everybody is asleep.

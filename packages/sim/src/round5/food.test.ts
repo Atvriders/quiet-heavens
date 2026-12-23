@@ -166,6 +166,7 @@ describe('R5.3 farming, food and economy', () => {
     expect(bank).not.toBeNull();
     fisher.x = bank![0];
     fisher.y = bank![1];
+    sim.state.rng.humans![0] = 3; // A successful cast at any skill level.
     expect(startAction(sim.state, fisher, 'FISH', { kind: 'node', id: fish.id })).toBe(true);
     work(sim, fisher, 22);
     expect(countItem(fisher, 'fish')).toBeGreaterThan(0);

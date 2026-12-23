@@ -1,4 +1,4 @@
-import { BIOMES, type CropStageView, type PenHerdView, type StructureView } from '@qh/contracts';
+import { BIOMES, type Discovery, type CropStageView, type PenHerdView, type StructureView } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 
 /** ext: r5 C-FARMING — days from planting until a field is ripe (shared with crops.ts). */
@@ -38,7 +38,7 @@ export interface StructureDef {
   needs: Array<{ item: string; qty: number }>;
   discovery: string | null;
   /** ext: r3 C-STRUCTURES — every knowledge required (discovery is the first) */
-  requires?: string[];
+  requires?: Discovery[];
   shelter: boolean;
   fire: boolean;
   decayPerDay: number;
@@ -49,7 +49,7 @@ export const STRUCTURES: StructureKind[] = ['fire_pit', 'lean_to', 'hut', 'grana
 export const STRUCTURE_DEFS: Record<StructureKind, StructureDef> = {
   fire_pit: { kind: 'fire_pit', work: 18, needs: [{ item: 'stone', qty: 3 }, { item: 'wood', qty: 2 }], discovery: 'FIRE', shelter: false, fire: true, decayPerDay: 0.2 },
   lean_to: { kind: 'lean_to', work: 6, needs: [{ item: 'wood', qty: 6 }, { item: 'reeds', qty: 4 }], discovery: 'SHELTER', shelter: true, fire: false, decayPerDay: 1 },
-  granary: { kind: 'granary', work: 20, needs: [{ item: 'wood', qty: 10 }, { item: 'clay', qty: 10 }], discovery: 'POTTERY', shelter: false, fire: false, decayPerDay: 0.2 },
+  granary: { kind: 'granary', work: 20, needs: [{ item: 'wood', qty: 10 }, { item: 'clay', qty: 10 }], discovery: 'POTTERY', requires: ['POTTERY', 'FARMING'], shelter: false, fire: false, decayPerDay: 0.2 },
   temple: { kind: 'temple', work: 120, needs: [{ item: 'stone', qty: 40 }, { item: 'wood', qty: 10 }], discovery: 'MASONRY', shelter: false, fire: false, decayPerDay: 0.05 },
   hut: { kind: 'hut', work: 30, needs: [{ item: 'wood', qty: 15 }, { item: 'reeds', qty: 10 }, { item: 'clay', qty: 6 }], discovery: 'HUT', shelter: true, fire: false, decayPerDay: 0.3 },
   raft: { kind: 'raft', work: 12, needs: [{ item: 'wood', qty: 8 }, { item: 'reeds', qty: 6 }], discovery: 'RAFT', shelter: false, fire: false, decayPerDay: 0.5 },

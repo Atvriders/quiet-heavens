@@ -160,6 +160,7 @@ describe('R5.1 civilization progression: triggers and effects', () => {
       h.x = node.x;
       h.y = node.y;
       const pit = createStructure(sim.state, 'fire_pit', h.x, h.y, h.id);
+      pit.litUntilTick = sim.state.tick + 100;
       pit.progress = 100;
       pit.builtTick = sim.state.tick;
       sim.state.discoveryChanceMultiplier = 1e6;
@@ -189,26 +190,24 @@ describe('R5.1 civilization progression: triggers and effects', () => {
       dailyTriggers(sim.state, h, 'summer', false);
       expect(hasDiscovery(h, 'CARVING')).toBe(true);
     }
-    // river blocking a wood carrier -> RAFT (requires STONE_TOOLS + BASKETRY)
-    {
+    // The same blocked trip can inspire either a toolmaker or a basket weaver.
+    for (const skill of ['STONE_TOOLS', 'BASKETRY'] as const) {
       const sim = makeSim(13);
       const h = spawn(sim, NAMES[11]!);
-      h.knowledge = ['STONE_TOOLS', 'BASKETRY'];
-      give(h, 'wood', 2);
       const map = sim.state.map!;
-      let bank: [number, number] | null = null;
-      for (let y = 0; y < map.size && !bank; y++) {
-        for (let x = 0; x < map.size && !bank; x++) {
-          if (biomeNameOf(map.biome[y * map.size + x]!) !== 'river') continue;
-          bank = nearestPassable(sim.state, [x, y], 2);
-        }
-      }
-      expect(bank).not.toBeNull();
-      h.x = bank![0];
-      h.y = bank![1];
+      const index = map.biome.findIndex((id) => biomeNameOf(id) === 'river');
+      const target = { kind: 'tile' as const, x: index % map.size, y: Math.floor(index / map.size) };
+      const bank = nearestPassable(sim.state, [target.x, target.y], 3)!;
+      [h.x,h.y] = bank;
       sim.state.discoveryChanceMultiplier = 1e6;
-      dailyTriggers(sim.state, h, 'summer', false);
-      expect(hasDiscovery(h, 'RAFT')).toBe(true);
+      h.knowledge = [skill];
+      expect(startAction(sim.state,h,'MOVE',target)).toBe(false);
+      expect(hasDiscovery(h,'RAFT')).toBe(false);
+      give(h,'wood',2);
+      dailyTriggers(sim.state,h,'summer',false);
+      expect(hasDiscovery(h,'RAFT')).toBe(false);
+      expect(startAction(sim.state,h,'MOVE',target)).toBe(false);
+      expect(hasDiscovery(h,'RAFT')).toBe(true);
     }
     // 20 stored items -> COUNTING
     {
@@ -359,6 +358,7 @@ describe('R5.1 civilization progression: triggers and effects', () => {
       expect(bank).not.toBeNull();
       h.x = bank![0];
       h.y = bank![1];
+      sim.state.rng.humans![0] = 3; // A successful cast at any skill level.
       expect(startAction(sim.state, h, 'FISH', { kind: 'node', id: fish.id })).toBe(true);
       runTicks(sim, h, 24);
       expect(countItem(h, 'fish')).toBeGreaterThan(0);
@@ -481,4 +481,42 @@ describe('R5.1 civilization progression: triggers and effects', () => {
     dailyTriggers(sim.state, h, 'summer', false);
     expect(hasDiscovery(h, 'WRITING')).toBe(false);
   });
+});
+
+it('learns pottery by working clay, not by keeping it in the inventory', () => {
+  for (const distance of [3, 4, null]) {
+    const sim = makeSim(10);
+    const h = spawn(sim, 'Cedar');
+    h.knowledge = ['FIRE'];
+    const node = sim.state.nodes.find(n=>n.kind==='clay')!;
+    h.x = node.x; h.y = node.y;
+    const pit = createStructure(sim.state,'fire_pit', h.x+(distance??1), h.y,h.id);
+    pit.progress=100; pit.builtTick=0; pit.litUntilTick=distance===null?null:sim.state.tick+100;
+    sim.state.discoveryChanceMultiplier=1e6;
+    completeAction(sim.state,h,'GATHER_CLAY',{kind:'node',id:node.id});
+    dailyTriggers(sim.state,h,'summer',false);
+    expect(hasDiscovery(h,'POTTERY')).toBe(distance===3);
+    if (distance!==3) {
+      h.knowledge.push('STONE_TOOLS');
+      h.inventory=h.inventory.filter(i=>i.item==='clay');
+      expect(canStart(sim.state,h,'CRAFT',null)).toBe(true);
+      completeAction(sim.state,h,'CRAFT',null);
+      expect(hasDiscovery(h,'POTTERY')).toBe(true);
+    }
+  }
+});
+it('checks skill before taking fish, and leaves the resource alone on a miss',()=>{
+  const sim=makeSim(36);
+  const h=spawn(sim,'Ash');
+  const fish=sim.state.nodes.find(n=>n.kind==='fish')!;
+  [h.x,h.y]=nearestPassable(sim.state,[fish.x,fish.y],1)!;
+  const qty=fish.qty;
+  h.knowledge=['FISHING'];
+  for (const skill of [0,100]){
+    sim.state.rng.humans![0]=5; // Same roll (0.51845) for both attempts
+    h.skills.fishing=skill;
+    completeAction(sim.state,h,'FISH',{kind:'node',id:fish.id});
+    expect(fish.qty).toBe(qty-(skill?1:0));
+    expect(countItem(h,'fish')).toBe(skill?3:0);
+  }
 });

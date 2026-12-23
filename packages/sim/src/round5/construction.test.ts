@@ -210,12 +210,19 @@ describe('R5.2 construction economy', () => {
       h.knowledge = ['STONE_TOOLS'];
       expect(desiredConstruction(sim.state, h)).toBe('workbench');
     }
-    // POTTERY -> granary
+    // A granary needs both food production and pottery.
     {
       const sim = makeSim(203);
       const h = spawn(sim, NAMES[0]!);
       h.knowledge = ['POTTERY'];
-      expect(desiredConstruction(sim.state, h)).toBe('granary');
+      expect(desiredConstruction(sim.state, h)).not.toBe('granary');
+      expect(planSite(sim.state,h,'granary')).toBeNull();
+      h.knowledge.push('FARMING');
+      const field=createStructure(sim.state,'field',h.x+1,h.y,h.id);
+      field.progress=100;
+      field.builtTick=sim.state.tick;
+      expect(desiredConstruction(sim.state,h)).toBe('granary');
+      expect(planSite(sim.state,h,'granary')).not.toBeNull();
     }
     // DOMESTICATION + goats -> pen
     {
@@ -356,6 +363,7 @@ describe('R5.2 construction economy', () => {
     dock.progress = 100;
     dock.builtTick = sim.state.tick;
     dock.condition = 100;
+    sim.state.rng.humans![0] = 3; // A successful cast at any skill level.
     expect(startAction(sim.state, h2, 'FISH', { kind: 'node', id: fish.id })).toBe(true);
     workAt(sim, h2, 24);
     expect(countItem(h2, 'fish')).toBe(4);

@@ -45,7 +45,7 @@ import { STRUCTURE_DEFS, createStructure, siteMissing, siteRequired, type Struct
 import { depositToSite, planSite, siteShortfall } from '../build/sites.js';
 import { craftBonusFor, craftTicksFor, dockNear } from '../build/effects.js';
 import { injure, makeIll } from './needs.js';
-import { firePitWithin, riverWithin, tryDiscover, tryTeach } from '../tech/discoveries.js';
+import { tryDiscover, tryTeach } from '../tech/discoveries.js';
 import { bumpRelationshipText, ensureTie, getRegardRaw, keepCompany, respectOf } from '../social/relationships.js';
 import { coinBondWord } from '../lexicon/coin.js';
 import { armful, openGround, sleepsOn, standClear } from './days.js';
@@ -257,6 +257,10 @@ function toMake(h: Human): (typeof RECIPES)[number] | null {
 }
 
 /** C-DAYS §3: who knows neither fire nor stone tools yet can knock stones together and see what comes of it. */
+function canTryClay(h: Human): boolean {
+  return hasDiscovery(h, 'FIRE') && !hasDiscovery(h, 'POTTERY') && countItem(h, 'clay') > 0;
+}
+
 function canTryThingsOut(h: Human): boolean {
   return (countItem(h, 'flint') > 0 || countItem(h, 'stone') >= 2) && !(hasDiscovery(h, 'FIRE') && hasDiscovery(h, 'STONE_TOOLS'));
 }
@@ -330,7 +334,7 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   GATHER_CLAY: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 12, range: 1 },
   CRAFT: {
     minStage: 'child',
-    requires: (_s, h) => toMake(h) !== null || canTryThingsOut(h),
+    requires: (_s, h) => toMake(h) !== null || canTryThingsOut(h) || canTryClay(h),
     duration: () => CRAFT_TICKS,
     work: (s, h) => {
       const making = toMake(h);
@@ -479,14 +483,33 @@ export function canStart(state: WorldState, h: Human, kind: ActionKind, target: 
   }
 }
 
-/** Start an action; false when a precondition fails. Arrival is part of the action. */
+// Only attempted, failed trips count. A river behind the traveller or a
+// passable ford along the way cannot teach them to build a raft.
+function riverObstacle(state: WorldState, h: Human, dest: [number, number] | null): void {
+  if (!dest || !state.map || hasDiscovery(h, 'RAFT') || countItem(h, 'wood') === 0) return;
+  const dx = dest[0] - h.x, dy = dest[1] - h.y;
+  const steps = Math.max(Math.abs(dx), Math.abs(dy));
+  const {size, biome} = state.map;
+  if (steps > size || dest[0] < 0 || dest[1] < 0 || dest[0] >= size || dest[1] >= size) return;
+  for (let i = 1; i <= steps; i++) {
+    const x = Math.round(h.x + dx * i / steps), y = Math.round(h.y + dy * i / steps);
+    if (pathFinderFor(state).passable(x, y)) continue;
+    const type = biomeNameOf(biome[y * size + x]!);
+    if (type === 'river' || type === 'ford') tryDiscover(state, h, 'blocked_by_river', {});
+    return;
+  }
+}
+
 /** Can this person actually walk to the target? (unreachable targets trap the AI) */
 export function canReachTarget(state: WorldState, h: Human, kind: ActionKind, target: TargetRef | null): boolean {
   if (!target) return true;
   const tile = targetTile(state, target, h);
   if (!tile) return false;
   const rule = ACTION_RULES[kind];
-  const dest = nearestPassable(state, tile, rule?.range ?? 0);
+  // MOVE promises that exact tile. Landing on a nearby bank is not a crossing.
+  const dest = kind === 'MOVE'
+    ? (pathFinderFor(state).passable(tile[0], tile[1]) ? tile : null)
+    : nearestPassable(state, tile, rule?.range ?? 0);
   if (!dest) return false;
   if (Math.max(Math.abs(dest[0] - h.x), Math.abs(dest[1] - h.y)) <= (rule?.range ?? 0)) return true;
   return pathFinderFor(state).find([h.x, h.y], dest) !== null;
@@ -495,7 +518,10 @@ export function canReachTarget(state: WorldState, h: Human, kind: ActionKind, ta
 export function startAction(state: WorldState, h: Human, kind: ActionKind, target: TargetRef | null): boolean {
   if (h.action) return false;
   if (!canStart(state, h, kind, target)) return false;
-  if (!canReachTarget(state, h, kind, target)) return false;
+  if (!canReachTarget(state, h, kind, target)) {
+    riverObstacle(state, h, targetTile(state, target, h));
+    return false;
+  }
   // A known rule may stop the deed before it starts (C-COVENANT).
   const verdict = gateCovenant(state, h, kind, target, (rule) => askKeepRule(state, h, rule));
   if (verdict === 'block') return false;
@@ -587,7 +613,7 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
     if (Math.max(Math.abs(rawDest[0] - h.x), Math.abs(rawDest[1] - h.y)) <= range && pathFinderFor(state).passable(rawDest[0], rawDest[1])) {
       dest = rawDest;
     } else {
-      dest = nearestPassable(state, rawDest, range);
+      dest = a.kind === 'MOVE' ? rawDest : nearestPassable(state, rawDest, range);
     }
   }
   if (rawDest && !dest && Math.max(Math.abs(rawDest[0] - h.x), Math.abs(rawDest[1] - h.y)) > range) {
@@ -599,7 +625,7 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
     const [px, py] = [h.x, h.y];
     if (!walk(h, dest)) {
       // C-TECH RAFT: a walk stopped by the river while carrying wood.
-      if (countItem(h, 'wood') > 0 && riverWithin(state, h, 3)) tryDiscover(state, h, 'blocked_by_river', {});
+      riverObstacle(state, h, dest);
       markPlan(h, a, false);
       h.action = null;
       return { kind: a.kind, target: a.target, completed: false };
@@ -891,9 +917,8 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       break;
     }
     case 'FISH': {
-      const near = adjacentNodes(state, h, ['fish']);
-      const node = near[0];
-      if (node && node.qty > 0) {
+      const node = nodeAtHand(state, h, target, ['fish']);
+      if (node && node.qty > 0 && rnd() < 0.3 + 0.4 * (h.skills.fishing / 100)) {
         node.qty -= 1;
         // C-CONSTRUCTION: a dock or raft makes landing the catch easier.
         const catchQty = dockNear(state, h) ? 4 : 3;
@@ -939,7 +964,8 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
     }
     case 'GATHER_CLAY': {
       const pieces = gather(state, h, 'clay', nodeAtHand(state, h, target, ['clay']));
-      if (pieces > 0 && firePitWithin(state, h, 12)) tryDiscover(state, h, 'clay', {});
+      if (pieces > 0 && state.structures.some(s => s.kind === 'fire_pit' && s.builtTick !== null &&
+        (s.litUntilTick ?? 0) > state.tick && Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)) <= 3)) tryDiscover(state, h, 'clay', {});
       break;
     }
     case 'CRAFT': {
@@ -951,6 +977,9 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
         addItemForce(state, h, item, 1 + craftBonusFor(state, h, item));
         h.skills.crafting = Math.min(100, h.skills.crafting + 0.5);
         tryDiscover(state, h, item === 'pot' ? 'clay' : 'flint', {});
+      } else if (canTryClay(h)) {
+        removeItem(h, 'clay', 1);
+        tryDiscover(state, h, 'clay', {});
       } else if (canTryThingsOut(h)) {
         for (let i = 0; i < TRIES; i++) tryDiscover(state, h, 'flint', {});
       }

@@ -16,7 +16,7 @@ import { annualHazard } from '../humans/life.js';
 import { copyWithDrift } from '../lexicon/drift.js';
 import { forkPeopleLexicon } from '../lexicon/fork.js';
 import { ensurePhonology } from '../lexicon/phonology.js';
-import { DISCOVERY_DEFS } from '../tech/discoveries.js';
+import { DISCOVERY_DEFS, meetsPrerequisites } from '../tech/discoveries.js';
 import { weatherDay } from '../weather/table.js';
 import { recordEraEvent } from './events.js';
 
@@ -697,7 +697,7 @@ export function stepEraYear(
     // C-ERA technology, per decade.
     for (const def of DISCOVERY_DEFS) {
       if (agg.knowledge.includes(def.discovery)) continue;
-      if (!def.prereqs.every((p) => agg.knowledge.includes(p))) continue;
+      if (!meetsPrerequisites(def, agg.knowledge)) continue;
       if (rng.next() < ERA_TECH_CHANCE * Math.min(1, agg.pop / 20)) {
         agg.knowledge = sortKnowledge([...agg.knowledge, def.discovery]);
         recordEraEvent(state, { type: 'technology', year, peopleId: agg.peopleId, discovery: def.discovery });
