@@ -17,6 +17,7 @@ import { observeHourly, dailyTriggers, tryDiscover } from '../tech/discoveries.j
 import { structureDecayDaily } from '../build/basic.js';
 import { abandonStaleSites } from '../build/sites.js';
 import { structureAuraDaily } from '../build/effects.js';
+import { foodEconomyDaily } from '../farm/economy.js';
 import { illnessDaily, lightningFire } from './needs.js';
 import { Rng } from '@qh/contracts';
 import { recomputePeopleLexicon } from '../lexicon/coin.js';
@@ -184,6 +185,7 @@ export function humansDaily(state: WorldState, season: 'spring' | 'summer' | 'au
   structureDecayDaily(state);
   abandonStaleSites(state);
   structureAuraDaily(state);
+  foodEconomyDaily(state);
   for (const h of state.humans) {
     if (!h.alive) continue;
     // C-TECH DOMESTICATION: goats living near the settlement, not goats already penned.

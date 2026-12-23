@@ -89,7 +89,9 @@ export interface StructureView { id: number; kind: string; x: number; y: number;
   delivered?: StructureMaterialView[];
   missing?: StructureMaterialView[];
   workDone?: number;
-  workTotal?: number }
+  workTotal?: number;
+  /** ext: r5 C-FOOD — goods kept in a granary, pile, temple or shrine */
+  storage?: StructureMaterialView[] }
 /** ext: r2 P10.7 — the world-pressure overlays (marked doors, burned structures, exodus routes). */
 export interface MarkedDoorView { persecutionId: number; structureId: number; targetId: number; x: number; y: number;
   markedTick: number; burnTick: number }

@@ -35,9 +35,12 @@ export function harvestField(state: WorldState, h: Human, field: { data: Record<
   if (field.data.ripe !== 1) return 0;
   const day = calendarAt(state.tick).dayIndex;
   const regime = state.weatherTable[day - (-60)]?.regime ?? 'normal';
-  // C-CONSTRUCTION: a canal beside the field carries water through a dry year.
+  // C-CONSTRUCTION/C-FOOD: tending adds up to a quarter again; a canal beside
+  // the field carries water through a dry year.
   const base = cropYield(regime);
-  const qty = canalNearField(state, field as { x?: number; y?: number }) ? Math.round(base * 1.3) : base;
+  const tended = typeof field.data.tended === 'number' ? Math.max(0, Math.min(5, field.data.tended)) : 0;
+  const withTending = Math.round(base * (1 + 0.05 * tended));
+  const qty = canalNearField(state, field as { x?: number; y?: number }) ? Math.round(withTending * 1.3) : withTending;
   addItem(state, h, 'grain', qty);
   delete field.data.plantedDay;
   field.data.ripe = 0;

@@ -4,6 +4,7 @@ import { trySkySighting } from '../metrics/awareness.js';
 import { revealFact } from '../facts/reveal.js';
 import { harvestMultiplier } from '../creator/miracles.js';
 import { harvestField, nearestField, plantField } from '../farm/crops.js';
+import { canEat, eatFromSources, hasSeed, takeSeed } from '../farm/economy.js';
 import { bestStoryToTell, requestRetell } from '../story/stories.js';
 import { carveIdol } from '../religion/deities.js';
 import { maxDevotion } from '../religion/devotion.js';
@@ -228,7 +229,7 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   FLEE: { minStage: 'child', requires: () => true, duration: () => 6, work: () => 6 },
   MIGRATE: { minStage: 'adult', requires: () => false, duration: () => 0, work: () => 0 },
   DRINK: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 3, range: 1 },
-  EAT: { minStage: 'child', requires: (_s, h) => bestFood(h) !== null, duration: () => 1, work: () => 3 },
+  EAT: { minStage: 'child', requires: (s, h, t) => canEat(s, h, t), duration: () => 1, work: () => 3, range: 2 },
   // C-DAYS §1: in under the roof or up to the fire, and then until they have slept enough (see tickAction).
   SLEEP: { minStage: 'infant', requires: () => true, duration: () => 1, work: () => 48, range: 1 },
   REST: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 6 },
@@ -254,7 +255,16 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
     work: () => 18,
     range: 1,
   },
-  PLANT: { minStage: 'adult', requires: (s, h) => hasDiscovery(h, 'FARMING') && countItem(h, 'grain') > 0 && s.structures.some((x) => x.kind === 'field'), duration: () => 1, work: () => 24, range: 2 },
+  PLANT: {
+    minStage: 'adult',
+    requires: (s, h) =>
+      hasDiscovery(h, 'FARMING') &&
+      hasSeed(s, h) &&
+      s.structures.some((x) => x.kind === 'field' && x.builtTick !== null && typeof x.data.plantedDay !== 'number'),
+    duration: () => 1,
+    work: () => 24,
+    range: 2,
+  },
   TEND: { minStage: 'child', requires: (s) => s.structures.some((x) => x.kind === 'field'), duration: () => 1, work: () => 18, range: 2 },
   HARVEST: { minStage: 'child', requires: (s) => s.structures.some((x) => x.kind === 'field' && x.data.ripe === 1), duration: () => 1, work: () => 18, range: 2 },
   HERD: { minStage: 'adult', requires: (s, h) => hasDiscovery(h, 'DOMESTICATION') && s.structures.some((x) => x.kind === 'pen'), duration: () => 1, work: () => 24, range: 4 },
@@ -713,9 +723,9 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       break;
     }
     case 'EAT': {
-      const food = bestFood(h);
+      // C-FOOD: eat from own basket, a named store, nearby store or household member.
+      const food = eatFromSources(state, h, target);
       if (food) {
-        removeItem(h, food, 1);
         h.needs.satiety = clamp100(h.needs.satiety + (NUTRITION[food] ?? 5));
         if (RAW.has(food) && rnd() < 0.05) makeIll(state, h, 4);
         tryDiscover(state, h, 'eat_raw', {});
@@ -907,6 +917,7 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       const field = nearestField(state, h);
       if (field && typeof field.data.plantedDay === 'number' && field.data.ripe !== 1) {
         field.data.tended = Math.min(5, (field.data.tended ?? 0) + 1);
+        field.data.tendedDay = Math.floor(state.tick / 144);
         h.skills.farming = Math.min(100, h.skills.farming + 0.3);
       }
       break;
@@ -915,14 +926,24 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       // C-CONSTRUCTION/C-FARM: a built pen lets a herder collect milk or eggs and breed goats.
       const pen = state.structures.find((s) => s.kind === 'pen' && s.builtTick !== null && Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)) <= 12);
       if (pen) {
-        const goats = state.herds.find((x) => x.kind === 'goat' && x.size > 0 && Math.max(Math.abs(x.x - pen.x), Math.abs(x.y - pen.y)) <= 14) ?? state.herds.find((x) => x.kind === 'goat' && x.size > 0);
-        if (goats) {
+        const goats = state.herds
+          .filter((x) => x.kind === 'goat' && x.size > 0)
+          .sort((a, b) => Math.max(Math.abs(a.x - pen.x), Math.abs(a.y - pen.y)) - Math.max(Math.abs(b.x - pen.x), Math.abs(b.y - pen.y)) || a.id - b.id)[0];
+        if (goats && Math.max(Math.abs(goats.x - pen.x), Math.abs(goats.y - pen.y)) <= 24) {
+          // C-FOOD: the herder brings the nearest goats toward the pen.
+          const dx = Math.sign(pen.x - goats.x);
+          const dy = Math.sign(pen.y - goats.y);
+          if (dx !== 0 || dy !== 0) {
+            goats.x += dx;
+            goats.y += dy;
+          }
           const day = Math.floor(state.tick / 144);
           if (pen.data.herdedDay !== day) {
             pen.data.herdedDay = day;
             if (day % 2 === 0) addItemForce(state, h, 'milk', 2);
             else addItemForce(state, h, 'eggs', 1);
             pen.data.herdCount = (pen.data.herdCount ?? 0) + 1;
+            pen.data.herdYieldDay = day;
             if (pen.data.herdCount >= 20 && goats.size < 14) {
               goats.size += 1;
               pen.data.herdCount = 0;
@@ -1010,12 +1031,19 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
     }
     case 'PLANT': {
       const field = nearestField(state, h);
-      if (field && removeItem(h, 'grain', 1)) plantField(state, field);
+      // C-FOOD: seed comes from the basket or the communal granary reserve.
+      if (field && takeSeed(state, h)) {
+        plantField(state, field);
+        h.skills.farming = Math.min(100, h.skills.farming + 0.4);
+      }
       break;
     }
     case 'HARVEST': {
       const field = nearestField(state, h);
-      if (field) harvestField(state, h, field);
+      if (field) {
+        harvestField(state, h, field);
+        h.skills.farming = Math.min(100, h.skills.farming + 0.6);
+      }
       recordRoleAct(h, 'HARVEST', state.tick);
       break;
     }

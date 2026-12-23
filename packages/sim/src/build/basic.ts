@@ -218,6 +218,7 @@ export function structureView(s: StructureState): StructureView {
     missing,
     workDone: Math.round(s.data.workTicks ?? (s.progress * (def?.work ?? 0)) / 100),
     workTotal: def?.work ?? 0,
+    ...(s.storage && s.storage.length > 0 ? { storage: s.storage.map((x) => ({ item: x.item, qty: x.qty })) } : {}),
     ...(s.kind === 'ship' ? { floating: s.data.floating === 1, capacity: SHIP_CAPACITY } : {}),
   };
 }

@@ -7,6 +7,7 @@ import { clamp01, clamp100, fullNeeds, freshBelief, freshSkills, freshTraits, NA
 import { canReachTarget, canStart, hasBuildingToDo, hasDiscovery, NODE_FOR_ITEM, startAction, targetTile, waterAccessTiles } from './actions.js';
 import { activeSiteFor, ensureDesiredSite, gatheringActionFor, placeForMaterial } from '../build/sites.js';
 import { siteMissing } from '../build/basic.js';
+import { canEat, hasSeed, nearestFoodStore } from '../farm/economy.js';
 import {
   aFewSteps, ANOTHER_WALK, doneToday, eveningPlace, GATHERING, hearthOf, HOME_BY, isNightTick, isUpEarly, LOOKED_AROUND, minuteOfDay, nearestTo, SAME_AGAIN, someoneToVisit,
   somewhereNew, somewhereToPlay, TOO_COLD_C, wantsMore, workPlace,
@@ -333,7 +334,12 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     if (w && startAction(state, h, 'DRINK', Math.max(Math.abs(w[0] - h.x), Math.abs(w[1] - h.y)) <= 1 ? null : { kind: 'tile', x: w[0], y: w[1] })) return true;
   }
   if (n.satiety < 35 || foodStock < 3) {
-    if (bestFood(h) && n.satiety < 35 && startAction(state, h, 'EAT', null)) return true;
+    if (n.satiety < 35) {
+      if (bestFood(h) && startAction(state, h, 'EAT', null)) return true;
+      if (canEat(state, h, null) && startAction(state, h, 'EAT', null)) return true;
+      const source = nearestFoodStore(state, h, 20);
+      if (source && startAction(state, h, 'EAT', { kind: 'structure', id: source.structure.id })) return true;
+    }
     const nf =
       nearestNode(state, FOOD_NODE_KINDS, h.homeX, h.homeY, 20) ??
       nearestNode(state, FOOD_NODE_KINDS, h.x, h.y, 80);
@@ -353,6 +359,9 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     // C-SURVIVAL §10: health only comes back above 50 food and 50 water, so eat and drink past that first.
     if (n.satiety < 65) {
       if (bestFood(h) && startAction(state, h, 'EAT', null)) return true;
+      const source = nearestFoodStore(state, h, 20);
+      if (source && startAction(state, h, 'EAT', { kind: 'structure', id: source.structure.id })) return true;
+      if (canEat(state, h, null) && startAction(state, h, 'EAT', null)) return true;
       const nf = nearestNode(state, FOOD_NODE_KINDS, h.x, h.y, 20);
       if (nf && startAction(state, h, 'FORAGE', { kind: 'node', id: nf.id })) return true;
     }
@@ -401,6 +410,15 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   const waterFar = water ? Math.max(Math.abs(water[0] - h.x), Math.abs(water[1] - h.y)) : Infinity;
   if (water) push('DRINK', { kind: 'tile', x: water[0], y: water[1] }, weightOf('DRINK') - 2 * waterFar);
   if (bestFood(h)) push('EAT', null, weightOf('EAT'));
+  else {
+    const source = nearestFoodStore(state, h, 22);
+    if (source) {
+      const d = Math.max(Math.abs(source.structure.x - h.x), Math.abs(source.structure.y - h.y));
+      push('EAT', { kind: 'structure', id: source.structure.id }, weightOf('EAT', 4) - d * 0.8);
+    } else if (canEat(state, h, null)) {
+      push('EAT', null, weightOf('EAT', -4));
+    }
+  }
   const foodNode = nearestNode(state, FOOD_NODE_KINDS, h.x, h.y, Infinity);
   if (foodNode) push('FORAGE', { kind: 'node', id: foodNode.id }, weightOf('FORAGE', -2 * Math.max(Math.abs(foodNode.x - h.x), Math.abs(foodNode.y - h.y)) * 0.2));
   const workHour = minute < 17 * 60;
@@ -492,12 +510,16 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   const fields = state.structures.filter((s) => s.kind === 'field');
   if (!night && workHour && fields.length > 0) {
     const empty = fields.find((f) => f.builtTick !== null && f.data.plantedDay === undefined && f.data.ripe !== 1);
-    const growing = fields.find((f) => f.builtTick !== null && f.data.plantedDay !== undefined && f.data.ripe !== 1);
+    const today = Math.floor(state.tick / 144);
+    const growing = fields.find((f) => f.builtTick !== null && typeof f.data.plantedDay === 'number' && f.data.ripe !== 1 && f.data.tendedDay !== today);
     const ripe = fields.filter((f) => f.builtTick !== null && f.data.ripe === 1).sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)))[0];
-    if (hasDiscovery(h, 'FARMING') && countItem(h, 'grain') > 0 && empty) {
+    if (hasDiscovery(h, 'FARMING') && empty && hasSeed(state, h)) {
       push('PLANT', { kind: 'structure', id: empty.id }, workBonus + 14);
+    } else if (hasDiscovery(h, 'FARMING') && empty) {
+      const wild = nearestNode(state, ['wild_grain'], h.x, h.y, 60);
+      if (wild) push('FORAGE', { kind: 'node', id: wild.id }, workBonus + 16);
     }
-    if (growing) push('TEND', { kind: 'structure', id: growing.id }, workBonus + 8);
+    if (growing) push('TEND', { kind: 'structure', id: growing.id }, workBonus * 0.5 + 5);
     if (ripe) push('HARVEST', { kind: 'structure', id: ripe.id }, workBonus + 22);
   }
   if (!night && minute < 15 * 60 && hasDiscovery(h, 'DOMESTICATION') && state.herds.some((x) => x.kind === 'goat' && x.size > 0)) {
@@ -627,6 +649,9 @@ function tryEmergency(state: WorldState, h: Human, kind: 'drink' | 'eat' | 'warm
   }
   if (kind === 'eat') {
     if (bestFood(h)) return startAction(state, h, 'EAT', null);
+    if (canEat(state, h, null)) return startAction(state, h, 'EAT', null);
+    const source = nearestFoodStore(state, h, 30);
+    if (source) return startAction(state, h, 'EAT', { kind: 'structure', id: source.structure.id });
     const n = nearestNode(state, FOOD_NODE_KINDS, h.x, h.y, 60);
     if (n) return startAction(state, h, 'FORAGE', { kind: 'node', id: n.id });
     return false;
