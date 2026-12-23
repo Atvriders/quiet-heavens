@@ -33,6 +33,7 @@ export class Stage {
   private ready = false;
   private onTile?: (x: number, y: number) => void;
   private onHuman?: (id: number) => void;
+  private waterTiles: XY[] = [];
   private watch = false;
   private scenes: (Shot & { event: SimEvent })[] = [];
   onShot?: (event: SimEvent) => void;
@@ -314,6 +315,9 @@ export class Stage {
   setMap(map: StaticMap) {
     const fresh = !this.island || this.island.land.map.seed !== map.seed || this.camera.size !== map.size;
     this.island = new Island(map);
+    this.waterTiles = this.island.land.water
+      .filter((t) => t.biome === 'river' || t.biome === 'ford')
+      .map((t) => [t.sx, t.sy]);
     this.island.selected = this.selected;
     this.island.followed = this.followed;
     this.camera.size = map.size;
@@ -445,6 +449,29 @@ export class Stage {
     }
     const [u, v] = cameraSeat(cam.width, cam.height, covered);
     cam.focus(x + (cam.width / 2 - u) / z, y - 20 + (cam.height / 2 - v) / z, z);
+  }
+  audible() {
+    const cam = this.camera;
+    const range = Math.min(460, cam.width / 2, cam.height / 2);
+    const near = (x: number, y: number) =>
+      range
+        ? Math.max(
+            0,
+            1 -
+              Math.hypot(cam.x + cam.scale * x - cam.width / 2, cam.y + cam.scale * y - cam.height / 2) /
+                range,
+          )
+        : 0;
+    let water = 0,
+      fire = 0;
+    for (const [x, y] of this.waterTiles) water = Math.max(water, near(x, y));
+    if (this.island) {
+      const scene = this.island.scene;
+      for (const s of this.island.structures)
+        if (scene.structures.get(s.id)?.lit) fire = Math.max(fire, near(...foot(s.x, s.y)));
+      for (const f of scene.wildfires) fire = Math.max(fire, near(...foot(f.x, f.y)));
+    }
+    return { water, fire };
   }
   drawWater(c: CanvasRenderingContext2D, colour: string) {
     if (!this.island) return;

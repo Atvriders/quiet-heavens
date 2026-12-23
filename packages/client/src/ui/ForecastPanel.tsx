@@ -1,3 +1,4 @@
+import type { useIslandSound } from './sound.js';
 import { useEffect, useState } from 'react';
 import type { WeatherDay } from '@qh/contracts';
 import { api } from '../api/http.js';
@@ -21,7 +22,15 @@ const SKY: Record<string, string> = {
   snow: 'snow',
 };
 
-export function ForecastPanel({ worldId, onClose }: { worldId: string; onClose: () => void }) {
+export function ForecastPanel({
+  worldId,
+  onClose,
+  sound,
+}: {
+  sound: ReturnType<typeof useIslandSound>;
+  worldId: string;
+  onClose: () => void;
+}) {
   const [days, setDays] = useState<WeatherDay[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -38,6 +47,20 @@ export function ForecastPanel({ worldId, onClose }: { worldId: string; onClose: 
           Close
         </button>
       </div>
+      <button
+        className="qh-small"
+        data-testid="island-sound"
+        disabled={sound.busy}
+        aria-pressed={sound.on}
+        onClick={() => void sound.toggle()}
+      >
+        Island sounds · {sound.on ? 'On' : 'Off'}
+      </button>
+      <p className="qh-hint">
+        {sound.error
+          ? 'Sound is unavailable in this browser.'
+          : 'Listen for wind, rain, the river and fires near the camera.'}
+      </p>
       {error ? <div className="qh-error">{error}</div> : null}
       {days === null ? (
         <p className="qh-hint">Reading the sky…</p>

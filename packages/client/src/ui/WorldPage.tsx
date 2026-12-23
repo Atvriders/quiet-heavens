@@ -1,3 +1,4 @@
+import { useIslandSound } from './sound.js';
 import { Previously } from './Previously.js';
 import { Atlas } from './Atlas.js';
 import { caption } from './atlas.js';
@@ -63,6 +64,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [world, setWorld] = useState<WorldSummary | null>(null);
   const [stats, setStats] = useState<StatsView | null>(null);
   const [weather, setWeather] = useState<WeatherNow | null>(null);
+  const sound = useIslandSound(stage, weather);
   const [speed, setSpeed] = useState<SpeedIndex>(0);
   const [showForecast, setShowForecast] = useState(false);
   const [humans, setHumans] = useState<HumanView[]>([]);
@@ -917,7 +919,9 @@ export function WorldPage({ worldId }: { worldId: string }) {
 
           eraRunning={eraProgress !== null || (world?.eraRunning ?? false)}
         />
-        {showForecast ? <ForecastPanel worldId={worldId} onClose={() => setShowForecast(false)} /> : null}
+        {showForecast ? (
+          <ForecastPanel sound={sound} worldId={worldId} onClose={() => setShowForecast(false)} />
+        ) : null}
       </section>
     </Village.Provider>
   );

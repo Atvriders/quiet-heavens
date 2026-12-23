@@ -28,3 +28,41 @@ test('atlas overlays follow the island and leave no layer behind', async ({ requ
   await expect(layer).toHaveCount(0);
   expect(issues).toEqual([]);
 });
+
+test('island sounds start only on request and release the audio context when leaving', async ({
+  page,
+  context,
+  request,
+}) => {
+  const { url } = await grove(request, context);
+  await page.addInitScript(() => {
+    const Native = window.AudioContext;
+    const sessions: AudioContext[] = [];
+    Object.assign(window, {
+      sessions,
+      AudioContext: class extends Native {
+        constructor() {
+          super();
+          sessions.push(this);
+        }
+      },
+    });
+  });
+  const states = () =>
+    page.evaluate(() => (window as unknown as { sessions: AudioContext[] }).sessions.map((c) => c.state));
+  await page.goto(url.split('?')[0]!);
+  await page.getByRole('button', { name: 'Forecast', exact: true }).click();
+  const toggle = page.getByTestId('island-sound');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  expect(await states()).toEqual([]);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  expect(await states()).toEqual(['running']);
+  await capture(page, '9-sound');
+  await toggle.click();
+  await expect.poll(states).toEqual(['closed']);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: 'Worlds', exact: true }).click();
+  await expect.poll(states).toEqual(['closed', 'closed']);
+});
