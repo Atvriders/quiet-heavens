@@ -384,7 +384,10 @@ export function Inspector({
           {detail.devotions.length === 0
             ? 'Follows no god.'
             : detail.devotions
-                .map((d) => `Devotion to a god of their own · ${percent(d.devotion)}`)
+                .map(
+                  (d) =>
+                    `Devotion to ${peoples.flatMap((p) => p.deities ?? []).find((g) => g.id === d.deityId)?.name ?? (detail.religiousAffiliation === d.deityId ? detail.religiousAffiliationName : null) ?? 'a god of their own'} · ${percent(d.devotion)}`,
+                )
                 .join(', ')}
         </p>
       </section>

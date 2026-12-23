@@ -1,3 +1,4 @@
+import { History } from './History.js';
 import { phrase } from './words.js';
 import { useEffect, useState } from 'react';
 import type { ChronicleEntry, LedgerEntry } from '@qh/contracts';
@@ -8,7 +9,11 @@ export function ChronicleReader({
   worldId,
   onClose,
   recap,
+  inspect,
+  visit,
 }: {
+  inspect: (id: number) => void;
+  visit: () => void;
   recap: () => void;
   worldId: string;
   onClose: () => void;
@@ -18,6 +23,7 @@ export function ChronicleReader({
   const [error, setError] = useState<string | null>(null);
   const [exhausted, setExhausted] = useState(false);
   const [pressureActs, setPressureActs] = useState<LedgerEntry[]>([]);
+  const [history, showHistory] = useState(false);
   const PAGE = 50;
 
   useEffect(() => {
@@ -92,6 +98,15 @@ export function ChronicleReader({
           Close
         </button>
       </header>
+      <button
+        className="qh-small"
+        data-testid="read-history"
+        aria-expanded={history}
+        onClick={() => showHistory(!history)}
+      >
+        {history ? 'Close event records' : 'Event records'}
+      </button>
+      {history && <History world={worldId} inspect={inspect} visit={visit} />}
       {error ? (
         <p className="qh-error" role="alert">
           {error}

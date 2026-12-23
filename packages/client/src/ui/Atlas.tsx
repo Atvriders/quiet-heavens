@@ -6,7 +6,7 @@ import { api } from '../api/http.js';
 import { riverBand } from '../render/terrain.js';
 import { coveredRects } from './Drawer.js';
 import { Village } from './Portrait.js';
-import { percent, sentence } from './words.js';
+import { phrase, percent, sentence } from './words.js';
 import { understanding } from './atlas.js';
 
 const modes = ['Peoples', 'Faith', 'Languages', 'Weather', 'Buildings'] as const;
@@ -263,6 +263,27 @@ export function Atlas({
                       : percent(score) + ' understood'
                     : 'Faith ' + Math.round(p.faith) + '%'}
                 </p>
+                {mode === 'Faith' &&
+                  p.deities?.map((g) => (
+                    <details key={g.id} className="qh-custom">
+                      <summary>
+                        {g.name} · {phrase(g.domain)}
+                      </summary>
+                      <p>
+                        {g.gloss}
+                        {g.origin ? ' · ' + sentence(g.origin.kind) : ''}
+                      </p>
+                      {g.followers != null && (
+                        <p>
+                          {g.followers} followers{g.priests ? ' · ' + g.priests.length + ' priests' : ''}
+                          {g.prophets ? ' · ' + g.prophets.length + ' prophets' : ''}
+                        </p>
+                      )}
+                      {!!g.store?.length && (
+                        <p>Offerings · {g.store.map((m) => m.qty + ' ' + phrase(m.item)).join(', ')}</p>
+                      )}
+                    </details>
+                  ))}
                 {p.settlements.map((s) => (
                   <button
                     className="qh-small"

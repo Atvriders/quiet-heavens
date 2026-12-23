@@ -867,6 +867,14 @@ export function WorldPage({ worldId }: { worldId: string }) {
             )}
             {panel === 'chronicle' ? (
               <ChronicleReader
+                inspect={(id) => {
+                  setPanel(null);
+                  inspect(id);
+                }}
+                visit={() => {
+                  setFollowing(null);
+                  setAuto(false);
+                }}
                 recap={() => setPanel('previously')}
                 worldId={worldId}
                 onClose={() => setPanel(null)}

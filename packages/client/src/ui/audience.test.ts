@@ -14,3 +14,8 @@ it('a group can never shadow a private conversation', () => {
   expect(conversation(threads, [], false)).toBeUndefined();
   expect(conversation(threads, [], true)?.id).toBe(1);
 });
+it('keeps a recorded group separate even when only one member remains', () => {
+  expect(
+    conversation([{ kind: 'humans', conversation: 'group', participants: [{ id: 4 }] }], [4], false),
+  ).toBeUndefined();
+});

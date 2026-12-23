@@ -15,6 +15,8 @@ export function understanding(source: Pick<PeopleView, 'id' | 'intelligibility'>
 
 export function caption(e: SimEvent, name: (id: number) => string) {
   switch (e.type) {
+    case 'human.fought':
+      return name(e.humanId) + ' fought with ' + name(e.otherId) + '.';
     case 'rescued':
       return name(e.targetId) + ' was rescued.';
     case 'mob.formed':

@@ -15,3 +15,18 @@ it('reports the actual subject of a camera cut', () => {
   expect(caption({ seq: 5, tick: 4, type: 'rescued', targetId: 3, rescuerIds: [2] }, name)).toContain('Lark');
   expect(caption({ seq: 6, tick: 4, type: 'day.started', dayIndex: 2 }, name)).toBeNull();
 });
+import { subject } from '../render/director.js';
+it('follows an ordinary fight using the recorded participants', () => {
+  const event = {
+    seq: 7,
+    tick: 42,
+    type: 'human.fought' as const,
+    humanId: 3,
+    otherId: 2,
+    a: 3,
+    b: 2,
+    damage: 1,
+  };
+  expect(subject(event)?.id).toBe(3);
+  expect(caption(event, (id) => (id === 3 ? 'Ash' : 'Elm'))).toBe('Ash fought with Elm.');
+});

@@ -16,6 +16,8 @@ export function subject(ev: SimEvent) {
       return { id: ev.humanId, priority: 5 };
     case 'human.born':
       return { id: ev.motherId, priority: 4 };
+    case 'human.fought':
+      return { id: ev.humanId, priority: 4 };
     case 'mob.formed':
     case 'rescued':
     case 'persecution.burned':

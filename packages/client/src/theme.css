@@ -587,3 +587,10 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-inherited h4{margin:12px 0 6px}
 .qh-inherited>div{display:grid;gap:3px;border-left:3px solid #9c7230;padding:4px 9px;margin-top:7px;font-size:14px}
 .qh-inherited small{color:#624c2e}
+.qh-history{margin:12px 0;padding:8px;background:#fff9eb;border:1px solid #c6b389;border-radius:9px}
+.qh-history input{width:100%;margin:5px 0}
+.qh-history details,.qh-custom{border-top:1px solid #cbb999;padding:8px 0;overflow-wrap:anywhere}
+.qh-history summary,.qh-custom summary{cursor:pointer;color:#184a48;font-weight:600}
+.qh-history summary small{display:inline-block;color:#705331;margin:0 6px 5px 0}
+.qh-history p,.qh-custom p{font-size:14px;margin:6px 0}
+.qh-history button{margin:6px 6px 0 0}
