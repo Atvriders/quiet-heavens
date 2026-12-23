@@ -14,7 +14,7 @@ const labels = {
   messenger: 'Messenger',
   chronicle: 'Chronicle',
 };
-export type Panel = keyof typeof labels | 'atlas';
+export type Panel = keyof typeof labels | 'atlas' | 'previously';
 const groups: [string, (keyof typeof labels)[]][] = [
   ['Listen', ['voice', 'prayers', 'murmur', 'messenger']],
   ['Guide', ['vows', 'covenant', 'signs', 'herald']],
@@ -65,7 +65,11 @@ export function Dock({
             <button
               key={id}
               data-testid={'open-' + id}
-              aria-pressed={active === id || (active === 'atlas' && id === 'peoples')}
+              aria-pressed={
+                active === id ||
+                (active === 'previously' && id === 'chronicle') ||
+                (active === 'atlas' && id === 'peoples')
+              }
               onClick={() => open(id)}
             >
               {labels[id]}

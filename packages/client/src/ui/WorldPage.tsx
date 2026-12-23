@@ -1,3 +1,4 @@
+import { Previously } from './Previously.js';
 import { Atlas } from './Atlas.js';
 import { caption } from './atlas.js';
 import { YearsPassed } from './YearsPassed.js';
@@ -97,7 +98,16 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [refused, setRefused] = useState<string | null>(null);
   /** Everybody this page has seen: whoever has just died still has a name in the news. */
   const names = useRef(new Map<number, string>());
-  const [panel, setActivePanel] = useState<Panel | null>(null);
+  const [panel, setActivePanel] = useState<Panel | null>(() =>
+    window.history.state?.returningTo === worldId ? 'previously' : null,
+  );
+  useEffect(() => {
+    if (window.history.state?.returningTo === worldId) {
+      const state = { ...window.history.state };
+      delete state.returningTo;
+      window.history.replaceState(state, '');
+    }
+  }, [worldId]);
   const lastOpened = useRef<'card' | 'panel'>('card');
   function setPanel(next: Panel | null) {
     if (next) setPassed(null);
@@ -825,8 +835,24 @@ export function WorldPage({ worldId }: { worldId: string }) {
                 onClose={() => setPanel(null)}
               />
             ) : null}
+            {panel === 'previously' && (
+              <Previously
+                worldId={worldId}
+                stats={stats}
+                close={() => setPanel(null)}
+                open={setPanel}
+                read={(id) => {
+                  setPrayerId(id);
+                  setPanel('prayers');
+                }}
+              />
+            )}
             {panel === 'chronicle' ? (
-              <ChronicleReader worldId={worldId} onClose={() => setPanel(null)} />
+              <ChronicleReader
+                recap={() => setPanel('previously')}
+                worldId={worldId}
+                onClose={() => setPanel(null)}
+              />
             ) : null}
           </Drawer>
         ) : null}

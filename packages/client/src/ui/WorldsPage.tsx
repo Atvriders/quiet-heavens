@@ -53,7 +53,11 @@ export function WorldsPage() {
               href={'/worlds/' + w.id}
               onClick={(e) => {
                 e.preventDefault();
-                navigate('/worlds/' + w.id);
+                navigate(
+                  '/worlds/' + w.id,
+                  false,
+                  w.population > 0 || w.year > 1 ? { returningTo: w.id } : {},
+                );
               }}
             >
               <WorldThumbnail id={w.id} />

@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 
 const listeners = new Set<(p: string) => void>();
 
-export function navigate(path: string, replace = false): void {
+export function navigate(path: string, replace = false, state: { returningTo?: string } = {}): void {
   if (path === location.pathname) return;
-  if (replace) history.replaceState({}, '', path);
-  else history.pushState({}, '', path);
+  if (replace) history.replaceState(state, '', path);
+  else history.pushState(state, '', path);
   for (const l of listeners) l(path);
 }
 

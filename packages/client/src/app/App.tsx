@@ -48,7 +48,7 @@ export function App() {
     else if (path === '/settings') view = <SettingsPage />;
     else if (path === '/worlds') view = <WorldsPage />;
     else if (path === '/worlds/new') view = <NewWorldWizard />;
-    else if (path.startsWith('/worlds/')) view = <WorldPage worldId={path.split('/')[2] ?? ''} />;
+    else if (path.startsWith('/worlds/')) view = <WorldPage key={path} worldId={path.split('/')[2] ?? ''} />;
     else view = <Login />;
   }
   const flush = path.startsWith('/worlds/');

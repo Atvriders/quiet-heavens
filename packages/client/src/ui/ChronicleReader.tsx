@@ -4,7 +4,15 @@ import type { ChronicleEntry, LedgerEntry } from '@qh/contracts';
 import { api } from '../api/http.js';
 
 /** P7.7 the chronicle reader: world and people entries newest first, paged by `before`. */
-export function ChronicleReader({ worldId, onClose }: { worldId: string; onClose: () => void }) {
+export function ChronicleReader({
+  worldId,
+  onClose,
+  recap,
+}: {
+  recap: () => void;
+  worldId: string;
+  onClose: () => void;
+}) {
   const [entries, setEntries] = useState<ChronicleEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +85,9 @@ export function ChronicleReader({ worldId, onClose }: { worldId: string; onClose
     <section className="qh-panel wide" data-testid="chronicle-reader" aria-label="Chronicle">
       <header className="qh-panel-head">
         <h2>Chronicle</h2>
+        <button className="qh-small" data-testid="read-previously" onClick={recap}>
+          Previously
+        </button>
         <button type="button" className="qh-small" data-testid="chronicle-close" onClick={onClose}>
           Close
         </button>
@@ -122,7 +133,7 @@ export function ChronicleReader({ worldId, onClose }: { worldId: string; onClose
           <ul>
             {pressureActs.map((e) => (
               <li key={`act-${e.seq}`} data-testid="chronicle-act">
-                {e.summary}
+                {phrase(e.summary)}
               </li>
             ))}
           </ul>
