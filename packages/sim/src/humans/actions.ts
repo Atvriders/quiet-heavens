@@ -46,7 +46,8 @@ import { depositToSite, planSite, siteShortfall } from '../build/sites.js';
 import { craftBonusFor, craftTicksFor, dockNear } from '../build/effects.js';
 import { injure, makeIll } from './needs.js';
 import { firePitWithin, riverWithin, tryDiscover, tryTeach } from '../tech/discoveries.js';
-import { getRegardRaw, keepCompany, respectOf } from '../social/relationships.js';
+import { bumpRelationshipText, ensureTie, getRegardRaw, keepCompany, respectOf } from '../social/relationships.js';
+import { coinBondWord } from '../lexicon/coin.js';
 import { armful, openGround, sleepsOn, standClear } from './days.js';
 import { biomeNameOf, pathFinderFor } from './path.js';
 
@@ -191,6 +192,51 @@ export function hasDiscovery(h: Human, d: Discovery): boolean {
   return h.knowledge.includes(d);
 }
 
+function remember(h: Human, text: string): void {
+  h.recentMoments = [...h.recentMoments, text].slice(-8);
+}
+
+/** R5.4/R5.5: opposite-sex adult, unmarried, and not a parent/child/sibling. */
+function partnerEligible(state: WorldState, h: Human, other: Human): boolean {
+  if (!other.alive || other.id === h.id) return false;
+  if (stageFor(ageOf(other, state.tick)) !== 'adult') return false;
+  if (stageFor(ageOf(h, state.tick)) !== 'adult') return false;
+  if (h.partnerId !== null || other.partnerId !== null) return false;
+  if (other.sex === h.sex) return false;
+  if (other.parents.includes(h.id) || h.parents.includes(other.id)) return false;
+  const shared = h.parents.filter((p) => p !== null && other.parents.includes(p));
+  if (shared.length > 0) return false;
+  return true;
+}
+
+function partnerAt(state: WorldState, h: Human, target: TargetRef | null, radius = 2): Human | null {
+  if (target?.kind === 'human' && typeof target.id === 'number') {
+    const t = state.humans.find((o) => o.id === target.id);
+    if (t && partnerEligible(state, h, t)) return t;
+  }
+  return (
+    state.humans
+      .filter((o) => partnerEligible(state, h, o) && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= radius)
+      .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)) || a.id - b.id)[0] ?? null
+  );
+}
+
+function migrationDestination(state: WorldState, h: Human): [number, number] | null {
+  // A short walk outward from home to dry, free land; deterministic by id.
+  const dirs: ReadonlyArray<readonly [number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
+  for (let step = 8; step <= 16; step++) {
+    for (let i = 0; i < dirs.length; i++) {
+      const [dx, dy] = dirs[(i + h.id) % dirs.length]!;
+      const x = h.homeX + dx * step;
+      const y = h.homeY + dy * step;
+      if (isWaterTile(state, x, y)) continue;
+      if (state.structures.some((s) => s.x === x && s.y === y)) continue;
+      return [x, y];
+    }
+  }
+  return null;
+}
+
 export const CRAFT_RECIPES: Record<string, { needs: Array<{ item: ItemKind; qty: number }>; discovery: Discovery | null; ticks: number }> = {
   stone_knife: { needs: [{ item: 'flint', qty: 1 }], discovery: 'STONE_TOOLS', ticks: 2 },
   axe: { needs: [{ item: 'flint', qty: 1 }, { item: 'wood', qty: 1 }], discovery: 'STONE_TOOLS', ticks: 3 },
@@ -227,7 +273,7 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   CLIMB: { minStage: 'child', requires: (s) => s.map!.landmarks.some((l) => l.kind === 'summit' || l.kind === 'old_road'), duration: () => 6, work: () => 6 },
   CROSS: { minStage: 'child', requires: (s, h) => crossAllowed(s, h), duration: () => 4, work: () => 4 },
   FLEE: { minStage: 'child', requires: () => true, duration: () => 6, work: () => 6 },
-  MIGRATE: { minStage: 'adult', requires: () => false, duration: () => 0, work: () => 0 },
+  MIGRATE: { minStage: 'adult', requires: () => true, duration: () => 1, work: () => 18, range: 0 },
   DRINK: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 3, range: 1 },
   EAT: { minStage: 'child', requires: (s, h, t) => canEat(s, h, t), duration: () => 1, work: () => 3, range: 2 },
   // C-DAYS §1: in under the roof or up to the fire, and then until they have slept enough (see tickAction).
@@ -344,12 +390,41 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   },
   // C-DAYS §6: an hour, so that the hourly CONVERSE trigger finds them together and gives them something to say.
   TALK: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 6, range: 2 },
-  TEACH: { minStage: 'adult', requires: (s, h) => h.knowledge.length > 0, duration: () => 1, work: () => 6, range: 2 },
+  TEACH: {
+    minStage: 'adult',
+    requires: (s, h, t) =>
+      h.knowledge.length > 0 &&
+      (t?.kind === 'human'
+        ? s.humans.some((o) => o.id === t.id && o.alive && ageOf(o, s.tick) >= 6)
+        : s.humans.some((o) => o.id !== h.id && o.alive && ageOf(o, s.tick) >= 6 && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 3)),
+    duration: () => 1,
+    work: () => 6,
+    range: 2,
+  },
   TELL_STORY: { minStage: 'adult', requires: (s) => s.stories.length > 0, duration: () => 1, work: () => 8, range: 3 },
   PLAY: { minStage: 'infant', requires: () => true, duration: () => 1, work: () => 6, range: 3 },
   CARE: { minStage: 'adolescent', requires: () => true, duration: () => 1, work: () => 2, range: 1 },
-  COURT: { minStage: 'adult', requires: () => true, duration: () => 1, work: () => 6, range: 1 },
-  BOND: { minStage: 'adult', requires: () => true, duration: () => 1, work: () => 2, range: 1 },
+  COURT: {
+    minStage: 'adult',
+    requires: (s, h, t) => partnerAt(s, h, t, 3) !== null,
+    duration: () => 1,
+    work: () => 6,
+    range: 1,
+  },
+  BOND: {
+    minStage: 'adult',
+    requires: (s, h, t) => {
+      const other = partnerAt(s, h, t, 1);
+      if (!other) return false;
+      const tie = s.ties.find((x) => (x.a === h.id && x.b === other.id) || (x.a === other.id && x.b === h.id));
+      const ra = getRegardRaw(s, h.id, other.id).affinity;
+      const rb = getRegardRaw(s, other.id, h.id).affinity;
+      return (tie?.familiarity ?? 0) >= 45 && ra >= 50 && rb >= 50;
+    },
+    duration: () => 1,
+    work: () => 2,
+    range: 1,
+  },
   MOURN: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 12 },
   BURY: {
     minStage: 'adult',
@@ -378,7 +453,15 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   THROW_STONE: { minStage: 'adolescent', requires: (_s, h) => countItem(h, 'stone') > 0, duration: () => 1, work: () => 2, range: 6 },
   DEFEND: { minStage: 'adolescent', requires: () => true, duration: () => 1, work: () => 4, range: 1 },
   INCITE: { minStage: 'adult', requires: () => true, duration: () => 1, work: () => 6, range: 4 },
-  JOIN_MOB: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 4, range: 8 },
+  JOIN_MOB: {
+    minStage: 'child',
+    requires: (s, h) =>
+      (s.pendingMob !== null && !s.pendingMob.joined.includes(h.id)) ||
+      s.mobs.some((m) => m.active && !m.memberIds.includes(h.id) && m.targetId !== h.id),
+    duration: () => 1,
+    work: () => 4,
+    range: 8,
+  },
   // ext: r2 C-PERSECUTION
   MARK_DOOR: { minStage: 'adult', requires: () => true, duration: () => 1, work: () => 1, range: 4 },
   BURN: { minStage: 'adult', requires: (_s, h) => h.knowledge.includes('FIRE'), duration: () => 1, work: () => 2, range: 4 },
@@ -419,8 +502,9 @@ export function startAction(state: WorldState, h: Human, kind: ActionKind, targe
   const rule = ACTION_RULES[kind];
   const work = rule.work(state, h, target);
   h.action = { kind, target, startedTick: state.tick, durationTicks: work, data: {} };
-  // C-DAYS §4: the step of the plan they were at is done with.
-  for (const step of h.planSteps) if (step.fate === 'begun') step.fate = 'done';
+  // C-DAYS §4: any stale begun step was interrupted; normal completion marks
+  // the exact step done through the action's planIndex.
+  for (const step of h.planSteps) if (step.fate === 'begun') step.fate = 'dropped';
   h.recentActions.push({ kind, tick: state.tick });
   h.actionCounts[kind] = (h.actionCounts[kind] ?? 0) + 1;
   if (h.recentActions.length > 40) h.recentActions.shift();
@@ -470,12 +554,20 @@ export interface ActionOutcome {
   completed: boolean;
 }
 
+function markPlan(h: Human, a: ActionInstance, done: boolean): void {
+  const idx = a.data?.planIndex;
+  if (typeof idx !== 'number') return;
+  const step = h.planSteps[idx];
+  if (step && step.fate === 'begun') step.fate = done ? 'done' : 'dropped';
+}
+
 /** Advance the current action by one tick. */
 export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [number, number]) => boolean): ActionOutcome | null {
   const a = h.action;
   if (!a) return null;
   const rule = ACTION_RULES[a.kind];
   if (!rule) {
+    markPlan(h, a, false);
     h.action = null;
     return null;
   }
@@ -499,6 +591,7 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
     }
   }
   if (rawDest && !dest && Math.max(Math.abs(rawDest[0] - h.x), Math.abs(rawDest[1] - h.y)) > range) {
+    markPlan(h, a, false);
     h.action = null;
     return { kind: a.kind, target: a.target, completed: false };
   }
@@ -507,6 +600,7 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
     if (!walk(h, dest)) {
       // C-TECH RAFT: a walk stopped by the river while carrying wood.
       if (countItem(h, 'wood') > 0 && riverWithin(state, h, 3)) tryDiscover(state, h, 'blocked_by_river', {});
+      markPlan(h, a, false);
       h.action = null;
       return { kind: a.kind, target: a.target, completed: false };
     }
@@ -514,6 +608,7 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
     const still = h.x === px && h.y === py ? Number(a.data?.still ?? 0) + 1 : 0;
     (a.data ??= {}).still = still;
     if (still >= 6) {
+      markPlan(h, a, false);
       h.action = null;
       h.path = null;
       h.pathIndex = 0;
@@ -538,6 +633,7 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
   }
   a.durationTicks -= 1;
   if (a.durationTicks > 0) return { kind: a.kind, target: a.target, completed: false };
+  markPlan(h, a, true);
   h.action = null;
   completeAction(state, h, a.kind, a.target);
   return { kind: a.kind, target: a.target, completed: true };
@@ -551,12 +647,14 @@ function tickRepair(state: WorldState, h: Human, a: ActionInstance): ActionOutco
   if (s) {
     s.condition = Math.min(100, s.condition + 10);
     if (s.condition >= 100) {
+      markPlan(h, a, true);
       h.action = null;
       return { kind: a.kind, target: a.target, completed: true };
     }
   }
   a.durationTicks -= 1;
   if (a.durationTicks <= 0) {
+    markPlan(h, a, true);
     h.action = null;
     return { kind: a.kind, target: a.target, completed: true };
   }
@@ -586,16 +684,19 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
     if (s) (a.data ??= {}).sid = s.id;
   }
   if (!s) {
+    markPlan(h, a, false);
     h.action = null;
     return { kind: a.kind, target: a.target, completed: false };
   }
   if (s.builtTick !== null || s.progress >= 100) {
     // Another builder finished it while this one was still on the stint.
+    markPlan(h, a, true);
     h.action = null;
     return { kind: a.kind, target: a.target, completed: false };
   }
   const def = STRUCTURE_DEFS[s.kind];
   if (!def) {
+    markPlan(h, a, false);
     h.action = null;
     return { kind: a.kind, target: a.target, completed: false };
   }
@@ -624,6 +725,7 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
     depositToSite(state, s, h);
   }
   if (siteMissing(s).length > 0) {
+    markPlan(h, a, false);
     h.action = null;
     return { kind: a.kind, target: a.target, completed: false };
   }
@@ -640,16 +742,15 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
     s.delivered = siteRequired(s).map((n) => ({ item: n.item, qty: n.qty }));
     emit(state, 'structure.built', { structureId: s.id, kind: s.kind, x: s.x, y: s.y });
     if (s.kind === 'lean_to') tryDiscover(state, h, 'lean_to', {});
+    markPlan(h, a, true);
     h.action = null;
     return { kind: a.kind, target: a.target, completed: true };
   }
-  if (!s) {
-    // C-SURVIVAL: nothing to build is not work; free the person at once.
-    h.action = null;
-    return { kind: a.kind, target: a.target, completed: false };
-  }
   a.durationTicks -= 1;
   if (a.durationTicks <= 0) {
+    // A stint that did real work is a completed plan activity; the next stint
+    // is a new decision/step.
+    markPlan(h, a, true);
     h.action = null;
     return { kind: a.kind, target: a.target, completed: true };
   }
@@ -776,12 +877,16 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
           prey.size = Math.max(0, prey.size - 1);
           addItemForce(state, h, 'meat', spear ? 3 : 2);
           h.skills.hunting = Math.min(100, h.skills.hunting + 0.5);
+          emit(state, 'human.hunted', { humanId: h.id, herdId: prey.id, kind: prey.kind, meat: spear ? 3 : 2, x: h.x, y: h.y });
+          remember(h, 'You brought down game.');
         } else {
           // C-TECH SPEAR: the one that got away teaches the point.
           tryDiscover(state, h, 'hunt_fail', {});
+          emit(state, 'human.hunt_failed', { humanId: h.id, herdId: prey.id, kind: prey.kind });
         }
       } else {
         tryDiscover(state, h, 'hunt_fail', {});
+        emit(state, 'human.hunt_failed', { humanId: h.id, herdId: null, kind: null });
       }
       break;
     }
@@ -791,9 +896,13 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       if (node && node.qty > 0) {
         node.qty -= 1;
         // C-CONSTRUCTION: a dock or raft makes landing the catch easier.
-        addItem(state, h, 'fish', dockNear(state, h) ? 4 : 3);
+        const catchQty = dockNear(state, h) ? 4 : 3;
+        addItem(state, h, 'fish', catchQty);
         h.skills.fishing = Math.min(100, h.skills.fishing + (dockNear(state, h) ? 0.6 : 0.4));
+        emit(state, 'human.fished', { humanId: h.id, nodeId: node.id, qty: catchQty, x: h.x, y: h.y });
         tryDiscover(state, h, 'drink', {});
+      } else {
+        emit(state, 'human.fish_failed', { humanId: h.id });
       }
       break;
     }
@@ -802,8 +911,15 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
         (s) => s.kind === 'fire_pit' && s.litUntilTick !== null && s.litUntilTick > state.tick && Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)) <= 2,
       );
       if (fire) {
-        if (removeItem(h, 'meat', 1)) addItemForce(state, h, 'cooked_meat', 1);
-        else if (removeItem(h, 'fish', 1)) addItemForce(state, h, 'cooked_fish', 1);
+        let cooked: ItemKind | null = null;
+        if (removeItem(h, 'meat', 1)) {
+          addItemForce(state, h, 'cooked_meat', 1);
+          cooked = 'cooked_meat';
+        } else if (removeItem(h, 'fish', 1)) {
+          addItemForce(state, h, 'cooked_fish', 1);
+          cooked = 'cooked_fish';
+        }
+        if (cooked) emit(state, 'human.cooked', { humanId: h.id, item: cooked, x: h.x, y: h.y });
       }
       break;
     }
@@ -1049,23 +1165,38 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
     }
     case 'INSPECT': {
       h.emotionBias = Math.min(20, h.emotionBias + 1);
+      h.skills.foraging = Math.min(100, h.skills.foraging + 0.1);
       const node = state.nodes.find((n) => n.kind === 'stone' && n.x === h.x && n.y === h.y);
-      if (node) revealFact(state, h, { kind: 'node', id: node.id });
+      if (node) {
+        revealFact(state, h, { kind: 'node', id: node.id });
+        emit(state, 'human.inspected', { humanId: h.id, targetKind: 'node', targetId: node.id, x: h.x, y: h.y });
+      } else if (target?.kind === 'landmark' && target.id !== undefined) {
+        const lm = state.map!.landmarks.find((l) => l.id === target.id);
+        emit(state, 'human.inspected', { humanId: h.id, targetKind: 'landmark', targetId: target.id, x: lm?.x ?? h.x, y: lm?.y ?? h.y });
+        remember(h, 'You looked closely at a landmark.');
+      } else {
+        emit(state, 'human.inspected', { humanId: h.id, targetKind: 'tile', targetId: null, x: h.x, y: h.y });
+      }
       break;
     }
     case 'BREAK': {
       if (target?.kind === 'node' && typeof target.id === 'number') {
         revealFact(state, h, { kind: 'node', id: target.id });
+        emit(state, 'human.broke_open', { humanId: h.id, targetKind: 'node', targetId: target.id });
       } else if (target?.kind === 'artifact' && typeof target.id === 'number') {
         revealFact(state, h, { kind: 'artifact', id: target.id });
         const artifact = state.artifacts.find((a) => a.id === target.id);
         if (artifact) breakArtifactRelic(state, artifact);
+        emit(state, 'human.broke_open', { humanId: h.id, targetKind: 'artifact', targetId: target.id });
       }
       break;
     }
     case 'DIG': {
-      if (target?.kind === 'tile') revealFact(state, h, { kind: 'tile', x: target.x, y: target.y });
-      else revealFact(state, h, { kind: 'tile', x: h.x, y: h.y });
+      const dx = target?.kind === 'tile' ? target.x : h.x;
+      const dy = target?.kind === 'tile' ? target.y : h.y;
+      revealFact(state, h, { kind: 'tile', x: dx, y: dy });
+      h.skills.foraging = Math.min(100, h.skills.foraging + 0.2);
+      emit(state, 'human.dug', { humanId: h.id, x: dx, y: dy });
       break;
     }
     case 'INCITE': {
@@ -1094,12 +1225,108 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       if (victim) throwStone(state, h, victim);
       break;
     }
+    case 'CLIMB': {
+      h.emotionBias = Math.min(20, h.emotionBias + 3);
+      h.skills.foraging = Math.min(100, h.skills.foraging + 0.15);
+      const summit = state.map!.landmarks.find((l) => l.kind === 'summit' || l.kind === 'old_road');
+      emit(state, 'human.climbed', { humanId: h.id, landmarkId: summit?.id ?? null, x: h.x, y: h.y });
+      remember(h, 'You climbed high and looked out over the land.');
+      break;
+    }
     case 'CROSS': {
+      if (target?.kind === 'tile') {
+        const from = [h.x, h.y] as const;
+        if (moveTo(state, h, target.x, target.y)) {
+          emit(state, 'human.crossed', { humanId: h.id, fromX: from[0], fromY: from[1], toX: target.x, toY: target.y });
+          remember(h, 'You crossed the river.');
+        }
+      }
       // C-ROLES ferryman: a crossing made with someone else in tow counts.
       const carrying = state.humans.some(
         (o) => o.alive && o.id !== h.id && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 2,
       );
       if (carrying) recordRoleAct(h, 'CROSS_PEOPLE', state.tick);
+      break;
+    }
+    case 'COURT': {
+      const other = partnerAt(state, h, target, 2);
+      if (other) {
+        const ra = getRegardRaw(state, h.id, other.id);
+        const rb = getRegardRaw(state, other.id, h.id);
+        ra.affinity = Math.min(100, ra.affinity + 8);
+        ra.trust = Math.min(100, ra.trust + 4);
+        rb.affinity = Math.min(100, rb.affinity + 5);
+        rb.trust = Math.min(100, rb.trust + 3);
+        const tie = ensureTie(state, h.id, other.id);
+        tie.familiarity = Math.min(100, tie.familiarity + 10);
+        h.skills.speaking = Math.min(100, h.skills.speaking + 0.3);
+        h.needs.social = clamp100(h.needs.social + 4);
+        other.needs.social = clamp100(other.needs.social + 3);
+        emit(state, 'human.courted', { fromId: h.id, toId: other.id, affinity: ra.affinity, familiarity: tie.familiarity });
+        remember(h, `You spent time courting ${other.name}.`);
+      }
+      break;
+    }
+    case 'BOND': {
+      const other = partnerAt(state, h, target, 1);
+      if (other) {
+        h.partnerId = other.id;
+        other.partnerId = h.id;
+        const tie = ensureTie(state, h.id, other.id);
+        tie.bond = 'partner';
+        bumpRelationshipText(state, h.id);
+        bumpRelationshipText(state, other.id);
+        let household = state.households.find((hh) => hh.id === h.householdId) ?? state.households.find((hh) => hh.id === other.householdId);
+        if (!household) {
+          household = { id: state.households.length + 1, peopleId: h.peopleId, memberIds: [], homeStructureId: null, createdTick: state.tick };
+          state.households.push(household);
+        }
+        [other.homeX, other.homeY] = [h.homeX, h.homeY];
+        for (const p of [h, other]) {
+          if (p.householdId !== household.id) {
+            const old = state.households.find((hh) => hh.id === p.householdId);
+            if (old) old.memberIds = old.memberIds.filter((id) => id !== p.id);
+            p.householdId = household.id;
+            if (!household.memberIds.includes(p.id)) household.memberIds.push(p.id);
+          }
+        }
+        emit(state, 'human.bonded', { a: h.id, b: other.id });
+        coinBondWord(state, h, other);
+        h.emotionBias = Math.min(20, h.emotionBias + 5);
+        other.emotionBias = Math.min(20, other.emotionBias + 4);
+        remember(h, `You and ${other.name} became partners.`);
+        remember(other, `You and ${h.name} became partners.`);
+      }
+      break;
+    }
+    case 'MIGRATE': {
+      const fromX = h.homeX;
+      const fromY = h.homeY;
+      let dest: [number, number] | null = target?.kind === 'tile' ? [target.x, target.y] : null;
+      if (!dest) dest = h.x !== fromX || h.y !== fromY ? [h.x, h.y] : migrationDestination(state, h);
+      if (dest) {
+        if (!moveTo(state, h, dest[0], dest[1]) && !isWaterTile(state, dest[0], dest[1])) {
+          h.x = dest[0];
+          h.y = dest[1];
+        }
+        h.homeX = dest[0];
+        h.homeY = dest[1];
+        emit(state, 'human.migrated', { humanId: h.id, fromX, fromY, toX: dest[0], toY: dest[1] });
+        remember(h, `You left ${fromX},${fromY} and made a new home at ${dest[0]},${dest[1]}.`);
+      }
+      break;
+    }
+    case 'JOIN_MOB': {
+      if (state.pendingMob && !state.pendingMob.joined.includes(h.id)) {
+        state.pendingMob.joined.push(h.id);
+        emit(state, 'mob.joined', { humanId: h.id, pending: true });
+      } else {
+        const mob = state.mobs.find((m) => m.active && !m.memberIds.includes(h.id) && m.targetId !== h.id);
+        if (mob) {
+          mob.memberIds.push(h.id);
+          emit(state, 'mob.joined', { humanId: h.id, mobId: mob.id, pending: false });
+        }
+      }
       break;
     }
     case 'LOOK_REFLECTION': {
@@ -1168,14 +1395,31 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       for (const [a, b] of [[h, other], [other, h]] as const) {
         const regard = getRegardRaw(state, a.id, b.id);
         regard.affinity = round3(Math.max(-100, regard.affinity - 10));
+        regard.trust = round3(Math.max(0, regard.trust - 6));
       }
       // A quarrel hurts; it does not kill.
-      if (kind === 'FIGHT') injure(other, Math.min(5 + rnd() * 15, Math.max(0, other.needs.health - 10)));
+      let damage = 0;
+      if (kind === 'FIGHT') {
+        damage = Math.min(5 + rnd() * 15, Math.max(0, other.needs.health - 10));
+        injure(other, damage);
+      }
+      emit(state, kind === 'FIGHT' ? 'human.fought' : 'human.argued', {
+        a: h.id,
+        b: other.id,
+        humanId: h.id,
+        otherId: other.id,
+        damage,
+      });
+      remember(h, kind === 'FIGHT' ? `You fought with ${other.name}.` : `You argued with ${other.name}.`);
       break;
     }
     case 'EXPLORE': {
       h.visited.push(`${h.x},${h.y}`);
       if (h.visited.length > 200) h.visited.shift();
+      h.emotionBias = Math.min(20, h.emotionBias + 2);
+      h.skills.foraging = Math.min(100, h.skills.foraging + 0.15);
+      emit(state, 'human.explored', { humanId: h.id, x: h.x, y: h.y });
+      remember(h, `You explored the country around ${h.x},${h.y}.`);
       break;
     }
     case 'WANDER': {
