@@ -174,13 +174,17 @@ registerHabit({
 // --- cooking ---------------------------------------------------------------
 registerHabit({
   id: 'cooking',
+  window: [6 * 60, 20 * 60],
   when: (state, h) =>
     h.knowledge.includes('COOKING') &&
     h.needs.satiety < 80 &&
     (h.inventory.some((i) => i.item === 'meat' || i.item === 'fish')) &&
     litFireWithin(state, h, 6) !== undefined,
-  chance: () => 1,
-  act: () => ({ kind: 'COOK', target: null }),
+  chance: () => 0.6,
+  act: (state, h) => {
+    const fire = litFireWithin(state, h, 6);
+    return fire ? { kind: 'COOK', target: { kind: 'structure', id: fire.id } } : null;
+  },
 });
 
 // --- upkeep ----------------------------------------------------------------

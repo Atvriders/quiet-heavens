@@ -4,7 +4,7 @@ import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import type { Human, PlanStep } from './model.js';
 import { clamp01, clamp100, fullNeeds, freshBelief, freshSkills, freshTraits, NAME_RE, round3, stageFor, ageOf, type TargetRef } from './model.js';
-import { canReachTarget, canStart, hasBuildingToDo, NODE_FOR_ITEM, startAction, targetTile, waterAccessTiles } from './actions.js';
+import { canReachTarget, canStart, hasBuildingToDo, hasDiscovery, NODE_FOR_ITEM, startAction, targetTile, waterAccessTiles } from './actions.js';
 import {
   aFewSteps, ANOTHER_WALK, doneToday, eveningPlace, GATHERING, hearthOf, HOME_BY, isNightTick, isUpEarly, LOOKED_AROUND, minuteOfDay, nearestTo, SAME_AGAIN, someoneToVisit,
   somewhereNew, somewhereToPlay, TOO_COLD_C, wantsMore, workPlace,
@@ -394,13 +394,21 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     return score;
   };
 
+  const workBonus = h.traits.diligence * 25;
   const water = nearestWater(state, h.x, h.y);
   const waterFar = water ? Math.max(Math.abs(water[0] - h.x), Math.abs(water[1] - h.y)) : Infinity;
   if (water) push('DRINK', { kind: 'tile', x: water[0], y: water[1] }, weightOf('DRINK') - 2 * waterFar);
   if (bestFood(h)) push('EAT', null, weightOf('EAT'));
   const foodNode = nearestNode(state, FOOD_NODE_KINDS, h.x, h.y, Infinity);
   if (foodNode) push('FORAGE', { kind: 'node', id: foodNode.id }, weightOf('FORAGE', -2 * Math.max(Math.abs(foodNode.x - h.x), Math.abs(foodNode.y - h.y)) * 0.2));
-  if (countItem(h, 'spear') > 0) push('HUNT', () => guessTarget(state, h, 'HUNT'), weightOf('HUNT', h.traits.courage * 10));
+  const workHour = minute < 17 * 60;
+  if (!night && workHour && (countItem(h, 'spear') > 0 || hasDiscovery(h, 'STONE_TOOLS')) && state.herds.some((x) => x.kind !== 'wolf' && x.size > 0)) {
+    push('HUNT', () => guessTarget(state, h, 'HUNT'), workBonus * 0.5 + weightOf('HUNT', h.traits.courage * 10 - 6));
+  }
+  if (!night && workHour && hasDiscovery(h, 'FISHING') && nearestNode(state, ['fish'], h.x, h.y, 40)) {
+    const fishNode = nearestNode(state, ['fish'], h.x, h.y, 40)!;
+    push('FISH', { kind: 'node', id: fishNode.id }, workBonus * 0.5 + weightOf('FISH', -2));
+  }
   push('SLEEP', night ? bedFor(state, h) : null, weightOf('SLEEP', night ? 40 : -30));
   push('REST', null, weightOf('REST', night ? -10 : 0));
 
@@ -427,7 +435,6 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   if (night && state.weatherTable.length > 0) push('OBSERVE_SKY', null, h.traits.curiosity * 20 + 10);
 
   // Work: gathering until there is enough, making what they lack, a roof where one is missing.
-  const workBonus = h.traits.diligence * 25;
   // P7.1 C-MESSENGER: the messenger spreads the word.
   if (state.messengerId === h.id) push('PREACH', null, workBonus + 8);
   for (const g of GATHERING) {
@@ -437,6 +444,40 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   }
   push('CRAFT', null, workBonus + 3);
   if (hasBuildingToDo(state, h)) push('BUILD', null, workBonus + (n.warmth < 75 ? 10 : 0));
+
+  // Fields: plant, tend and harvest, and herd penned goats, once discovered.
+  const fields = state.structures.filter((s) => s.kind === 'field');
+  if (!night && workHour && fields.length > 0) {
+    const empty = fields.find((f) => f.builtTick !== null && f.data.plantedDay === undefined && f.data.ripe !== 1);
+    const growing = fields.find((f) => f.builtTick !== null && f.data.plantedDay !== undefined && f.data.ripe !== 1);
+    const ripe = fields.filter((f) => f.builtTick !== null && f.data.ripe === 1).sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)))[0];
+    if (hasDiscovery(h, 'FARMING') && countItem(h, 'grain') > 0 && empty) {
+      push('PLANT', { kind: 'structure', id: empty.id }, workBonus + 14);
+    }
+    if (growing) push('TEND', { kind: 'structure', id: growing.id }, workBonus + 8);
+    if (ripe) push('HARVEST', { kind: 'structure', id: ripe.id }, workBonus + 22);
+  }
+  if (!night && workHour && hasDiscovery(h, 'DOMESTICATION') && state.structures.some((s) => s.kind === 'pen')) {
+    const pen = state.structures.find((s) => s.kind === 'pen' && s.builtTick !== null) ?? state.structures.find((s) => s.kind === 'pen');
+    if (pen) push('HERD', { kind: 'structure', id: pen.id }, workBonus + 12);
+  }
+  if (!night && workHour && hasDiscovery(h, 'COOKING') && state.structures.some((s) => s.kind === 'fire_pit' && s.litUntilTick !== null && s.litUntilTick > state.tick)) {
+    const cookFire = state.structures.find((s) => s.kind === 'fire_pit' && s.litUntilTick !== null && s.litUntilTick > state.tick)!;
+    if (countItem(h, 'meat') > 0 || countItem(h, 'fish') > 0) push('COOK', { kind: 'structure', id: cookFire.id }, workBonus + 10);
+  }
+  if (!night && workHour && hasDiscovery(h, 'CARVING') && countItem(h, 'stone_knife') > 0 && (countItem(h, 'stone') >= 4 || countItem(h, 'wood') >= 4)) {
+    push('CARVE', null, workBonus + 2);
+  }
+  const corpse = state.humans
+    .filter((o) => !o.alive && o.deathCause !== null && !state.structures.some((st) => st.kind === 'grave' && st.data.bodyId === o.id))
+    .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)))[0];
+  if (!night && corpse && stage !== 'child' && stage !== 'infant') {
+    push('BURY', { kind: 'tile', x: corpse.x, y: corpse.y }, workBonus + 18 - Math.max(Math.abs(corpse.x - h.x), Math.abs(corpse.y - h.y)));
+  }
+  if (!night && workHour && h.knowledge.length > 0 && stage !== 'child' && stage !== 'infant') {
+    const pupil = nearestTo(state, h, 8, (o) => ageOf(o, state.tick) >= 6 && h.knowledge.some((d) => !o.knowledge.includes(d)));
+    if (pupil) push('TEACH', pupil, workBonus * 0.5);
+  }
 
   for (const c of candidates) c.score += (night && !['SLEEP', 'WARM'].includes(c.kind) ? -20 : 0) + r * 2;
   candidates.sort((a, b) => b.score - a.score);
@@ -498,9 +539,15 @@ function guessTarget(state: WorldState, h: Human, kind: Parameters<typeof startA
     return hearth ? { kind: 'structure', id: hearth.id } : null;
   }
   if (kind === 'HUNT') {
-    const herd = state.herds.find((x) => x.kind !== 'wolf' && x.size > 0);
+    const herds = state.herds.filter((x) => x.kind !== 'wolf' && x.size > 0);
+    const herd = herds.sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)))[0];
     return herd ? { kind: 'tile', x: herd.x, y: herd.y } : null;
   }
+  if (kind === 'FISH') {
+    const n = nearestNode(state, ['fish'], h.x, h.y, 40);
+    return n ? { kind: 'node', id: n.id } : null;
+  }
+  if (kind === 'EAT' || kind === 'COOK') return null;
   if (kind === 'WORSHIP' || kind === 'OFFER') {
     const site = ritualSiteFor(state, h, 10);
     return site ? { kind: 'tile', x: site.x, y: site.y } : null;

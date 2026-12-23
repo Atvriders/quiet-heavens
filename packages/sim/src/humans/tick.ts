@@ -180,10 +180,13 @@ export function humansHourly(state: WorldState): void {
 export function humansDaily(state: WorldState, season: 'spring' | 'summer' | 'autumn' | 'winter'): SimEvent[] {
   lifeDaily(state);
   structureDecayDaily(state);
-  const goats = state.herds.some((x) => x.kind === 'goat');
   for (const h of state.humans) {
     if (!h.alive) continue;
-    dailyTriggers(state, h, season, goats && state.structures.some((s) => s.kind === 'pen'));
+    // C-TECH DOMESTICATION: goats living near the settlement, not goats already penned.
+    const goatsNear = state.herds.some(
+      (x) => x.kind === 'goat' && x.size > 0 && Math.max(Math.abs(x.x - h.homeX), Math.abs(x.y - h.homeY)) <= 24,
+    );
+    dailyTriggers(state, h, season, goatsNear);
     // A plan is for one day (C-MIND PLAN expiry); the next dawn brings a new one.
     h.planSteps = [];
   }

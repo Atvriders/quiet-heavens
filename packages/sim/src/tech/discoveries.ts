@@ -7,6 +7,7 @@ import { round3 } from '../humans/model.js';
 import { firstHumanWithin } from '../social/spatial.js';
 import { humanById } from '../core/humansIndex.js';
 import { minuteOfDay } from '../humans/days.js';
+import { biomeNameOf } from '../humans/path.js';
 
 export type TriggerKind =
   | 'flint'
@@ -207,18 +208,61 @@ function storesOf(state: WorldState, h: Human): number {
   return stored;
 }
 
+/** Ten living people devoted to one of the same deities this person follows. */
+export function deityWithTenDevotees(state: WorldState, h: Human): boolean {
+  for (const d of h.belief.devotions) {
+    if (d.devotion < 0.25) continue;
+    let count = 0;
+    for (const o of state.humans) {
+      if (!o.alive) continue;
+      if (o.belief.devotions.some((x) => x.deityId === d.deityId && x.devotion >= 0.25)) count++;
+      if (count >= 10) return true;
+    }
+  }
+  return false;
+}
+
+/** Is there river water close enough to have blocked a walk? */
+export function riverWithin(state: WorldState, h: Human, range = 3): boolean {
+  if (!state.map) return false;
+  const { biome, size } = state.map;
+  for (let dy = -range; dy <= range; dy++) {
+    for (let dx = -range; dx <= range; dx++) {
+      const x = Math.floor(h.x) + dx;
+      const y = Math.floor(h.y) + dy;
+      if (x < 0 || y < 0 || x >= size || y >= size) continue;
+      const id = biome[y * size + x]!;
+      if (biomeNameOf(id) === 'river') return true;
+    }
+  }
+  return false;
+}
+
+/** A built fire pit within range (clay worked beside a hearth). */
+export function firePitWithin(state: WorldState, h: Human, range = 6): boolean {
+  return state.structures.some((s) => s.kind === 'fire_pit' && s.builtTick !== null && Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)) <= range);
+}
+
 /** Daily triggers that have no action call site (spring, winter, storage...). */
 export function dailyTriggers(state: WorldState, h: Human, season: 'spring' | 'summer' | 'autumn' | 'winter', goatsNear: boolean): void {
   if (season === 'spring') tryDiscover(state, h, 'spring', {});
-  if (season === 'winter' && h.needs.warmth < 30 && h.inventory.some((i) => i.item === 'reeds')) tryDiscover(state, h, 'winter', {});
+  // C-TECH WEAVING: a cold winter day with reeds; a shelter still leaves hands cold in the open.
+  if (season === 'winter' && h.needs.warmth < 60 && h.inventory.some((i) => i.item === 'reeds')) tryDiscover(state, h, 'winter', {});
   if (goatsNear) tryDiscover(state, h, 'goat_days', {});
   if (storesOf(state, h) >= 20) tryDiscover(state, h, 'storage', {});
+  // C-TECH RAFT: a failed crossing while carrying wood.
+  if (h.inventory.some((i) => i.item === 'wood') && riverWithin(state, h, 3)) tryDiscover(state, h, 'blocked_by_river', {});
+  // C-TECH POTTERY: working clay near a fire.
+  if (h.inventory.some((i) => i.item === 'clay') && firePitWithin(state, h, 6)) tryDiscover(state, h, 'clay', {});
+  // C-TECH MASONRY: ten devotees of one deity.
+  if (deityWithTenDevotees(state, h)) tryDiscover(state, h, 'devotees', {});
   // C-DAYS §9: idle is whoever sat about in the daytime; at midnight, when this is rolled, everybody is asleep.
   const idle = h.action === null || h.recentActions.some((a) => a.kind === 'SIT' && a.tick >= state.tick - TICKS_PER_DAY && minuteOfDay(a.tick) < 17 * 60);
   if (idle && (h.inventory.some((i) => i.item === 'stone' || i.item === 'wood'))) tryDiscover(state, h, 'idle', {});
-  // C-TECH WRITING: holding a story of importance >= 8 as messenger, priest or
-  // elder, idle with stone or clay (the mind's `idea` gives the x5 boost).
-  if (idle && (state.messengerId === h.id || h.roles.includes('messenger') || h.roles.includes('priest') || h.roles.includes('elder'))) {
+  // C-TECH WRITING: holding a story of importance >= 8, idle with stone or clay
+  // (the mind's `idea` gives the x5 boost). Any settled story-keeper can invent
+  // it; messengers, priests and elders remain the usual first bearers.
+  if (idle) {
     const holdsWeighty = state.stories.some((st) => st.importance >= 8 && st.versions.some((v) => v.holderId === h.id));
     const hasStoneOrClay = h.inventory.some((i) => i.qty > 0 && (i.item === 'stone' || i.item === 'clay'));
     if (holdsWeighty && hasStoneOrClay) tryDiscover(state, h, 'idle_office', {});

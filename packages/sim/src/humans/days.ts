@@ -139,9 +139,10 @@ export const GATHERING: readonly Gathering[] = [
   { kind: 'GATHER_STONE', item: 'stone', node: 'stone', enough: (h) => (knows(h, 'WRITING') ? 4 : 2), score: 8 },
   // while there is an edge to make, or to find out about
   { kind: 'GATHER_STONE', item: 'flint', node: 'flint', enough: (h) => (!knows(h, 'STONE_TOOLS') || lacks(h, 'stone_knife') || lacks(h, 'axe') || (knows(h, 'SPEAR') && lacks(h, 'spear')) ? 2 : 0), score: 4 },
-  // four for a roof, six for a cloak
+  // four for a roof, six for a cloak; anyone can cut reeds, which is how basketry is found
   { kind: 'GATHER_REEDS', item: 'reeds', node: 'reeds', enough: (h) => (knows(h, 'WEAVING') && lacks(h, 'cloak') ? 6 : 4), score: 2 },
-  { kind: 'GATHER_CLAY', item: 'clay', node: 'clay', enough: (h) => (knows(h, 'POTTERY') && lacks(h, 'pot') ? 3 : 0), score: 1 },
+  // one lump of clay is enough to notice it; a potter keeps gathering until they have a pot
+  { kind: 'GATHER_CLAY', item: 'clay', node: 'clay', enough: (h) => (knows(h, 'POTTERY') && lacks(h, 'pot') ? 3 : knows(h, 'FIRE') && !knows(h, 'POTTERY') ? 1 : 0), score: 1 },
 ];
 
 /** Units of a day's food; there is always room for that much. */
@@ -162,6 +163,9 @@ export function wantsMore(h: Human, g: Gathering): boolean {
   const have = countItem(h, g.item);
   const lack = g.enough(h) - have;
   if (g.item === 'wood') return have < 2 || (lack >= g.enough(h) / 2 && spare(h) >= 2);
+  // Reeds and clay are small loads: keep a little in hand even when carrying food,
+  // so construction and pottery do not deadlock behind a full pack.
+  if (g.item === 'reeds' || g.item === 'clay') return lack > 0 && (spare(h) >= Math.min(lack, 2) || have < 2);
   return lack > 0 && spare(h) >= lack;
 }
 

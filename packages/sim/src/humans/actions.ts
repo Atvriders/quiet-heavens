@@ -42,8 +42,8 @@ import { clamp100, round3, stageAtLeast, stageFor, ageOf } from './model.js';
 import { addItem, addItemForce, bestFood, carriedUnits, carryCapacity, countItem, haveAll, NUTRITION, RAW, removeItem, takeAll } from './items.js';
 import { STRUCTURE_DEFS, createStructure, type StructureKind, type StructureState, recordBurnedStructure } from '../build/basic.js';
 import { injure, makeIll } from './needs.js';
-import { tryDiscover, tryTeach } from '../tech/discoveries.js';
-import { getRegardRaw, keepCompany } from '../social/relationships.js';
+import { firePitWithin, riverWithin, tryDiscover, tryTeach } from '../tech/discoveries.js';
+import { getRegardRaw, keepCompany, respectOf } from '../social/relationships.js';
 import { armful, openGround, sleepsOn, standClear } from './days.js';
 import { biomeNameOf, pathFinderFor } from './path.js';
 
@@ -234,8 +234,24 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   // C-SURVIVAL §6: step in under the roof (a roof shelters one tile around it; a fire warms two).
   WARM: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 6, range: 1 },
   FORAGE: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 12, range: 1 },
-  HUNT: { minStage: 'adult', requires: (s, h) => countItem(h, 'spear') > 0 && s.herds.some((x) => x.kind !== 'wolf'), duration: () => 1, work: () => 18, range: 2 },
-  FISH: { minStage: 'child', requires: (_s, h) => countItem(h, 'spear') > 0 || countItem(h, 'basket') > 0, duration: () => 1, work: () => 18, range: 1 },
+  HUNT: {
+    minStage: 'adult',
+    requires: (s, h) =>
+      (countItem(h, 'spear') > 0 || countItem(h, 'stone_knife') > 0 || hasDiscovery(h, 'STONE_TOOLS')) &&
+      s.herds.some((x) => x.kind !== 'wolf' && x.size > 0),
+    duration: () => 1,
+    work: () => 18,
+    range: 2,
+  },
+  FISH: {
+    minStage: 'child',
+    requires: (s, h) =>
+      hasDiscovery(h, 'FISHING') &&
+      (countItem(h, 'spear') > 0 || countItem(h, 'basket') > 0 || s.nodes.some((n) => n.kind === 'fish' && n.qty > 0)),
+    duration: () => 1,
+    work: () => 18,
+    range: 1,
+  },
   PLANT: { minStage: 'adult', requires: (s, h) => hasDiscovery(h, 'FARMING') && countItem(h, 'grain') > 0 && s.structures.some((x) => x.kind === 'field'), duration: () => 1, work: () => 24, range: 2 },
   TEND: { minStage: 'child', requires: (s) => s.structures.some((x) => x.kind === 'field'), duration: () => 1, work: () => 18, range: 2 },
   HARVEST: { minStage: 'child', requires: (s) => s.structures.some((x) => x.kind === 'field' && x.data.ripe === 1), duration: () => 1, work: () => 18, range: 2 },
@@ -469,6 +485,8 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
   if (dest && Math.max(Math.abs(dest[0] - h.x), Math.abs(dest[1] - h.y)) > range) {
     const [px, py] = [h.x, h.y];
     if (!walk(h, dest)) {
+      // C-TECH RAFT: a walk stopped by the river while carrying wood.
+      if (countItem(h, 'wood') > 0 && riverWithin(state, h, 3)) tryDiscover(state, h, 'blocked_by_river', {});
       h.action = null;
       return { kind: a.kind, target: a.target, completed: false };
     }
@@ -697,15 +715,20 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       break;
     }
     case 'HUNT': {
-      const prey = state.herds.find((x) => x.kind !== 'wolf' && Math.max(Math.abs(x.x - h.x), Math.abs(x.y - h.y)) <= 2);
-      if (prey && prey.size > 0) {
+      const prey = state.herds.find((x) => x.kind !== 'wolf' && x.size > 0 && Math.max(Math.abs(x.x - h.x), Math.abs(x.y - h.y)) <= 2);
+      if (prey) {
         recordRoleAct(h, 'HUNT', state.tick);
-        const p = 0.25 + h.skills.hunting / 400 + h.traits.courage * 0.1;
+        const spear = countItem(h, 'spear') > 0;
+        const p = spear ? 0.25 + h.skills.hunting / 400 + h.traits.courage * 0.1 : 0.05 + h.skills.hunting / 800 + h.traits.courage * 0.05;
         if (rnd() < p) {
           prey.size = Math.max(0, prey.size - 1);
-          addItemForce(state, h, 'meat', 2);
+          addItemForce(state, h, 'meat', spear ? 3 : 2);
           h.skills.hunting = Math.min(100, h.skills.hunting + 0.5);
+        } else {
+          // C-TECH SPEAR: the one that got away teaches the point.
+          tryDiscover(state, h, 'hunt_fail', {});
         }
+      } else {
         tryDiscover(state, h, 'hunt_fail', {});
       }
       break;
@@ -740,12 +763,16 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       for (let i = 0; i < pieces; i++) tryDiscover(state, h, 'flint', {});
       break;
     }
-    case 'GATHER_REEDS':
-      gather(state, h, 'reeds', nodeAtHand(state, h, target, ['reeds']));
+    case 'GATHER_REEDS': {
+      const pieces = gather(state, h, 'reeds', nodeAtHand(state, h, target, ['reeds']));
+      if (pieces > 0) tryDiscover(state, h, 'reeds', {});
       break;
-    case 'GATHER_CLAY':
-      gather(state, h, 'clay', nodeAtHand(state, h, target, ['clay']));
+    }
+    case 'GATHER_CLAY': {
+      const pieces = gather(state, h, 'clay', nodeAtHand(state, h, target, ['clay']));
+      if (pieces > 0 && firePitWithin(state, h, 12)) tryDiscover(state, h, 'clay', {});
       break;
+    }
     case 'CRAFT': {
       const making = toMake(h);
       if (making) {
@@ -993,7 +1020,15 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       // huddled with them (infants cannot eat or drink on their own).
       const t = state.humans.find((o) => o.id === (target?.kind === 'human' ? target.id : -1));
       if (t && t.alive) {
-        if (t.illUntilTick !== null || t.needs.health < 100) recordRoleAct(h, 'CARE_SICK', state.tick);
+        if (t.illUntilTick !== null || t.needs.health < 100) {
+          recordRoleAct(h, 'CARE_SICK', state.tick);
+          tryDiscover(state, h, 'care_sick', {});
+          // C-TECH MEDICINE: nursing skill shortens illness and restores health.
+          if (hasDiscovery(h, 'MEDICINE')) {
+            t.needs.health = clamp100(t.needs.health + 6);
+            if (t.illUntilTick !== null) t.illUntilTick = Math.max(state.tick, t.illUntilTick - 72);
+          }
+        }
         t.needs.satiety = clamp100(t.needs.satiety + 40);
         t.needs.hydration = clamp100(t.needs.hydration + 40);
         t.carerId = h.id;
@@ -1058,11 +1093,14 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
         (o) => !o.alive && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 1 && !state.structures.some((st) => st.kind === 'grave' && st.data.bodyId === o.id),
       );
       if (body) {
+        const respected = respectOf(state, body.id) >= 70;
         const grave = createStructure(state, 'grave', body.x, body.y, h.id);
         grave.progress = 100;
         grave.builtTick = state.tick;
         grave.data.bodyId = body.id;
         h.emotionBias = Math.min(20, h.emotionBias + 3);
+        // C-TECH TOMBS: a respected dead person's burial teaches monument-building.
+        if (respected) tryDiscover(state, h, 'bury_respected', {});
       }
       break;
     }
