@@ -1,7 +1,8 @@
+import { Landmarks } from './Landmarks.js';
 import { Sites } from './Sites.js';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { PeopleView, WeatherNow } from '@qh/contracts';
+import type { PeopleView, WeatherNow, PinView } from '@qh/contracts';
 import { api } from '../api/http.js';
 import { riverBand } from '../render/terrain.js';
 import { coveredRects } from './Drawer.js';
@@ -9,7 +10,7 @@ import { Village } from './Portrait.js';
 import { phrase, percent, sentence } from './words.js';
 import { understanding } from './atlas.js';
 
-const modes = ['Peoples', 'Faith', 'Languages', 'Weather', 'Buildings'] as const;
+const modes = ['Peoples', 'Faith', 'Languages', 'Weather', 'Buildings', 'Landmarks'] as const;
 type Mode = (typeof modes)[number];
 const bands = ['#be5a39', '#efc95c', '#36d9bf'];
 const tone = (n: number) => (n < 1 / 3 ? bands[0]! : n < 2 / 3 ? bands[1]! : bands[2]!);
@@ -21,12 +22,14 @@ function colour(mode: Mode, p: PeopleView, source?: PeopleView) {
 
 export function Atlas({
   siteId,
+  pins,
   world,
   host,
   weather,
   close,
   visit,
 }: {
+  pins: PinView[];
   siteId: number | null;
   world: string;
   host: HTMLElement | null;
@@ -90,7 +93,20 @@ export function Atlas({
         if (day) stage.drawWater(c, water === 'dry' ? '#ffbd70' : water === 'flood' ? '#daacff' : '#76e9ff');
         return;
       }
+      if (mode === 'Landmarks') return;
       if (mode === 'Buildings') {
+        for (const herd of stage.herds) {
+          if (!herd.domesticated || herd.penId == null) continue;
+          const point = stage.screenFor(herd.x, herd.y);
+          if (!point) continue;
+          c.beginPath();
+          c.arc(point.x, point.y - 8, 5, 0, 2 * Math.PI);
+          c.fillStyle = herd.penId === focus ? '#ffed83' : '#f0ffe9';
+          c.fill();
+          c.lineWidth = 1.4;
+          c.strokeStyle = '#193439';
+          c.stroke();
+        }
         for (const site of stage.buildings) {
           const point = stage.screenFor(site.x, site.y);
           if (!point) continue;
@@ -171,8 +187,18 @@ export function Atlas({
           </button>
         ))}
       </div>
-      {mode === 'Buildings' ? (
+      {mode === 'Landmarks' ? (
+        <Landmarks
+          world={world}
+          pins={pins}
+          visit={(x, y) => {
+            visit();
+            stage?.visit(x, y, coveredRects());
+          }}
+        />
+      ) : mode === 'Buildings' ? (
         <Sites
+          world={world}
           sites={stage?.buildings ?? []}
           focus={focus}
           visit={(s) => {

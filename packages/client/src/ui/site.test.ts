@@ -10,3 +10,9 @@ it('only reports deliveries backed by the ledger of a live construction site', (
   expect(statusOf({ progress: 100, condition: 20 })).toBe('Damaged');
   expect(statusOf({ progress: 0, condition: 100, stage: 'site' })).toBe('New site');
 });
+import { harvestReading } from './site.js';
+it('distinguishes a bare field, an observed harvest and a missing field reading', () => {
+  expect(harvestReading(undefined)).toBeNull();
+  expect(harvestReading({ stage: 'bare', growth: 0, tended: 0 })).toBe('Not planted');
+  expect(harvestReading({ stage: 'ripe', growth: 100, tended: 4 })).toContain('Ready to harvest');
+});

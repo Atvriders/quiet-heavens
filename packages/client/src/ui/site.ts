@@ -1,19 +1,21 @@
 import type { StructureView } from '@qh/contracts';
 import { phrase } from './words.js';
 
-interface Stock {
-  item: string;
-  qty: number;
+export type Site = StructureView;
+type Work = Pick<Site, 'required' | 'delivered'>;
+export function harvestReading(crop?: Pick<NonNullable<Site['crop']>, 'stage' | 'growth' | 'tended'>) {
+  if (!crop) return null;
+  if (crop.stage === 'bare') return 'Not planted';
+  const stage = crop.stage === 'ripe' ? 'Ready to harvest' : crop.stage === 'planted' ? 'Planted' : 'Growing';
+  return (
+    stage +
+    ' · ' +
+    Math.floor(crop.growth) +
+    '% · Tended ' +
+    crop.tended +
+    (crop.tended === 1 ? ' time' : ' times')
+  );
 }
-/** Older servers only report the building's progress and condition. */
-interface Work {
-  stage?: 'site' | 'building' | 'built' | 'damaged';
-  required?: Stock[];
-  delivered?: Stock[];
-  workDone?: number;
-  workTotal?: number;
-}
-export type Site = StructureView & Work;
 export function materialLines(site: Work) {
   const tally = new Map(site.delivered?.map((s) => [s.item, s.qty]));
   return (site.required ?? []).flatMap((row) => {

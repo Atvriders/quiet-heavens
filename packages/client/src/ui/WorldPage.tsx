@@ -739,6 +739,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
           <Drawer key={panel}>
             {panel === 'atlas' && (
               <Atlas
+                pins={pins}
                 key={siteId ?? 'atlas'}
                 siteId={siteId}
                 world={worldId}

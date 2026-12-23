@@ -1,24 +1,32 @@
+import { useRoster } from './names.js';
 import { useContext, useState } from 'react';
 import { calendarAt } from '@qh/contracts';
-import { type Site, materialLines, statusOf } from './site.js';
+import { type Site, harvestReading, materialLines, statusOf } from './site.js';
 import { Village } from './Portrait.js';
 import { buildings, phrase, sentence } from './words.js';
 
 const title = (s: Site) => s.name || sentence(buildings[s.kind as keyof typeof buildings] ?? phrase(s.kind));
 export function Sites({
   sites,
+  world,
   focus,
   visit,
 }: {
+  world: string;
   sites: readonly Site[];
   focus: number | null;
   visit: (s: Site) => void;
 }) {
-  const { stage } = useContext(Village);
+  const { stage, people } = useContext(Village);
   const [filter, setFilter] = useState('');
   const match = sites.filter((s) => title(s).toLowerCase().includes(filter.trim().toLowerCase()));
   const current = sites.find((s) => s.id === focus);
   const state = current && stage?.buildingStatus(current.id);
+  const herd = stage?.herds.find((h) => h.domesticated && h.penId === current?.id && current != null);
+  const person = useRoster(world, [current?.builderId ?? null, herd?.ownerId ?? null], people);
+  const builder = current?.builderId != null ? person(current.builderId) : null;
+  const herder = herd?.ownerId != null ? person(herd.ownerId) : null;
+  const built = current?.builtTick ?? state?.builtTick;
   const rows = current ? materialLines(current) : [];
   if (!sites.length) return <p>The first structure will appear here when someone starts building.</p>;
   return (
@@ -54,10 +62,30 @@ export function Sites({
               )}
             </>
           ) : (
-            state?.builtTick != null && <p>Built in year {calendarAt(state.builtTick).year}</p>
+            built != null && (
+              <p>
+                Built in year {calendarAt(built).year}
+                {builder ? ' by ' + builder.name : ''}
+              </p>
+            )
           )}
-          {state?.crop != null && (
-            <p>{state.crop === 100 ? 'Ready to harvest' : 'Crop growth · ' + state.crop + '%'}</p>
+          {!!current.storage?.length && (
+            <p>
+              <b>Stored here</b> · {current.storage.map((m) => m.qty + ' ' + phrase(m.item)).join(', ')}
+            </p>
+          )}
+          {current.herd && (
+            <p>
+              {current.herd.headCount} animals · {current.herd.cycles} herding cycles
+              {herder ? ' · Tended by ' + herder.name : ''}
+            </p>
+          )}
+          {current.crop ? (
+            <p>{harvestReading(current.crop)}</p>
+          ) : (
+            state?.crop != null && (
+              <p>{state.crop === 100 ? 'Ready to harvest' : 'Crop growth · ' + state.crop + '%'}</p>
+            )
           )}
           {current.kind === 'fire_pit' && state && (
             <p>{state.lit ? 'The fire is burning.' : 'The fire is out.'}</p>

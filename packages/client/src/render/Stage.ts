@@ -450,6 +450,9 @@ export class Stage {
     const [u, v] = cameraSeat(cam.width, cam.height, covered);
     cam.focus(x + (cam.width / 2 - u) / z, y - 20 + (cam.height / 2 - v) / z, z);
   }
+  get herds() {
+    return this.island?.animals ?? [];
+  }
   get buildings() {
     return this.island?.structures ?? [];
   }
