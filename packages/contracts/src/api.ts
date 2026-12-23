@@ -77,10 +77,19 @@ export interface ChronicleEntry {
 }
 export interface AnimalView { id: number; kind: 'deer' | 'goat' | 'wolf'; x: number; y: number; herdId: number;
   state: 'graze' | 'walk' | 'flee' | 'drink' | 'sleep' | 'hunt' }
+/** ext: r5 C-CONSTRUCTION — one material line for a construction site. */
+export interface StructureMaterialView { item: string; qty: number }
 export interface StructureView { id: number; kind: string; x: number; y: number; condition: number; progress: number;
   name: string | null; ownerId: number | null;
   /** ext: r3 C-STRUCTURES — a ship floats once water reaches its tile */
-  floating?: boolean; capacity?: number }
+  floating?: boolean; capacity?: number;
+  /** ext: r5 C-CONSTRUCTION — site/building/built/damaged and material accounting */
+  stage?: 'site' | 'building' | 'built' | 'damaged';
+  required?: StructureMaterialView[];
+  delivered?: StructureMaterialView[];
+  missing?: StructureMaterialView[];
+  workDone?: number;
+  workTotal?: number }
 /** ext: r2 P10.7 — the world-pressure overlays (marked doors, burned structures, exodus routes). */
 export interface MarkedDoorView { persecutionId: number; structureId: number; targetId: number; x: number; y: number;
   markedTick: number; burnTick: number }

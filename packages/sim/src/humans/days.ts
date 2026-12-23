@@ -170,11 +170,13 @@ export function wantsMore(h: Human, g: Gathering): boolean {
 }
 
 /** Who has walked all that way brings home what they still want of it, if there is that much and they can carry it. */
-export function armful(h: Human, item: ItemKind, left: number): number {
+export function armful(h: Human, item: ItemKind, left: number, atLeast = 0): number {
   const least = item === 'wood' || item === 'reeds' ? 2 : 1;
   const enough = GATHERING.find((g) => g.item === item)?.enough(h) ?? least;
   const wanted = forTheKingdom(h, item) ? enough : Math.min(enough - countItem(h, item), spare(h));
-  return Math.max(1, Math.min(Math.floor(left), Math.max(least, wanted)));
+  // C-CONSTRUCTION: a site's outstanding need is a reason to bring a full armful even when no personal use remains.
+  const need = Math.max(wanted, atLeast);
+  return Math.max(1, Math.min(Math.floor(left), Math.max(least, need)));
 }
 
 // --- §5 not the same thing all day --------------------------------------------------------------------------------

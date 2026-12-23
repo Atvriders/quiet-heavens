@@ -8,6 +8,7 @@ import { firstHumanWithin } from '../social/spatial.js';
 import { humanById } from '../core/humansIndex.js';
 import { minuteOfDay } from '../humans/days.js';
 import { biomeNameOf } from '../humans/path.js';
+import { teachingBonus } from '../build/effects.js';
 
 export type TriggerKind =
   | 'flint'
@@ -162,7 +163,8 @@ export function tryTeach(state: WorldState, teacher: Human, student: Human): Dis
   if (missing.length === 0) return null;
   const rng = new Rng([...state.rng.discovery!] as [number, number, number, number]);
   const target = missing[Math.floor(rng.next() * missing.length)]!;
-  const p = teachChance(teacher, student);
+  // C-CONSTRUCTION: a stele, tablet, shrine or temple nearby helps the lesson.
+  const p = teachChance(teacher, student) + teachingBonus(state, teacher);
   const roll = rng.next();
   state.rng.discovery = rng.s;
   if (roll >= p) return null;

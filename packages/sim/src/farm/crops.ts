@@ -2,6 +2,7 @@ import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { addItem } from '../humans/items.js';
 import { calendarAt, type Season } from '@qh/contracts';
+import { canalNearField } from '../build/effects.js';
 
 /** C-STRUCTURES: a field ripens 40 days after planting. */
 export const CROP_DAYS = 40;
@@ -34,7 +35,9 @@ export function harvestField(state: WorldState, h: Human, field: { data: Record<
   if (field.data.ripe !== 1) return 0;
   const day = calendarAt(state.tick).dayIndex;
   const regime = state.weatherTable[day - (-60)]?.regime ?? 'normal';
-  const qty = cropYield(regime);
+  // C-CONSTRUCTION: a canal beside the field carries water through a dry year.
+  const base = cropYield(regime);
+  const qty = canalNearField(state, field as { x?: number; y?: number }) ? Math.round(base * 1.3) : base;
   addItem(state, h, 'grain', qty);
   delete field.data.plantedDay;
   field.data.ripe = 0;

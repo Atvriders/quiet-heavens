@@ -299,10 +299,22 @@ registerHabit({
 // --- herding (dormant until DOMESTICATION) ----------------------------------
 registerHabit({
   id: 'herding',
-  when: (_state, h) =>
-    h.knowledge.includes('DOMESTICATION') && _state.structures.some((s) => s.kind === 'pen'),
+  window: [6 * 60, 15 * 60],
+  oncePer: 'day',
+  when: (state, h) => {
+    const day = Math.floor(state.tick / 144);
+    return (
+      h.knowledge.includes('DOMESTICATION') &&
+      state.herds.some((x) => x.kind === 'goat' && x.size > 0) &&
+      state.structures.some((s) => s.kind === 'pen' && s.builtTick !== null && s.data.herdedDay !== day)
+    );
+  },
   chance: (_state, h) => 0.2 + 0.3 * h.traits.diligence,
-  act: () => ({ kind: 'HERD', target: null }),
+  act: (state, h) => {
+    const day = Math.floor(state.tick / 144);
+    const pen = state.structures.find((s) => s.kind === 'pen' && s.builtTick !== null && s.data.herdedDay !== day);
+    return pen ? { kind: 'HERD', target: { kind: 'structure', id: pen.id } } : null;
+  },
 });
 
 // --- climbing to look ------------------------------------------------------

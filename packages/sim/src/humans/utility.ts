@@ -5,6 +5,8 @@ import { emit } from '../core/events.js';
 import type { Human, PlanStep } from './model.js';
 import { clamp01, clamp100, fullNeeds, freshBelief, freshSkills, freshTraits, NAME_RE, round3, stageFor, ageOf, type TargetRef } from './model.js';
 import { canReachTarget, canStart, hasBuildingToDo, hasDiscovery, NODE_FOR_ITEM, startAction, targetTile, waterAccessTiles } from './actions.js';
+import { activeSiteFor, ensureDesiredSite, gatheringActionFor, placeForMaterial } from '../build/sites.js';
+import { siteMissing } from '../build/basic.js';
 import {
   aFewSteps, ANOTHER_WALK, doneToday, eveningPlace, GATHERING, hearthOf, HOME_BY, isNightTick, isUpEarly, LOOKED_AROUND, minuteOfDay, nearestTo, SAME_AGAIN, someoneToVisit,
   somewhereNew, somewhereToPlay, TOO_COLD_C, wantsMore, workPlace,
@@ -424,7 +426,9 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   // Company, play and looking around.
   if (!night) {
     push('TALK', () => someoneToVisit(state, h), weightOf('TALK', h.traits.sociability * 25 - 4));
-    if (minute < 15 * 60 && Math.min(n.satiety, n.hydration, n.energy, n.warmth) > 60) push('EXPLORE', () => somewhereNew(state, h), h.traits.curiosity * 30 + (h.visited.length < LOOKED_AROUND ? 30 : 0));
+    if (minute < 15 * 60 && Math.min(n.satiety, n.hydration, n.energy, n.warmth) > 60) {
+      push('EXPLORE', () => somewhereNew(state, h), h.traits.curiosity * 30 + ((h.actionCounts.EXPLORE ?? 0) < LOOKED_AROUND ? 45 : 0));
+    }
     if (evening) push('SIT', eveningPlace(state, h), 26 + h.traits.sociability * 8);
     else push('SIT', null, companionNear(state, h) ? 5 + h.traits.sociability * 10 : 2);
     if (water && waterFar <= 12) push('SIT_BY_WATER', { kind: 'tile', x: water[0], y: water[1] }, 4 + h.traits.curiosity * 6);
@@ -435,15 +439,54 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   if (night && state.weatherTable.length > 0) push('OBSERVE_SKY', null, h.traits.curiosity * 20 + 10);
 
   // Work: gathering until there is enough, making what they lack, a roof where one is missing.
+  // C-CONSTRUCTION: an adult near home starts the next needed structure; everyone
+  // then feeds and builds the active site before starting another.
+  if (!night && workHour && stage === 'adult' && Math.max(Math.abs(h.homeX - h.x), Math.abs(h.homeY - h.y)) <= 5) {
+    ensureDesiredSite(state, h);
+  }
+  const site = activeSiteFor(state, h);
+  if (!night && workHour && site) {
+    const missing = siteMissing(site);
+    if (missing.length === 0) {
+      push('BUILD', { kind: 'structure', id: site.id }, workBonus * 0.7 + 8);
+    } else {
+      if (missing.some((m) => countItem(h, m.item as ItemKind) > 0)) {
+        push('BUILD', { kind: 'structure', id: site.id }, workBonus * 0.7 + 10);
+      }
+      const pick = missing[(Math.floor(state.tick / 144) + h.id) % missing.length]!;
+      const gatherKind = gatheringActionFor(pick.item);
+      const place = placeForMaterial(state, h, pick.item);
+      if (gatherKind && place?.kind === 'node' && typeof place.id === 'number') {
+        push(gatherKind, place, workBonus * 0.7 + 7);
+      }
+    }
+  }
+  if (!night && workHour) {
+    const damaged = state.structures
+      .filter((s) => s.builtTick !== null && s.condition > 0 && s.condition < 85)
+      .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)) || a.id - b.id)[0];
+    if (damaged) push('REPAIR', { kind: 'structure', id: damaged.id }, workBonus * 0.5 + 4);
+  }
   // P7.1 C-MESSENGER: the messenger spreads the word.
   if (state.messengerId === h.id) push('PREACH', null, workBonus + 8);
-  for (const g of GATHERING) {
-    if (!wantsMore(h, g)) continue;
-    const short = g.item === 'wood' && countItem(h, 'wood') < 2 ? 15 : 0;
-    push(g.kind, () => workPlace(state, h, g), workBonus + g.score + short);
+  if (!night && minute < 18 * 60) {
+    for (const g of GATHERING) {
+      if (!wantsMore(h, g)) continue;
+      const short = g.item === 'wood' && countItem(h, 'wood') < 2 ? 15 : 0;
+      // C-TECH: do not let a busy construction queue starve first discoveries.
+      const tech =
+        g.item === 'flint' && (!hasDiscovery(h, 'STONE_TOOLS') || !hasDiscovery(h, 'FIRE'))
+          ? 10
+          : g.item === 'reeds' && !hasDiscovery(h, 'BASKETRY')
+            ? 8
+            : g.item === 'clay' && hasDiscovery(h, 'FIRE') && !hasDiscovery(h, 'POTTERY')
+              ? 6
+              : 0;
+      push(g.kind, () => workPlace(state, h, g), workBonus + g.score + short + tech);
+    }
   }
   push('CRAFT', null, workBonus + 3);
-  if (hasBuildingToDo(state, h)) push('BUILD', null, workBonus + (n.warmth < 75 ? 10 : 0));
+  if (!night && workHour && hasBuildingToDo(state, h)) push('BUILD', null, workBonus + (n.warmth < 75 ? 10 : 0));
 
   // Fields: plant, tend and harvest, and herd penned goats, once discovered.
   const fields = state.structures.filter((s) => s.kind === 'field');
@@ -457,9 +500,10 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     if (growing) push('TEND', { kind: 'structure', id: growing.id }, workBonus + 8);
     if (ripe) push('HARVEST', { kind: 'structure', id: ripe.id }, workBonus + 22);
   }
-  if (!night && workHour && hasDiscovery(h, 'DOMESTICATION') && state.structures.some((s) => s.kind === 'pen')) {
-    const pen = state.structures.find((s) => s.kind === 'pen' && s.builtTick !== null) ?? state.structures.find((s) => s.kind === 'pen');
-    if (pen) push('HERD', { kind: 'structure', id: pen.id }, workBonus + 12);
+  if (!night && minute < 15 * 60 && hasDiscovery(h, 'DOMESTICATION') && state.herds.some((x) => x.kind === 'goat' && x.size > 0)) {
+    const day = Math.floor(state.tick / 144);
+    const pen = state.structures.find((s) => s.kind === 'pen' && s.builtTick !== null && s.data.herdedDay !== day);
+    if (pen) push('HERD', { kind: 'structure', id: pen.id }, workBonus * 0.6 + 6);
   }
   if (!night && workHour && hasDiscovery(h, 'COOKING') && state.structures.some((s) => s.kind === 'fire_pit' && s.litUntilTick !== null && s.litUntilTick > state.tick)) {
     const cookFire = state.structures.find((s) => s.kind === 'fire_pit' && s.litUntilTick !== null && s.litUntilTick > state.tick)!;
