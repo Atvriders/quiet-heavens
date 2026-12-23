@@ -273,7 +273,7 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   CLIMB: { minStage: 'child', requires: (s) => s.map!.landmarks.some((l) => l.kind === 'summit' || l.kind === 'old_road'), duration: () => 6, work: () => 6 },
   CROSS: { minStage: 'child', requires: (s, h) => crossAllowed(s, h), duration: () => 4, work: () => 4 },
   FLEE: { minStage: 'child', requires: () => true, duration: () => 6, work: () => 6 },
-  MIGRATE: { minStage: 'adult', requires: () => true, duration: () => 1, work: () => 18, range: 0 },
+  MIGRATE: { minStage: 'adult', requires: (_s, h) => (h.status ?? 'free') === 'free', duration: () => 1, work: () => 18, range: 0 },
   DRINK: { minStage: 'child', requires: () => true, duration: () => 1, work: () => 3, range: 1 },
   EAT: { minStage: 'child', requires: (s, h, t) => canEat(s, h, t), duration: () => 1, work: () => 3, range: 2 },
   // C-DAYS §1: in under the roof or up to the fire, and then until they have slept enough (see tickAction).

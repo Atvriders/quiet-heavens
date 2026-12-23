@@ -2456,3 +2456,7 @@ In v1.2.0 the page stopped the world by a rule of its own, its banner said "Paus
 | C-EVENTS `autopause`; C-SETTINGS auto-pause; C-WS `speed` | C-AUTOPAUSE |
 | C-STRINGS `ledger.vows`: the Ledger under the heading "The Vows" | C-PAGE-R4 §6 |
 | C-THEME: no art files at all | art may be drawn by hand or by a tool, original, stored in the repository and served by the game itself; no other site, no CDN |
+
+## Round 5 rule tags (C-RELIABILITY, C-CONVERSATION, C-HERDING, C-CONSTRUCTION, C-FARMING, C-FOOD, C-SOCIETY, C-HISTORY, C-FAMILY, C-PAGE-R5, C-FARM)
+
+Round 5 adds the civilisation systems and their additive contracts without changing the existing API shapes: discoveries and construction sites, farming/food economy, complete human actions and plan outcomes, family and relationships, grounded conversation and promises, religion and Murmur pressures, societies (labour, culture, exchange, territory), evidence-backed history and chronicle continuity, Codex data contracts, per-world fault isolation/diagnostics, and autonomous gameplay validation. The full field/event/endpoint handoff for Codex is in `CODEX_SIMULATION_HANDOFF.md`; the Round 5 validation report is `ROUND5_REPORT.md`.

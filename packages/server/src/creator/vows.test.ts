@@ -167,6 +167,10 @@ describe('P4.7 vows, miracles and the Ledger', () => {
         'GET /api/worlds/:id/chronicle',
         'GET /api/worlds/:id/prayers',
         'GET /api/worlds/:id/covenant',
+        'GET /api/worlds/:id/deities',
+        'GET /api/worlds/:id/diagnostics',
+        'GET /api/worlds/:id/history',
+        'POST /api/worlds/:id/recover',
         'GET /api/worlds/:id/stats/series',
         'POST /api/worlds/:id/miracles',
         // ext: r3 C-INTERVENTIONS — switches noWonders / worldNotPeople (logged as vow.changed).
