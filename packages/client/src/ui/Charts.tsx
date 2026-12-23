@@ -1,3 +1,4 @@
+import { Compare } from './Compare.js';
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { plot, type Point } from './panels.js';
@@ -111,12 +112,15 @@ export function Charts({
   humanId: number | null;
   onClose: () => void;
 }) {
-  const [personal, setPersonal] = useState(false);
+  const [tab, choose] = useState<'world' | 'person' | 'pair' | 'peoples'>('world');
+  const personal = tab === 'person',
+    comparing = tab === 'pair' || tab === 'peoples';
   const scope = personal && humanId !== null ? 'human:' + humanId : 'world';
   const name = useNames(worldId, [humanId]);
   const [series, setSeries] = useState<{ scope: string; rows: Point[][] }>();
   const [error, setError] = useState(false);
   useEffect(() => {
+    if (comparing) return;
     let gone = false;
     const load = async () => {
       try {
@@ -139,7 +143,7 @@ export function Charts({
       gone = true;
       clearInterval(timer);
     };
-  }, [worldId, scope]);
+  }, [worldId, scope, comparing]);
   return (
     <section className="qh-panel" data-testid="charts-panel" aria-label="Charts">
       <header className="qh-panel-head">
@@ -148,27 +152,48 @@ export function Charts({
           Close
         </button>
       </header>
-      {humanId != null && (
-        <div className="qh-scopes">
-          <button aria-pressed={scope === 'world'} onClick={() => setPersonal(false)}>
-            World
-          </button>
-          <button aria-pressed={scope !== 'world'} onClick={() => setPersonal(true)}>
+      <div className="qh-scopes">
+        <button aria-pressed={tab === 'world'} onClick={() => choose('world')}>
+          World
+        </button>
+        {humanId != null && (
+          <button aria-pressed={personal} onClick={() => choose('person')}>
             {name(humanId)}
           </button>
-        </div>
-      )}
-      <p className="qh-hint">
-        A reading at each midnight. Point to the line or use the arrow keys to read a day.
-      </p>
-      {error ? (
-        <p>Could not read the history. Trying again shortly.</p>
-      ) : series?.scope === scope ? (
-        metrics.map((metric, i) => (
-          <Trend key={scope + metric} metric={metric} personal={scope !== 'world'} points={series.rows[i]!} />
-        ))
+        )}
+        <button data-testid="compare-people" aria-pressed={tab === 'pair'} onClick={() => choose('pair')}>
+          Compare
+        </button>
+        <button
+          data-testid="compare-peoples"
+          aria-pressed={tab === 'peoples'}
+          onClick={() => choose('peoples')}
+        >
+          Peoples
+        </button>
+      </div>
+      {comparing ? (
+        <Compare key={tab} world={worldId} communities={tab === 'peoples'} selected={humanId} />
       ) : (
-        <p>Reading the days…</p>
+        <>
+          <p className="qh-hint">
+            A reading at each midnight. Point to the line or use the arrow keys to read a day.
+          </p>
+          {error ? (
+            <p>Could not read the history. Trying again shortly.</p>
+          ) : series?.scope === scope ? (
+            metrics.map((metric, i) => (
+              <Trend
+                key={scope + metric}
+                metric={metric}
+                personal={scope !== 'world'}
+                points={series.rows[i]!}
+              />
+            ))
+          ) : (
+            <p>Reading the days…</p>
+          )}
+        </>
       )}
     </section>
   );
