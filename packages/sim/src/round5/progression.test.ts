@@ -7,7 +7,7 @@ import { canStart, completeAction, hasDiscovery, nearestPassable, startAction, t
 import { createStructure, STRUCTURE_DEFS } from '../build/basic.js';
 import { DISCOVERY_DEFS, dailyTriggers } from '../tech/discoveries.js';
 import { humansDaily, humansHourly } from '../humans/tick.js';
-import { biomeNameOf } from '../humans/path.js';
+import { biomeNameOf, pathFinderFor } from '../humans/path.js';
 import { respectOf } from '../social/relationships.js';
 
 const cfg = { ...DEFAULT_WORLD_CONFIG, size: 'S', name: 'r5prog', seed: 5 } as const;
@@ -545,10 +545,16 @@ it('pursues wild game on whole tiles and spares domesticated herds', () => {
 it('walks all the way to the bank before casting', () => {
   const sim = makeSim(36);
   const h = spawn(sim, 'Rowan');
-  const fish = sim.state.nodes.find(n => n.kind === 'fish')!;
+  const finder = pathFinderFor(sim.state);
+  const fish = sim.state.nodes.find((n) => {
+    if (n.kind !== 'fish' || finder.passable(n.x, n.y)) return false;
+    const bank = nearestPassable(sim.state, [n.x, n.y], 1);
+    return bank && finder.passable(2 * bank[0] - n.x, 2 * bank[1] - n.y);
+  })!;
   const bank = nearestPassable(sim.state, [fish.x, fish.y], 1)!;
   h.x = bank[0] + Math.sign(bank[0] - fish.x);
   h.y = bank[1] + Math.sign(bank[1] - fish.y);
+  expect(Math.max(Math.abs(h.x - fish.x), Math.abs(h.y - fish.y))).toBe(2);
   h.knowledge = ['FISHING'];
   expect(startAction(sim.state, h, 'FISH', { kind: 'node', id: fish.id })).toBe(true);
   tickAction(sim.state, h, (person, tile) => { [person.x, person.y] = tile; return true; });
