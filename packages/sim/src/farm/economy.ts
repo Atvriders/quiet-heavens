@@ -5,6 +5,7 @@ import type { Human, TargetRef } from '../humans/model.js';
 import { addItemForce, bestFood, countItem, foodUnits, NUTRITION, removeItem, SPOIL_DAYS } from '../humans/items.js';
 import { emit } from '../core/events.js';
 import { ageOf, clamp100 } from '../humans/model.js';
+import { tieBetween } from '../social/relationships.js';
 
 export const GRANARY_CAPACITY = 120;
 export const PILE_CAPACITY = 80;
@@ -254,6 +255,30 @@ export function shareFoodDaily(state: WorldState): number {
       addItemForce(state, h, donor.item, 1);
       shared++;
       emit(state, 'food.shared', { fromId: donor.human.id, toId: h.id, item: donor.item, qty: 1 });
+      continue;
+    }
+    // Kin and friends outside the household also help.
+    let helper: Human | null = null;
+    let helperItem: ItemKind | null = null;
+    let helperD = 13;
+    for (const o of state.humans) {
+      if (!o.alive || o.id === h.id) continue;
+      const d = Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y));
+      if (d >= helperD) continue;
+      const kin = o.children.includes(h.id) || h.parents.includes(o.id) || h.children.includes(o.id) || o.parents.includes(h.id) ||
+        h.parents.some((p) => p !== null && o.parents.includes(p));
+      const friend = tieBetween(state, h.id, o.id)?.bond === 'friend';
+      if (!kin && !friend) continue;
+      const food = bestFood(o);
+      if (!food) continue;
+      helper = o;
+      helperItem = food;
+      helperD = d;
+    }
+    if (helper && helperItem && removeItem(helper, helperItem, 1)) {
+      addItemForce(state, h, helperItem, 1);
+      shared++;
+      emit(state, 'food.shared', { fromId: helper.id, toId: h.id, item: helperItem, qty: 1, kin: true });
       continue;
     }
     // Then the nearest communal store within reach of the settlement.

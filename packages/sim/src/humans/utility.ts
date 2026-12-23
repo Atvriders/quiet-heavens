@@ -17,7 +17,7 @@ import { addItem } from './items.js';
 import { bestFood, foodUnits } from './items.js';
 import { countItem } from './items.js';
 import { anyHumanWithin } from '../social/spatial.js';
-import { getRegardRaw } from '../social/relationships.js';
+import { getRegardRaw, hasRivalNear } from '../social/relationships.js';
 import { ritualSiteFor } from '../religion/worship.js';
 import { humanById } from '../core/humansIndex.js';
 import { waterRevision } from '../facts/water.js';
@@ -447,6 +447,21 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   // Company, play and looking around.
   if (!night) {
     push('TALK', () => someoneToVisit(state, h), weightOf('TALK', h.traits.sociability * 25 - 4));
+    // R5.5: the soft-hearted sometimes try to make peace with a rival.
+    if (h.traits.empathy > 0.3) {
+      const rival = state.humans
+        .filter((o) => {
+          if (!o.alive || o.id === h.id) return false;
+          const tie = state.ties.find((t) => (t.a === h.id && t.b === o.id) || (t.a === o.id && t.b === h.id));
+          const aff = getRegardRaw(state, h.id, o.id).affinity;
+          return tie?.bond === 'rival' && aff > -60 && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 10;
+        })
+        .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)) || a.id - b.id)[0];
+      if (rival) {
+        const d = Math.max(Math.abs(rival.x - h.x), Math.abs(rival.y - h.y));
+        push('TALK', { kind: 'human', id: rival.id }, 6 + h.traits.empathy * 8 - d * 0.4);
+      }
+    }
     // R5.4/R5.5: single adults court eligible neighbours and bond when trust allows.
     if (stage === 'adult' && h.partnerId === null && minute < 18 * 60) {
       const eligible = state.humans
@@ -515,11 +530,13 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   const site = activeSiteFor(state, h);
   if (!night && workHour && site) {
     const missing = siteMissing(site);
+    // R5.5: working beside a rival is less appealing.
+    const rivalryPenalty = hasRivalNear(state, h, 4) ? 12 : 0;
     if (missing.length === 0) {
-      push('BUILD', { kind: 'structure', id: site.id }, workBonus * 0.7 + 8);
+      push('BUILD', { kind: 'structure', id: site.id }, workBonus * 0.7 + 8 - rivalryPenalty);
     } else {
       if (missing.some((m) => countItem(h, m.item as ItemKind) > 0)) {
-        push('BUILD', { kind: 'structure', id: site.id }, workBonus * 0.7 + 10);
+        push('BUILD', { kind: 'structure', id: site.id }, workBonus * 0.7 + 10 - rivalryPenalty);
       }
       const pick = missing[(Math.floor(state.tick / 144) + h.id) % missing.length]!;
       const gatherKind = gatheringActionFor(pick.item);
@@ -533,7 +550,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     const damaged = state.structures
       .filter((s) => s.builtTick !== null && s.condition > 0 && s.condition < 85)
       .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)) || a.id - b.id)[0];
-    if (damaged) push('REPAIR', { kind: 'structure', id: damaged.id }, workBonus * 0.5 + 4);
+    if (damaged) push('REPAIR', { kind: 'structure', id: damaged.id }, workBonus * 0.5 + 4 - (hasRivalNear(state, h, 4) ? 8 : 0));
   }
   // P7.1 C-MESSENGER: the messenger spreads the word.
   if (state.messengerId === h.id) push('PREACH', null, workBonus + 8);
@@ -796,7 +813,15 @@ export function careTargetFor(state: WorldState, h: Human): Human | null {
     if (o.id === h.id) return false;
     const low = Math.min(o.needs.hydration, o.needs.satiety);
     const own = h.children.includes(o.id) || (h.householdId !== null && o.householdId === h.householdId);
-    return own ? low < 70 : low < 40 && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 8;
+    const d = Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y));
+    const kinOrFriend =
+      h.parents.includes(o.id) ||
+      o.parents.includes(h.id) ||
+      h.parents.some((p) => p !== null && o.parents.includes(p)) ||
+      state.ties.some((t) => ((t.a === h.id && t.b === o.id) || (t.a === o.id && t.b === h.id)) && t.bond === 'friend');
+    if (own) return low < 70;
+    if (kinOrFriend) return low < 55 && d <= 12;
+    return low < 40 && d <= 8;
   });
   if (needy.length === 0) return null;
   needy.sort((a, b) => a.needs.hydration + a.needs.satiety - (b.needs.hydration + b.needs.satiety));

@@ -3,6 +3,7 @@ import type { WorldState } from '../core/state.js';
 import type { Human } from './model.js';
 import { ageOf, clamp01, round3, stageFor } from './model.js';
 import { relationshipsFor } from '../social/relationships.js';
+import { familyMembersFor, familyTraditionsFor } from '../family/family.js';
 import { intelligibility } from '../lexicon/intelligibility.js';
 import { urgentNeed } from './model.js';
 import { murmurPressure } from '../murmur/pressure.js';
@@ -71,6 +72,8 @@ export function humanDetail(state: WorldState, h: Human): HumanDetail {
       devotions: h.belief.devotions,
     },
     relationships: relationshipsFor(state, h),
+    family: familyMembersFor(state, h),
+    familyTraditions: familyTraditionsFor(state, h),
     recentThoughts: thoughts,
     influence: h.influence,
     devotions: h.belief.devotions.map((d) => ({ deityId: d.deityId, devotion: d.devotion })),

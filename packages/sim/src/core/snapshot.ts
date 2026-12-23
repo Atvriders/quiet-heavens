@@ -57,6 +57,7 @@ function normalizeState(s: WorldState): WorldState {
   s.faithLedger ??= [];
   s.faithDailyWorld ??= {};
   s.householdLexicons ??= {};
+  s.familyTraditions ??= [];
   for (const p of s.people) p.lexicon ??= {};
   for (const h of s.humans) {
     h.lifeSummary ??= '';
@@ -67,6 +68,7 @@ function normalizeState(s: WorldState): WorldState {
     h.privateWords ??= {};
     h.lexiconLearned ??= false;
     h.recentLines ??= [];
+    h.beliefsInherited ??= false;
   }
   return s;
 }

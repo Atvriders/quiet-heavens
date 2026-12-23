@@ -41,9 +41,21 @@ export interface RelationshipView {
   otherId: number; otherName: string; kin: Kin; bond: Bond;
   affinity: number; trust: number; respect: number; familiarity: number;
   towardMe?: { affinity: number; trust: number; respect: number };
+  /** ext: r5 C-FAMILY — deceased relationships remain visible with dates */
+  alive?: boolean; deathTick?: number | null; deathCause?: DeathCause | null;
 }
 export type Kin = 'none' | 'parent' | 'child' | 'sibling' | 'partner' | 'grandparent' | 'grandchild' | 'cousin' | 'other_kin';
 export type Bond = 'none' | 'friend' | 'partner' | 'rival';
+/** ext: r5 C-FAMILY — a relative in the family tree, living or dead. */
+export interface FamilyMemberView {
+  id: number; name: string; relation: 'partner' | 'parent' | 'child' | 'sibling' | 'grandparent' | 'grandchild';
+  alive: boolean; deathTick?: number | null; deathCause?: DeathCause | null; generation?: number;
+}
+/** ext: r5 C-FAMILY — a household tradition of craft, story, faith or custom. */
+export interface FamilyTraditionView {
+  id: number; kind: 'craft' | 'story' | 'faith' | 'custom'; label: string;
+  discovery?: Discovery; storyId?: number; createdBy?: number; createdTick: number; passedTo: number[];
+}
 // ext: r2 C-RELICS
 export interface RelicInfo { kind: 'stone' | 'tool'; label: string; storyId: number | null; giverId: number | null; holders: number[] }
 
@@ -70,4 +82,7 @@ export interface HumanDetail extends HumanView {
   servantUntilTick?: number | null;
   /** ext: r3 C-KINGDOM — this person's people is a kingdom, with this king */
   kingdom?: { peopleId: number; kingId: number; kingName: string | null; divineRight: boolean } | null;
+  /** ext: r5 C-FAMILY — family tree including deceased relatives and family traditions */
+  family?: FamilyMemberView[];
+  familyTraditions?: FamilyTraditionView[];
 }

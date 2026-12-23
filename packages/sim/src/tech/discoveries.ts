@@ -5,6 +5,7 @@ import { emit } from '../core/events.js';
 import type { Human } from '../humans/model.js';
 import { round3 } from '../humans/model.js';
 import { firstHumanWithin } from '../social/spatial.js';
+import { getRegardRaw, tieBetween } from '../social/relationships.js';
 import { humanById } from '../core/humansIndex.js';
 import { minuteOfDay } from '../humans/days.js';
 import { biomeNameOf } from '../humans/path.js';
@@ -164,7 +165,11 @@ export function tryTeach(state: WorldState, teacher: Human, student: Human): Dis
   const rng = new Rng([...state.rng.discovery!] as [number, number, number, number]);
   const target = missing[Math.floor(rng.next() * missing.length)]!;
   // C-CONSTRUCTION: a stele, tablet, shrine or temple nearby helps the lesson.
-  const p = teachChance(teacher, student) + teachingBonus(state, teacher);
+  let p = teachChance(teacher, student) + teachingBonus(state, teacher);
+  // C-FAMILY: a rival or distrusted teacher is not easily believed.
+  const trustToTeacher = getRegardRaw(state, student.id, teacher.id).trust;
+  const tie = tieBetween(state, teacher.id, student.id);
+  if (trustToTeacher < 35 || tie?.bond === 'rival') p *= 0.35;
   const roll = rng.next();
   state.rng.discovery = rng.s;
   if (roll >= p) return null;

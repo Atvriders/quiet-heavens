@@ -18,6 +18,7 @@ import { structureDecayDaily } from '../build/basic.js';
 import { abandonStaleSites } from '../build/sites.js';
 import { structureAuraDaily } from '../build/effects.js';
 import { foodEconomyDaily } from '../farm/economy.js';
+import { familyDaily } from '../family/family.js';
 import { illnessDaily, lightningFire } from './needs.js';
 import { Rng } from '@qh/contracts';
 import { recomputePeopleLexicon } from '../lexicon/coin.js';
@@ -196,6 +197,9 @@ export function humansDaily(state: WorldState, season: 'spring' | 'summer' | 'au
     // A plan is for one day (C-MIND PLAN expiry); the next dawn brings a new one.
     h.planSteps = [];
   }
+  // C-FAMILY: households, remembrance, inherited beliefs, education, drama and
+  // children's plans happen after the day's plan slots were cleared above.
+  familyDaily(state);
   if (calendarAt(state.tick).dayIndex % 120 === 0) {
     for (const p of state.people) recomputePeopleLexicon(state, p.id);
   }

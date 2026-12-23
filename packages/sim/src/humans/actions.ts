@@ -1363,6 +1363,13 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
         t.needs.hydration = clamp100(t.needs.hydration + 40);
         t.carerId = h.id;
         h.needs.social = clamp100(h.needs.social + 5);
+        // C-FAMILY: care deepens trust and attachment both ways.
+        const rc = getRegardRaw(state, h.id, t.id);
+        rc.trust = Math.min(100, rc.trust + 2);
+        rc.affinity = Math.min(100, rc.affinity + 2);
+        const rt = getRegardRaw(state, t.id, h.id);
+        rt.trust = Math.min(100, rt.trust + 2);
+        rt.affinity = Math.min(100, rt.affinity + 1.5);
         for (const o of state.humans) {
           if (!o.alive || o.id === t.id || ageOf(o, state.tick) >= 3) continue;
           if (Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) > 2) continue;
@@ -1392,10 +1399,26 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
     case 'FIGHT': {
       const other = personAt(state, h, target);
       if (!other) break;
+      let becameRivals = false;
       for (const [a, b] of [[h, other], [other, h]] as const) {
         const regard = getRegardRaw(state, a.id, b.id);
         regard.affinity = round3(Math.max(-100, regard.affinity - 10));
         regard.trust = round3(Math.max(0, regard.trust - 6));
+        if (regard.affinity <= -20 || regard.trust <= 30) {
+          const tie = ensureTie(state, h.id, other.id);
+          if (tie.bond !== 'rival' && tie.bond !== 'partner') {
+            tie.bond = 'rival';
+            becameRivals = true;
+          }
+        }
+      }
+      if (becameRivals) {
+        emit(state, 'relationship.rivals', {
+          a: h.id,
+          b: other.id,
+          affinity: Math.min(getRegardRaw(state, h.id, other.id).affinity, getRegardRaw(state, other.id, h.id).affinity),
+          trust: Math.min(getRegardRaw(state, h.id, other.id).trust, getRegardRaw(state, other.id, h.id).trust),
+        });
       }
       // A quarrel hurts; it does not kill.
       let damage = 0;

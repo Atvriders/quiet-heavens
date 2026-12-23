@@ -123,6 +123,8 @@ export interface WorldState {
   mobs: MobState[];
   pendingMob: PendingMobState | null;
   households: HouseholdState[];
+  /** ext: r5 C-FAMILY — household traditions of craft, story, faith and custom */
+  familyTraditions?: FamilyTraditionState[];
   regards: RegardState[];
   ties: TieState[];
   stories: StoryState[];
@@ -341,6 +343,19 @@ export interface HouseholdState {
   memberIds: number[];
   homeStructureId: number | null;
   createdTick: number;
+}
+
+export interface FamilyTraditionState {
+  id: number;
+  householdId: number | null;
+  peopleId: number;
+  kind: 'craft' | 'story' | 'faith' | 'custom';
+  label: string;
+  discovery?: import('@qh/contracts').Discovery;
+  storyId?: number;
+  createdBy?: number;
+  createdTick: number;
+  passedTo: number[];
 }
 
 export interface RegardState {

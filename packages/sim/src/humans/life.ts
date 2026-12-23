@@ -11,6 +11,7 @@ import { humanById } from '../core/humansIndex.js';
 import { spoilDaily } from './items.js';
 import { coinBondWord } from '../lexicon/coin.js';
 import { learnLexiconAtTwelve, proceduralNameFor } from '../lexicon/names.js';
+import { inheritFamilyStories, registerBirthBonds } from '../family/family.js';
 
 /** P3.6: names come from the people's own phonology (replaces the P2.6 stub). */
 export function proceduralName(state: WorldState, surnameOf: Human | null): string {
@@ -136,6 +137,7 @@ export function giveBirth(state: WorldState, mother: Human): void {
     if (father) { father.children.push(child.id); bumpRelationshipText(state, father.id); }
     const household = state.households.find((hh) => hh.id === mother.householdId);
     if (household && !household.memberIds.includes(child.id)) household.memberIds.push(child.id);
+    registerBirthBonds(state, child, mother, father);
     emit(state, 'human.born', { humanId: child.id, motherId: mother.id, fatherId: father?.id ?? null });
   }
   mother.conceivedTick = null;
@@ -259,6 +261,8 @@ export function kill(state: WorldState, h: Human, cause: import('@qh/contracts')
   h.deathCause = cause;
   h.action = null;
   emit(state, 'human.died', { humanId: h.id, cause });
+  // C-FAMILY: stories and memories pass to the living before grief sets in.
+  inheritFamilyStories(state, h);
   // P6.1: living kin carry the loss (C-MURMUR perception strain).
   for (const o of state.humans) {
     if (o.alive && o.id !== h.id && kinOf(state, o, h) !== 'none') o.kinDeathTick = state.tick;

@@ -103,7 +103,18 @@ export type SimEvent =
   | E<'food.stored', { humanId: number; structureId: number; qty: number }>
   | E<'food.withdrawn', { humanId: number; structureId: number; item: string; qty: number; seed?: boolean }>
   | E<'food.shared', { fromId?: number; structureId?: number; toId: number; item: string; qty: number; household?: boolean; seed?: boolean }>
-  | E<'food.spoiled', { structureId?: number; humanId?: number; item: string; qty: number; stored?: boolean }>;
+  | E<'food.spoiled', { structureId?: number; humanId?: number; item: string; qty: number; stored?: boolean }>
+  // ext: r5 C-FAMILY — relationships, family history and traditions
+  | E<'relationship.friends', { a: number; b: number; affinity: number; familiarity: number }>
+  | E<'relationship.rivals', { a: number; b: number; affinity: number; trust: number }>
+  | E<'relationship.reconciled', { a: number; b: number; affinity: number }>
+  | E<'relationship.jealousy', { humanId: number; partnerId: number; otherId: number }>
+  | E<'family.remembrance', { humanId: number; deceasedId: number; anniversary: boolean }>
+  | E<'family.tradition', { traditionId: number; kind: string; label: string; passedTo: number | null; familyId: number | null }>
+  | E<'family.beliefs_inherited', { humanId: number; parentIds: number[] }>
+  | E<'family.adopted', { humanId: number; carerId: number; householdId: number | null }>
+  | E<'story.inherited', { storyId: number; fromId: number; toId: number; fidelity: number }>
+  | E<'family.taught', { fromId: number; toId: number; discovery: Discovery }>;
 type E<T extends string, P> = { seq: number; tick: number; type: T } & P;
 
 /** The Ledger is the subset with these types (plus server-side rows). */
