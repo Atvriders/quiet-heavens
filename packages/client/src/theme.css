@@ -489,7 +489,7 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
  .qh-main:not(.flush){padding:12px 9px 36px}
  .qh-main>.qh-panel{--pad:17px}
  .qh-sky-title{min-height:88px}
- .qh-shell .qh-firmament{flex-wrap:wrap;padding:8px 12px;gap:4px 10px}
+ .qh-shell:not(.qh-playing) .qh-firmament{flex-wrap:wrap;padding:8px 12px;gap:4px 10px}
  .qh-shell .qh-firmament nav{flex-wrap:wrap}
  .qh-main>.qh-panel .qh-cards{grid-template-columns:1fr}
  .qh-main>.qh-panel .qh-row>.qh-field{flex-basis:100%;margin-bottom:4px}
@@ -573,3 +573,13 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-snapshot b{display:block;font:600 23px Georgia,serif;margin-top:3px}
 .qh-atlas progress{width:100%;accent-color:#226252}
 .qh-atlas .qh-record[aria-pressed=true]{color:#fff;background:#225952}
+
+.qh-ai-details summary{cursor:pointer;font-size:13px;color:#fff1c8}
+.qh-ai-details .qh-ai-status{padding:8px 3px 3px;gap:8px}
+.qh-world .qh-ai-float{font-size:13px;padding:6px 12px;max-width:min(90vw,445px)}
+.qh-world:has(.qh-autopause,.qh-scene-caption) .qh-ai-float:not(:has(details[open])),
+.qh-world:has(.qh-autopause,.qh-scene-caption) .qh-camera-hint{display:none}
+@media(max-width:1100px),(max-height:590px){
+ .qh-playing .qh-world-bar .qh-metrics{line-height:1.15}
+ .qh-world .qh-ai-float{max-width:80vw}
+}

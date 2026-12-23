@@ -473,7 +473,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
           stats={stats}
           weather={weather}
         />
-        {ai && ai.preset !== 'eco' ? (
+        {ai && ai.preset !== 'eco' && ai.mode !== 'eco' ? (
           <div className="qh-ai-float" data-map-cover>
             <AiStatusPanel status={ai} />
           </div>

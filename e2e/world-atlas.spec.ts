@@ -70,3 +70,53 @@ test('island sounds start only on request and release the audio context when lea
   await page.getByRole('link', { name: 'Worlds', exact: true }).click();
   await expect.poll(states).toEqual(['closed', 'closed']);
 });
+
+test('watching a real prayer names its speaker and stays usable at phone size', async ({
+  page,
+  context,
+  request,
+}) => {
+  const { url, path, ids } = await grove(request, context);
+  const settings = new URL('/api/settings', path).href;
+  const { ui } = await (await request.get(settings)).json();
+  const headers = { origin: new URL(path).origin };
+  await page.setViewportSize({ width: 390, height: 844 });
+  const update = async (prayer: boolean) =>
+    expect(
+      (
+        await request.put(settings, { headers, data: { ui: { autoPause: { ...ui.autoPause, prayer } } } })
+      ).ok(),
+    ).toBeTruthy();
+  try {
+    await update(false);
+    await page.goto(url.split('?')[0]!);
+    await expect(page.getByTestId('human-count')).toContainText('3 people');
+    await page.getByTestId('camera-auto').click();
+    await expect(page.getByTestId('camera-auto')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('1');
+    const endpoint = path.replace('/api/worlds/', '/api/test/worlds/');
+    expect((await request.post(endpoint + '/pray/' + ids[0])).ok()).toBeTruthy();
+    await expect(page.getByTestId('scene-caption')).toContainText('Ash prayed to you');
+    const clearance = await page.locator('.qh-metrics').evaluate((el) => {
+      const bar = el.parentElement!;
+      return bar.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom;
+    });
+    expect(clearance).toBeGreaterThanOrEqual(0);
+    await capture(page, 'b-prayer');
+    await page.keyboard.press('Space');
+    await page.getByTestId('open-voice').click();
+    await page.getByTestId('choose-listeners').click();
+    await page.getByTestId('listen-' + ids[1]).check();
+    await page.getByTestId('open-conversation').click();
+    await expect(page.getByTestId('voice-text')).toBeInViewport();
+    await capture(page, 'c-phone');
+    await page.getByTestId('open-peoples').click();
+    await page.getByTestId('open-atlas').click();
+    await page.getByTestId('atlas').getByRole('button', { name: 'Faith' }).click();
+    await capture(page, 'd-map');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  } finally {
+    await request.post(path + '/control', { data: { speed: 0 } });
+    await update(ui.autoPause.prayer);
+  }
+});

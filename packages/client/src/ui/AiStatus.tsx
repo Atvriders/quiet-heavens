@@ -26,21 +26,26 @@ export function AiStatusPanel({ status }: { status: AiStatus | null }) {
   if (!ai || ai.mode === 'eco') return null;
   const modeWord = ai.mode;
   return (
-    <div className="qh-ai-status" data-testid="ai-status" aria-label="AI status">
-      <span className="qh-ai-mode" data-testid="ai-mode">
-        {modeWord}
-      </span>
-      <span className="qh-ai-route">
-        {ai.routes.smart.provider === 'eco'
-          ? 'Eco minds'
-          : `${ai.routes.smart.provider} · ${ai.routes.smart.model}`}
-      </span>
-      <span data-testid="ai-spend">
-        ${ai.spentTodayUsd.toFixed(2)} / ${ai.capUsd.toFixed(2)} today
-      </span>
-      <span className="qh-ai-queue">
-        queue {ai.queueDepth} · {ai.inFlight} thinking · cache {Math.round(ai.cacheHitRate * 100)}%
-      </span>
-    </div>
+    <details className="qh-ai-details" data-testid="ai-status">
+      <summary>
+        AI · ${ai.spentTodayUsd.toFixed(2)} today · {modeWord}
+      </summary>
+      <div className="qh-ai-status">
+        <span className="qh-ai-mode" data-testid="ai-mode">
+          {modeWord}
+        </span>
+        <span className="qh-ai-route">
+          {ai.routes.smart.provider === 'eco'
+            ? 'Eco minds'
+            : `${ai.routes.smart.provider} · ${ai.routes.smart.model}`}
+        </span>
+        <span data-testid="ai-spend">
+          ${ai.spentTodayUsd.toFixed(2)} / ${ai.capUsd.toFixed(2)} today
+        </span>
+        <span className="qh-ai-queue">
+          queue {ai.queueDepth} · {ai.inFlight} thinking · cache {Math.round(ai.cacheHitRate * 100)}%
+        </span>
+      </div>
+    </details>
   );
 }
