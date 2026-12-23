@@ -64,8 +64,11 @@ proxies, and passphrase recovery, see [docs/OPERATIONS.md](docs/OPERATIONS.md).
   over generations.
 - Watch a living island: people are born, learn, form bonds, split into peoples, build, argue,
   pray, and die. Click a person to inspect their needs, mind, beliefs, culture, and memories.
-- Drag the map or pinch to zoom. **Home** shows the island and **M** returns to the meadow.
-  Select someone to keep their words in view. Tap a speech bubble to read the whole line.
+- Press **I** to see the whole island, **V** to find the busiest village or **M** for the meadow.
+  Select a person and press **F** to follow them. Tap a speech bubble to read the whole line.
+- Use **A** to watch events as they happen. Press **C** for cinema and tap to bring back the controls.
+- Open a portrait to trace family and friendships. Choose **Talk** to ask about someone's life,
+  even while the clock is paused.
 - Shape a new person on empty ground, with a name and a place in the world.
 - Speak through **The Voice** as meaning, by speech or commandment. Switch to **Messenger** mode to
   speak only through a chosen person — an irreversible choice for that age.
@@ -75,8 +78,10 @@ proxies, and passphrase recovery, see [docs/OPERATIONS.md](docs/OPERATIONS.md).
   wonders and let the world find its own way.
 - Send the Murmur to whisper, follow spirit and faith in **Charts**, compare **Peoples** and their
   tongues, and read how original stories change as **Stories** pass between generations.
-- Let years pass in a single fast-forward age (1–1000 years). The Creator is silent while an age
-  runs; the people live, love, fight, and die, and their story is written into the chronicle.
+- Let 1–1000 years pass. Compare the population before and after, open a chapter of the Chronicle
+  or choose the name of someone who died to read their story.
+
+![An Eco settlement and the world controls](docs/img/03-world.png)
 
 See the full player guide in [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 

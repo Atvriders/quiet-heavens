@@ -187,30 +187,48 @@ async function main() {
       { timeout: 15_000 },
     );
 
-    // Let the island live for a while at Max, then pause for stable captures.
-    for (let i = 0; i < 12; i++) {
-      await page.keyboard.press('5');
-      await page.waitForTimeout(700);
-    }
-    const paused = page.getByTestId('autopause-go');
-    if (await paused.isVisible()) await paused.click();
-    await page.getByTitle('Pause (Space)').click();
-
-    // Give the settlement a history before showing the panels.
+    // Let the settlement grow and photograph it in daylight. Restore the
+    // original pause preferences for the Settings screenshots.
     await page.evaluate(async (wid) => {
-      const res = await fetch(`/api/worlds/${wid}/control`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ fastForwardYears: 12 }),
-      });
-      if (!res.ok) throw new Error(`fast-forward failed: ${res.status}`);
+      const world = '/api/worlds/' + wid;
+      const update = async (path, method, data) => {
+        const response = await fetch(path, {
+          method,
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        if (!response.ok) throw new Error(path + ' failed: ' + response.status);
+      };
+      const control = (command) => update(world + '/control', 'POST', command);
+      const pauses = (autoPause) => update('/api/settings', 'PUT', { ui: { autoPause } });
+      const { ui } = await (await fetch('/api/settings')).json();
+      await pauses(Object.fromEntries(Object.keys(ui.autoPause).map((key) => [key, false])));
+      await control({ fastForwardYears: 12 });
+      // Charts sample at midnight. Give all three lines a history.
+      const startTick = (await (await fetch(world)).json()).tick;
+      const deadline = Date.now() + 45000;
+      await control({ speed: 5 });
+      while ((await (await fetch(world)).json()).tick < startTick + 10 * 144) {
+        if (Date.now() > deadline) throw new Error('Could not gather ten days of readings');
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      await control({ speed: 3 });
+      const start = Date.now();
+      for (;;) {
+        const tick = (await (await fetch(world)).json()).tick % 144;
+        if (tick >= 36 && tick < 48) break;
+        if (Date.now() - start > 15000) throw new Error('Noon did not arrive');
+        await new Promise((resolve) => setTimeout(resolve, 30));
+      }
+      await control({ speed: 0 });
+      await pauses(ui.autoPause);
     }, worldId);
     await page.reload();
     await page.locator('.qh-map canvas').waitFor({ timeout: 20_000 });
     await page.getByTestId('calendar').waitFor({ timeout: 20_000 });
     await page.waitForTimeout(700);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(300);
+    await page.getByTestId('camera-village').click();
+    await page.waitForTimeout(1500);
     await shot(page, '03-world.png');
 
     async function panelShot(openTestId, panelTestId, file) {

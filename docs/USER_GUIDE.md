@@ -23,7 +23,8 @@ passphrase, the server owner can reset access (see [OPERATIONS.md](OPERATIONS.md
 
 ## Creating a world
 
-From **Worlds**, choose the new-world button and fill in:
+The **Worlds** page shows a small map for each saved world. Open one to return to it, or choose
+the new-world button to grow another island.
 
 - **Name** and **Seed** — the same seed and size grow the same island.
 - **Size** — Small (64×64), Medium (96×96), or Large (128×128).
@@ -40,9 +41,22 @@ closes after the first birth, so shape the founding generation before then.
 
 ## The world screen
 
-The island fills the window. Drag it to look around, scroll or pinch to zoom, and press **M** to return
-to the meadow. **Home** shows the whole island. The tools sit on the left or along the bottom on a
-small screen. A panel opens over the map so the clock stays in reach.
+The island fills the window. Drag to look around and scroll or pinch to zoom. The tools sit on the
+left or along the bottom on a small screen. A panel opens over the map so the clock stays in reach.
+
+| Where to look | Shortcut |
+| --- | --- |
+| Whole island | **I**, **Home** or **0** |
+| Busiest part of the village | **V** |
+| Starting meadow | **M** |
+| Close view of the selected person | **P** |
+| Start or stop following that person | **F** |
+| Watch events as they happen | **A** |
+| Hide the controls for cinema | **C** |
+
+Try **Watch events** and then **Cinema** to see the camera pick out a birth, a prayer or a first
+discovery. Tap anywhere or press **Escape** to leave cinema. Drag or zoom the map to take over
+from the automatic camera.
 
 Click a person to watch them. Repeated clicks on the same spot select people standing together.
 At night a number on a hut tells you how many people are sleeping inside. Click the hut to visit them.
@@ -56,18 +70,12 @@ space first. Dots over a head mean another person is speaking.
 
 ### Time and speeds
 
-The time bar at the bottom controls the clock:
+Press **⏸** to pause. **Space** pauses or resumes the world when you are not typing.
+Use the speed buttons or keys **1** through **5** to choose **1×**, **5×**, **20×**, **100×** or
+**Max**. At 1× a day takes a minute. At Max the server runs as fast as it can.
 
-- **⏸** pauses and resumes; **Space** toggles pause when you are not typing in a field.
-- **▶** — 1× (1 day per minute).
-- **▶▶** — 5×.
-- **▶▶▶** — 20×.
-- **⏩** — 100×.
-- **Max** — as fast as the server can run.
-- Keys **1**–**5** select speeds 1–5 directly.
-
-**Forecast** opens a table of coming days with sky and wind. **Let years pass…** opens fast-forward
-(see below).
+**Forecast** opens a table of coming days with sky and wind. For longer stretches, choose
+**Let years pass…** in the world tools.
 
 The world stops by itself when something happens that you may want to answer: somebody prays to you or
 dies, people leave to live on their own, or somebody discovers what nobody else knows. A banner under
@@ -95,7 +103,11 @@ People look after themselves; you never have to feed them or send them to bed.
 
 ### Watching a person
 
-Click a person on the map to open the inspector. It shows:
+Select someone to see their portrait. Choose **Follow** to keep them in view or **Talk** to
+open a conversation. Select a portrait among their family or friends to visit that person.
+You can still read a person's memories after they die.
+
+The inspector includes
 
 - their name and current action,
 - needs,
@@ -111,27 +123,33 @@ visible thoughts. Both are remembered in settings.
 ### Shaping a person
 
 Select **Shape a person** to create a new person at the meadow (or click empty ground on the map to
-choose the spot). Give the person a name and confirm. You cannot change their mind or move them
-afterwards.
+choose the spot). Pick a name and age, then set their traits or let the world surprise you.
+The profile shows your choices. Their face and clothes appear once you confirm.
 
 ### Wonders
 
-If the world's vow allows wonders, the creator bar offers **rain**, **calm**, **heal**, and
+If the world's vow allows wonders, the **Wonders** group offers **rain**, **calm**, **heal**, and
 **bless harvest**. They act on the selected person where a target makes sense, or on the world.
 A world made under the **no wonders** vow disables these buttons; hovering explains "You vowed: no
 wonders."
 
 ## The Creator panels
 
-Open these from the creator bar under the map.
+The world tools group conversations under **Listen**, vows and signs under **Guide**, and
+records under **Remember**. **View** holds the translation and thought switches.
 
 ### Voice
 
-Select a person on the map, then open **Voice** to speak to them. Your message arrives as meaning,
-not sound. Type up to 2,000 characters in the box and press **Send**. Tick **As a commandment** to send it as a divine
-commandment rather than ordinary speech. A typing line appears while someone is answering; replies
-appear in the thread, with the original phrasing shown when translation is available. Nothing said
-here forces a person's mind.
+Choose **Talk** on a person's card or select someone and open **Voice**. Check the portrait
+to see who will hear you. At the start of a conversation, choose a suggested question to send
+it straight away, or type up to 2,000 characters. **Enter** sends and **Shift+Enter** starts a
+new line. You can also use the **Send** button.
+
+Your message arrives as meaning. Tick **As a commandment** to give a divine commandment.
+People can answer while time stands still. Their replies appear in the thread with the original
+phrasing when a translation is available.
+
+![The Voice and the person listening](img/04-voice.png)
 
 People answer what they understood. If somebody says that they can't follow you, write it in other words
 and ask one thing at a time.
@@ -159,11 +177,15 @@ not people*, and choose whether anyone may hear you; the Ledger records every ch
 
 ### Ledger
 
-**Ledger** lists everything you have done in this world, in order. Nothing can be removed from it.
+**Ledger** groups your actions by day. It keeps a permanent record of what you did.
 
 ### Charts
 
-**Charts** plots faith over time for the world and for the selected person.
+Follow **Faith**, **Awareness** and **Population** for the world or switch to the selected
+person. In a person's history, a count of one represents that person alone. Move over a graph
+or focus it and use the arrow keys to read individual observations.
+
+![Faith, awareness and population over time](img/06-charts.png)
 
 ### Peoples
 
@@ -207,17 +229,19 @@ the world changes; **Load older** brings earlier entries into view.
 
 ## Let years pass… (fast-forward)
 
-Choose **Let years pass…** in the time bar. Enter a number of years from **1** to **1000** and
+Choose **Let years pass…** in the world tools. Enter a number of years from **1** to **1000** and
 select **Let N years pass**. While an age runs:
 
 - the world passes those years as one age; people live, love, fight, and die,
 - their story is written into the chronicle,
 - the Creator is silent — you cannot speak to them while it runs,
-- a progress bar reports the era and the current year; **Close** is disabled until it finishes.
+- the clock shows the current year and how far the age has progressed.
 
-When the age ends, the world is paused and you can open the Chronicle to read what happened, or
-continue shaping the next age. The people of the new age have homes, tools and some food in hand, and
-live in settlements of about fifty.
+![Choosing the length of an age](img/10-fast-forward.png)
+
+When the age ends, the world pauses. The summary compares the old and new populations.
+Select the counts to open **Charts**, a chapter to open the **Chronicle**, or an action to
+open the **Ledger**. If someone you knew has died, choose their name to read their card.
 
 ## Settings
 

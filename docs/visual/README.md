@@ -17,22 +17,32 @@ All new artwork consists of original drawing instructions under the repository's
 | `atmosphere.ts`, `murmur.ts` | Calendar lighting, masked light near fires, weather particles, the world's star field, the Murmur and the Herald |
 | `scene.ts`, `island.ts`, `Stage.ts` | Round 4 scene updates, interpolation, crowds, selection, camera control, depth ordering and the PixiJS lifecycle |
 | `depth.ts`, `readability.ts` | Stable depth ordering, harvest stages, rider grouping and free ground for animals |
+| `director.ts` | Event subjects, priorities and timing for the automatic camera |
 | `bubbles.ts` | Speaker priority, head clearance and collision checks against the visible controls |
 
 ## Using the map
 
 - Drag to pan. Scroll or pinch to zoom. Arrow keys pan and the plus and minus keys zoom.
-- Press Home or 0 to frame the island. Press M to look at the meadow.
+- Press I, Home or 0 for the island, M for the meadow and V for the most inhabited eight by eight tiles.
 - Click a person to inspect them. Click again where figures overlap to cycle through candidates. Double-click a person for a close view.
-- Follow a person from the inspector. Reduced motion makes camera changes immediate, removes idle motion and shortens the visual movement of effects.
+- Press P to frame the selected person and F to follow. Reduced motion makes camera changes immediate, removes idle motion and shortens the visual movement of effects.
+- Press A to watch events. C hides the controls. Escape or a tap restores them.
 
-The camera and hit testing use CSS pixels. The renderer uses a separate resolution for the backing canvas. Shared-tile offsets affect drawing and picking only. The terrain cache covers the viewport with a margin. A 16 million pixel cache holds reusable drawings including the phases of walking and working. A second cache holds up to 12 million pixels of scenery at device resolution. Both discard the least recently used images first. Ordering by projected foot height on every frame lets a walker pass behind a tree and in front of a hut. Moving the camera never changes a tile's hit coordinates. A large move fades between endpoints so that people never glide across the whole island.
+The camera and hit testing use CSS pixels. The renderer uses a separate resolution for the backing canvas. Shared-tile offsets affect drawing and picking only. The terrain cache covers the viewport with a margin. A 16 million pixel cache holds reusable drawings including the phases of walking and working. A second cache holds up to 12 million pixels of scenery at device resolution. Both discard the least recently used images first. At island scale a change in the camera, season, resource nodes, selected silhouette or town footprint invalidates the visible vegetation. At the widest zoom consecutive static layers share a bitmap. An actor or animated layer always breaks that group. Ordering by projected foot height on every frame lets a walker pass behind a tree and in front of a hut. Moving the camera never changes a tile's hit coordinates. A large move fades between endpoints so that people never glide across the whole island.
 
 ## Data boundary
 
 The stage is a read-only consumer. The socket provides the scene. The page uses projected heads and the bounds of its floating controls to place up to six speech bubbles. A selected speaker takes priority. The renderer shows the number asleep on the door of a hut and lets a player select the people inside. The clock changes the direction of shadows. Only lit structures and actual wildfires illuminate the night, and the star field is reflected on open water.
 
 The client uses the v1.3 SceneMsg and SceneRows contract. A full scene after hello replaces all prior detail even while paused. Deltas replace complete rows by ID, remove listed IDs and replace wildfires when provided. Without scene data each herd has a single representative, personal clothing colours remain visible, and fire pits stay unlit. Unaffiliated buildings use ochre trim.
+
+## From the island to the page
+
+The portrait on the card and in Voice uses the same drawing routines as the figure on the map. The shaping dialog shows a profile until the simulation assigns an appearance. The world chooser reads tiles from each saved map.
+
+Watch events picks a subject from a simulation event and holds each shot for at least 8.5 seconds. A birth uses the mother. A discovery qualifies only on its first occurrence. Manual camera movement ends automatic framing. Cinema hides the interface without changing the simulation speed.
+
+The age clock reads server progress. The summary uses the starting population and the final count, with links into the Chronicle, Ledger and saved person records. The client does not simulate the missing years.
 
 ## Reproduction on Node 24
 
@@ -56,4 +66,4 @@ The visual check writes PNGs under `.tmp/visual/`. The island, meadow and founde
 
 ## Container build
 
-The existing Node 24 build includes the visual code in the Vite client bundle. PixiJS uses its CSP-compatible canvas path with local drawing primitives. It requires no new dependency, production native module, network asset, worker, volume, container port or change to the Dockerfile. The preview script uses the repository's existing development dependencies. Release checks still need the project's AMD64 and ARM64 image builds.
+The existing Node 24 build includes the visual code in the Vite client bundle. PixiJS uses its CSP-compatible canvas path with local drawing primitives. It requires no new dependency, production native module, network asset, worker, volume, container port or change to the Dockerfile. Release checks still need the project's AMD64 and ARM64 image builds.
