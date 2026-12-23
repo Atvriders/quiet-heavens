@@ -67,7 +67,6 @@ function normalizeState(s: WorldState): WorldState {
     h.privateWords ??= {};
     h.lexiconLearned ??= false;
     h.recentLines ??= [];
-    h.beliefsInherited ??= false;
   }
   return s;
 }

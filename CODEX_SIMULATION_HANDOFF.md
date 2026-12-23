@@ -480,7 +480,35 @@ must continue to ignore unknown event types gracefully.
   private rows. The server already enforces reach/messenger/vow rules per
   participant; do not bypass them client-side.
 
-## 4. Verification and boundaries
+## 4. Server fault diagnostics (R5.11)
+
+Worlds are isolated: a failure pauses only that world with `speed: 0` and a
+`WorldSummary.fault?: WorldFaultView | null` field. Other worlds and the server
+keep running.
+
+```ts
+interface WorldFaultView {
+  code: string;       // e.g. 'pump_error', 'snapshot_fallback', 'snapshot_invalid'
+  message: string;
+  tick: number;
+  at: string;         // ISO timestamp
+  count: number;
+  stack?: string;     // bounded local diagnostic trace
+}
+```
+
+- `GET /api/worlds/:id/diagnostics` → `SnapshotDiagnosticsView`: fault, latest
+  snapshot tick/schema/bytes/created time, `snapshotValid`, `snapshotIssues`,
+  snapshot count and event count.
+- `POST /api/worlds/:id/recover` restores the newest valid snapshot, removes
+  unusable newer snapshot rows, replays undelivered Creator messages once and
+  clears the fault. Returns `409 { error: 'recovery_failed' }` when no valid
+  snapshot exists.
+- A faulted world stays paused; `POST /api/worlds/:id/control` with a non-zero
+  speed does not restart it until recovery. `world_faulted` is also returned as
+  a `409` for era fast-forward attempts on a faulted world.
+
+## 5. Verification and boundaries
 
 - Sim contract tests: `packages/sim/src/round5/dataContracts.test.ts`.
 - Server endpoint/thread contract tests:

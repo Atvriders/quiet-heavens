@@ -6,6 +6,34 @@ import type { ProviderId, PresetId, Settings } from './settings.js';
 import type { PauseNews } from './news.js';
 import type { Tier } from './mind.js';
 
+/** ext: r5 C-RELIABILITY — a paused world's diagnostic record when its simulation or storage failed. */
+export interface WorldFaultView {
+  code: string;
+  message: string;
+  tick: number;
+  at: string;
+  count: number;
+  /** bounded stack trace for local diagnosis; never required by the UI */
+  stack?: string;
+}
+
+/** ext: r5 C-RELIABILITY — snapshot/event diagnostics for one world. */
+export interface SnapshotDiagnosticsView {
+  worldId: string;
+  tick: number;
+  speed: SpeedIndex;
+  eraRunning: boolean;
+  fault: WorldFaultView | null;
+  snapshotTick: number | null;
+  snapshotSchema: number | null;
+  snapshotBytes: number | null;
+  snapshotCreatedAt: string | null;
+  snapshotValid: boolean;
+  snapshotIssues: string[];
+  snapshots: number;
+  events: number;
+}
+
 export interface WorldSummary {
   id: string; name: string; seed: number; size: WorldSize; createdAt: string;
   tick: number; year: number; season: Season; dayOfSeason: number; speed: SpeedIndex; running: boolean;
@@ -24,6 +52,8 @@ export interface WorldSummary {
   interventions: number;
   /** ext: r4 C-AUTOPAUSE — why the world paused itself; null when it is running or the player paused it */
   pausedBy: PauseNews | null;
+  /** ext: r5 C-RELIABILITY — present when this world faulted and was isolated/paused */
+  fault?: WorldFaultView | null;
 }
 export interface ThreadView {
   id: number; kind: 'humans' | 'murmur'; participants: Array<{ id: number; name: string; alive: boolean }>;

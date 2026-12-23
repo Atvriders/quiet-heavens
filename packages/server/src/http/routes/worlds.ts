@@ -24,6 +24,26 @@ export async function registerWorldRoutes(app: FastifyInstance): Promise<void> {
     return runner.summary();
   });
 
+  // ext: r5 C-RELIABILITY — inspect a faulted world's persisted snapshot and events.
+  app.get<{ Params: { id: string } }>('/api/worlds/:id/diagnostics', { preHandler: requireSession(deps) }, async (req, reply) => {
+    const runner = registry.get(req.params.id);
+    if (!runner) return notFound(reply);
+    return runner.diagnostics();
+  });
+
+  // ext: r5 C-RELIABILITY — restore the latest valid snapshot and clear a world fault.
+  app.post<{ Params: { id: string } }>('/api/worlds/:id/recover', { preHandler: requireSession(deps) }, async (req, reply) => {
+    const runner = registry.get(req.params.id);
+    if (!runner) return notFound(reply);
+    if (runner.eraRunning) {
+      return reply.status(409).send({ error: 'era_running', message: 'The world is running an era; recover after it stops.' });
+    }
+    if (!runner.recover()) {
+      return reply.status(409).send({ error: 'recovery_failed', message: 'No valid snapshot is available for this world.' });
+    }
+    return runner.summary();
+  });
+
   app.delete<{ Params: { id: string } }>('/api/worlds/:id', { preHandler: requireSession(deps) }, async (req, reply) => {
     if (!registry.delete(req.params.id)) return notFound(reply);
     return reply.status(204).send();
@@ -49,6 +69,9 @@ export async function registerWorldRoutes(app: FastifyInstance): Promise<void> {
       } catch (err) {
         if (err instanceof Error && err.message === 'era_running') {
           return reply.status(409).send({ error: 'era_running', message: 'An era is already running.' });
+        }
+        if (err instanceof Error && err.message === 'world_faulted') {
+          return reply.status(409).send({ error: 'world_faulted', message: 'This world is paused after a fault. Inspect diagnostics and recover it.' });
         }
         if (err instanceof Error && err.message === 'invalid_input') {
           return reply.status(400).send({ error: 'invalid_input', message: 'fastForwardYears must be 1..1000.' });
