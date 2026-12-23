@@ -94,6 +94,7 @@ import { expiredAt } from './mind/expire.js';
 import { deliverCreatorMessage, type CreatorMessageInput } from './creator/deliver.js';
 import { runEraYears } from './era/run.js';
 import { seasonChronicleDaily } from './chronicle/season.js';
+import { recordHistoryFromEvents } from './history/records.js';
 
 export class SimError extends Error {
   constructor(public code: string) {
@@ -312,6 +313,8 @@ export class Sim {
         const tickEvents = this.state.eventBuffer.splice(0);
         // P6.2: the public record the Murmur reads (never private thoughts).
         recordPublicEvents(this.state, tickEvents);
+        // r5 C-HISTORY: keep structured evidence of significant events.
+        recordHistoryFromEvents(this.state, tickEvents);
         out.push(...tickEvents);
       }
     }
@@ -414,7 +417,9 @@ export class Sim {
   deliverCreatorMessage(m: CreatorMessageInput): SimEvent[] {
     const before = this.state.eventBuffer.length;
     deliverCreatorMessage(this.state, m);
-    return this.state.eventBuffer.splice(before);
+    const events = this.state.eventBuffer.splice(before);
+    recordHistoryFromEvents(this.state, events);
+    return events;
   }
 
   /** The server closes a prayer: dismissed by the Creator or answered. */
@@ -422,7 +427,9 @@ export class Sim {
     const before = this.state.eventBuffer.length;
     const prayer = this.state.prayers.find((p) => p.id === prayerId);
     if (prayer) closePrayer(this.state, prayer, status);
-    return this.state.eventBuffer.splice(before);
+    const events = this.state.eventBuffer.splice(before);
+    recordHistoryFromEvents(this.state, events);
+    return events;
   }
 
   /** C-COVENANT: a compiled commandment becomes rules this world lives by. */
@@ -445,7 +452,9 @@ export class Sim {
     }
     performMiracle(this.state, kind, targetId);
     recordIntervention(this.state, 'miracle', targetId ?? 0);
-    return this.state.eventBuffer.splice(0);
+    const events = this.state.eventBuffer.splice(0);
+    recordHistoryFromEvents(this.state, events);
+    return events;
   }
 
   /** ext: r3 C-SIGNS: move an object with a history to a land/shallows tile. */

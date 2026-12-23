@@ -180,6 +180,8 @@ export interface WorldState {
   /** ext: r5 C-SOCIETY: trade links and territorial disputes between settlements/peoples */
   tradeLinks?: TradeLinkState[];
   territorialDisputes?: TerritoryDisputeState[];
+  /** ext: r5 C-HISTORY: significant events with who/what/where/when, witnesses, cause and effects */
+  history?: import('../history/records.js').HistoricalEventState[];
   focus: FocusState;
   mindRuntime: MindRuntime;
   /** MindRequests created but not yet applied, oldest first */

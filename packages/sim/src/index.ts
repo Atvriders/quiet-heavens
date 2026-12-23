@@ -167,6 +167,8 @@ export type {
 export { recordEraEvent } from './era/events.js';
 export type { EraEvent } from './era/events.js';
 export { seasonChronicleDaily, SEASON_DAYS, CHRONICLE_PRIORITY } from './chronicle/season.js';
+export { recordHistoricalEvent, recordHistoryFromEvents, historicalEvidenceText, historyEventsBetween, HISTORY_LIMIT, HISTORY_WITNESS_RADIUS } from './history/records.js';
+export type { HistoricalEventState, HistoricalEventInput } from './history/records.js';
 export { eraChronicleRequests, ERA_CHRONICLE_CHUNK_YEARS } from './chronicle/era.js';
 export { applyChronicle } from './chronicle/apply.js';
 export { eraEventText, chronicleEventsText } from './chronicle/text.js';
