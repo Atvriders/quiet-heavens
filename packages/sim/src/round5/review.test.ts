@@ -46,3 +46,49 @@ it('leaves the last pair even when the hunt was already underway', () => {
   completeAction(state, h, 'HUNT', null, herd.id);
   expect(herd.size).toBe(2);
 });
+
+it('upkeep takes the nearest free building, and avoids work outside the village', () => {
+  const { state } = village();
+  const a = state.humans[0]!,
+    b = state.humans[1]!;
+  const huts = [35, 4, 1].map((dx) => {
+    const hut = createStructure(state, 'hut', a.x + dx, a.y, null);
+    hut.condition = 20;
+    hut.builtTick = 0;
+    return hut;
+  });
+  const upkeep = HABITS.find((h) => h.id === 'upkeep')!;
+  const choice = upkeep.act(state, a)!;
+  expect(choice.target).toEqual({ kind: 'structure', id: huts[2]!.id });
+  a.action = { ...choice, durationTicks: 2, startedTick: state.tick };
+  expect(upkeep.act(state, b)?.target).toEqual({ kind: 'structure', id: huts[1]!.id });
+  huts[1]!.condition = 100;
+  expect(upkeep.act(state, b)).toBeNull();
+});
+
+it('tends the reserved field even when another field is closer', () => {
+  const { state } = village();
+  const h = state.humans[0]!;
+  const fields = [0, 1].map((dx) => {
+    const s = createStructure(state, 'field', h.x + dx, h.y, null);
+    s.builtTick = 0;
+    s.data.plantedDay = 0;
+    return s;
+  });
+  completeAction(state, h, 'TEND', { kind: 'structure', id: fields[1]!.id });
+  expect(fields.map((s) => s.data.tended ?? 0)).toEqual([0, 1]);
+});
+
+it('releases duplicate reservations in old saves on the first tick, without changing the snapshot', () => {
+  const sim = village();
+  const [x, y] = sim.state.map!.meadow;
+  const field = createStructure(sim.state, 'field', x, y, null);
+  field.builtTick = 0;
+  for (const h of sim.state.humans)
+    h.action = { kind: 'PLANT', target: { kind: 'structure', id: field.id }, durationTicks: 20, startedTick: 0 };
+  const bytes = sim.snapshot();
+  const resumed = Sim.restore(bytes);
+  expect(resumed.snapshot()).toEqual(bytes);
+  resumed.step(1);
+  expect(resumed.state.humans.filter((h) => h.action?.kind === 'PLANT')).toHaveLength(1);
+});

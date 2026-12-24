@@ -17,9 +17,9 @@ export function cropYield(regime: 'normal' | 'wet' | 'dry' | 'drought'): number 
   return CROP_BASE;
 }
 
-export function nearestField(state: WorldState, h: Human) {
+export function nearestField(state: WorldState, h: Human, id?: number) {
   return state.structures
-    .filter((s) => s.kind === 'field' && Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)) <= 2)
+    .filter((s) => (id === undefined || s.id === id) && s.kind === 'field' && Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)) <= 2)
     .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)) || a.id - b.id)[0];
 }
 

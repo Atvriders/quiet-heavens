@@ -1,3 +1,4 @@
+import { beginWorkTick } from './humans/work.js';
 import type { Human } from './humans/model.js';
 import {
   Rng,
@@ -299,6 +300,7 @@ export class Sim {
         persecutionHourly(this.state);
         exodusTravelTick(this.state);
       }
+      beginWorkTick(this.state);
       // humans in ascending id (C-RULES 2)
       const humans = this.state.humans;
       for (let i = 0; i < humans.length; i++) {

@@ -1,3 +1,4 @@
+import { exclusiveWork, occupied, reserveWork, WORK_REACH } from './work.js';
 import { FORD_FLOOD_LEVEL } from '@qh/contracts';
 import { WARMUP_START } from '../weather/table.js';
 import { trySkySighting } from '../metrics/awareness.js';
@@ -544,6 +545,11 @@ export function canReachTarget(state: WorldState, h: Human, kind: ActionKind, ta
 export function startAction(state: WorldState, h: Human, kind: ActionKind, target: TargetRef | null): boolean {
   if (h.action) return false;
   if (!canStart(state, h, kind, target)) return false;
+  if (target?.kind === 'structure' && exclusiveWork.has(kind)) {
+    const id = target.id;
+    const site = state.structures.find(s => s.id === id);
+    if (!site || Math.max(Math.abs(site.x-h.homeX), Math.abs(site.y-h.homeY)) > WORK_REACH || occupied(state, h, site.id)) return false;
+  }
   const game = kind === 'HUNT' ? nearbyGame(state, h) : undefined;
   if (game) target = { kind: 'tile', x: Math.floor(game.x), y: Math.floor(game.y) };
   if (!canReachTarget(state, h, kind, target)) {
@@ -556,6 +562,7 @@ export function startAction(state: WorldState, h: Human, kind: ActionKind, targe
   const rule = ACTION_RULES[kind];
   const work = rule.work(state, h, target);
   h.action = { kind, target, startedTick: state.tick, durationTicks: work, data: game ? { herdId: game.id } : {} };
+  reserveWork(state, h);
   // C-DAYS §4: any stale begun step was interrupted; normal completion marks
   // the exact step done through the action's planIndex.
   for (const step of h.planSteps) if (step.fate === 'begun') step.fate = 'dropped';
@@ -707,7 +714,7 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
 /** C-STRUCTURES: REPAIR restores 10% per tick worked. */
 function tickRepair(state: WorldState, h: Human, a: ActionInstance): ActionOutcome {
   const s = state.structures.find(
-    (x) => x.builtTick !== null && x.condition < 100 && Math.max(Math.abs(x.x - h.x), Math.abs(x.y - h.y)) <= 1,
+    (x) => (a.target?.kind !== 'structure' || a.target.id === x.id) && x.builtTick !== null && x.condition < 100 && Math.max(Math.abs(x.x - h.x), Math.abs(x.y - h.y)) <= 1,
   );
   if (s) {
     s.condition = Math.min(100, s.condition + 10);
@@ -1099,7 +1106,7 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
     }
     case 'TEND': {
       // C-CONSTRUCTION/C-FARM: tending a growing field adds a little to its harvest.
-      const field = nearestField(state, h);
+      const field = nearestField(state, h, target?.kind === 'structure' ? target.id : undefined);
       if (field && typeof field.data.plantedDay === 'number' && field.data.ripe !== 1) {
         field.data.tended = Math.min(5, (field.data.tended ?? 0) + 1);
         field.data.tendedDay = Math.floor(state.tick / 144);
@@ -1109,7 +1116,7 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
     }
     case 'HERD': {
       // C-CONSTRUCTION/C-FARM: a built pen lets a herder collect milk or eggs and breed goats.
-      const pen = state.structures.find((s) => s.kind === 'pen' && s.builtTick !== null && Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)) <= 12);
+      const pen = state.structures.find((s) => (target?.kind !== 'structure' || s.id === target.id) && s.kind === 'pen' && s.builtTick !== null && Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)) <= 12);
       if (pen) {
         const goats = state.herds
           .filter((x) => x.kind === 'goat' && x.size > 0)
@@ -1220,16 +1227,16 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       break;
     }
     case 'PLANT': {
-      const field = nearestField(state, h);
+      const field = nearestField(state, h, target?.kind === 'structure' ? target.id : undefined);
       // C-FOOD: seed comes from the basket or the communal granary reserve.
-      if (field && takeSeed(state, h)) {
+      if (field && typeof field.data.plantedDay !== 'number' && takeSeed(state, h)) {
         plantField(state, field);
         h.skills.farming = Math.min(100, h.skills.farming + 0.4);
       }
       break;
     }
     case 'HARVEST': {
-      const field = nearestField(state, h);
+      const field = nearestField(state, h, target?.kind === 'structure' ? target.id : undefined);
       if (field) {
         harvestField(state, h, field);
         h.skills.farming = Math.min(100, h.skills.farming + 0.6);

@@ -1,5 +1,6 @@
 import { requireBonus } from '../covenant/checker.js';
-import type { ActionKind, ItemKind } from '@qh/contracts';
+import { nearestWork } from './work.js';
+import type { ItemKind } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import type { Human, PlanStep } from './model.js';
@@ -272,26 +273,6 @@ function followPlan(state: WorldState, h: Human, night: boolean): boolean {
     step.fate = 'dropped';
   }
   return false;
-}
-
-/** How far from home people work a field, a pen or a common fire. */
-const WORK_REACH = 24;
-
-/** The nearest structure that fits, within reach of home and not already somebody else's job. */
-export function nearestWork(state: WorldState, h: Human, fits: (s: WorldState['structures'][number]) => boolean, job: ActionKind | null): WorldState['structures'][number] | undefined {
-  const taken = new Set<number>();
-  if (job) for (const o of state.humans) if (o.alive && o !== h && o.action?.kind === job && o.action.target?.kind === 'structure') taken.add(o.action.target.id ?? -1);
-  let best: WorldState['structures'][number] | undefined;
-  let distance = Infinity;
-  for (const s of state.structures) {
-    if (!fits(s) || taken.has(s.id) || Math.max(Math.abs(s.x - h.homeX), Math.abs(s.y - h.homeY)) > WORK_REACH) continue;
-    const d = Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y));
-    if (d < distance) {
-      best = s;
-      distance = d;
-    }
-  }
-  return best;
 }
 
 /** Things done with what one carries: they need no place, whatever the mind names. */
@@ -582,9 +563,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     }
   }
   if (!night && workHour) {
-    const damaged = state.structures
-      .filter((s) => s.builtTick !== null && s.condition > 0 && s.condition < 85)
-      .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)) || a.id - b.id)[0];
+    const damaged = nearestWork(state, h, (s) => s.builtTick !== null && s.condition > 0 && s.condition < 85, 'REPAIR');
     if (damaged) push('REPAIR', { kind: 'structure', id: damaged.id }, workBonus * 0.5 + 4 - (hasRivalNear(state, h, 4) ? 8 : 0));
   }
   // P7.1 C-MESSENGER: the messenger spreads the word.
@@ -609,12 +588,11 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   if (!night && workHour && hasBuildingToDo(state, h)) push('BUILD', null, workBonus + (n.warmth < 75 ? 10 : 0));
 
   // Fields: plant, tend and harvest, and herd penned goats, once discovered.
-  const fields = state.structures.filter((s) => s.kind === 'field');
-  if (!night && workHour && fields.length > 0) {
+  if (!night && workHour && state.structures.some(s => s.kind === 'field')) {
     const empty = nearestWork(state, h, (f) => f.kind === 'field' && f.builtTick !== null && f.data.plantedDay === undefined && f.data.ripe !== 1, 'PLANT');
     const today = Math.floor(state.tick / 144);
     const growing = nearestWork(state, h, (f) => f.kind === 'field' && f.builtTick !== null && typeof f.data.plantedDay === 'number' && f.data.ripe !== 1 && f.data.tendedDay !== today, 'TEND');
-    const ripe = fields.filter((f) => f.builtTick !== null && f.data.ripe === 1).sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)))[0];
+    const ripe = nearestWork(state, h, (f) => f.kind === 'field' && f.builtTick !== null && f.data.ripe === 1, 'HARVEST');
     if (hasDiscovery(h, 'FARMING') && empty && hasSeed(state, h)) {
       push('PLANT', { kind: 'structure', id: empty.id }, workBonus + 14);
     } else if (hasDiscovery(h, 'FARMING') && empty) {
