@@ -260,7 +260,7 @@ export function standClear(state: WorldState, h: Human, around: [number, number]
       const [dx, dy] = AROUND[(h.id + i) % 8]!;
       const [x, y] = [cx + dx, cy + dy];
       if (!finder.passable(x, y) || far({ x, y }, hx, hy) > 2 || (around !== null && far({ x, y }, around[0], around[1]) > Math.max(1, reach))) continue;
-      if (hearth(x, y) || anyHumanWithin(state, { ...h, x, y }, 0, grown)) continue;
+      if (hearth(x, y) || anyHumanWithin(state, { id:h.id, x, y }, 0, grown)) continue;
       return stepAside(state, h, x, y);
     }
   }

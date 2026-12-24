@@ -1,3 +1,4 @@
+import { workSites } from '../humans/work.js';
 import type { Discovery, ItemKind } from '@qh/contracts';
 import { TICKS_PER_DAY } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
@@ -126,7 +127,7 @@ function knows(h: Human, d: Discovery): boolean {
 }
 
 function nearStructures(state: WorldState, h: Human, kind: StructureKind, radius: number): StructureState[] {
-  return state.structures.filter(
+  return workSites(state,kind).filter(
     (s) => s.kind === kind && Math.max(Math.abs(s.x - h.homeX), Math.abs(s.y - h.homeY)) <= radius,
   );
 }
@@ -344,7 +345,7 @@ export function ensureDesiredSite(state: WorldState, h: Human): StructureState |
 export function activeSiteFor(state: WorldState, h: Human, radius = 34): StructureState | null {
   let best: StructureState | null = null;
   let bestScore = Infinity;
-  for (const s of state.structures) {
+  for (const s of workSites(state,'pending')) {
     if (s.builtTick !== null || s.progress >= 100) continue;
     const d = Math.min(
       Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)),
@@ -365,7 +366,7 @@ export function activeSiteFor(state: WorldState, h: Human, radius = 34): Structu
 /** The greatest shortfall for one material among active sites near this person's home. */
 export function siteShortfall(state: WorldState, h: Human, item: string): number {
   let best = 0;
-  for (const s of state.structures) {
+  for (const s of workSites(state,'pending')) {
     if (s.builtTick !== null || s.progress >= 100) continue;
     if (Math.max(Math.abs(s.x - h.homeX), Math.abs(s.y - h.homeY)) > 34) continue;
     const m = siteMissing(s).find((x) => x.item === item);

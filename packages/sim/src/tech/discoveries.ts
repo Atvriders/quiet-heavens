@@ -82,6 +82,7 @@ export function knowsAll(h: Human): Discovery[] {
 export function grant(state: WorldState, h: Human, d: Discovery): boolean {
   if (h.knowledge.includes(d)) return false;
   h.knowledge.push(d);
+  collective.get(state)?.clear();
   emit(state, 'human.discovered', { humanId: h.id, discovery: d, first: !state.humans.some((o) => o.alive && o.id !== h.id && o.knowledge.includes(d)) });
   return true;
 }
@@ -146,15 +147,32 @@ export function tryDiscover(state: WorldState, h: Human, trigger: TriggerKind, c
   return found;
 }
 
-/** Group knowledge = union over the living, of one people or of the whole world (never cached). */
+// Share a union only while assembling the current batch of mind requests.
+// Outside the batch, direct queries always reflect the living people now.
+const collective = new WeakMap<WorldState, Map<number | undefined, Discovery[]>>();
+
+export function withGroupKnowledge(state: WorldState, work: () => void): void {
+  collective.set(state, new Map());
+  try {
+    work();
+  } finally {
+    collective.delete(state);
+  }
+}
+
 export function groupKnowledge(state: WorldState, peopleId?: number): Discovery[] {
+  const cache = collective.get(state);
+  const known = cache?.get(peopleId);
+  if (known) return known.slice();
   const set = new Set<Discovery>();
   for (const h of state.humans) {
     if (!h.alive || (peopleId !== undefined && h.peopleId !== peopleId)) continue;
     for (const d of h.knowledge) set.add(d);
     if (set.size === DISCOVERIES.length) break;
   }
-  return [...set];
+  const result=[...set];
+  cache?.set(peopleId, result);
+  return result.slice();
 }
 
 /** Teaching: p = 0.5 + 0.3·curiosity of the one who learns (+0.2 parent → child) (C-ACTIONS). */
@@ -184,14 +202,28 @@ export function tryTeach(state: WorldState, teacher: Human, student: Human): Dis
   return target;
 }
 
+// At most twenty discoveries. Use one mask per person for the hourly
+// comparison, retaining the original order for a successful transfer.
+const bits = new Map(DISCOVERIES.map((d, i) => [d, 1 << i]));
+const masks = new WeakMap<Human, { tick: number; length: number; bits: number }>();
+function mask(h: Human, tick: number): number {
+  const cache = masks.get(h);
+  if (cache && cache.tick === tick && cache.length === h.knowledge.length) return cache.bits;
+  let value = 0;
+  for (const d of h.knowledge) value |= bits.get(d) ?? 0;
+  masks.set(h, { tick, length: h.knowledge.length, bits: value });
+  return value;
+}
+
 /** Observation: watching a knowledgeable person act within 3 tiles transfers at p 0.02/hour. */
 export function observeHourly(state: WorldState, watcher: Human): Discovery | null {
   if (watcher.action === null) return null;
+  const missingMask=~mask(watcher,state.tick);
   const teacher = firstHumanWithin(
     state,
     watcher,
     3,
-    (o) => o.action !== null && o.knowledge.some((d) => !watcher.knowledge.includes(d)),
+    (o) => o.action !== null && (mask(o,state.tick) & missingMask)!==0,
   );
   if (!teacher) return null;
   const rng = new Rng([...state.rng.discovery!] as [number, number, number, number]);

@@ -1,3 +1,4 @@
+import { withGroupKnowledge } from '../tech/discoveries.js';
 import {
   TICKS_PER_DAY,
   tierFor,
@@ -284,7 +285,14 @@ function conversationTriggers(state: WorldState): void {
       pending.add(x < y ? x * 10_000_000 + y : y * 10_000_000 + x);
     }
   }
-  forEachPairWithin(state, living, 2, (a0, b0) => {
+  // Rotate the starting village each hour so a large gathering cannot monopolise
+  // every background conversation. Always allow the followed person's turn.
+  const large=living.length>60;
+  const offset=large ? (Math.floor(state.tick/6)*17)%living.length : 0;
+  const speakers=offset ? living.slice(offset).concat(living.slice(0,offset)) : living;
+  let remaining=large ? 4 : Infinity;
+  forEachPairWithin(state, speakers, 2, (a0, b0) => {
+    if(remaining===0 && a0.id!==state.focus.followedId && b0.id!==state.focus.followedId) return;
     const a = a0.id <= b0.id ? a0 : b0;
     const b = a0.id <= b0.id ? b0 : a0;
     const childPair = !isAdultish(a, state.tick) || !isAdultish(b, state.tick);
@@ -318,6 +326,7 @@ function conversationTriggers(state: WorldState): void {
         transcript: [],
       }, { priority: 2 });
     } else {
+      remaining--;
       const hotTopics = [...new Set([...hotTopicsFor(state, a), ...hotTopicsFor(state, b)])];
       createMindRequest(state, 'CONVERSE_SCENE', [a, b], hotTopics.length > 0 ? { hotTopics } : {});
     }
@@ -477,6 +486,11 @@ function bondTriggers(state: WorldState): void {
 
 /** Called once per sim tick, after the humans have acted. */
 export function mindTick(state: WorldState): void {
+  if (state.tick % 6 === 0) withGroupKnowledge(state, () => collectRequests(state));
+  else collectRequests(state);
+}
+
+function collectRequests(state: WorldState): void {
   const events = state.eventBuffer.slice();
   const inEra = state.eraFraction !== null;
   if (state.tick % 6 === 0) {

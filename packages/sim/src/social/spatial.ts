@@ -88,7 +88,7 @@ export function firstHumanWithin(
 
 export function anyHumanWithin(
   state: WorldState,
-  h: Human,
+  h: Pick<Human,'id'|'x'|'y'>,
   radius: number,
   pred: (o: Human) => boolean,
 ): boolean {

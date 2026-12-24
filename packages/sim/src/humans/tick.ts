@@ -3,7 +3,7 @@ import { TICKS_PER_DAY, calendarAt, type SimEvent } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import type { Human } from './model.js';
-import { ageOf, clamp100, round3, stageFor } from './model.js';
+import { ageOf, clamp100, stageFor } from './model.js';
 import { tickNeeds, checkDeath, moodOf, tileEnvAt, hasCloak, isAsleep, effectiveTemp, type NeedContext } from './needs.js';
 import { tickAction, isWaterTile, startAction } from './actions.js';
 import { careTargetFor, decide, isNightTick, nearestNode, nearestWater, wakeInEmergency, FOOD_NODE_KINDS } from './utility.js';
@@ -106,39 +106,14 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
   // C-ACTIONS: only an emergency wakes a sleeper.
   if (h.action?.kind === 'SLEEP' && state.tick % 6 === 0) wakeInEmergency(state, h);
 
-  // Last-resort survival before anything else: thirst outranks habits and work.
-  if (!h.action && h.needs.hydration < 30) {
-    const w = nearestWater(state, h.x, h.y);
-    if (w) {
-      const far = Math.max(Math.abs(w[0] - h.x), Math.abs(w[1] - h.y)) > 1;
-      startAction(state, h, 'DRINK', far ? { kind: 'tile', x: w[0], y: w[1] } : null);
-    }
-  }
-  if (!h.action && h.needs.satiety < 20) {
-    if (!startAction(state, h, 'EAT', null)) {
-      const nf = nearestNode(state, FOOD_NODE_KINDS, h.x, h.y, 60);
-      if (nf) startAction(state, h, 'FORAGE', { kind: 'node', id: nf.id });
-    }
-  }
-  if (!h.action) {
-    const ward = careTargetFor(state, h);
-    if (ward && startAction(state, h, 'CARE', { kind: 'human', id: ward.id })) {
-      // care outranks habits and work
-    }
-  }
-  if (!h.action) {
-    const habit = checkHabits(state, h);
-    if (!habit || !startAction(state, h, habit.kind, habit.target)) decide(state, h);
-  }
+  if(!h.action) chooseAction(state,h);
   if (h.action) tickAction(state, h, (hh, to) => walk(state, hh, to));
   // C-AWARE: the two quiet chances — the dry riverbed and the peak.
   const peak = state.map?.peak;
   if (peak && h.x === peak[0] && h.y === peak[1]) trySummitSighting(state, h);
   if (state.tick % 6 === 0) tryRiverbedSighting(state, h);
   h.mood = moodOf(h);
-  if (h.action?.kind === 'SLEEP') {
-    h.mood = round3(h.mood);
-  }
+
 
   // illness daily roll (the crowdedness scan only matters on the daily tick)
   if (state.tick % TICKS_PER_DAY === 0) {
@@ -211,3 +186,30 @@ export function humansDaily(state: WorldState, season: 'spring' | 'summer' | 'au
 }
 
 export { emit };
+
+function chooseAction(state: WorldState, h: Human): void {
+  // Last-resort survival before anything else: thirst outranks habits and work.
+  if (!h.action && h.needs.hydration < 30) {
+    const w = nearestWater(state, h.x, h.y);
+    if (w) {
+      const far = Math.max(Math.abs(w[0] - h.x), Math.abs(w[1] - h.y)) > 1;
+      startAction(state, h, 'DRINK', far ? { kind: 'tile', x: w[0], y: w[1] } : null);
+    }
+  }
+  if (!h.action && h.needs.satiety < 20) {
+    if (!startAction(state, h, 'EAT', null)) {
+      const nf = nearestNode(state, FOOD_NODE_KINDS, h.x, h.y, 60);
+      if (nf) startAction(state, h, 'FORAGE', { kind: 'node', id: nf.id });
+    }
+  }
+  if (!h.action) {
+    const ward = careTargetFor(state, h);
+    if (ward && startAction(state, h, 'CARE', { kind: 'human', id: ward.id })) {
+      // care outranks habits and work
+    }
+  }
+  if (!h.action) {
+    const habit = checkHabits(state, h);
+    if (!habit || !startAction(state, h, habit.kind, habit.target)) decide(state, h);
+  }
+}

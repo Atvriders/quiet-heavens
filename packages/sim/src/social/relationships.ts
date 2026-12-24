@@ -1,3 +1,4 @@
+import { anyHumanWithin } from './spatial.js';
 import { TICKS_PER_DAY, type RelationshipView } from '@qh/contracts';
 import type { WorldState, RegardState, TieState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
@@ -395,11 +396,7 @@ export function keepCompany(state: WorldState, a: Human, b: Human): void {
 
 /** R5.5: is a rival of this person standing nearby? Cooperation is cooler when one is. */
 export function hasRivalNear(state: WorldState, h: Human, radius = 3): boolean {
-  return state.humans.some((o) => {
-    if (!o.alive || o.id === h.id || Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) > radius) return false;
-    const tie = tieBetween(state, h.id, o.id);
-    return tie?.bond === 'rival';
-  });
+  return anyHumanWithin(state,h,radius,o=>tieBetween(state,h.id,o.id)?.bond==='rival');
 }
 
 export function trustBetween(state: WorldState, from: number, to: number): number {

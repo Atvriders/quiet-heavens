@@ -8,13 +8,9 @@ export const exclusiveWork: ReadonlySet<ActionKind> = new Set(['PLANT', 'TEND', 
 // changing a single byte when a world is merely opened and saved again.
 const assignments = new WeakMap<WorldState, Map<number, Human>>();
 
-export function beginWorkTick(state: WorldState): void {
-  let jobs = assignments.get(state);
-  if (!jobs) {
-    jobs = new Map();
-    assignments.set(state, jobs);
-  }
-  jobs.clear();
+export function initializeWork(state: WorldState): void {
+  const jobs = new Map<number, Human>();
+  assignments.set(state, jobs);
   for (const h of state.humans) {
     const a = h.action;
     if (
@@ -59,6 +55,35 @@ export function occupied(state: WorldState, h: Human, id: number): boolean {
 /** How far from home people work a field, a pen or a common fire. */
 export const WORK_REACH = 24;
 
+// Keep references so changes to condition, crops and fire are visible immediately.
+type Structure = WorldState['structures'][number];
+const grouped = new WeakMap<
+  WorldState,
+  { tick: number; length: number; all: Structure[]; kinds: Map<string, Structure[]> }
+>();
+export function workSites(state: WorldState, kind: string): readonly Structure[] {
+  let cache = grouped.get(state);
+  if (
+    !cache ||
+    cache.tick !== state.tick ||
+    cache.length !== state.structures.length ||
+    cache.all !== state.structures
+  ) {
+    cache = { tick: state.tick, length: state.structures.length, all: state.structures, kinds: new Map() };
+    for (const s of state.structures) {
+      if (s.builtTick === null) {
+        const pending = cache.kinds.get('pending');
+        if (pending) pending.push(s);
+        else cache.kinds.set('pending', [s]);
+      }
+      const list = cache.kinds.get(s.kind);
+      if (list) list.push(s);
+      else cache.kinds.set(s.kind, [s]);
+    }
+    grouped.set(state, cache);
+  }
+  return cache.kinds.get(kind) ?? [];
+}
 /** The nearest structure that fits, within reach of home and not already somebody else's job. */
 export function nearestWork(
   state: WorldState,
@@ -68,7 +93,11 @@ export function nearestWork(
 ): WorldState['structures'][number] | undefined {
   let best: WorldState['structures'][number] | undefined;
   let distance = Infinity;
-  for (const s of state.structures) {
+  const options =
+    job === 'REPAIR'
+      ? state.structures
+      : workSites(state, job === 'HERD' ? 'pen' : job === null ? 'fire_pit' : 'field');
+  for (const s of options) {
     if (!fits(s) || Math.max(Math.abs(s.x - h.homeX), Math.abs(s.y - h.homeY)) > WORK_REACH) continue;
     const d = Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y));
     if (d < distance && (!job || !occupied(state, h, s.id))) {

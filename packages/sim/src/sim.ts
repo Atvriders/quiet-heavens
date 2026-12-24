@@ -1,4 +1,4 @@
-import { beginWorkTick } from './humans/work.js';
+import { initializeWork } from './humans/work.js';
 import type { Human } from './humans/model.js';
 import {
   Rng,
@@ -280,8 +280,14 @@ export class Sim {
     return this.state.tick;
   }
 
+  private workInitialized = false;
+
   /** Advance the world; never awaits; returns the events in seq order. */
   step(ticks: number): SimEvent[] {
+    if(!this.workInitialized && ticks>0){
+      initializeWork(this.state);
+      this.workInitialized=true;
+    }
     const out: SimEvent[] = [];
     for (let i = 0; i < ticks; i++) {
       const prev = this.state.tick;
@@ -300,7 +306,7 @@ export class Sim {
         persecutionHourly(this.state);
         exodusTravelTick(this.state);
       }
-      beginWorkTick(this.state);
+
       // humans in ascending id (C-RULES 2)
       const humans = this.state.humans;
       for (let i = 0; i < humans.length; i++) {

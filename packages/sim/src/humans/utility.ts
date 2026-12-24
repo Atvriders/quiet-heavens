@@ -1,11 +1,11 @@
 import { requireBonus } from '../covenant/checker.js';
-import { nearestWork } from './work.js';
+import { nearestWork, workSites } from './work.js';
 import type { ItemKind } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import type { Human, PlanStep } from './model.js';
 import { clamp01, clamp100, fullNeeds, freshBelief, freshSkills, freshTraits, NAME_RE, round3, stageFor, ageOf, type TargetRef } from './model.js';
-import { nearbyGame, canReachTarget, canStart, hasBuildingToDo, hasDiscovery, NODE_FOR_ITEM, startAction, targetTile, waterAccessTiles } from './actions.js';
+import { nearbyGame, canReachTarget, hasBuildingToDo, hasDiscovery, NODE_FOR_ITEM, startAction, targetTile, waterAccessTiles } from './actions.js';
 import { activeSiteFor, ensureDesiredSite, gatheringActionFor, placeForMaterial } from '../build/sites.js';
 import { siteMissing } from '../build/basic.js';
 import { canEat, hasSeed, nearestFoodStore } from '../farm/economy.js';
@@ -159,7 +159,7 @@ export function nearestHuman(state: WorldState, h: Human, filter: (o: Human) => 
 export function nearestLitFire(state: WorldState, h: Human): { id: number; x: number; y: number } | null {
   let best: { id: number; x: number; y: number } | null = null;
   let bestD = Infinity;
-  for (const s of state.structures) {
+  for (const s of workSites(state,'fire_pit')) {
     if (s.kind !== 'fire_pit' || s.litUntilTick === null || s.litUntilTick <= state.tick) continue;
     const d = Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y));
     if (d < bestD) {
@@ -294,6 +294,70 @@ function tooFarInTheCold(state: WorldState, h: Human, target: TargetRef | null):
   return h.needs.warmth < 60 || tileTempC(state, h.homeX, h.homeY, state.tick) < TOO_COLD_C;
 }
 
+const burials = new WeakMap<WorldState, { tick: number; any: boolean }>();
+function unburied(state: WorldState): boolean {
+  let entry = burials.get(state);
+  if (!entry || entry.tick !== state.tick) {
+    entry = {
+      tick: state.tick,
+      any: state.humans.some((o) => !o.alive && !o.laidToRest && o.deathCause !== null),
+    };
+    burials.set(state, entry);
+  }
+  return entry.any;
+}
+
+/** Short household routines in large villages. Followed people always use full
+ * scoring. Plans, care and survival have already had first choice. Stagger the
+ * routine by household member so neighbours still make independent decisions. */
+function routine(state: WorldState, h: Human, night: boolean, minute: number): boolean {
+  const n = h.needs;
+  if (n.satiety < 67 && bestFood(h)) return startAction(state, h, 'EAT', null);
+  if (n.hydration < 65) {
+    const w = nearestWater(state, h.x, h.y);
+    if (w) return startAction(state, h, 'DRINK', { kind: 'tile', x: w[0], y: w[1] });
+  }
+  if (night) return startAction(state, h, 'SLEEP', bedFor(state, h));
+  if (minute >= 17 * 60) return startAction(state, h, 'SIT', eveningPlace(state, h));
+  if (n.energy < 45) return startAction(state, h, 'REST', null);
+  if (stageFor(ageOf(h, state.tick)) === 'child') return startAction(state, h, 'PLAY', somewhereToPlay(state, h));
+  if (h.knowledge.includes('FARMING') && workSites(state, 'field').length) {
+    for (const job of ['HARVEST', 'PLANT', 'TEND'] as const) {
+      const target = guessTarget(state, h, job);
+      if (target && startAction(state, h, job, target)) return true;
+    }
+  }
+  const site = activeSiteFor(state, h, 14);
+  if (site) {
+    const missing = siteMissing(site);
+    if (!missing.length || missing.some((m) => countItem(h, m.item as ItemKind) > 0)) {
+      if (startAction(state, h, 'BUILD', { kind: 'structure', id: site.id })) return true;
+    }
+    for (const m of missing) {
+      const g = GATHERING.find((g) => g.item === m.item);
+      if (!g) continue;
+      const target = workPlace(state, h, g);
+      if (target && startAction(state, h, g.kind, target)) return true;
+    }
+  }
+  if (n.social < 65) {
+    const friend = someoneToVisit(state, h);
+    if (friend && startAction(state, h, 'TALK', friend)) return true;
+  }
+  if (startAction(state, h, 'CRAFT', null)) return true;
+  // Gather what we need near home, otherwise look at the full set of choices.
+  for (const g of GATHERING) {
+    if (!wantsMore(h, g)) continue;
+    const place = workPlace(state, h, g);
+    if (place && startAction(state, h, g.kind, place)) return true;
+  }
+  if (h.traits.curiosity > 0.5 && minute < 15 * 60) {
+    const dest = somewhereNew(state, h);
+    if (dest && startAction(state, h, 'EXPLORE', dest)) return true;
+  }
+  return startAction(state, h, 'SIT', null);
+}
+
 /**
  * Layer 1 (C-UTILITY). Returns true when an action was started.
  * Emergencies are checked first, in contract order, and only they interrupt.
@@ -318,7 +382,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   if (opts.emergencyOverride) return emergency(opts.emergencyOverride);
 
   // 1. FLEE
-  const threat = state.herds.find((x) => x.kind === 'wolf' && Math.max(Math.abs(x.x - h.x), Math.abs(x.y - h.y)) <= 3);
+  const threat = n.safety < 30 && state.herds.find((x) => x.kind === 'wolf' && Math.max(Math.abs(x.x - h.x), Math.abs(x.y - h.y)) <= 3);
   if (threat && n.safety < 30) {
     h.needs.safety = clamp100(h.needs.safety - 20);
     if (startAction(state, h, 'FLEE', { kind: 'tile', x: h.x, y: h.y })) return true;
@@ -385,6 +449,8 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
 
   if (followPlan(state, h, night)) return true;
 
+  if(state.humans.length>80 && h.lod==='BACKGROUND' && (Math.floor(state.tick/6)+h.id)%4!==0 && routine(state,h,night,minute)) return true;
+
   // Non-emergency: score candidate actions.
   const rng = new Rng([...state.rng.utility!] as [number, number, number, number]);
   const r = rng.next();
@@ -397,7 +463,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   const candidates: Array<{ kind: Kind; target: TargetRef | null | (() => TargetRef | null); score: number }> = [];
   /** A target that takes some looking for is a function, called only when this is what they would do next; null means there is none. */
   const push = (kind: Kind, target: TargetRef | null | (() => TargetRef | null), score: number) => {
-    if (!canStart(state, h, kind, typeof target === 'function' ? null : target)) return;
+    // startAction checks the chosen candidate, including its resolved target.
     const again = evening && kind === 'SIT' ? 0 : (kind === 'EXPLORE' ? ANOTHER_WALK : SAME_AGAIN) * (done[kind] ?? 0);
     // Reachability is checked lazily in the selection loop (startAction), so
     // an idle person pays for one path search instead of one per candidate.
@@ -450,7 +516,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     const shelter = nearestShelter(state, h);
     if (shelter) push('WARM', shelter, weightOf('WARM') - 2 * Math.max(Math.abs((shelter as { x: number }).x - h.x), Math.abs((shelter as { y: number }).y - h.y)) * 0.5);
   }
-  const pit = state.structures.find((s) => s.kind === 'fire_pit' && Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)) <= 6);
+  const pit = workSites(state,'fire_pit').find((s) => s.kind === 'fire_pit' && Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)) <= 6);
   if (pit) push('MAKE_FIRE', { kind: 'structure', id: pit.id }, weightOf('MAKE_FIRE', -5));
 
   // Company, play and looking around.
@@ -480,15 +546,10 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     }
     // R5.4/R5.5: single adults court eligible neighbours and bond when trust allows.
     if (stage === 'adult' && h.partnerId === null && minute < 18 * 60) {
-      const eligible = state.humans
-        .filter((o) => {
-          if (!o.alive || o.id === h.id || o.partnerId !== null || o.sex === h.sex) return false;
-          if (stageFor(ageOf(o, state.tick)) !== 'adult') return false;
-          if (o.parents.includes(h.id) || h.parents.includes(o.id)) return false;
-          if (h.parents.some((p) => p !== null && o.parents.includes(p))) return false;
-          return Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 16;
-        })
-        .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)) || a.id - b.id)[0];
+      const match = nearestTo(state,h,16,o=>
+          o.partnerId === null && o.sex !== h.sex && stageFor(ageOf(o,state.tick))==='adult' &&
+          !o.parents.includes(h.id) && !h.parents.includes(o.id) && !h.parents.some(p=>p!==null && o.parents.includes(p)));
+      const eligible = match?.kind==='human' && match.id!==undefined ? humanById(state,match.id) : null;
       if (eligible) {
         const tie = tieBetween(state, h.id, eligible.id);
         const affinity = getRegardRaw(state, h.id, eligible.id).affinity;
@@ -502,7 +563,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
       }
     }
     // R5.4: migration is a rare response to crowding or a restless nature.
-    if (stage === 'adult' && minute < 12 * 60 && (h.actionCounts.MIGRATE ?? 0) === 0) {
+    if (stage === 'adult' && h.traits.curiosity > 0.55 && minute < 12 * 60 && (h.actionCounts.MIGRATE ?? 0) === 0) {
       const crowd = state.humans.filter((o) => o.alive && Math.max(Math.abs(o.homeX - h.homeX), Math.abs(o.homeY - h.homeY)) <= 10).length;
       if (crowd >= 12 && h.traits.curiosity > 0.55) {
         push('MIGRATE', () => somewhereNew(state, h), h.traits.curiosity * 6);
@@ -543,7 +604,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   if (!night && workHour && stage === 'adult' && Math.max(Math.abs(h.homeX - h.x), Math.abs(h.homeY - h.y)) <= 5) {
     ensureDesiredSite(state, h);
   }
-  const site = activeSiteFor(state, h);
+  const site = !night && workHour ? activeSiteFor(state, h, state.humans.length>80 ? 18 : 34) : null;
   if (!night && workHour && site) {
     const missing = siteMissing(site);
     // R5.5: working beside a rival is less appealing.
@@ -563,8 +624,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     }
   }
   if (!night && workHour) {
-    const damaged = nearestWork(state, h, (s) => s.builtTick !== null && s.condition > 0 && s.condition < 85, 'REPAIR');
-    if (damaged) push('REPAIR', { kind: 'structure', id: damaged.id }, workBonus * 0.5 + 4 - (hasRivalNear(state, h, 4) ? 8 : 0));
+    push('REPAIR', () => guessTarget(state,h,'REPAIR'), workBonus * 0.5 + 4 - (hasRivalNear(state, h, 4) ? 8 : 0));
   }
   // P7.1 C-MESSENGER: the messenger spreads the word.
   if (state.messengerId === h.id) push('PREACH', null, workBonus + 8);
@@ -588,7 +648,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   if (!night && workHour && hasBuildingToDo(state, h)) push('BUILD', null, workBonus + (n.warmth < 75 ? 10 : 0));
 
   // Fields: plant, tend and harvest, and herd penned goats, once discovered.
-  if (!night && workHour && state.structures.some(s => s.kind === 'field')) {
+  if (!night && workHour && workSites(state,'field').length) {
     const empty = nearestWork(state, h, (f) => f.kind === 'field' && f.builtTick !== null && f.data.plantedDay === undefined && f.data.ripe !== 1, 'PLANT');
     const today = Math.floor(state.tick / 144);
     const growing = nearestWork(state, h, (f) => f.kind === 'field' && f.builtTick !== null && typeof f.data.plantedDay === 'number' && f.data.ripe !== 1 && f.data.tendedDay !== today, 'TEND');
@@ -616,15 +676,14 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     const hasGod = state.deities.some((d) => d.peopleId === h.peopleId) || state.artifacts.some((a) => a.kind === 'idol' && a.deityId === null);
     if (!hasGod) push('CARVE', null, workBonus + 2);
   }
-  const corpse = state.humans
+  const corpse = !unburied(state) || night || stage==='child' || stage==='infant' ? undefined : state.humans
     .filter((o) => !o.alive && !o.laidToRest && o.deathCause !== null && !state.structures.some((st) => st.kind === 'grave' && st.data.bodyId === o.id))
     .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)))[0];
   if (!night && corpse && stage !== 'child' && stage !== 'infant') {
     push('BURY', { kind: 'tile', x: corpse.x, y: corpse.y }, workBonus + 18 - Math.max(Math.abs(corpse.x - h.x), Math.abs(corpse.y - h.y)));
   }
   if (!night && workHour && h.knowledge.length > 0 && stage !== 'child' && stage !== 'infant') {
-    const pupil = nearestTo(state, h, 8, (o) => ageOf(o, state.tick) >= 6 && h.knowledge.some((d) => !o.knowledge.includes(d)));
-    if (pupil) push('TEACH', pupil, workBonus * 0.5);
+    push('TEACH', () => nearestTo(state, h, 8, (o) => ageOf(o, state.tick) >= 6 && h.knowledge.some((d) => !o.knowledge.includes(d))), workBonus * 0.5);
   }
 
   for (const c of candidates) c.score += (night && !['SLEEP', 'WARM'].includes(c.kind) ? -20 : 0) + r * 2;
