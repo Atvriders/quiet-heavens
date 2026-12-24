@@ -190,6 +190,18 @@ function graveNeedingTomb(state: WorldState, h: Human): StructureState | undefin
   );
 }
 
+/** A grave near home without a tomb and without a cairn beside it. A cairn is laid within 5 tiles of its grave. */
+function graveNeedingCairn(state: WorldState, h: Human): StructureState | undefined {
+  const near = (a: StructureState, b: StructureState): boolean => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= 6;
+  return state.structures.find(
+    (s) =>
+      s.kind === 'grave' &&
+      s.builtTick !== null &&
+      Math.max(Math.abs(s.x - h.homeX), Math.abs(s.y - h.homeY)) <= 24 &&
+      !state.structures.some((t) => (t.kind === 'cairn' && near(t, s)) || (t.kind === 'tomb' && t.data.bodyId === s.data.bodyId)),
+  );
+}
+
 function canPlanGranary(h: Human): boolean {
   return STRUCTURE_DEFS.granary.requires!.every((d) => knows(h, d));
 }
@@ -266,7 +278,7 @@ export function desiredConstruction(state: WorldState, h: Human): StructureKind 
   ) {
     return 'stockade';
   }
-  if (knows(h, 'STONE_TOOLS') && graveNeedingTomb(state, h) && nearStructures(state, h, 'cairn', 18).length === 0) return 'cairn';
+  if (knows(h, 'STONE_TOOLS') && graveNeedingCairn(state, h)) return 'cairn';
   if (knows(h, 'TOMBS') && graveNeedingTomb(state, h) && nearStructures(state, h, 'tomb', 16).length === 0) return 'tomb';
   if (revealedWaterNear(state, h.homeX, h.homeY) !== null && nearStructures(state, h, 'well', 12).length === 0) return 'well';
   if (knows(h, 'FARMING') && builtNear(state, h, 'field', 16).length > 0 && waterNearHome(state, h) && nearStructures(state, h, 'canal', 14).length === 0) {
@@ -300,7 +312,7 @@ function locationFor(state: WorldState, h: Human, kind: StructureKind): SitePlac
     return loc ? { x: loc[0], y: loc[1] } : null;
   }
   if (kind === 'cairn') {
-    const grave = graveNeedingTomb(state, h);
+    const grave = graveNeedingCairn(state, h);
     const loc = openSiteLocation(state, grave?.x ?? home, grave?.y ?? homeY, 5);
     return loc ? { x: loc[0], y: loc[1] } : null;
   }

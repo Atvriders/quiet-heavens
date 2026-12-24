@@ -19,6 +19,7 @@ import { countItem } from '../humans/items.js';
 import { hearthOf, minuteOfDay } from '../humans/days.js';
 import { anyHumanWithin, firstHumanWithin } from '../social/spatial.js';
 import { humanById } from '../core/humansIndex.js';
+import { nearestWork } from '../humans/utility.js';
 
 export interface ActionChoice {
   kind: import('@qh/contracts').ActionKind;
@@ -310,9 +311,9 @@ registerHabit({
     );
   },
   chance: (_state, h) => 0.2 + 0.3 * h.traits.diligence,
-  act: (state, _h) => {
+  act: (state, h) => {
     const day = Math.floor(state.tick / 144);
-    const pen = state.structures.find((s) => s.kind === 'pen' && s.builtTick !== null && s.data.herdedDay !== day);
+    const pen = nearestWork(state, h, (s) => s.kind === 'pen' && s.builtTick !== null && s.data.herdedDay !== day, 'HERD');
     return pen ? { kind: 'HERD', target: { kind: 'structure', id: pen.id } } : null;
   },
 });

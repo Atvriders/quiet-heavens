@@ -273,7 +273,7 @@ export function nearbyGame(state: WorldState, h: Human, radius = 6, herdId?: num
   let distance = radius + 1;
   for (const herd of state.herds) {
     if (herdId != null && herd.id !== herdId) continue;
-    if (herd.domesticated || herd.kind === 'wolf' || herd.size <= 0) continue;
+    if (herd.domesticated || herd.kind === 'wolf' || herd.size <= 2) continue; // hunters leave a pair to breed
     const d = Math.max(Math.abs(Math.floor(herd.x) - h.x), Math.abs(Math.floor(herd.y) - h.y));
     if (d < distance) {
       best = herd;
@@ -1534,7 +1534,7 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
     }
     case 'BURY': {
       const body = state.humans.find(
-        (o) => !o.alive && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 1 && !state.structures.some((st) => st.kind === 'grave' && st.data.bodyId === o.id),
+        (o) => !o.alive && !o.laidToRest && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 1 && !state.structures.some((st) => st.kind === 'grave' && st.data.bodyId === o.id),
       );
       if (body) {
         const respected = respectOf(state, body.id) >= 70;

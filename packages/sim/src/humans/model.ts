@@ -135,6 +135,8 @@ export interface Human {
   belief: BeliefState;
   alive: boolean;
   deathTick: number | null;
+  /** Their body is gone: they died before or during a time skip, which clears every grave. Nobody buries them again. */
+  laidToRest?: boolean;
   deathCause: DeathCause | null;
   illUntilTick: number | null;
   conceivedTick: number | null;

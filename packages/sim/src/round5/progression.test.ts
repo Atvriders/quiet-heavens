@@ -113,7 +113,7 @@ describe('R5.1 civilization progression: triggers and effects', () => {
       const sim = makeSim(6);
       const h = spawn(sim, NAMES[4]!);
       h.knowledge = ['STONE_TOOLS'];
-      sim.state.herds = [{ id: 999, kind: 'deer', x: h.x, y: h.y, size: 1, state: 'graze', lastKillTick: null, lastDrinkTick: null }];
+      sim.state.herds = [{ id: 999, kind: 'deer', x: h.x, y: h.y, size: 6, state: 'graze', lastKillTick: null, lastDrinkTick: null }];
       sim.state.discoveryChanceMultiplier = 1e6;
       sim.state.rng.humans![0] = 1; // Wild prey escapes.
       expect(startAction(sim.state, h, 'HUNT', null)).toBe(true);
@@ -339,7 +339,7 @@ describe('R5.1 civilization progression: triggers and effects', () => {
       const sim = makeSim(34);
       const h = spawn(sim, NAMES[3]!);
       h.knowledge = ['STONE_TOOLS'];
-      sim.state.herds = [{ id: 999, kind: 'deer', x: h.x, y: h.y, size: 2, state: 'graze', lastKillTick: null, lastDrinkTick: null }];
+      sim.state.herds = [{ id: 999, kind: 'deer', x: h.x, y: h.y, size: 6, state: 'graze', lastKillTick: null, lastDrinkTick: null }];
       expect(canStart(sim.state, h, 'HUNT', null)).toBe(true);
     }
     // SPEAR -> hunt also succeeds better; here the rule accepts spear
@@ -348,7 +348,7 @@ describe('R5.1 civilization progression: triggers and effects', () => {
       const h = spawn(sim, NAMES[4]!);
       h.knowledge = ['SPEAR'];
       give(h, 'spear', 1);
-      sim.state.herds = [{ id: 999, kind: 'deer', x: h.x, y: h.y, size: 2, state: 'graze', lastKillTick: null, lastDrinkTick: null }];
+      sim.state.herds = [{ id: 999, kind: 'deer', x: h.x, y: h.y, size: 6, state: 'graze', lastKillTick: null, lastDrinkTick: null }];
       expect(canStart(sim.state, h, 'HUNT', null)).toBe(true);
     }
     // FISHING -> catch a fish

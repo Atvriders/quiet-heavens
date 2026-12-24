@@ -1,6 +1,5 @@
 # syntax=docker/dockerfile:1.7
 ARG NODE_IMAGE=node:24-bookworm-slim
-ARG BUILDPLATFORM
 
 FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS build
 WORKDIR /src

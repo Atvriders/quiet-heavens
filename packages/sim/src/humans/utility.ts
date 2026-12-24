@@ -1,5 +1,5 @@
 import { requireBonus } from '../covenant/checker.js';
-import type { ItemKind } from '@qh/contracts';
+import type { ActionKind, ItemKind } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import type { Human, PlanStep } from './model.js';
@@ -272,6 +272,26 @@ function followPlan(state: WorldState, h: Human, night: boolean): boolean {
     step.fate = 'dropped';
   }
   return false;
+}
+
+/** How far from home people work a field, a pen or a common fire. */
+const WORK_REACH = 24;
+
+/** The nearest structure that fits, within reach of home and not already somebody else's job. */
+export function nearestWork(state: WorldState, h: Human, fits: (s: WorldState['structures'][number]) => boolean, job: ActionKind | null): WorldState['structures'][number] | undefined {
+  const taken = new Set<number>();
+  if (job) for (const o of state.humans) if (o.alive && o !== h && o.action?.kind === job && o.action.target?.kind === 'structure') taken.add(o.action.target.id ?? -1);
+  let best: WorldState['structures'][number] | undefined;
+  let distance = Infinity;
+  for (const s of state.structures) {
+    if (!fits(s) || taken.has(s.id) || Math.max(Math.abs(s.x - h.homeX), Math.abs(s.y - h.homeY)) > WORK_REACH) continue;
+    const d = Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y));
+    if (d < distance) {
+      best = s;
+      distance = d;
+    }
+  }
+  return best;
 }
 
 /** Things done with what one carries: they need no place, whatever the mind names. */
@@ -591,9 +611,9 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   // Fields: plant, tend and harvest, and herd penned goats, once discovered.
   const fields = state.structures.filter((s) => s.kind === 'field');
   if (!night && workHour && fields.length > 0) {
-    const empty = fields.find((f) => f.builtTick !== null && f.data.plantedDay === undefined && f.data.ripe !== 1);
+    const empty = nearestWork(state, h, (f) => f.kind === 'field' && f.builtTick !== null && f.data.plantedDay === undefined && f.data.ripe !== 1, 'PLANT');
     const today = Math.floor(state.tick / 144);
-    const growing = fields.find((f) => f.builtTick !== null && typeof f.data.plantedDay === 'number' && f.data.ripe !== 1 && f.data.tendedDay !== today);
+    const growing = nearestWork(state, h, (f) => f.kind === 'field' && f.builtTick !== null && typeof f.data.plantedDay === 'number' && f.data.ripe !== 1 && f.data.tendedDay !== today, 'TEND');
     const ripe = fields.filter((f) => f.builtTick !== null && f.data.ripe === 1).sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)))[0];
     if (hasDiscovery(h, 'FARMING') && empty && hasSeed(state, h)) {
       push('PLANT', { kind: 'structure', id: empty.id }, workBonus + 14);
@@ -606,18 +626,20 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   }
   if (!night && minute < 15 * 60 && hasDiscovery(h, 'DOMESTICATION') && state.herds.some((x) => x.kind === 'goat' && x.size > 0)) {
     const day = Math.floor(state.tick / 144);
-    const pen = state.structures.find((s) => s.kind === 'pen' && s.builtTick !== null && s.data.herdedDay !== day);
+    const pen = nearestWork(state, h, (s) => s.kind === 'pen' && s.builtTick !== null && s.data.herdedDay !== day, 'HERD');
     if (pen) push('HERD', { kind: 'structure', id: pen.id }, workBonus * 0.6 + 6);
   }
   if (!night && workHour && hasDiscovery(h, 'COOKING') && state.structures.some((s) => s.kind === 'fire_pit' && s.litUntilTick !== null && s.litUntilTick > state.tick)) {
-    const cookFire = state.structures.find((s) => s.kind === 'fire_pit' && s.litUntilTick !== null && s.litUntilTick > state.tick)!;
-    if (countItem(h, 'meat') > 0 || countItem(h, 'fish') > 0) push('COOK', { kind: 'structure', id: cookFire.id }, workBonus + 10);
+    const cookFire = nearestWork(state, h, (s) => s.kind === 'fire_pit' && s.litUntilTick !== null && s.litUntilTick > state.tick, null);
+    if (cookFire && (countItem(h, 'meat') > 0 || countItem(h, 'fish') > 0)) push('COOK', { kind: 'structure', id: cookFire.id }, workBonus + 10);
   }
   if (!night && workHour && hasDiscovery(h, 'CARVING') && countItem(h, 'stone_knife') > 0 && (countItem(h, 'stone') >= 4 || countItem(h, 'wood') >= 4)) {
-    push('CARVE', null, workBonus + 2);
+    // One idol gives a people its first god. After that carving is a decision of the mind, not a daily chore.
+    const hasGod = state.deities.some((d) => d.peopleId === h.peopleId) || state.artifacts.some((a) => a.kind === 'idol' && a.deityId === null);
+    if (!hasGod) push('CARVE', null, workBonus + 2);
   }
   const corpse = state.humans
-    .filter((o) => !o.alive && o.deathCause !== null && !state.structures.some((st) => st.kind === 'grave' && st.data.bodyId === o.id))
+    .filter((o) => !o.alive && !o.laidToRest && o.deathCause !== null && !state.structures.some((st) => st.kind === 'grave' && st.data.bodyId === o.id))
     .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)))[0];
   if (!night && corpse && stage !== 'child' && stage !== 'infant') {
     push('BURY', { kind: 'tile', x: corpse.x, y: corpse.y }, workBonus + 18 - Math.max(Math.abs(corpse.x - h.x), Math.abs(corpse.y - h.y)));
@@ -703,19 +725,19 @@ function guessTarget(state: WorldState, h: Human, kind: Parameters<typeof startA
     return fire ? { kind: 'structure', id: fire.id } : null;
   }
   if (kind === 'PLANT') {
-    const field = state.structures.find((s) => s.kind === 'field' && s.builtTick !== null && typeof s.data.plantedDay !== 'number');
+    const field = nearestWork(state, h, (s) => s.kind === 'field' && s.builtTick !== null && typeof s.data.plantedDay !== 'number', 'PLANT');
     return field ? { kind: 'structure', id: field.id } : null;
   }
   if (kind === 'TEND') {
-    const field = state.structures.find((s) => s.kind === 'field' && s.builtTick !== null && typeof s.data.plantedDay === 'number' && s.data.ripe !== 1);
+    const field = nearestWork(state, h, (s) => s.kind === 'field' && s.builtTick !== null && typeof s.data.plantedDay === 'number' && s.data.ripe !== 1, 'TEND');
     return field ? { kind: 'structure', id: field.id } : null;
   }
   if (kind === 'HARVEST') {
-    const field = state.structures.find((s) => s.kind === 'field' && s.builtTick !== null && s.data.ripe === 1);
+    const field = nearestWork(state, h, (s) => s.kind === 'field' && s.builtTick !== null && s.data.ripe === 1, 'HARVEST');
     return field ? { kind: 'structure', id: field.id } : null;
   }
   if (kind === 'HERD') {
-    const pen = state.structures.find((s) => s.kind === 'pen' && s.builtTick !== null);
+    const pen = nearestWork(state, h, (s) => s.kind === 'pen' && s.builtTick !== null, 'HERD');
     return pen ? { kind: 'structure', id: pen.id } : null;
   }
   if (kind === 'CARE') {
@@ -723,11 +745,11 @@ function guessTarget(state: WorldState, h: Human, kind: Parameters<typeof startA
     return ward ? { kind: 'human', id: ward.id } : null;
   }
   if (kind === 'BURY') {
-    const body = state.humans.find((o) => !o.alive && o.deathCause !== null && !state.structures.some((st) => st.kind === 'grave' && st.data.bodyId === o.id));
+    const body = state.humans.find((o) => !o.alive && !o.laidToRest && o.deathCause !== null && !state.structures.some((st) => st.kind === 'grave' && st.data.bodyId === o.id));
     return body ? { kind: 'tile', x: body.x, y: body.y } : null;
   }
   if (kind === 'REPAIR') {
-    const s = state.structures.find((x) => x.builtTick !== null && x.condition > 0 && x.condition < 85);
+    const s = nearestWork(state, h, (x) => x.builtTick !== null && x.condition > 0 && x.condition < 85, 'REPAIR');
     return s ? { kind: 'structure', id: s.id } : null;
   }
   if (kind === 'CLIMB') {

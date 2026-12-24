@@ -22,6 +22,8 @@ export function decodeSnapshot(bytes: Uint8Array): WorldState {
 
 /** Snapshots written before P3 lack the mind fields; fill them in additively. */
 function normalizeState(s: WorldState): WorldState {
+  s.persecutions ??= []; // worlds saved by v1.0.0
+  s.exoduses ??= [];
   s.interventions ??= 0; // ext: r3 C-INTERVENTIONS
   s.signSeenLog ??= []; // ext: r3 C-SIGNS
   s.copyCheckLog ??= []; // ext: r3 C-CANON

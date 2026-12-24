@@ -276,7 +276,10 @@ export function rematerialize(state: WorldState, model: EraModelState): Remateri
     h.path = null;
     h.partnerId = null;
   }
-  for (const h of state.humans) h.householdId = null;
+  for (const h of state.humans) {
+    h.householdId = null;
+    if (!h.alive) h.laidToRest = true;
+  }
   state.households = [];
   state.regards = [];
   state.ties = [];
