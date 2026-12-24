@@ -5,7 +5,11 @@ import { Village } from './Portrait.js';
 import { coveredRects } from './Drawer.js';
 import { phrase, sentence } from './words.js';
 
-export function History({
+export function History(props: Parameters<typeof IslandHistory>[0]) {
+  return <IslandHistory key={props.world} {...props} />;
+}
+
+function IslandHistory({
   world,
   inspect,
   visit,
@@ -15,23 +19,36 @@ export function History({
   visit: () => void;
 }) {
   const [data, set] = useState<HistoricalEventView[]>();
+  const [before, older] = useState<number>();
+  const [more, hasMore] = useState(false);
+  const [loading, busy] = useState(false);
+  const [attempt, retry] = useState(0);
   const [failed, fail] = useState(false);
   const [filter, search] = useState('');
   const { stage } = useContext(Village);
   useEffect(() => {
     let active = true;
+    busy(true);
+    fail(false);
     api
-      .get<HistoricalEventView[]>('/worlds/' + world + '/history?limit=200')
+      .get<HistoricalEventView[]>(
+        '/worlds/' + world + '/history?limit=200' + (before ? '&beforeId=' + before : ''),
+      )
       .then((rows) => {
-        if (active) set(rows);
+        if (!active) return;
+        set((previous) => (before ? [...(previous ?? []), ...rows] : rows));
+        hasMore(rows.length === 200);
       })
       .catch(() => {
         if (active) fail(true);
+      })
+      .finally(() => {
+        if (active) busy(false);
       });
     return () => {
       active = false;
     };
-  }, [world]);
+  }, [world, before, attempt]);
   const list = data?.filter((e) =>
     [
       e.summary,
@@ -100,6 +117,15 @@ export function History({
           </details>
         );
       })}
+      {more && data?.length ? (
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => (failed ? retry(attempt + 1) : older(data.at(-1)!.id))}
+        >
+          {loading ? 'Reading records…' : failed ? 'Retry older records' : 'Read older records'}
+        </button>
+      ) : null}
     </section>
   );
 }

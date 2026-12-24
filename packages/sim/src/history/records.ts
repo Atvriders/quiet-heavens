@@ -2,7 +2,21 @@ import { calendarAt, clipText, type HistoricalEventView, type SimEvent } from '@
 import type { WorldState } from '../core/state.js';
 
 /** ext: r5 C-HISTORY — a significant event kept with who/what/where/when, witnesses, cause and effects. */
-export type HistoricalEventState = HistoricalEventView;
+export type HistoricalEventState = HistoricalEventView & { discovery?: string };
+
+const milestones = new Set([
+  'people.founded', 'commandment', 'prophecy.fulfilled', 'exodus.arrived', 'culture.identity',
+  'territory.resolved', 'era.started', 'era.finished',
+]);
+
+function permanent(e: HistoricalEventState): boolean {
+  return e.source === 'era' || milestones.has(e.type) || e.discovery !== undefined;
+}
+
+function noun(kind: string): string {
+  const words = kind === 'lean_to' ? 'lean-to' : kind.replaceAll('_', ' ');
+  return (/^[aeiou]/i.test(words) ? 'an ' : 'a ') + words;
+}
 
 export const HISTORY_LIMIT = 1000;
 export const HISTORY_WITNESS_RADIUS = 6;
@@ -68,11 +82,16 @@ export function recordHistoricalEvent(state: WorldState, input: HistoricalEventI
     relationshipEffects: input.relationshipEffects ?? [],
     summary: clipText(input.summary, 240),
     source: input.source ?? 'sim',
+    ...(input.discovery ? { discovery: input.discovery } : {}),
   };
   const log = (state.history ??= []);
   log.push(event);
-  // Trim in chunks so long eras and old worlds do not pay O(n) per event.
-  if (log.length > HISTORY_LIMIT) log.splice(0, log.length - (HISTORY_LIMIT - 250));
+  // Keep milestones outside the ordinary record budget. Discard only the
+  // oldest everyday details, retaining the original order and event IDs.
+  if (log.length > HISTORY_LIMIT && (log.length === HISTORY_LIMIT + 1 || event.id % 250 === 0)) {
+    let recent = 0;
+    state.history = log.slice().reverse().filter(e => permanent(e) || ++recent <= HISTORY_LIMIT - 250).reverse();
+  }
   return event;
 }
 
@@ -134,13 +153,13 @@ export function recordHistoryFromEvents(state: WorldState, events: readonly SimE
       }
       case 'human.discovered': {
         const h = state.humans.find((x) => x.id === ev.humanId);
+        if (!h || state.history?.some(e => e.discovery === ev.discovery && e.peopleIds.includes(h.peopleId))) break;
+        const craft = String(ev.discovery).toLowerCase().replaceAll('_', ' ');
         push({
-          type: 'human.discovered', tick: ev.tick, humanIds: [ev.humanId],
-          place: h ? placeAt(state, h.x, h.y) : null, witnessIds: h ? witnessesNear(state, h.x, h.y, [h.id]) : [],
-          cause: ev.first ? 'first discovery' : 'experience or teaching',
-          consequences: [`${humanName(state, ev.humanId)} learned ${String(ev.discovery).toLowerCase()}.`],
-          beliefEffects: [], relationshipEffects: [],
-          summary: `${humanName(state, ev.humanId)} learned ${String(ev.discovery).toLowerCase()}${ev.first ? ' for the first time' : ''}.`,
+          type: 'human.discovered', discovery: ev.discovery, tick: ev.tick, humanIds: [ev.humanId],
+          place: placeAt(state, h.x, h.y), witnessIds: witnessesNear(state, h.x, h.y, [h.id]),
+          cause: 'first discovery', consequences: [`The people learned ${craft}.`],
+          summary: `${h.name} was the first of their people to learn ${craft}.`,
         });
         break;
       }
@@ -149,8 +168,8 @@ export function recordHistoryFromEvents(state: WorldState, events: readonly SimE
         push({
           type: 'human.taught', tick: ev.tick, humanIds: [ev.from, ev.to],
           place: t ? placeAt(state, t.x, t.y) : null, witnessIds: t ? witnessesNear(state, t.x, t.y, [ev.from, ev.to]) : [],
-          cause: 'teaching', consequences: [`${humanName(state, ev.to)} learned ${String(ev.discovery).toLowerCase()} from ${humanName(state, ev.from)}.`],
-          summary: `${humanName(state, ev.from)} taught ${humanName(state, ev.to)} ${String(ev.discovery).toLowerCase()}.`,
+          cause: 'teaching', consequences: [`${humanName(state, ev.to)} learned ${String(ev.discovery).toLowerCase().replaceAll('_', ' ')} from ${humanName(state, ev.from)}.`],
+          summary: `${humanName(state, ev.from)} taught ${humanName(state, ev.to)} ${String(ev.discovery).toLowerCase().replaceAll('_', ' ')}.`,
         });
         break;
       }
@@ -179,24 +198,27 @@ export function recordHistoryFromEvents(state: WorldState, events: readonly SimE
       case 'structure.built': {
         const structure = state.structures.find((s) => s.id === ev.structureId);
         const builder = structure?.builderId ?? null;
+        const building = noun(String(ev.kind));
+        const place = placeAt(state, ev.x, ev.y);
         push({
           type: 'structure.built', tick: ev.tick, humanIds: builder !== null ? [builder] : [],
-          place: placeAt(state, ev.x, ev.y), witnessIds: witnessesNear(state, ev.x, ev.y, builder !== null ? [builder] : []),
-          cause: 'planned work', consequences: [`A ${String(ev.kind).replace(/_/g, ' ')} stood at ${ev.x},${ev.y}.`],
-          summary: `${humanName(state, builder)} built a ${String(ev.kind).replace(/_/g, ' ')}.`,
+          place, witnessIds: witnessesNear(state, ev.x, ev.y, builder !== null ? [builder] : []),
+          cause: 'planned work', consequences: [`${building[0]!.toUpperCase() + building.slice(1)} stood${place?.label ? ' near ' + place.label : ' here'}.`],
+          summary: `${humanName(state, builder)} built ${building}.`,
         });
         break;
       }
       case 'artifact.made':
       case 'inscription.made': {
-        const a = state.artifacts.find((x) => x.id === (ev.type === 'artifact.made' ? ev.artifactId : ev.artifactId));
+        const a = state.artifacts.find((x) => x.id === ev.artifactId);
+        const item = noun(a?.kind ?? 'thing');
         const maker = state.humans.find((h) => h.id === ev.makerId);
         push({
           type: ev.type, tick: ev.tick, humanIds: [ev.makerId], place: maker ? placeAt(state, maker.x, maker.y) : null,
           witnessIds: maker ? witnessesNear(state, maker.x, maker.y, [ev.makerId]) : [], cause: 'craft and memory',
-          consequences: [ev.type === 'inscription.made' ? 'Words were carved in stone.' : `A ${a?.kind ?? 'thing'} was made.`],
+          consequences: [ev.type === 'inscription.made' ? 'Words were carved in stone.' : `${item[0]!.toUpperCase() + item.slice(1)} was made.`],
           beliefEffects: ['The people remembered what was made.'],
-          summary: `${humanName(state, ev.makerId)} ${ev.type === 'inscription.made' ? 'wrote an inscription' : `made a ${a?.kind ?? 'thing'}`}.`,
+          summary: `${humanName(state, ev.makerId)} ${ev.type === 'inscription.made' ? 'wrote an inscription' : `made ${item}`}.`,
         });
         break;
       }
@@ -282,12 +304,14 @@ export function recordHistoryFromEvents(state: WorldState, events: readonly SimE
         break;
       }
       case 'trade.exchange': {
+        if (ev.fromQty === 1 && ev.toQty === 1) break;
+        const exchange = `Traders exchanged ${ev.fromQty} ${ev.fromQty === 1 ? "unit" : "units"} of ${ev.fromItem.replaceAll('_',' ')} for ${ev.toQty} ${ev.toQty === 1 ? "unit" : "units"} of ${ev.toItem.replaceAll('_',' ')}.`;
         push({
           type: 'trade.exchange', tick: ev.tick, peopleIds: [ev.peopleA, ev.peopleB],
           place: placeAt(state, ev.x, ev.y), cause: 'exchange of surplus',
-          consequences: [`${ev.fromQty} ${ev.fromItem} were traded for ${ev.toQty} ${ev.toItem}.`],
+          consequences: [exchange],
           relationshipEffects: ['The traders trusted each other a little more.'],
-          summary: `${ev.fromQty} ${ev.fromItem} were traded for ${ev.toQty} ${ev.toItem}.`,
+          summary: exchange,
         });
         break;
       }
@@ -300,7 +324,7 @@ export function recordHistoryFromEvents(state: WorldState, events: readonly SimE
             type: ev.type, tick: ev.tick, peopleIds: [ev.aPeopleId, ev.bPeopleId], place: placeAt(state, ev.x, ev.y),
             cause: 'overlapping land claims', consequences: [`${aName} and ${bName} claimed the same ground.`],
             relationshipEffects: ['The two peoples watched each other warily.'],
-            summary: `${aName} and ${bName} disputed land near ${ev.x},${ev.y}.`,
+            summary: `${aName} and ${bName} disputed their border.`,
           });
         } else {
           const d = (state.territorialDisputes ?? []).find((x) => x.id === ev.disputeId);
@@ -315,6 +339,7 @@ export function recordHistoryFromEvents(state: WorldState, events: readonly SimE
         break;
       }
       case 'culture.identity': {
+        if (state.history?.some(e => e.type === ev.type && e.peopleIds.includes(ev.peopleId))) break;
         const people = state.people.find((p) => p.id === ev.peopleId);
         const settlement = state.settlements.find((s) => s.peopleId === ev.peopleId);
         push({

@@ -30,7 +30,7 @@ export async function registerPeopleRoutes(app: FastifyInstance): Promise<void> 
   // ext: r5 C-HISTORY — evidence-backed significant events, newest first.
   app.get<{
     Params: { id: string };
-    Querystring: { from?: string; to?: string; peopleId?: string; humanId?: string; limit?: string };
+    Querystring: { from?: string; to?: string; peopleId?: string; humanId?: string; limit?: string; beforeId?: string };
   }>('/api/worlds/:id/history', { preHandler: requireSession(deps) }, async (req, reply) => {
     const runner = registry.get(req.params.id);
     if (!runner) return reply.status(404).send({ error: 'not_found', message: 'No such world.' });
@@ -40,7 +40,9 @@ export async function registerPeopleRoutes(app: FastifyInstance): Promise<void> 
     const humanId = req.query.humanId !== undefined ? Number(req.query.humanId) : null;
     const limitRaw = req.query.limit !== undefined ? Number(req.query.limit) : 100;
     const limit = Math.max(1, Math.min(1000, Number.isFinite(limitRaw) ? Math.floor(limitRaw) : 100));
+    const beforeId = Number(req.query.beforeId);
     const events = runner.sim.views.history().filter((e) => {
+      if (Number.isFinite(beforeId) && e.id >= beforeId) return false;
       if (Number.isFinite(from) && e.tick < from) return false;
       if (Number.isFinite(to) && e.tick > to) return false;
       if (peopleId !== null && Number.isFinite(peopleId) && !e.peopleIds.includes(peopleId)) return false;

@@ -172,3 +172,30 @@ describe('R5.9 history, evidence and chronicle continuity', () => {
     expect(records.every((r) => r.source === 'era')).toBe(true);
   });
 });
+
+it('keeps time skips and the founding when thousands of ordinary records accumulate', () => {
+  const sim = makeSim(9);
+  const ash = spawn(sim, 'Ash', 'F');
+  spawn(sim, 'Cedar', 'M', 32, 1);
+  recordHistoricalEvent(sim.state,{type:'people.founded',summary:'Ash gathered the people.',humanIds:[ash.id]});
+  sim.runEra(60);
+  const milestones = sim.state.history!.filter(e=>e.source==='era'||e.type==='people.founded');
+  expect(milestones.length).toBeGreaterThan(2);
+  for(let i=0;i<2400;++i) recordHistoricalEvent(sim.state,{type:'human.argued',summary:'Two people argued.'});
+  const saved = Sim.restore(sim.snapshot()).state.history!;
+  expect(saved.filter(e=>e.source==='era'||e.type==='people.founded')).toEqual(milestones);
+  expect(saved.filter(e=>e.type==='human.argued').length).toBeLessThanOrEqual(1000);
+});
+
+it('remembers the first discovery of a skill by each people', () => {
+  const sim = makeSim();
+  const a=spawn(sim,'Ash','F');
+  const b=spawn(sim,'Elm','M',30,1);
+  const discover=(id:number)=>recordHistoryFromEvents(sim.state,[{
+    type:'human.discovered', tick:0, seq:1, humanId:id, discovery:'STONE_TOOLS', first:false
+  }]);
+  expect(discover(a.id)[0]?.summary).toContain('stone tools');
+  expect(discover(b.id)).toHaveLength(0);
+  b.peopleId+=1;
+  expect(discover(b.id)).toHaveLength(1);
+});
