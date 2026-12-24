@@ -252,3 +252,27 @@ describe('R5.8 societies, division of labour, trade, territory and culture', () 
     expect(sim2.state.territorialDisputes![0]!.winnerPeopleId).toBeNull();
   });
 });
+
+it('keeps a settled border for 400 days across restore until a settlement actually grows', () => {
+  let sim = makeSim(109);
+  const a = spawn(sim, 'Elm', 'F', 32);
+  const b = spawn(sim, 'Fern', 'M', 34, 2, 0);
+  b.peopleId = addSecondPeople(sim);
+  addSettlement(sim, 1, a.peopleId, 'Riverside', a.x, a.y);
+  addSettlement(sim, 2, b.peopleId, 'Highcamp', a.x + 3, a.y);
+  let created = 0;
+  let treaties = 0;
+  for (let day = 0; day < 400; day++) {
+    if (day === 200) sim = Sim.restore(sim.snapshot());
+    created += territoryDaily(sim.state);
+    treaties += sim.state.eventBuffer.splice(0).filter((e) => e.type === 'territory.resolved' && e.reason === 'treaty').length;
+    sim.state.tick += TICKS_PER_DAY;
+  }
+  expect.soft([created, treaties]).toEqual([1, 1]);
+  const first = sim.state.settlements[0]!;
+  const radius = first.territoryRadius!;
+  for (const name of ['Ash', 'Birch', 'Pine']) spawn(sim, name, 'F').peopleId = a.peopleId;
+  expect.soft(territoryDaily(sim.state)).toBe(1);
+  expect(first.territoryRadius).toBeGreaterThan(radius);
+  expect(activeTerritorialDisputes(sim.state)).toHaveLength(1);
+});

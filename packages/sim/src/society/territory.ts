@@ -27,11 +27,12 @@ export function territoryRadiusFor(state: WorldState, settlement: SettlementStat
   return Math.min(SETTLEMENT_MAX_RADIUS, SETTLEMENT_BASE_RADIUS + Math.floor(Math.sqrt(Math.max(0, pop)) / 2) + institution);
 }
 
-function activeBetween(state: WorldState, aPeopleId: number, bPeopleId: number): TerritoryDisputeState | undefined {
-  const low = Math.min(aPeopleId, bPeopleId), high = Math.max(aPeopleId, bPeopleId);
-  return (state.territorialDisputes ?? []).find(
-    (d) => d.resolvedTick === null && Math.min(d.aPeopleId, d.bPeopleId) === low && Math.max(d.aPeopleId, d.bPeopleId) === high,
-  );
+// Settlement pairs are visited in ID order. A treaty covers that border, not
+// every settlement of both peoples. The recorded overlap survives a restore.
+function sameBorder(d: TerritoryDisputeState, a: SettlementState, b: SettlementState): boolean {
+  return d.aPeopleId === a.peopleId && d.bPeopleId === b.peopleId &&
+    d.aSettlementId === a.id && d.bSettlementId === b.id &&
+    d.x === Math.floor((a.x + b.x) / 2) && d.y === Math.floor((a.y + b.y) / 2);
 }
 
 function resolve(state: WorldState, dispute: TerritoryDisputeState, reason: 'treaty' | 'abandoned' | 'timeout', winnerPeopleId: number | null): void {
@@ -48,8 +49,10 @@ function resolve(state: WorldState, dispute: TerritoryDisputeState, reason: 'tre
  */
 export function territoryDaily(state: WorldState): number {
   for (const s of state.settlements) {
-    if (s.territoryRadius === undefined) {
-      s.territoryRadius = territoryRadiusFor(state, s);
+    // A forager coming home can expand a claim. Leaving on a trip cannot erase it.
+    const radius = territoryRadiusFor(state, s);
+    if (radius > (s.territoryRadius ?? 0)) {
+      s.territoryRadius = radius;
       s.claimedTick = state.tick;
     }
   }
@@ -65,13 +68,15 @@ export function territoryDaily(state: WorldState): number {
       const dist = far(a, b.x, b.y);
       const overlap = ra + rb - dist;
       if (overlap <= 0) continue;
-      const existing = activeBetween(state, a.peopleId, b.peopleId);
+      const borders = state.territorialDisputes ?? [];
+      const existing = borders.find((d) => d.resolvedTick === null && sameBorder(d, a, b));
       if (existing) {
         existing.overlap = Math.max(existing.overlap, overlap);
-        existing.x = Math.floor((a.x + b.x) / 2);
-        existing.y = Math.floor((a.y + b.y) / 2);
         continue;
       }
+      if (borders.some((d) => d.resolution === 'treaty' && d.overlap >= overlap && sameBorder(d, a, b))) continue;
+      if (!adultsNear(state, a.peopleId, a.x, a.y, ra + 4).length ||
+          !adultsNear(state, b.peopleId, b.x, b.y, rb + 4).length) continue;
       const dispute: TerritoryDisputeState = {
         id: (state.territorialDisputes ?? []).length + 1,
         aPeopleId: a.peopleId, bPeopleId: b.peopleId, aSettlementId: a.id, bSettlementId: b.id,
