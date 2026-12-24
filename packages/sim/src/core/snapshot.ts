@@ -1,3 +1,4 @@
+import { legacyPlaceMemory } from './places.js';
 import { canonicalStringify, decodeUtf8, encodeUtf8 } from './canonical.js';
 import type { WorldState } from './state.js';
 import { emptyMurmurState } from '../murmur/state.js';
@@ -22,6 +23,10 @@ export function decodeSnapshot(bytes: Uint8Array): WorldState {
 
 /** Snapshots written before P3 lack the mind fields; fill them in additively. */
 function normalizeState(s: WorldState): WorldState {
+  for (const event of s.history ?? []) {
+    event.summary = event.summary.replace(/disputed land near \d+,\d+\.$/, 'disputed this land.');
+    event.consequences = event.consequences.map((text) => text.replace(/stood at \d+,\d+\.$/, 'stood here.'));
+  }
   s.persecutions ??= []; // worlds saved by v1.0.0
   s.exoduses ??= [];
   s.interventions ??= 0; // ext: r3 C-INTERVENTIONS
@@ -62,7 +67,7 @@ function normalizeState(s: WorldState): WorldState {
   for (const p of s.people) p.lexicon ??= {};
   for (const h of s.humans) {
     h.lifeSummary ??= '';
-    h.recentMoments ??= [];
+    h.recentMoments = (h.recentMoments ?? []).map((text) => legacyPlaceMemory(text, h.homeX, h.homeY));
     h.mind ??= { planDebt: 0, reflectDebt: 0, lastPlanTick: null, lastReflectTick: null };
     h.lexicon ??= {};
     h.heardWords ??= {};

@@ -101,7 +101,6 @@ export function historicalEvidenceText(events: readonly HistoricalEventState[]):
     .map((e) => {
       const bits: string[] = [`Year ${e.year} (${e.season}, day ${e.dayOfSeason})`];
       if (e.place?.label) bits.push(`at ${e.place.label}`);
-      else if (e.place) bits.push(`at (${e.place.x},${e.place.y})`);
       if (e.cause) bits.push(`cause: ${e.cause}`);
       if (e.witnessIds.length > 0) bits.push(`witnesses: ${e.witnessIds.length}`);
       if (e.consequences.length > 0) bits.push(`effects: ${e.consequences.join('; ')}`);

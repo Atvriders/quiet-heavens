@@ -34,7 +34,7 @@ export function seasonChronicleDaily(state: WorldState, dayIndex: number): void 
       text: e.summary.replace(/\.+$/, ''),
       eventId: e.id,
       who: e.humanIds.map((id) => humanName(state, id)),
-      ...(e.place ? { where: e.place.label ?? `${e.place.x},${e.place.y}` } : {}),
+      ...(e.place?.label ? { where: e.place.label } : {}),
       ...(e.witnessIds.length > 0 ? { witnesses: e.witnessIds.length } : {}),
       ...(e.cause ? { cause: e.cause } : {}),
       ...(e.consequences.length > 0 ? { consequences: e.consequences } : {}),

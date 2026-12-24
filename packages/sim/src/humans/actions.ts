@@ -1,3 +1,4 @@
+import { fromHome } from '../core/places.js';
 import { exclusiveWork, occupied, reserveWork, WORK_REACH } from './work.js';
 import { FORD_FLOOD_LEVEL } from '@qh/contracts';
 import { WARMUP_START } from '../weather/table.js';
@@ -1393,7 +1394,7 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
         h.homeX = dest[0];
         h.homeY = dest[1];
         emit(state, 'human.migrated', { humanId: h.id, fromX, fromY, toX: dest[0], toY: dest[1] });
-        remember(h, `You left ${fromX},${fromY} and made a new home at ${dest[0]},${dest[1]}.`);
+        remember(h, `You settled ${fromHome(dest[0], dest[1], fromX, fromY, 'your old home')}.`);
       }
       break;
     }
@@ -1523,7 +1524,7 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       h.emotionBias = Math.min(20, h.emotionBias + 2);
       h.skills.foraging = Math.min(100, h.skills.foraging + 0.15);
       emit(state, 'human.explored', { humanId: h.id, x: h.x, y: h.y });
-      remember(h, `You explored the country around ${h.x},${h.y}.`);
+      remember(h, `You explored the country ${fromHome(h.x, h.y, h.homeX, h.homeY)}.`);
       break;
     }
     case 'WANDER': {

@@ -1,3 +1,4 @@
+import { fromHome } from '../core/places.js';
 import {
   TRAITS,
   calendarAt,
@@ -155,11 +156,11 @@ export function planText(h: Human): string | null {
   const ahead = h.planSteps.filter((s) => s.fate !== 'done' && s.fate !== 'dropped');
   if (ahead.length === 0) return null;
   return ahead
-    .map((s) => `${s.when}: ${s.action}${s.target ? ` at ${describeTarget(s.target)}` : ''}`)
+    .map((s) => `${s.when}: ${s.action}${s.target ? ` at ${describeTarget(s.target, h)}` : ''}`)
     .join('; ');
 }
 
-function describeTarget(t: NonNullable<Human['planSteps'][number]['target']>): string {
+function describeTarget(t: NonNullable<Human['planSteps'][number]['target']>, h: Human): string {
   switch (t.kind) {
     case 'human':
       return `a person`;
@@ -174,7 +175,7 @@ function describeTarget(t: NonNullable<Human['planSteps'][number]['target']>): s
     case 'artifact':
       return `an artifact`;
     case 'tile':
-      return `(${t.x},${t.y})`;
+      return 'a place ' + fromHome(t.x, t.y, h.homeX, h.homeY);
   }
 }
 

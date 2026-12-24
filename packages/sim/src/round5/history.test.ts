@@ -1,3 +1,5 @@
+import { completeAction } from '../humans/actions.js';
+import { personContext, situation } from '../mind/context.js';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_WORLD_CONFIG, TICKS_PER_DAY, calendarAt, type SimEvent } from '@qh/contracts';
 import { Sim } from '../index.js';
@@ -198,4 +200,34 @@ it('remembers the first discovery of a skill by each people', () => {
   expect(discover(b.id)).toHaveLength(0);
   b.peopleId+=1;
   expect(discover(b.id)).toHaveLength(1);
+});
+
+it('keeps tile coordinates in navigation data and out of memories, plans and chronicle facts', () => {
+  const sim = makeSim();
+  const h = spawn(sim, 'Ash', 'F');
+  const pair = /\d+,\s*\d+/;
+  const target = { kind: 'tile', x: h.x, y: h.y } as const;
+  completeAction(sim.state, h, 'EXPLORE', null);
+  completeAction(sim.state, h, 'MIGRATE', target);
+  h.planSteps = [{ action: 'EXPLORE', when: 'morning', source: 'template', target }];
+  const ctx = personContext(sim.state, h);
+  const e = recordHistoricalEvent(sim.state, {
+    type: 'territory.dispute', tick: 3, summary: 'Two peoples claimed the same land.',
+    place: { x: h.x, y: h.y, label: null, settlementId: null },
+  });
+  sim.state.tick = TICKS_PER_DAY * 30;
+  seasonChronicleDaily(sim.state, 30);
+  const payload = sim.state.mindRequests.find((r) => r.kind === 'CHRONICLE')!.payload;
+  expect(e.place?.x).toBe(h.x);
+  expect(h.recentMoments.join(' ')).toContain('explored');
+  for (const text of [h.recentMoments.join(' '), ctx.planText, situation(sim.state, h).recentEventsText.join(' '),
+    historicalEvidenceText([e]), (payload.events as { where?: string }[]).map((v) => v.where).join(" "), payload.eventsText]) {
+    expect.soft(String(text)).not.toMatch(pair);
+  }
+  h.recentMoments.push('You explored the country around 11,36.', 'You left 3,8 and made a new home at 11,36.');
+  e.consequences = ['A hut stood at 3,8.'];
+  e.summary = 'Two peoples disputed land near 11,36.';
+  const old = Sim.restore(sim.snapshot()).state;
+  expect(old.humans[0]!.recentMoments.join(' ')).not.toMatch(pair);
+  expect(historicalEvidenceText(old.history!)).not.toMatch(pair);
 });
