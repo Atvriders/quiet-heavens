@@ -1,3 +1,5 @@
+import { mindTick } from '../mind/triggers.js';
+import { salienceFor } from '../mind/salience.js';
 import { kill } from '../humans/life.js';
 import { expect, it } from 'vitest';
 import { DEFAULT_WORLD_CONFIG, TICKS_PER_DAY } from '@qh/contracts';
@@ -122,4 +124,18 @@ it('reports those present in the village and only buries new deaths after a skip
   kill(sim.state, recent, 'illness');
   completeAction(sim.state, worker, 'BURY', null);
   expect(sim.state.structures.filter((s) => s.kind === 'grave').map((s) => s.data.bodyId)).toEqual([recent.id]);
+});
+
+it('describes discoveries in plain words both in reactions and stored memories', () => {
+  const sim = village();
+  const h = sim.state.humans[0]!;
+  const event = { type: 'human.discovered', tick: 0, seq: 1, humanId: h.id, discovery: 'STONE_TOOLS', first: true } as const;
+  expect.soft(salienceFor(sim.state, h, event)?.text).toContain('stone tools');
+  sim.state.eventBuffer = [event];
+  mindTick(sim.state);
+  const observations = sim.state.eventBuffer.filter((e) => e.type === 'memory.write').map((e) => e.text);
+  const reactions = sim.drainMindRequests().filter((r) => r.kind === 'REACT').map((r) => r.payload.eventText);
+  const all = [...observations, ...reactions].join(' ');
+  expect(all).toContain('stone tools');
+  expect(all).not.toContain('STONE_TOOLS');
 });

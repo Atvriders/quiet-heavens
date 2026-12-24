@@ -1,5 +1,7 @@
 // Run after npm run build. Each tick uses the local Eco engine with recent
 // responses, without database memories, interventions, forced skills or era skips.
+import { performance } from 'node:perf_hooks';
+import { LifetimeMetrics } from './metrics.mjs';
 import { Sim } from '@qh/sim';
 import { DEFAULT_WORLD_CONFIG, TICKS_PER_YEAR, TICKS_PER_DAY } from '@qh/contracts';
 import { EcoEngine, RecentUse, extractFeatures, SCHEMAS } from '@qh/mind';
@@ -16,6 +18,7 @@ let sim = Sim.create({ worldId, config: { ...DEFAULT_WORLD_CONFIG, size: 'S', se
 const [x, y] = sim.state.map.meadow;
 for (let i = 0; i < founders; i++)
   sim.createHuman({ name: names[i], sex: i % 2 ? 'M' : 'F', ageYears: 18 + i, x, y, surprise: true });
+const metrics = new LifetimeMetrics(sim.state);
 const tally = {},
   skills = new Set(),
   built = new Set(),
@@ -26,6 +29,11 @@ const count = (obj, key) => {
 function record(events) {
   for (const e of events) {
     count(tally, e.type);
+    if (e.type === 'memory.write') metrics.read('memories', e.text);
+    if (e.type === 'chronicle.written') {
+      metrics.read('chronicle', e.title);
+      metrics.read('chronicle', e.text);
+    }
     if (e.type === 'human.died') count(causes, e.cause);
     if (e.type === 'human.discovered') skills.add(e.discovery);
     if (e.type === 'structure.built') built.add(e.kind);
@@ -33,12 +41,15 @@ function record(events) {
 }
 let restored = false;
 for (let year = 1; year <= years; year++) {
+  const start = performance.now();
   for (let t = 0; t < TICKS_PER_YEAR; t++) {
     record(sim.step(1));
     for (const req of sim.drainMindRequests()) {
       const answer = engine.complete(req, [], extractFeatures(req, [], seed, recent.view(req)));
       const output = SCHEMAS[req.kind].parse(answer);
       recent.record(req, answer);
+      metrics.read('memories', output.memory?.text);
+      for (const memory of output.memories ?? []) metrics.read('memories', memory.text);
       record(
         sim.applyMindResult({
           worldId,
@@ -51,11 +62,13 @@ for (let year = 1; year <= years; year++) {
         }),
       );
     }
+    metrics.observe(sim.state);
     if (sim.state.tick % TICKS_PER_DAY === 0) {
       for (const h of sim.state.humans) for (const k of h.knowledge) skills.add(k);
       for (const s of sim.state.structures) if (s.builtTick !== null) built.add(s.kind);
     }
   }
+  const ticksPerSecond = Math.round(1000 * TICKS_PER_YEAR / (performance.now() - start));
   const alive = sim.state.humans.filter((h) => h.alive);
   const born = tally['human.born'] ?? 0,
     died = tally['human.died'] ?? 0;
@@ -85,6 +98,8 @@ for (let year = 1; year <= years; year++) {
       skills: skills.size,
       buildings: built.size,
       restored,
+      ticksPerSecond,
+      ...metrics.report(sim.state),
     }),
   );
   if (!alive.length) break;

@@ -1,3 +1,4 @@
+import { discoveryWords } from '../chronicle/text.js';
 import { withGroupKnowledge } from '../tech/discoveries.js';
 import {
   TICKS_PER_DAY,
@@ -373,12 +374,12 @@ function reactionTriggers(state: WorldState, events: readonly SimEvent[]): void 
         seen.add(subject);
         record(subjectHuman, {
           salience: SALIENCE.ownDiscovery,
-          text: `You learned ${ev.discovery}.`,
+          text: `You learned ${discoveryWords(ev.discovery)}.`,
           people: [],
         });
       }
       if (subjectHuman) {
-        const text = `${subjectHuman.name} learned ${ev.discovery}.`;
+        const text = `${subjectHuman.name} learned ${discoveryWords(ev.discovery)}.`;
         for (const r of regardsTo(state, subject)) {
           if (seen.has(r.from)) continue;
           seen.add(r.from);

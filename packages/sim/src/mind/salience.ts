@@ -1,3 +1,4 @@
+import { discoveryWords } from '../chronicle/text.js';
 import type { SimEvent } from '@qh/contracts';
 import { tieBetween, regardBetween } from '../social/relationships.js';
 import type { WorldState } from '../core/state.js';
@@ -94,10 +95,10 @@ export function salienceFor(state: WorldState, h: Human, ev: SimEvent): Salience
     case 'human.discovered': {
       if (!h.alive) return null;
       if (ev.humanId === h.id) {
-        return { salience: SALIENCE.ownDiscovery, text: `You learned ${ev.discovery}.`, people: [] };
+        return { salience: SALIENCE.ownDiscovery, text: `You learned ${discoveryWords(ev.discovery)}.`, people: [] };
       }
       if (knows(state, h, ev.humanId)) {
-        return { salience: SALIENCE.anothersDiscovery, text: `${nameOf(state, ev.humanId)} learned ${ev.discovery}.`, people: [ev.humanId] };
+        return { salience: SALIENCE.anothersDiscovery, text: `${nameOf(state, ev.humanId)} learned ${discoveryWords(ev.discovery)}.`, people: [ev.humanId] };
       }
       return null;
     }

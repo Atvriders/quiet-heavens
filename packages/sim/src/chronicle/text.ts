@@ -40,6 +40,10 @@ const DISCOVERY_WORDS: Partial<Record<Discovery, string>> = {
   TOMBS: 'tombs',
 };
 
+export function discoveryWords(discovery: Discovery): string {
+  return DISCOVERY_WORDS[discovery] ?? discovery.toLowerCase().replaceAll('_', ' ');
+}
+
 /** Plain, concrete English for one era event (the chronicle's raw material). */
 export function eraEventText(ev: EraEvent, nameOf: (peopleId: number) => string): string {
   switch (ev.type) {
@@ -66,7 +70,7 @@ export function eraEventText(ev: EraEvent, nameOf: (peopleId: number) => string)
     case 'settlement':
       return `${nameOf(ev.peopleId)} founded a new settlement`;
     case 'technology':
-      return `${nameOf(ev.peopleId)} learned ${DISCOVERY_WORDS[ev.discovery] ?? ev.discovery.toLowerCase()}`;
+      return `${nameOf(ev.peopleId)} learned ${discoveryWords(ev.discovery)}`;
     case 'awareness':
       return `${ev.count} of ${nameOf(ev.peopleId)} came to see the pattern`;
     case 'notable_death':

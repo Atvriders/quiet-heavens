@@ -1,3 +1,4 @@
+import { discoveryWords } from '../chronicle/text.js';
 import { TICKS_PER_DAY, type SimEvent } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { ageOf, needsText } from '../humans/model.js';
@@ -38,7 +39,7 @@ export function recordPublicEvents(state: WorldState, events: readonly SimEvent[
       case 'human.discovered':
         entry = {
           tick: ev.tick,
-          text: `${nameOf(state, ev.humanId)} learned ${String(ev.discovery).toLowerCase().replace(/_/g, ' ')}.`,
+          text: `${nameOf(state, ev.humanId)} learned ${discoveryWords(ev.discovery)}.`,
           people: [ev.humanId as number],
         };
         break;
