@@ -109,6 +109,8 @@ export function updateCreatorPromisesDaily(state: WorldState): void {
   const limit = PROMISE_PATIENCE_DAYS * TICKS_PER_DAY;
   for (const p of state.creatorPromises) {
     if (p.status !== 'open' || state.tick - p.madeTick < limit) continue;
+    // Use the same evidence as fulfilment. Time alone cannot disprove companionship.
+    if (!Object.values(MIRACLE_WORDS).some((words) => words.test(p.text))) continue;
     const h = state.humans.find((x) => x.id === p.humanId && x.alive);
     if (!h) {
       p.status = 'broken';

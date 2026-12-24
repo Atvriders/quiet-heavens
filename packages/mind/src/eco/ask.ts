@@ -153,7 +153,7 @@ const QUESTIONS: ReadonlyArray<readonly [Question, readonly string[]]> = [
     'are you (?:busy|working|sleeping|asleep|awake|resting)', 'where are you (?:going|headed|heading|walking|off to)',
   ]],
   ['today', [
-    'what did you do(?: this morning| this afternoon| yesterday)?', 'what have you done(?: today)?',
+    'what did you do(?: this morning| this afternoon)?', 'what have you done(?: today)?',
     'how did you spend (?:your )?day', 'what did you spend (?:your )?day (?:on|doing)', 'how has your day gone',
   ]],
   ['tomorrow', [
@@ -235,7 +235,7 @@ const QUESTIONS: ReadonlyArray<readonly [Question, readonly string[]]> = [
   ]],
   ['pregnant', ['are you (?:pregnant|with child|expecting)', 'are you (?:having|carrying|going to have) a (?:baby|child)', 'is there a (?:baby|child) (?:coming|on the way)']],
   ['belief', [
-    'what do you believe(?: [a-z0-9 ]{1,30})?', 'what are your (?:beliefs?|faith)', 'tell me about your (?:beliefs?|faith)',
+    'what do you believe', 'what are your (?:beliefs?|faith)', 'tell me about your (?:beliefs?|faith)',
     'what is your faith', 'do you have faith', 'do you believe me', 'do you trust me',
     'why (?:do|did|will) (?:not )?you (?:not )?(?:believe|trust) (?:me|my words|what i say|the voice|in me)',
     'why (?:do|did|will) you (?:not )?(?:believe|trust) (?:me|my words|what i say|the voice|in me)',
@@ -258,11 +258,9 @@ const QUESTIONS: ReadonlyArray<readonly [Question, readonly string[]]> = [
     'who did you lose', 'who have you lost', 'what happened to (?:the )?dead', 'who is gone',
   ]],
   ['promise', [
-    'do you remember what i promised(?: you)?', 'do you remember what you promised(?: me)?',
-    'do you remember (?:the|your|my|our|any) promise',
-    'what did you promise(?: me)?', 'what have you promised(?: me)?', 'did you promise(?: me)?(?: anything)?',
-    'have you promised(?: me)?(?: anything)?', 'what was your promise(?: to me)?',
-    'did you keep your (?:promise|word)', 'have you kept your (?:promise|word)', 'what happened to your promise',
+    'do you remember what i promised(?: you)?', 'do you remember (?:the|my|our|any) promise',
+    'what did i promise(?: you)?', 'what have i promised(?: you)?', 'what was my promise(?: to you)?',
+    'did i keep my (?:promise|word)', 'have i kept my (?:promise|word)', 'what happened to my promise',
   ]],
   ['prediction', [
     'did your (?:prediction|prophecy|foretelling|vision) (?:come true|happen|prove true|prove right|come to pass)',
@@ -362,7 +360,7 @@ const CAPABILITY_RULES: ReadonlyArray<readonly [RegExp, string, Discovery]> = [
   [/\bwrite\b|\bmarks?\b|\btablet\b/, 'write marks', 'WRITING'],
   [/\bread\b/, 'read marks', 'WRITING'],
   [/\bheal|\bherbs?\b|\bmedicine\b/, 'heal with herbs', 'MEDICINE'],
-  [/\banimals?\b|\bgoats?\b|\bherd\b|\btame\b|\bkeep\b/, 'keep animals', 'DOMESTICATION'],
+  [/\banimals?\b|\bgoats?\b|\bherd\b|\btame\b/, 'keep animals', 'DOMESTICATION'],
   [/\bspear\b/, 'make a spear', 'SPEAR'],
   [/\bstone\b|\bknife\b|\baxe\b|\btools?\b/, 'work stone', 'STONE_TOOLS'],
   [/\bcount\b|\btally\b/, 'count marks', 'COUNTING'],
@@ -372,10 +370,16 @@ const CAPABILITY_RULES: ReadonlyArray<readonly [RegExp, string, Discovery]> = [
 ];
 
 /** What a "Can you …?" question is really asking about, and which discovery would make it true. */
-function capabilityOf(t: string): { label: string; discovery: Discovery | null } {
+function capabilityOf(t: string): { label: string; discovery: Discovery | null } | null {
   const m = /^(?:(?:can|could) you|do you know how to|are you able to|have you learned (?:how )?to)\s+(.+)$/.exec(t);
   if (!m) return { label: 'do that', discovery: null };
   const phrase = m[1]!.replace(/^(?:a|an|the) /, '').trim();
+  // These verbs are also used for favours, confidences and trust.
+  if (/^do\b/.test(phrase)) return null;
+  if (/^keep\b/.test(phrase) && !/^keep (?:a |the )?(?:goats?|animals?|herds?)$/.test(phrase)) return null;
+  if (/^count\b/.test(phrase)) {
+    return /^count(?: (?:the )?(?:marks|numbers))?$/.test(phrase) ? { label: 'count marks', discovery: 'COUNTING' } : null;
+  }
   for (const [re, label, discovery] of CAPABILITY_RULES) if (re.test(phrase)) return { label, discovery };
   return { label: phrase || 'do that', discovery: null };
 }
@@ -407,7 +411,10 @@ export function asksIn(message: string, name: string, about: PersonFacts['about'
     }
     const found = READERS.find(([, form]) => form.test(t));
     if (!found) return null;
-    if (found[0] === 'can') return { ask: 'can', capability: capabilityOf(t) };
+    if (found[0] === 'can') {
+      const capability = capabilityOf(t);
+      return capability ? { ask: 'can', capability } : null;
+    }
     if (found[0] === 'kin_where') {
       const kin = relationOf(t);
       return kin ? { ask: 'kin_where', kin } : null;
@@ -509,28 +516,29 @@ export function answersTo(asked: Asked, person: PersonContext, f: PersonFacts, m
     const have = [partner(), children(), parents(), siblings()].filter((a) => !['none', 'young'].includes(a.state));
     return have.length ? have.slice(0, 2) : [say('family', 'none')];
   };
-  const lowerFirst = (text: string): string => (text ? `${text.charAt(0).toLowerCase()}${text.slice(1)}` : text);
+  // The answer template supplies its own punctuation. Preserve names and the pronoun I.
+  const fragment = (text: string): string => text.trim().replace(/[.!?…]+$/u, '');
   const kinWhere = (kin: AskedQuestion['kin']): EcoAnswer => {
     const relative = (p: NamedPerson | null, label: string, word: string, place?: string): EcoAnswer => {
       if (!p) return say('kin_where', 'none', { parent_word: word });
       const name = label === 'My child' || label === 'My sibling' ? `${label} ${p.name}` : label;
       if (!p.alive) return say('kin_where', 'dead', { other: name });
-      return say('kin_where', 'alive', { other: name, here: lowerFirst(place ?? f.kinWhere?.[kin ?? 'family'] ?? 'not far from here') });
+      return say('kin_where', 'alive', { other: name, here: fragment(place ?? f.kinWhere?.[kin ?? 'family'] ?? 'not far from here') });
     };
     if (kin === 'mother') return relative(f.mother, 'My mother', 'mother', f.kinWhere?.mother);
     if (kin === 'father') return relative(f.father, 'My father', 'father', f.kinWhere?.father);
     if (kin === 'partner') return relative(f.partner, 'My partner', 'partner', f.kinWhere?.partner);
     if (kin === 'child' || kin === 'children') {
       const p = f.children.find((c) => c.alive) ?? f.children[0] ?? null;
-      return relative(p, 'My child', 'children', f.kinWhere?.children);
+      return relative(p, 'My child', 'child', f.kinWhere?.children);
     }
     if (kin === 'siblings') {
       const p = f.siblings.find((c) => c.alive) ?? f.siblings[0] ?? null;
-      return relative(p, 'My sibling', 'siblings', f.kinWhere?.siblings);
+      return relative(p, 'My sibling', 'sibling', f.kinWhere?.siblings);
     }
     if (kin === 'parents') {
       const p = f.mother ?? f.father;
-      return relative(p, p === f.mother ? 'My mother' : 'My father', 'parents', f.kinWhere?.parents);
+      return relative(p, p === f.mother ? 'My mother' : 'My father', 'parent', f.kinWhere?.parents);
     }
     const p = f.partner ?? f.mother ?? f.father ?? f.children[0] ?? null;
     return relative(p, p === f.partner ? 'My partner' : p === f.mother ? 'My mother' : p === f.father ? 'My father' : 'My child', 'family', f.kinWhere?.family);
@@ -572,20 +580,20 @@ export function answersTo(asked: Asked, person: PersonContext, f: PersonFacts, m
       case 'food': return say(ask, f.food ? 'yes' : 'no');
       case 'knows': return some(ask, 'knows', person.knowledge.map((d) => DISCOVERY_WORDS[d]));
       case 'pregnant': return say(ask, f.pregnant ? 'yes' : 'no');
-      case 'today': return f.todayText ? say(ask, 'some', { doing: lowerFirst(f.todayText) }) : say(ask, 'none');
-      case 'tomorrow': return f.tomorrowText ? say(ask, 'planned', { doing: lowerFirst(f.tomorrowText) }) : say(ask, 'none');
-      case 'ambition': return f.ambitionText ? say(ask, 'some', { doing: lowerFirst(f.ambitionText) }) : say(ask, 'none');
-      case 'fear': return f.fearText ? say(ask, 'something', { doing: lowerFirst(f.fearText) }) : say(ask, 'none');
-      case 'events': return f.eventText ? say(ask, 'some', { doing: lowerFirst(f.eventText) }) : say(ask, 'none');
-      case 'creator_told': return f.creatorToldText ? say(ask, 'some', { doing: lowerFirst(f.creatorToldText) }) : say(ask, 'none');
+      case 'today': return f.todayText ? say(ask, 'some', { doing: fragment(f.todayText) }) : say(ask, 'none');
+      case 'tomorrow': return f.tomorrowText ? say(ask, 'planned', { doing: fragment(f.tomorrowText) }) : say(ask, 'none');
+      case 'ambition': return f.ambitionText ? say(ask, 'some', { doing: fragment(f.ambitionText) }) : say(ask, 'none');
+      case 'fear': return f.fearText ? say(ask, 'something', { doing: fragment(f.fearText) }) : say(ask, 'none');
+      case 'events': return f.eventText ? say(ask, 'some', { doing: fragment(f.eventText) }) : say(ask, 'none');
+      case 'creator_told': return f.creatorToldText ? say(ask, 'some', { doing: fragment(f.creatorToldText) }) : say(ask, 'none');
       case 'promise':
-        return f.promise ? say(ask, f.promise.status, { doing: lowerFirst(f.promise.text) }) : say(ask, 'none');
+        return f.promise ? say(ask, f.promise.status, { doing: fragment(f.promise.text) }) : say(ask, 'none');
       case 'prediction':
-        return f.prediction ? say(ask, f.prediction.status, { doing: lowerFirst(f.prediction.text) }) : say(ask, 'none');
+        return f.prediction ? say(ask, f.prediction.status, { doing: fragment(f.prediction.text) }) : say(ask, 'none');
       case 'belief': {
         if (f.belief) {
           if (!f.belief.heardVoice) return say(ask, 'none');
-          if (f.belief.doubtReason) return say(ask, 'doubt', { doing: lowerFirst(f.belief.doubtReason) });
+          if (f.belief.doubtReason) return say(ask, 'doubt', { doing: fragment(f.belief.doubtReason) });
           if (f.belief.faith >= 35 && f.belief.trust >= 0.3) return say(ask, 'faith');
           return say(ask, 'doubt', { doing: 'something in my heart will not settle' });
         }
@@ -603,7 +611,7 @@ export function answersTo(asked: Asked, person: PersonContext, f: PersonFacts, m
       }
       case 'occupation': {
         const occ = f.occupation ?? (person.knowledge[0] ? DISCOVERY_WORDS[person.knowledge[0]] : 'helping my people');
-        return say(ask, 'any', { doing: lowerFirst(occ) });
+        return say(ask, 'any', { doing: fragment(occ) });
       }
       case 'kin_where': return kinWhere(kin);
       case 'dead': return f.dead && f.dead.length > 0 ? say(ask, 'some', { other: listOf(f.dead) }) : say(ask, 'none');

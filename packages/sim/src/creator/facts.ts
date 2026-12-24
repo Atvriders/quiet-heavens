@@ -125,6 +125,49 @@ const plain = (text: string): string => ` ${text.toLowerCase().replace(/\u2019/g
 
 const NEAREST: readonly FactTie[] = ['self', 'partner', 'child', 'parent', 'sibling', 'friend', 'rival', 'known', 'stranger'];
 
+const LESSONS: readonly [RegExp, string][] = [
+  [/\b(?:fire|flame)\b/, 'FIRE'], [/\bshelters?\b/, 'SHELTER'], [/\bcook/, 'COOKING'],
+  [/\b(?:masonry|cut stone)\b/, 'MASONRY'], [/\b(?:stone|tools?|axe|knife)\b/, 'STONE_TOOLS'],
+  [/\bspears?\b/, 'SPEAR'], [/\bfish/, 'FISHING'], [/\bbasket/, 'BASKETRY'],
+  [/\b(?:farm|plant|grain|crop)/, 'FARMING'], [/\bhuts?\b/, 'HUT'], [/\b(?:pot|clay)/, 'POTTERY'],
+  [/\b(?:tame|goat|animal|herd|domestic)/, 'DOMESTICATION'], [/\bcarv/, 'CARVING'], [/\brafts?\b/, 'RAFT'],
+  [/\b(?:count|tally)/, 'COUNTING'], [/\b(?:medicin|heal|herb)/, 'MEDICINE'],
+  [/\b(?:star|sky|astronom)/, 'ASTRONOMY'], [/\b(?:writ|read|mark)/, 'WRITING'],
+  [/\b(?:weav|cloth)/, 'WEAVING'], [/\b(?:tomb|bury|grave)/, 'TOMBS'],
+];
+
+function teacherFor(state: WorldState, h: Human, message: string): string | null {
+  const teachers = Object.entries(h.discoveryTeachers ?? {});
+  const lesson = /\b(?:taught you|showed you|did you learn|told you how to) (.+)/.exec(plain(message).trim())?.[1];
+  const specific = lesson && !/^(?:it|that|this|(?:to |how to )?do (?:it|this|that))$/.test(lesson);
+  const skill = specific ? LESSONS.find(([pattern]) => pattern.test(lesson))?.[1] : undefined;
+  const teacher = specific
+    ? teachers.find(([key]) => key === skill)?.[1]
+    : teachers.sort((a, b) => b[1].tick - a[1].tick)[0]?.[1];
+  return teacher ? humanById(state, teacher.teacherId)?.name ?? null : null;
+}
+
+function rememberedEvent(state: WorldState, h: Human, message: string): string | null {
+  // Public log participants are human IDs. Older entries have no kind.
+  const important = /\b(?:remember|important|most)\b/i.test(message);
+  const village = /\b(?:people|village|home|here)\b/i.test(message);
+  const family = new Set([h.id, ...h.parents, ...h.children, h.partnerId]);
+  let best = -1;
+  let text = '';
+  for (const event of state.publicLog) {
+    const local = event.people.some((id) => family.has(id) || humanById(state, id)?.peopleId === h.peopleId);
+    if (!event.text.trim() || (event.people.length && !local)) continue;
+    const personal = event.people.some((id) => family.has(id));
+    if (!village && event.people.length && !personal) continue;
+    const major = /\b(?:born|died|death|rescued|founded|led a new people|fled|married)\b/i.test(event.text);
+    const score = important ? (major ? 4 : event.kind ? 2 : 0) + Number(personal) : 0;
+    if (score < best) continue;
+    best = score;
+    text = event.text;
+  }
+  return text ? clipText(text, 140) : null;
+}
+
 /** Everybody whose name is in the message, in that order. Of two people with one name: the living, then the closer one. */
 export function namedIn(state: WorldState, h: Human, message: string): Array<{ who: Human; tie: FactTie }> {
   const said = plain(message);
@@ -192,20 +235,9 @@ export function factsFor(state: WorldState, h: Human, message: string): PersonFa
     .sort((a, b) => h.skills[b] - h.skills[a] || a.localeCompare(b))
     .slice(0, 3)
     .map((s) => SKILL_WORD[s]);
-  const teacherEntries = Object.entries(h.discoveryTeachers ?? {})
-    .map(([discovery, v]) => ({ discovery, ...v }))
-    .sort((a, b) => b.tick - a.tick);
-  const teacher = teacherEntries.length > 0 ? humanById(state, teacherEntries[0]!.teacherId) : undefined;
-  const teacherText = teacher ? teacher.name : null;
-  const publicEvent = [...state.publicLog]
-    .filter((e) => e.people.includes(h.peopleId) && e.text.trim().length > 0)
-    .sort((a, b) => a.tick - b.tick)
-    .at(-1);
-  const eventText = publicEvent?.text
-    ? clipText(publicEvent.text, 140)
-    : h.recentMoments.length > 0
-      ? clipText(h.recentMoments[h.recentMoments.length - 1]!, 140)
-      : null;
+  const teacherText = teacherFor(state, h, message);
+  const memory = rememberedEvent(state, h, message) ?? h.recentMoments.at(-1);
+  const eventText = memory ? clipText(memory.replace(/\b[A-Z][A-Z_]{2,}\b/g, (key) => key.toLowerCase().replace(/_/g, ' ')), 140) : null;
   const heldStory = [...state.stories]
     .filter((s) =>
       (s.originKind === 'creator_message' || s.originKind === 'commandment') &&

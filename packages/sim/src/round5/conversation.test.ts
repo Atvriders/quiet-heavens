@@ -326,3 +326,72 @@ describe('R5.6 conversations, memory and understanding', () => {
     expect(facts.kinWhere?.mother).toBeTruthy();
   });
 });
+
+describe('Eco answers the question asked', () => {
+  it.each([
+    ['Can you keep a secret?', /keep animals/i],
+    ['Can you count on me?', /count marks/i],
+    ['Can you do something for me?', /learned do|how to do something/i],
+    ['What do you believe happens after death?', /prayer|unanswered/i],
+    ['What did you do yesterday?', /today/i],
+    ['Did you keep your promise?', /rain|kept|promise was/i],
+  ] as const)('leaves %s to the general reply', (question, wrong) => {
+    const sim = makeSim();
+    const h = spawn(sim, 'Ash', 'F');
+    ask(sim, h, 'I promise rain.');
+    h.recentActions = [{ kind: 'FISH', tick: sim.state.tick }];
+    const { reply } = ask(sim, h, question);
+    expect(asks(question)).toBe('');
+    expect(reply.trim()).toBeTruthy();
+    expect(reply).not.toMatch(wrong);
+  });
+
+  it('Who taught you to make fire? names the teacher of fire only', () => {
+    const sim = makeSim();
+    const h = spawn(sim, 'Ash', 'F');
+    h.discoveryTeachers = {
+      FIRE: { teacherId: spawn(sim, 'Cedar', 'M').id, tick: 1 },
+      COOKING: { teacherId: spawn(sim, 'Rowan', 'M').id, tick: 2 },
+    };
+    expect(ask(sim, h, 'Who taught you to make fire?').reply).toContain('Cedar');
+    expect(ask(sim, h, 'Who taught you to fish?').facts.teacherText).toBeNull();
+    expect(ask(sim, h, 'Who taught you that?').reply).toContain('Rowan');
+  });
+
+  it('What do you remember most? prefers a life event over a later craft', () => {
+    const sim = makeSim();
+    const h = spawn(sim, 'Ash', 'F');
+    const question = 'What do you remember most?';
+    sim.state.publicLog.push({ tick: 1, text: 'Rowan died.', people: [h.id] },
+      { tick: 2, text: 'Rowan learned MEDICINE.', people: [h.id] });
+    expect(ask(sim, h, question).reply).toMatch(/Rowan died\.(?!\.)/);
+    sim.state.publicLog.splice(0, 1);
+    expect(ask(sim, h, question).reply).toMatch(/Rowan learned medicine\.(?!\.)/);
+  });
+
+  it('What did I tell you? keeps I capitalised and uses a single full stop', () => {
+    const sim = makeSim();
+    const h = spawn(sim, 'Ash', 'F');
+    ask(sim, h, 'I promise that I will stay with you.');
+    expect(ask(sim, h, 'What did I tell you?').reply).toMatch(/I promise that I will stay with you\.(?!\.)/);
+  });
+
+  it('Where is your brother? has a grammatical answer without siblings', () => {
+    const sim = makeSim();
+    const h = spawn(sim, 'Ash', 'F');
+    const { reply } = ask(sim, h, 'Where is your brother?');
+    expect(reply).not.toMatch(/a siblings/);
+    expect(reply).toMatch(/sibling|brother/i);
+  });
+
+  it('does not judge a promise that no wonder can fulfil', () => {
+    const sim = makeSim();
+    const h = spawn(sim, 'Ash', 'F');
+    ask(sim, h, 'I promise that I will stay with you.');
+    const doubts = [...h.belief.doubts];
+    sim.state.tick += 40 * TICKS_PER_DAY;
+    updateCreatorPromisesDaily(sim.state);
+    expect(factsFor(sim.state, h, '').promise?.status).toBe('open');
+    expect(h.belief.doubts).toEqual(doubts);
+  });
+});

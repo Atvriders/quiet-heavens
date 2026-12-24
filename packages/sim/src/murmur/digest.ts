@@ -38,7 +38,7 @@ export function recordPublicEvents(state: WorldState, events: readonly SimEvent[
       case 'human.discovered':
         entry = {
           tick: ev.tick,
-          text: `${nameOf(state, ev.humanId)} learned ${String(ev.discovery)}.`,
+          text: `${nameOf(state, ev.humanId)} learned ${String(ev.discovery).toLowerCase().replace(/_/g, ' ')}.`,
           people: [ev.humanId as number],
         };
         break;
