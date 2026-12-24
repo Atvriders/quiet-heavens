@@ -64,11 +64,11 @@ export function shape(c: Brush, color: Ink, path: string) {
   c.fillStyle = color;
   c.fill(new Path2D(path));
 }
-export function surface(w: number, h: number) {
+export function surface(w: number, h: number, options?: CanvasRenderingContext2DSettings) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(w);
   canvas.height = Math.ceil(h);
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d', options)!;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   return ctx;

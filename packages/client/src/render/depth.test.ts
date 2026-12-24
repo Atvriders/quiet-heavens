@@ -1,5 +1,5 @@
-import { it, expect } from 'vitest';
-import { inDepth, PixelCache, landscapeRuns } from './depth.js';
+import { it, expect, vi } from 'vitest';
+import { DepthCache, visibleBounds, inDepth, PixelCache, landscapeRuns } from './depth.js';
 it('keeps cached scenery in front of or behind a moving person', () => {
   const tree = { key: 'tree', y: 28 },
     hut = { key: 'hut', y: 45 };
@@ -24,4 +24,58 @@ it('overview runs stop before every moving figure and keep sorted depth', () => 
   const runs = landscapeRuns(layers);
   expect(runs.map((r) => r.length)).toEqual([41, 1, 21, 1, 58]);
   expect(runs.flat()).toEqual(layers);
+});
+
+it('trims only transparent pixels and preserves the original anchor of a cached sprite', () => {
+  const pixels = new Uint8ClampedArray(9 * 7 * 4);
+  const dot = (x: number, y: number) => {
+    pixels[(y * 9 + x) * 4 + 3] = 1; // even the faintest visible edge counts
+  };
+  expect(visibleBounds(pixels, 9, 7)).toBeNull();
+  dot(7, 3);
+  expect(visibleBounds(pixels, 9, 7)).toEqual({ x: 7, y: 3, width: 1, height: 1 });
+  dot(2, 6);
+  const box = visibleBounds(pixels, 9, 7)!;
+  expect(box).toEqual({ x: 2, y: 3, width: 6, height: 4 });
+  for (const [x, y] of [[7, 3], [2, 6]] as const) {
+    const index = ((y - box.y) * box.width + x - box.x);
+    expect(index).toBeGreaterThanOrEqual(0);
+    expect(index).toBeLessThan(box.width * box.height);
+  }
+  dot(0, 0);
+  dot(8, 6);
+  expect(visibleBounds(pixels, 9, 7)).toEqual({ x: 0, y: 0, width: 9, height: 7 });
+});
+
+it('blits trimmed scenery at its original pixel position on first use and on cache hits', () => {
+  const data = new Uint8ClampedArray(10 * 10 * 4);
+  data[(2 * 10 + 3) * 4 + 3] = 255;
+  const raster = vi.fn(() => ({ data }));
+  const crop = vi.fn();
+  vi.stubGlobal('document', {
+    createElement: () => {
+      const canvas = {
+        width: 0,
+        height: 0,
+        getContext: (): unknown => ({ canvas, getImageData: raster, drawImage: crop, scale() {}, translate() {} }),
+      };
+      return canvas;
+    },
+  });
+  try {
+    const depth = new DepthCache();
+    const drawImage = vi.fn();
+    const c = { getTransform: () => ({ e: 1, f: 2 }), setTransform() {}, drawImage } as unknown as CanvasRenderingContext2D;
+    const layer = { x: 15, y: 28, radius: 5, key: 'oak', draw: vi.fn() };
+    depth.paint(c, [], 1);
+    depth.paint(c, [layer], 1);
+    depth.paint(c, [layer], 1);
+    expect(raster).toHaveBeenCalledTimes(1);
+    expect(crop).toHaveBeenCalledWith(expect.anything(), -3, -2);
+    expect(drawImage.mock.calls.map(([image, x, y]) => [image.width, image.height, x, y])).toEqual([
+      [1, 1, 14, 24], [1, 1, 14, 24],
+    ]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

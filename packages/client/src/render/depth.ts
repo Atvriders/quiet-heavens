@@ -64,7 +64,35 @@ export function landscapeRuns<T extends Depth>(sorted: T[]) {
   return runs;
 }
 
+// Cached plants and buildings are drawn on generously padded square canvases.
+// Find the exact occupied rectangle once, including faint antialiased edges.
+export function visibleBounds(data: Uint8ClampedArray, width: number, height: number) {
+  let left = width, top = height, right = -1, bottom = -1;
+  for (let y = 0, alpha = 3; y < height; y++) {
+    for (let x = 0; x < width; x++, alpha += 4) {
+      if (!data[alpha]) continue;
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x);
+      bottom = y;
+    }
+  }
+  return right < 0 ? null : { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
+}
+
 export class DepthCache {
+  private offsets = new WeakMap<HTMLCanvasElement, { x: number; y: number }>();
+
+  private trim(b: Brush) {
+    const { width, height } = b.canvas;
+    const box = visibleBounds(b.getImageData(0, 0, width, height).data, width, height);
+    if (!box || (box.width === width && box.height === height)) return b.canvas;
+    const cropped = surface(box.width, box.height);
+    cropped.drawImage(b.canvas, -box.x, -box.y);
+    this.offsets.set(cropped.canvas, box);
+    return cropped.canvas;
+  }
+
   private band(c: Brush, run: Layer[], res: number, e: number, f: number) {
     let x = Infinity,
       y = Infinity,
@@ -119,15 +147,16 @@ export class DepthCache {
       const x = layer.x - r,
         y = layer.y - r * 1.6;
       if (!image) {
-        const b = surface(2 * r * res, 2 * r * res);
+        const b = surface(2 * r * res, 2 * r * res, { willReadFrequently: true });
         b.scale(res, res);
         b.translate(-x, -y);
         layer.draw(b);
-        image = b.canvas;
+        image = this.trim(b);
         this.cache.put(key, image);
       }
       c.setTransform(1, 0, 0, 1, 0, 0);
-      c.drawImage(image, Math.round(x * res + e), Math.round(y * res + f));
+      const offset = this.offsets.get(image);
+      c.drawImage(image, Math.round(x * res + e) + (offset?.x ?? 0), Math.round(y * res + f) + (offset?.y ?? 0));
       c.setTransform(res, 0, 0, res, e, f);
     }
   }
