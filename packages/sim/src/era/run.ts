@@ -50,16 +50,17 @@ export function runEraYears(
   if (model.murmurAwake && state.murmurAwakeTick === null) wakeMurmur(state);
   model.toYear = toYear;
   state.eraModel = model;
+  state.eraFraction = null;
+  const chronicle = eraChronicleRequests(state, model);
+  const remat = rematerialize(state, model);
+  carryChiefs(state, years);
+  model.livingPopulation = state.humans.filter((h) => h.alive).length;
   const population = totalPopulation(model);
   emit(state, 'era.finished', { fromYear, toYear, population });
   recordHistoricalEvent(state, {
     type: 'era.finished', year: toYear, consequences: [`${population} people lived at its end.`],
     summary: `The era of Years ${fromYear}–${toYear} ended with ${population} people.`, source: 'era',
   });
-  state.eraFraction = null;
-  const chronicle = eraChronicleRequests(state, model);
-  const remat = rematerialize(state, model);
-  carryChiefs(state, years);
   const events = state.eventBuffer.splice(mark);
   return { events, mindRequests: [...chronicle.requests, ...remat.biographyRequests] };
 }

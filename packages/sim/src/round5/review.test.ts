@@ -1,3 +1,4 @@
+import { kill } from '../humans/life.js';
 import { expect, it } from 'vitest';
 import { DEFAULT_WORLD_CONFIG, TICKS_PER_DAY } from '@qh/contracts';
 import { Sim } from '../index.js';
@@ -91,4 +92,34 @@ it('releases duplicate reservations in old saves on the first tick, without chan
   expect(resumed.snapshot()).toEqual(bytes);
   resumed.step(1);
   expect(resumed.state.humans.filter((h) => h.action?.kind === 'PLANT')).toHaveLength(1);
+});
+
+it('reports those present in the village and only buries new deaths after a skip', () => {
+  const sim = Sim.create({ worldId: 'w_skip', config: { ...DEFAULT_WORLD_CONFIG, size: 'M', seed: 1 } });
+  const [x, y] = sim.state.map!.meadow;
+  for (const [i, name] of ['Ash', 'Elk', 'Iris', 'Oak', 'Cedar', 'Rowan', 'Elm'].entries())
+    sim.createHuman({ name, sex: i % 2 ? 'M' : 'F', ageYears: 18 + i, x, y, surprise: true });
+  kill(sim.state, sim.state.humans.at(-1)!, 'illness');
+  const result = sim.runEra(500);
+  const alive = sim.state.humans.filter((h) => h.alive);
+  expect(sim.state.eraModel!.aggregates.reduce((n, a) => n + a.pop, 0)).toBeGreaterThan(300);
+  expect(alive.length).toBe(300);
+  expect.soft(result.events.find((e) => e.type === 'era.finished')).toMatchObject({ population: alive.length });
+  const end = sim.state.history!.find((e) => e.type === 'era.finished')!;
+  expect.soft(end.summary).toContain('300 people');
+  expect.soft(end.consequences.join(' ')).toContain('300 people');
+  const worker = alive[0]!;
+  for (const old of sim.state.humans.filter((h) => !h.alive)) {
+    expect(old.laidToRest).toBe(true);
+    worker.x = old.x;
+    worker.y = old.y;
+    completeAction(sim.state, worker, 'BURY', null);
+  }
+  expect(sim.state.structures.filter((s) => s.kind === 'grave')).toHaveLength(0);
+  const recent = alive[1]!;
+  recent.x = worker.x;
+  recent.y = worker.y;
+  kill(sim.state, recent, 'illness');
+  completeAction(sim.state, worker, 'BURY', null);
+  expect(sim.state.structures.filter((s) => s.kind === 'grave').map((s) => s.data.bodyId)).toEqual([recent.id]);
 });

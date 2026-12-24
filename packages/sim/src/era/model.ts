@@ -104,6 +104,8 @@ export interface EraMessenger {
 }
 
 export interface EraModelState {
+  /** Living people at the end of the skip. Aggregates retain the uncapped projection. */
+  livingPopulation?: number;
   fromYear: number;
   toYear: number;
   /** weather table day index the first era year starts on */
@@ -186,6 +188,10 @@ export function techFoodCount(known: readonly Discovery[]): number {
 }
 
 export function totalPopulation(model: EraModelState): number {
+  return model.livingPopulation ?? projectedPopulation(model);
+}
+
+function projectedPopulation(model: EraModelState): number {
   let n = 0;
   for (const a of model.aggregates) n += a.pop;
   return n;
@@ -594,7 +600,7 @@ export function stepEraYear(
   for (let s = 0; s < 4; s++) {
     const day0 = yearStartDay + s * 30;
     const wf = meanSeasonWeight(state, day0);
-    const totalPop = totalPopulation(model);
+    const totalPop = projectedPopulation(model);
     for (const agg of model.aggregates) {
       if (agg.pop <= 0) continue;
       const crowd = eraCrowd(agg, totalPop, model.kIsland);
@@ -646,7 +652,7 @@ export function stepEraYear(
 
   const decade = (yearIndex + 1) % ERA_DECADE_YEARS === 0;
   const newAggregates: EraAggregate[] = [];
-  const totalPopNow = totalPopulation(model);
+  const totalPopNow = projectedPopulation(model);
   for (const agg of [...model.aggregates]) {
     if (agg.pop <= 0) continue;
     const r = !state.config.memoryDecay ? 1 : agg.hasInscription ? 0.95 : 0.7;
