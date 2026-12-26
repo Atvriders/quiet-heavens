@@ -2,6 +2,22 @@
 
 All notable releases of Quiet Heavens are recorded here.
 
+## 2.1.0
+
+Back up before upgrading. Keep playing your worlds from 1.0.0 through 2.0.0.
+
+- Wonders now offers 23 choices across Sky, Water, Land and People. Pick a place on
+  the island, choose a person or send a dream. Watch for changes on the map.
+- The Interventions counter keeps a tally and a history. Choose an act to see its
+  effects and go back to the person or place involved. Older worlds keep their total
+  even when some details have been lost.
+- Call the great water with 10, 40 or 120 days to spare. Compare the reach of the water
+  with the food and shelter people have. Tell a few people, speak to a group or stay quiet.
+- Follow the people who build a great ship or a high house. Watch who finds a place,
+  who has to climb to safety and who makes it home as the water falls.
+- In Eco, people have new things to say about what they saw, whom they helped and
+  what they remember when the ground is dry again.
+
 ## 2.0.0
 
 Back up first. You can carry on with your worlds, settings, whole data folder or exports from

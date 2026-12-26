@@ -146,10 +146,82 @@ The profile shows your choices. Their face and clothes appear once you confirm.
 
 ### Wonders
 
-If the world's vow allows wonders, the **Wonders** group offers **rain**, **calm**, **heal**, and
-**bless harvest**. They act on the selected person where a target makes sense, or on the world.
-A world made under the **no wonders** vow disables these buttons; hovering explains "You vowed: no
-wonders."
+Open **Wonders** and look under **Sky**, **Water**, **Land** or **People**. Each card
+shows how often you have used that wonder. Read the card before you press its button.
+Some wonders take effect straight away. Others ask you to choose a place on the map,
+choose a person or confirm that you mean it. **Open Vows** lets you check a promise
+that keeps you from using a wonder.
+
+![The Wonders panel and the island](img/13-wonders.png)
+
+| Group | Wonder | What happens |
+|---|---|---|
+| Sky | Rain | It rains tomorrow, whatever the sky looked like. |
+| Sky | Calm | Today's storm or rain stops. |
+| Sky | Storm | A storm breaks at once and lasts until tomorrow night. It wears down roofs and fills the river. |
+| Sky | Dry spell | No rain for 30 days. Little grows, and the river sinks until its bed lies open. |
+| Sky | Dark noon | The next noon turns dark for three hours, and the stars come out, your sign among them. |
+| Sky | Guiding light | A light stands over this place for five nights. The curious walk there to see what is under it. |
+| Sky | Rainbow | A rainbow stands over the island until evening. Whoever sees it feels lighter and less afraid. |
+| Water | Spring | Fresh water comes out of the ground here and never dries up. |
+| Water | Dry way | For one day people can walk through the river. In a flood, a path opens from the chosen person to the nearest larger dry land. |
+| Water | Great water | After the days you choose, the sea climbs over the land, stays, and goes back. Nobody is told unless you tell them. |
+| Water | Send the water back | The water stops rising and leaves the land within three days. |
+| Land | Bless the harvest | Fields give half as much again until the season ends. |
+| Land | Plenty | Everything wild within 8 tiles is full again: berries, fruit, roots, grain, eggs and fish, even in winter. |
+| Land | Winter fruit | A tree stands here from now on and bears fruit in every season. |
+| Land | Call a herd | The nearest wild deer or goats come to this place. If none are left alive, a pair comes from nowhere. |
+| Land | Turn the wolves | Every pack leaves the places where people live and stays away for 20 days. |
+| Land | Lightning | Lightning strikes this place. It sets fire to grass and wood, breaks a building and splits an idol. It never hits a person. |
+| Land | Shake the ground | The ground shakes within 10 tiles. Buildings are damaged, nobody is killed, and stone and clay come to light. |
+| People | Heal | The chosen person is well at once. With nobody chosen, somebody who is ill. |
+| People | A child | The chosen person and their partner will have a child, if their bodies allow it. |
+| People | Open their eyes | The chosen person understands the next thing they were close to: fire, baskets, clay, writing. |
+| People | A dream | You choose a picture, and the person dreams it tonight. A dream shows; it does not command. |
+| People | Shield | For ten days no illness, no stone and no cold can harm the chosen person. |
+
+### The counter
+
+Open **Interventions** to see how often you have stepped in. Wonders, moving a sign, making the
+Herald and sending an idea all count. Choose a row to see just that kind of act under **What came of it**.
+Choose **Show all** to go back. Where a name or **Show on map** appears, you can visit
+the person or place. If an older world has lost some details, its total still includes
+the acts whose kind is unknown.
+
+![The tally and what came of each act](img/14-counter.png)
+
+### The great water
+
+**Look at the land first.** Open **Wonders → Water → Great water**. Compare the three
+maps with the places people live. **The shores** leaves the meadow dry. **The lowlands**
+covers about two thirds of the land. **Everything but the heights** leaves very little
+dry ground. Check how many people know, how long their food might last and how many
+places they have in refuges. Choose 10, 40 or 120 days and confirm to start the count.
+
+**Give them time.** Calling the water tells nobody. Before you call it, open **Voice**
+and tell one person or choose **Group**. Try “The sea will rise. Build a ship and take
+food to high ground.” People can pass the warning along. While you wait, **Tell them**
+opens a conversation with everyone still alive. If you vowed to speak only through a
+messenger, tell the messenger. Read the number who know in the strip over the map.
+
+**Watch the preparations.** Someone who believes the warning may start work on a great
+ship or a high house, carry food uphill or stay home. Open a person's card to see what
+they know and what they decided. Food and fresh water matter even on dry ground.
+
+![The water climbing over the island](img/15-rising.png)
+
+**Find a refuge.** A great ship can take 30 people. A high house has room for 40.
+Open one on the map to see its owner, who is inside and who was turned away. The owner
+chooses whom to admit. You can ask “Please open the door to everyone.” They can still
+refuse, and a full ship has no more places.
+
+![A great ship and the people aboard](img/16-ship.png)
+
+**Follow the water.** Select a count to visit the places it describes. Press again to
+visit another. While the water is still to come you can **Call it off**. Once it rises
+you can **Send the water back**. It takes time to recede. Watch for ships coming to rest
+and people going ashore. The muddy edge on the land shows how high the water reached.
+Open **History** to read how it ended.
 
 ## The Creator panels
 

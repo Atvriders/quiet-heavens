@@ -8,23 +8,19 @@ A tempter, the Murmur, lives in the world too and can only whisper. Over generat
 decay into stories, idols rise, and peoples split apart. You hid a signature in the night sky and
 in the riverbed. The game asks one question: will they find you?
 
-## What's new in 2.0.0
+## What's new in 2.1.0
 
-- **Follow a life.** Pick a portrait and press **F** to follow someone across the island. Press **A**
-  to follow events or **C** to watch with the controls out of sight.
-- **Listen in.** People take turns, answer what they just heard and remember the conversation.
-  A child knows when they're talking to a parent. Tap a speech bubble to read the whole line.
-- **Ask about tomorrow.** Ask someone what they plan to do, who taught them a skill or whether
-  you kept your promise. You can talk to a group, too.
-- **Watch a village grow.** People tend crops and herds, share the work of building and trade
-  with their neighbors. Open **Peoples → Island atlas** to find their settlements and building sites.
-- **See what changed.** Trace a family through the years, read the season's story in the
-  Chronicle or look back through older events in History.
-- **Play in Eco.** The island has 16,224 written lines, up from 7,298 in 1.3.0. Each people has
-  its own sounds for naming places and gods.
+- **Choose from 23 wonders.** Give a village a spring that never dries up, lead someone
+  home with a light or turn noon into night and let them see your sign among the stars.
+- **Call the great water.** Compare three maps, choose how much time people have and
+  decide who to tell. Watch the sea climb past the fields and up to the doors.
+- **Find out who got in.** Open a great ship or a high house to meet the people inside
+  and see who was turned away. Ask the owner to open the door. The choice is theirs.
+- **Look back at what you did.** Open **Interventions** and choose a wonder to read
+  what came of it, even if years have passed.
 
-Back up your data before upgrading. Worlds, settings, data folders and exports from 1.0.0 through
-1.3.0 still work. Even a 1.0.0 world that stopped with an error in 1.3.0 can play on.
+Back up before upgrading. You can carry on with worlds and exports from 1.0.0 through 2.0.0.
+Read [the guide to wonders](docs/USER_GUIDE.md#wonders) for a first trip through the water.
 
 ## Quick start
 
@@ -88,8 +84,8 @@ proxies, and passphrase recovery, see [docs/OPERATIONS.md](docs/OPERATIONS.md).
   speak only through a chosen person — an irreversible choice for that age.
 - Answer or dismiss **Prayers**, look through the **Ledger** of your acts, read the **Covenant** your
   people have built, and read the **Chronicle** of ages.
-- Use wonders (rain, calm, heal, bless harvest) where the world's vow allows them, or vow no
-  wonders and let the world find its own way.
+- Choose from 23 wonders, warn people of rising water and see the consequences in
+  **Interventions**. You can also vow **No wonders** and let the world find its own way.
 - Send the Murmur to whisper, follow spirit and faith in **Charts**, compare **Peoples** and their
   tongues, and read how original stories change as **Stories** pass between generations.
 - Let 1–1000 years pass. Compare the population before and after, open a chapter of the Chronicle
