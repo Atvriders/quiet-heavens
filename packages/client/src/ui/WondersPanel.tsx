@@ -1,3 +1,4 @@
+import { FloodDialog } from './FloodDialog.js';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -29,7 +30,7 @@ interface Props {
   close: () => void;
   vowsPanel: () => void;
 }
-type Choice = { kind: WonderId; step: 'place' | 'dream' | 'confirm'; request?: WonderRequest };
+type Choice = { kind: WonderId; step: 'place' | 'dream' | 'confirm' | 'flood'; request?: WonderRequest };
 
 export function WondersPanel({
   worldId,
@@ -116,6 +117,10 @@ export function WondersPanel({
       say({ kind, text: WONDER_REFUSALS.needs_person.message });
       setPerson(null);
       list.current?.focus();
+      return;
+    }
+    if (kind === 'high_water') {
+      choose({ kind, step: 'flood' });
       return;
     }
     if (kind === 'dream') {
@@ -241,6 +246,9 @@ export function WondersPanel({
           </div>
         </section>
       ))}
+      {choice?.step === 'flood' && stage?.map && (
+        <FloodDialog worldId={worldId} map={stage.map} send={send} cancel={dismiss} />
+      )}
       {placing &&
         createPortal(
           <div ref={options} data-testid="wonder-place" className="qh-wonder-place" data-map-cover>

@@ -659,3 +659,45 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-acts li:before{content:"";position:absolute;left:-19px;top:5px;width:8px;height:8px;background:#20645c;border-radius:50%}
 .qh-acts li strong{font:600 17px Georgia,serif}
 .qh-acts li button{margin:6px 6px 0 0}
+/* At the high-water line */
+.qh-deluge{background:#f8f1dd;color:#213634;width:min(94vw,720px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #c6a05c;border-radius:15px;padding:20px;box-shadow:0 14px 65px #05182c9c;font:15px/1.38 var(--qh-font-ui)}
+.qh-deluge::backdrop{background:#081e2d99}
+.qh-deluge h2,.qh-deluge h3{font:600 24px/1.1 Georgia,serif;margin:0;color:#1a5149}
+.qh-deluge h3{font-size:20px}
+.qh-deluge header,.qh-wait{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.qh-wait{justify-content:flex-start;margin:15px 0}
+.qh-crests{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.qh-deluge button,.qh-flood-bar button{border:1px solid #a68c55;border-radius:8px;padding:6px 10px;font:inherit;min-height:40px;background:#f6e9ca;color:#263932}
+.qh-deluge button:is(:hover,[aria-pressed=true]),.qh-deluge button:is([data-testid=flood-call],[data-testid=flood-really]){color:#fff8df;background:#164e51;box-shadow:inset 0 0 0 2px #f8d88d}
+.qh-crests button{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:9px;font-size:14px}
+.qh-crests canvas{width:100%;max-width:170px;aspect-ratio:1;align-self:center;border-radius:5px}
+.qh-crests strong{font:600 17px/1.15 Georgia,serif;margin:9px 0 4px}
+.qh-cost,.qh-water-note{background:#e1e9dd;color:#214541;border-left:4px solid #338077;padding:8px 12px}
+.qh-cost{background:#f4e2c1;color:#693414;border-color:#b66e32}
+.qh-flood-bar{position:absolute;z-index:34;top:var(--top);left:0;right:0;display:flex;align-items:center;justify-content:center;gap:18px;background:linear-gradient(90deg,#112f46ee,#165066f7,#112f46ee);color:#fff4d9;padding:3px 6px;font:15px/1.25 var(--qh-font-ui);box-shadow:0 3px 7px #113d443b}
+.qh-flood-bar span{font-weight:600}
+.qh-water-actions,.qh-water-roll{display:flex;gap:6px;align-items:center}
+.qh-flood-bar button{font-size:14px;min-height:34px;font-weight:600}
+.qh-water-roll button{background:none;border:none;color:#fff3d7;padding:2px 5px;text-decoration:underline;text-underline-offset:3px}
+.qh-water-roll button+button:before{content:"·";display:inline-block;margin-right:10px}
+.qh-water-roll button:disabled{opacity:1;text-decoration:none}
+.qh-flood-bar button:enabled:hover{background:#ffe3a1;color:#153433}
+.qh-world:has(.qh-flood-bar)>:is(.qh-dock,.qh-drawer,.qh-inspector,.qh-forecast,.qh-autopause,.qh-ai-float){--top:90px}
+@media(max-width:1100px),(max-height:590px){
+ .qh-world:has(.qh-flood-bar)>:is(.qh-dock,.qh-drawer,.qh-inspector,.qh-forecast,.qh-autopause,.qh-ai-float){--top:152px}
+ .qh-flood-bar{font-size:12px;display:grid;grid-template-columns:1fr auto;gap:0 4px;text-align:center;padding:2px 6px;min-height:62px}
+ .qh-flood-bar button{font-size:12px;min-height:40px;padding:3px 6px}
+ .qh-water-roll{grid-row:2;grid-column:1/-1;justify-content:safe center;gap:1px;overflow:auto;white-space:nowrap}
+ .qh-water-roll button{min-height:23px;font-size:11px;padding:1px 3px}
+ .qh-water-roll button+button:before{margin-right:4px}
+ .qh-water-actions{justify-content:center}
+ .qh-flood-bar:not(:has(.qh-water-roll)){grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .qh-deluge{padding:12px;font-size:14px}
+ .qh-crests{grid-template-columns:1fr;gap:5px}
+ .qh-crests button{display:grid;grid-template-columns:74px 1fr;gap:4px 10px;padding:6px}
+ .qh-crests canvas{grid-row:span 2}
+ .qh-crests strong{margin:0}
+ .qh-wait button{font-size:13px}
+}

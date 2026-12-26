@@ -534,6 +534,9 @@ export class Stage {
   get herds() {
     return this.island?.animals ?? [];
   }
+  get map() {
+    return this.island?.land.map;
+  }
   get buildings() {
     return this.island?.structures ?? [];
   }

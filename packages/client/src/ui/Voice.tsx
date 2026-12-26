@@ -9,6 +9,7 @@ import { api } from '../api/http.js';
 import { replyTypingDelayMs } from './typingDelay.js';
 
 interface VoiceProps {
+  audience?: number[];
   worldId: string;
   humanId: number | null;
   messenger?: number | null;
@@ -18,8 +19,8 @@ interface VoiceProps {
 }
 
 export function Voice(props: VoiceProps) {
-  const [ids, setIds] = useState<number[]>(() =>
-    props.humanId === null || props.murmur ? [] : [props.humanId],
+  const [ids, setIds] = useState<number[]>(
+    () => props.audience ?? (props.humanId === null || props.murmur ? [] : [props.humanId]),
   );
   // Keep drafts, commandment mode and replies inside one audience.
   return <Conversation key={ids.join(',')} {...props} ids={ids} choose={setIds} />;

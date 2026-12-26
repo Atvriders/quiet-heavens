@@ -1,3 +1,5 @@
+import { warning, safety } from './flood.js';
+import { useNames } from './names.js';
 import { PersonHeader } from './PersonHeader.js';
 import { Connections } from './Connections.js';
 import { DISCOVERY_NEWS, type CovenantRule, type StoryView, type PeopleView } from '@qh/contracts';
@@ -28,6 +30,7 @@ function tone(v: number): string {
 export function Inspector({
   worldId,
   humanId,
+  refugeKind,
   onClose,
   onFollow,
   following,
@@ -36,6 +39,7 @@ export function Inspector({
 }: {
   worldId: string;
   humanId: number;
+  refugeKind?: string;
   onClose: () => void;
   onFollow: (id: number | null) => void;
   following: boolean;
@@ -46,6 +50,7 @@ export function Inspector({
   const [stories, setStories] = useState<StoryView[]>([]);
   const [peoples, setPeoples] = useState<PeopleView[]>([]);
   const [detail, setDetail] = useState<HumanDetail | null>(null);
+  const nameOf = useNames(worldId, [detail?.greatWater?.fromId ?? null]);
   const [error, setError] = useState<string | null>(null);
   const [memories, setMemories] = useState<MemoryItem[]>([]);
   const [nextMemory, setNextMemory] = useState<number | null>(null);
@@ -182,6 +187,16 @@ export function Inspector({
         onTalk={onTalk}
         onFollow={onFollow}
       />
+      {(detail.greatWater || detail.shielded || detail.refugeId) && (
+        <p data-testid="inspector-water" className="qh-water-note">
+          {detail.greatWater &&
+            warning(
+              detail.greatWater,
+              detail.greatWater.fromId == null ? undefined : nameOf(detail.greatWater.fromId),
+            )}{' '}
+          {safety(refugeKind, detail.shielded)}
+        </p>
+      )}
       <section aria-label="Needs">
         {NEED_ORDER.map((n) => (
           <div key={n} className="qh-need" data-testid={`need-${n}`}>

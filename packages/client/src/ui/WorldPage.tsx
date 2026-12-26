@@ -1,3 +1,4 @@
+import { FloodBar } from './FloodBar.js';
 import { WondersPanel } from './WondersPanel.js';
 import type { FloodView } from '@qh/contracts';
 import { Recovery } from './Recovery.js';
@@ -67,6 +68,8 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const socket = useRef<WorldSocket | null>(null);
   const [world, setWorld] = useState<WorldSummary | null>(null);
   const [flood, setFlood] = useState<FloodView | null>(null);
+  const lost = useRef<Array<{ x: number; y: number }>>([]);
+  const [allListeners, tellAll] = useState<number[]>();
   const [acts, actChanged] = useState(0);
   const [stats, setStats] = useState<StatsView | null>(null);
   const [weather, setWeather] = useState<WeatherNow | null>(null);
@@ -119,6 +122,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
   }, [worldId]);
   const lastOpened = useRef<'card' | 'panel'>('card');
   function setPanel(next: Panel | null) {
+    if (next !== 'voice') tellAll(undefined);
     if (next) setPassed(null);
     if (next === 'voice') setAuto(false);
     if (next) {
@@ -246,6 +250,11 @@ export function WorldPage({ worldId }: { worldId: string }) {
           setEraProgress({ fraction: e.fraction, year: e.year });
         } else if (msg.t === 'event') {
           const ev = (msg as unknown as { event: SimEvent }).event;
+          if (ev.type === 'flood.called') lost.current = [];
+          if (ev.type === 'human.died' && ev.cause === 'drowning') {
+            const p = humansRef.current.find((h) => h.id === ev.humanId);
+            if (p) lost.current.push({ x: p.x, y: p.y });
+          }
           if (ev.type === 'intervention.counted' || ev.type === 'miracle') actChanged((n) => n + 1);
           setEvents((prev) => [...prev.slice(-200), ev]);
           const bubble = bubbleFromEvent(ev, Date.now());
@@ -500,6 +509,31 @@ export function WorldPage({ worldId }: { worldId: string }) {
           stats={stats}
           weather={weather}
         />
+        {flood && stage.current && (
+          <FloodBar
+            key={flood.calledTick}
+            flood={flood}
+            people={humans}
+            worldId={worldId}
+            now={stats?.tick ?? world?.tick ?? 0}
+            stage={stage.current}
+            lost={lost.current}
+            report={setRefused}
+            focus={() => {
+              setFollowing(null);
+              setAuto(false);
+              setPanel(null);
+            }}
+            tell={() => {
+              setVoiceMurmur(false);
+              tellAll(
+                addressMode === 'messenger' ? undefined : humans.filter((h) => h.alive).map((h) => h.id),
+              );
+              if (addressMode === 'messenger') setSelected(age?.messengerId ?? null);
+              setPanel('voice');
+            }}
+          />
+        )}
         {ai && ai.preset !== 'eco' && ai.mode !== 'eco' ? (
           <div className="qh-ai-float" data-map-cover>
             <AiStatusPanel status={ai} />
@@ -660,6 +694,10 @@ export function WorldPage({ worldId }: { worldId: string }) {
         {selected !== null ? (
           <Inspector
             key={selected}
+            refugeKind={
+              stage.current?.buildings.find((s) => s.id === humans.find((h) => h.id === selected)?.refugeId)
+                ?.kind
+            }
             inspect={inspect}
             onTalk={() => {
               setVoiceMurmur(false);
@@ -750,7 +788,8 @@ export function WorldPage({ worldId }: { worldId: string }) {
             const first = humans[0];
             setCreateAt(meadow ?? (first ? [first.x, first.y] : null));
           }}
-          years={() => setShowFastForward(true)}
+          water={!!flood}
+          years={() => !flood && setShowFastForward(true)}
           translate={translate}
           thoughts={showThoughts}
           toggle={toggleUi}
@@ -806,7 +845,8 @@ export function WorldPage({ worldId }: { worldId: string }) {
             )}
             {panel === 'voice' ? (
               <Voice
-                key={voiceMurmur ? 'murmur' : (listenerId ?? 'empty')}
+                audience={allListeners}
+                key={voiceMurmur ? 'murmur' : allListeners ? 'all' : (listenerId ?? 'empty')}
                 worldId={worldId}
                 humanId={listenerId}
                 messenger={addressMode === 'messenger' ? (age?.messengerId ?? null) : undefined}

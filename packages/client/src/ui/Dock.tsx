@@ -28,6 +28,7 @@ export function Dock({
   shape,
   canShape,
   years,
+  water,
   translate,
   thoughts,
   toggle,
@@ -38,6 +39,7 @@ export function Dock({
   shape: () => void;
   canShape: boolean;
   years: () => void;
+  water: boolean;
   translate: boolean;
   thoughts: boolean;
   toggle: (key: 'translate' | 'showThoughts', on: boolean) => void;
@@ -89,7 +91,14 @@ export function Dock({
           Thoughts{thoughts ? ' ✓' : ''}
         </button>
       </div>
-      <button type="button" className="qh-years" data-testid="open-fast-forward" onClick={years}>
+      <button
+        type="button"
+        className="qh-years"
+        data-testid="open-fast-forward"
+        disabled={water}
+        title={water ? 'The great water has been called. Let it pass first, or send it back.' : undefined}
+        onClick={years}
+      >
         Let years pass…
       </button>
       {camera}
