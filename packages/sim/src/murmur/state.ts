@@ -143,6 +143,10 @@ export function placeWhisper(state: WorldState, targetId: number, q: QueuedWhisp
   w.perceivedTick = perceived ? state.tick : null;
   emit(state, 'whisper', { targetId: target.id, text: w.text, perceived });
   if (perceived) {
+    // ext: r6 P14.15: a whisper that is heard weakens what somebody knows of
+    // the great water, but never below zero.
+    const known = state.flood?.warned?.[target.id];
+    if (known) known.sure = Math.max(0, known.sure - 0.2);
     // C-MURMUR: a perceived whisper becomes an intrusive memory of importance 6.
     emitMemoryWrite(state, target.id, { kind: 'intrusive', text: w.text, importance: 6, tags: ['murmur'] });
     // P6.3: a weather whisper to an eligible adult arms the proxy prophecy hint.
