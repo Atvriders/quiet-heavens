@@ -185,6 +185,8 @@ export function WorldPage({ worldId }: { worldId: string }) {
             stats: StatsView;
             dyn: {
               flood?: FloodView | null;
+              silt?: import('@qh/contracts').SiltView | null;
+              lights?: import('@qh/contracts').LightView[];
               animals: AnimalView[];
               weather: WeatherNow;
               humans?: HumanView[];
@@ -204,6 +206,11 @@ export function WorldPage({ worldId }: { worldId: string }) {
           setPausedBy(hello.world.pausedBy ?? null);
           setMeadow(hello.map.meadow);
           s.setMap(hello.map);
+          s.setWater({
+            flood: hello.dyn.flood ?? null,
+            silt: hello.dyn.silt ?? null,
+            lights: hello.dyn.lights ?? [],
+          });
           s.setWeather(hello.dyn.weather);
           s.setAnimals(hello.dyn.animals);
           s.setStructures(hello.dyn.structures ?? []);
@@ -216,12 +223,15 @@ export function WorldPage({ worldId }: { worldId: string }) {
         } else if (msg.t === 'delta') {
           const delta = msg as unknown as {
             flood?: FloodView | null;
+            silt?: import('@qh/contracts').SiltView | null;
+            lights?: import('@qh/contracts').LightView[];
             animals?: AnimalView[];
             weather?: WeatherNow;
             humans?: HumanView[];
             structures?: StructureView[];
             pressure?: PressureView;
           };
+          s.setWater(delta);
           if (delta.flood !== undefined) setFlood(delta.flood);
           if (delta.animals) s.setAnimals(delta.animals);
           if (delta.structures) s.setStructures(delta.structures);
@@ -308,6 +318,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
       if (moveModeRef.current) setMoveDest([x, y]);
       else {
         const site = s.buildings.find((b) => b.x === x && b.y === y);
+        if (s.covered(x, y) && !site?.floating) return;
         if (!site) {
           setCreateAt([x, y]);
           return;

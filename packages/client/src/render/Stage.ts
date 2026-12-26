@@ -534,6 +534,19 @@ export class Stage {
   get herds() {
     return this.island?.animals ?? [];
   }
+  setWater(data: {
+    flood?: import('@qh/contracts').FloodView | null;
+    silt?: import('@qh/contracts').SiltView | null;
+    lights?: import('@qh/contracts').LightView[];
+  }) {
+    const island = this.island;
+    if (!island) return;
+    island.water.update(data.flood, data.silt);
+    if (data.lights !== undefined) island.guides = data.lights;
+  }
+  covered(x: number, y: number) {
+    return (this.island?.water.depth(x, y) ?? -1) >= 0;
+  }
   get map() {
     return this.island?.land.map;
   }

@@ -8,6 +8,7 @@ export interface Tile {
   sx: number;
   sy: number;
   biome: Biome;
+  byte: number;
   elevation: number;
   seed: number;
 }
@@ -25,6 +26,7 @@ export function decodeTiles(map: StaticMap): Tile[] {
       sx,
       sy,
       biome: BIOMES[biome.charCodeAt(i)]!,
+      byte: elevation.charCodeAt(i),
       elevation: elevation.charCodeAt(i) / 255,
       seed: (Math.imul(i + 1, 0x9e3779b1) ^ map.seed) >>> 0,
     };
@@ -33,7 +35,12 @@ export function decodeTiles(map: StaticMap): Tile[] {
 
 /** Trace the exposed edges of a biome. Join diagonal water at four-way
  * intersections, then round the outline without shifting cell centres. */
-function contours(tiles: Tile[], size: number, inside: (b: Biome) => boolean, join = false) {
+export function contours(
+  tiles: Tile[],
+  size: number,
+  inside: (b: Biome, i: number) => boolean,
+  join = false,
+) {
   const stride = size + 1;
   const ends = new Map<number, number[]>();
   function edge(a: number, b: number) {
@@ -41,9 +48,9 @@ function contours(tiles: Tile[], size: number, inside: (b: Biome) => boolean, jo
     if (list) list.push(b);
     else ends.set(a, [b]);
   }
-  const has = (i: number) => tiles[i] !== undefined && inside(tiles[i]!.biome);
+  const has = (i: number) => tiles[i] !== undefined && inside(tiles[i]!.biome, i);
   for (const [i, t] of tiles.entries()) {
-    if (!inside(t.biome)) continue;
+    if (!inside(t.biome, i)) continue;
     const p = t.x + t.y * stride;
     if (!has(i - size)) edge(p, p + 1);
     if (t.x === size - 1 || !has(i + 1)) edge(p + 1, p + 1 + stride);

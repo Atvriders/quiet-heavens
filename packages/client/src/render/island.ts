@@ -1,5 +1,7 @@
+import { Water, submerged, swim, band } from './water.js';
 import type {
   AnimalView,
+  LightView,
   Calendar,
   HumanView,
   SimEvent,
@@ -49,6 +51,8 @@ import { DepthCache, inDepth, type Layer } from './depth.js';
 
 export class Island {
   land: Landscape;
+  water: Water;
+  guides: LightView[] = [];
   scenery: Scenery[];
   scene = new Scene();
   weather: WeatherNow | null = null;
@@ -73,6 +77,7 @@ export class Island {
 
   constructor(map: StaticMap) {
     this.land = new Landscape(map);
+    this.water = new Water(this.land);
     this.scenery = populate(this.land);
   }
 
@@ -190,7 +195,7 @@ export class Island {
     const inside = new Set<number>();
     for (const { h } of actors) {
       const hut = housed.get(h.x + h.y * cam.size);
-      if (h.action === 'SLEEP' && hut) {
+      if (h.action === 'SLEEP' && hut && this.water.depth(h.x, h.y) < 0) {
         hut.push(h, ...(riders.get(h.id) ?? []));
         inside.add(h.id);
       }
@@ -228,7 +233,7 @@ export class Island {
     c.save();
     c.translate(cam.x, cam.y);
     c.scale(z, z);
-    this.land.draw(c, cam, weather, season, dpr);
+    this.water.draw(c, cam, weather, season, dpr, now, reduced, cal.tick);
     this.land.glints(c, cam, time, riverBand(weather?.day.riverLevel ?? 0.5) === 'dry');
     const stampScale = z < 0.57 ? 1 : z < 1.8 ? 2 : 3;
     const town = new Set(this.structures.map((s) => s.x + s.y * cam.size));
@@ -245,6 +250,7 @@ export class Island {
             cam.height,
             season,
             this.scene.nodeRevision,
+            this.water.key,
             focus?.x,
             focus?.y,
             ...town,
@@ -279,25 +285,29 @@ export class Island {
           !cam.visible(x, y, scale * (rock ? 122 : 90))
         )
           continue;
+        const d = this.water.at(t.tile);
+        if (d >= 0 && little) continue;
         const sway =
           !reduced && z > 2.2 && ['fir', 'grove', 'gold', 'violet_tree', 'palm', 'reed'].includes(kind);
         const w = rock ? 154 : little ? 42 : 96,
           h = rock ? 132 : little ? 44 : 104;
-        shadow(x, y, (rock ? 52 : little ? 8 : 21) * scale, (little ? 3 : 22) * scale);
+        if (d < 0) shadow(x, y, (rock ? 52 : little ? 8 : 21) * scale, (little ? 3 : 22) * scale);
         const opacity = little ? 1 : occluded(x, y, w * scale * 0.29, h * scale * 0.7);
         layers.push({
           x,
           y,
           radius: (rock ? 100 : little ? 24 : 58) * scale,
-          key: sway ? undefined : [kind, x, y, seed, scale, season, opacity].join(),
+          key: sway ? undefined : [kind, x, y, seed, scale, season, opacity, band(d)].join(),
           draw: (c) => {
             c.save();
             c.translate(x, y);
             c.scale(scale, scale);
             if (sway) c.rotate(Math.sin(time * 1.18 + seed + x * 0.014) * wind * 0.0057);
             c.globalAlpha = opacity;
-            this.stamps.stamp(c, [kind, seed, season, stampScale].join(), w, h, stampScale, (b) =>
-              plant(b, kind, seed, season),
+            submerged(c, d, w * 0.43, h * 0.68, () =>
+              this.stamps.stamp(c, [kind, seed, season, stampScale].join(), w, h, stampScale, (b) =>
+                plant(b, kind, seed, season),
+              ),
             );
             c.restore();
           },
@@ -311,17 +321,19 @@ export class Island {
         if (node.kind === 'timber' && (!timber.has(slot) || town.has(slot))) continue;
         if ((!tree && z < 0.43) || !cam.visible(x, y, tree ? 85 : 52)) continue;
         const alpha = tree || node.kind === 'fruit_tree' ? occluded(x, y, 18, 49) : 1;
-        if (tree) shadow(x, y, 15, 14);
+        const d = this.water.at(slot);
+        if (d >= 0 && !tree && node.kind !== 'fruit_tree') continue;
+        if (tree && d < 0) shadow(x, y, 15, 14);
         layers.push({
           x,
           y,
           radius: tree || node.kind === 'fruit_tree' ? 50 : 22,
-          key: ['node', node.id, node.kind, node.fill, x, y, alpha, season].join(),
+          key: ['node', node.id, node.kind, node.fill, x, y, alpha, season, band(d)].join(),
           draw: (c) => {
             c.save();
             c.translate(x, y);
             c.globalAlpha = alpha;
-            resource(c, node, this.stamps, season);
+            submerged(c, d, 18, 49, () => resource(c, node, this.stamps, season));
             c.restore();
           },
         });
@@ -338,18 +350,21 @@ export class Island {
       const progress = 'progress' in s && typeof s.progress === 'number' ? s.progress : 100,
         floating = 'floating' in s && !!s.floating;
       const [w, h] = footprint(s.kind);
+      const d = floating ? -1 : this.water.depth(s.x, s.y);
+      if (d >= 0 && ['field', 'fire_pit', 'garden'].includes(s.kind)) continue;
       if (
         z >= 0.55 &&
         !floating &&
+        d < 0 &&
         ['hut', 'granary', 'lean_to', 'well', 'temple', 'tomb', 'fire_pit'].includes(s.kind)
       ) {
         oval(c, '#edbd7461', x, y, w * 1.47, w * 0.65, 0.05);
         oval(c, '#c78c4b50', x, y, w * 1.2, w * 0.48, -0.1);
       }
-      shadow(x, y, w, h * 0.42);
+      if (d < 0) shadow(x, y, w, h * 0.42);
       const sleepers = s.kind === 'hut' ? (housed.get(s.x + s.y * cam.size) ?? []) : [];
       for (const h of sleepers) this.hits.push({ id: h.id, x, y, height: 55, r: 23 });
-      const lit = info?.lit === true;
+      const lit = d < 0 && info?.lit === true;
       if (lit) lights.push([x, y]);
       const opacity = h >= 30 ? occluded(x, y, w * 0.85, h * 0.86) : 1;
       layers.push({
@@ -367,6 +382,7 @@ export class Island {
                 s.condition,
                 opacity,
                 info?.crop,
+                band(d),
                 sleepers.length,
                 sleepers.some((h) => h.id === selected),
               ].join(),
@@ -383,8 +399,10 @@ export class Island {
             info?.crop,
             stampScale,
           ].join();
-          this.stamps.stamp(c, key, 104, 104, stampScale, (b) =>
-            building(b, s.kind, hue, progress, s.condition, floating, info?.crop),
+          submerged(c, d, w, h, () =>
+            this.stamps.stamp(c, key, 104, 104, stampScale, (b) =>
+              building(b, s.kind, hue, progress, s.condition, floating, info?.crop),
+            ),
           );
           if (sleepers.length) {
             oval(c, sleepers.some((h) => h.id === selected) ? '#b97935' : '#24414e', 0, -13, 10, 7);
@@ -419,6 +437,7 @@ export class Island {
     contactShadow = new Path2D();
     c.drawImage(this.shade.canvas, -cam.x / z, -cam.y / z, cam.width / z, cam.height / z);
     for (const fire of this.scene.wildfires) {
+      if (this.water.depth(fire.x, fire.y) >= 0) continue;
       const [x, y] = foot(fire.x, fire.y);
       if (cam.visible(x, y, 60)) {
         lights.push([x, y]);
@@ -495,9 +514,10 @@ export class Island {
       const facing = lookAt(x, gaze, orientation);
       const speaking = (marks?.talk ?? 0) > now;
       const prayer = (marks?.pray ?? 0) > now;
-      const asleep = h.action === 'SLEEP' && !speaking && !prayer;
+      const depth = h.refugeId ? -1 : this.water.depth(h.x, h.y);
+      const asleep = depth < 0 && h.action === 'SLEEP' && !speaking && !prayer;
       const size = clamp(0.92 / Math.max(0.01, z) ** 0.26, 0.83, 1.34);
-      const height = scale * size * (asleep ? 18 : 43);
+      const height = scale * size * (asleep || depth > 2 ? 18 : 43);
       this.hits.push({ id: h.id, x, y, height, r: (asleep ? 19 : 10) * size * scale });
       for (const [i, child] of carried.entries())
         this.hits.push({
@@ -507,7 +527,7 @@ export class Island {
           height: 20 * size,
           r: 6 * size,
         });
-      shadow(x, y, (asleep ? 19 : 10) * size * scale, 10 * scale);
+      if (depth < 0) shadow(x, y, (asleep ? 19 : 10) * size * scale, 10 * scale);
       layers.push({
         y: y + 0.1,
         draw: (c) => {
@@ -569,7 +589,8 @@ export class Island {
                 : speaking || prayer || (h.action && h.action !== 'REST')
                   ? Math.floor(pose.time * 2) % 2
                   : 0;
-          if (!focus && z < 2.15) {
+          if (depth >= 0) swim(c, depth, time, scale, () => figure(c, { ...h, action: null }, pose));
+          else if (!focus && z < 2.15) {
             const res = overview || z <= 1.25 ? 1 : 2;
             const key = [
               'person',
@@ -626,10 +647,14 @@ export class Island {
         reduced,
         lights.map(([x, y]) => [x * z + cam.x, (y - 7) * z + cam.y]),
         z,
-        [cam.x, cam.y, z].join(),
+        [cam.x, cam.y, z, this.water.key].join(),
         (x, y) => {
           const tile = cam.tile(x, y);
-          return !!tile && reflections(this.land.tiles[tile[0] + tile[1] * cam.size]?.biome);
+          return (
+            !!tile &&
+            (this.water.depth(...tile) >= 0 ||
+              reflections(this.land.tiles[tile[0] + tile[1] * cam.size]?.biome))
+          );
         },
       );
     c.save();
