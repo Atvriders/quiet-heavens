@@ -13,7 +13,7 @@ import {
   type WorldSummary,
   type SnapshotDiagnosticsView,
 } from '@qh/contracts';
-import { Sim, biomeName, needsText, peopleFaith, worldAwareness } from '@qh/sim';
+import { Sim, biomeName, needsText, peopleFaith, signMoveSummary, worldAwareness } from '@qh/sim';
 import type { CreatorMessageInput, Human } from '@qh/sim';
 import type { Db } from '../db/db.js';
 import type { MindService } from '../ai/mindService.js';
@@ -684,7 +684,7 @@ export class WorldRunner {
                                     : type === 'intervention.counted'
                                       ? `intervention: ${String(p.kind)}`
                                       : type === 'sign.moved'
-                                        ? `a sign moved: (${String(p.fromX)}, ${String(p.fromY)}) → (${String(p.toX)}, ${String(p.toY)})`
+                                        ? signMoveSummary(p)
                                         : type === 'herald.created'
                                           ? 'the Herald was made'
                                           : type === 'herald.delivered'

@@ -2,10 +2,21 @@ import { BIOMES, TICKS_PER_DAY, type SignObjectView } from '@qh/contracts';
 import type { ArtifactState, WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { emit } from '../core/events.js';
+import { fromHome } from '../core/places.js';
 import { invalidateNodeGrid } from '../core/nodesIndex.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
 import { createMindRequest } from '../mind/triggers.js';
 import { recordIntervention } from './interventions.js';
+
+const signMoved = 'a sign moved';
+
+/** Summarize the move relative to its start, keeping the exact tiles in Ledger details. */
+export function signMoveSummary({ fromX, fromY, toX, toY }: Record<string, unknown>): string {
+  if (typeof fromX !== 'number' || typeof fromY !== 'number' || typeof toX !== 'number' || typeof toY !== 'number') {
+    return signMoved;
+  }
+  return `${signMoved} ${fromHome(toX, toY, fromX, fromY, 'its old place')}`;
+}
 
 /** ext: r3 C-SIGNS — how the Creator names an object (and how it is refused). */
 export type SignTargetKind = 'artifact' | 'node' | 'relic' | 'human';

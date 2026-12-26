@@ -2461,6 +2461,8 @@ In v1.2.0 the page stopped the world by a rule of its own, its banner said "Paus
 
 Round 5 adds the civilisation systems and their additive contracts without changing the existing API shapes: discoveries and construction sites, farming/food economy, complete human actions and plan outcomes, family and relationships, grounded conversation and promises, religion and Murmur pressures, societies (labour, culture, exchange, territory), evidence-backed history and chronicle continuity, Codex data contracts, per-world fault isolation/diagnostics, and autonomous gameplay validation. The full field/event/endpoint handoff for Codex is in `CODEX_SIMULATION_HANDOFF.md`; the Round 5 validation report is `ROUND5_REPORT.md`.
 
+**Large populations (C-UTILITY).** Above 80 living people in a world, a background person tries a shorter daily routine on three of every four decision turns, staggered by person. Urgent needs, care and plans still come first. If the routine finds no action, normal scoring takes over. People you follow always use normal scoring.
+
 ## C-ECO-R5 (talk that answers, a chronicle that tells)
 
 Replaces what C-ECO, C-ECO-R3 §5b and C-ECO-R4 say about the same things. Tests: `packages/mind/src/r5/lines.test.ts`, `packages/mind/src/eco/chronicle.test.ts`, `packages/sim/src/round5/talk.test.ts`, `packages/sim/src/round5/names.test.ts`.

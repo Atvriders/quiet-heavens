@@ -334,6 +334,16 @@ describe('P12.2 C-SIGNS: signs', () => {
         toX: newX,
         toY: newY,
       });
+      expect(movedRow.summary).toMatch(/^a sign moved (?:near|[a-z]+ of) its old place$/);
+      const stored = t.db.prepare("SELECT summary FROM ledger WHERE world_id = ? AND kind = 'sign.moved' ORDER BY seq DESC LIMIT 1");
+      expect(stored.get(world.id)).toMatchObject({ summary: movedRow.summary });
+
+      // A saved Ledger from before 2.0 still has the tile coordinates in its summary.
+      const oldSummary = 'a sign moved: (12, 30) → (13, 31)';
+      t.db.prepare("UPDATE ledger SET summary = ? WHERE world_id = ? AND kind = 'sign.moved'").run(oldSummary, world.id);
+      const reopened = (await ledger(t, world)).find((e) => e.kind === 'sign.moved');
+      expect(reopened).toMatchObject({ summary: movedRow.summary, details: movedRow.details });
+      expect(stored.get(world.id)).toMatchObject({ summary: oldSummary });
       const counted = rows.filter((e) => e.kind === 'intervention.counted');
       expect(counted).toHaveLength(2);
       expect(counted.map((r) => r.details)).toEqual(

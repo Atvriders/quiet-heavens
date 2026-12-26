@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { LedgerEntry } from '@qh/contracts';
+import { signMoveSummary } from '@qh/sim';
 import { requireSession } from '../security.js';
 
 interface LedgerRow {
@@ -33,15 +34,13 @@ export async function registerLedgerRoutes(app: FastifyInstance): Promise<void> 
               .prepare('SELECT * FROM ledger WHERE world_id = ? ORDER BY seq DESC LIMIT ?')
               .all(req.params.id, limit)
       ) as unknown as LedgerRow[];
-      return rows.map(
-        (row): LedgerEntry => ({
-          seq: row.seq,
-          tick: row.tick,
-          kind: row.kind,
-          summary: row.summary,
-          details: JSON.parse(row.details_json) as Record<string, unknown>,
-        }),
-      );
+      return rows.map((row): LedgerEntry => {
+        const details = JSON.parse(row.details_json) as Record<string, unknown>;
+        const summary = row.kind === 'sign.moved' && row.summary.startsWith('a sign moved: (')
+          ? signMoveSummary(details)
+          : row.summary;
+        return { seq: row.seq, tick: row.tick, kind: row.kind, summary, details };
+      });
     },
   );
 }

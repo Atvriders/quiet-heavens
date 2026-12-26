@@ -42,7 +42,7 @@ export type { MiracleKind } from './creator/miracles.js';
 export { recordIntervention } from './creator/interventions.js';
 export type { InterventionKind } from './creator/interventions.js';
 export {
-  listMovableSigns, signsDaily, signDestinationAllowed, SIGN_RANGE, SIGN_PRAYER_DAYS, SignError,
+  listMovableSigns, signsDaily, signMoveSummary, signDestinationAllowed, SIGN_RANGE, SIGN_PRAYER_DAYS, SignError,
 } from './creator/signs.js';
 export type { SignTargetKind } from './creator/signs.js';
 export {
