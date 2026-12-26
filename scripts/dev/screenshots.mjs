@@ -82,6 +82,59 @@ async function shot(page, name) {
   console.log(`wrote docs/img/${name}`);
 }
 
+// Run with --wonders for just the pictures of a grown island. Use an
+// ordinary game with a repeatable seed. All decisions and guests are its own.
+async function wonderShots(page, base) {
+  const api = async (route, data, method = data ? 'POST' : 'GET') => {
+    const response = await page.request.fetch(base + '/api/' + route, {
+      method, data, headers: { origin: base }, timeout: 180_000,
+    });
+    if (!response.ok()) throw new Error(route + ' failed: ' + response.status());
+    return response.status() === 204 ? undefined : response.json();
+  };
+  const ui = (key) => page.getByTestId(key);
+  const { ui: settings } = await api('settings');
+  const autoPause = Object.fromEntries(Object.keys(settings.autoPause).map((name) => [name, false]));
+  await api('settings', { ui: { autoPause } }, 'PUT');
+  const { id } = await api('worlds', {
+    config: {
+      name: 'Reed Bay', size: 'S', seed: 6,
+      vows: { noWonders: false, addressMode: 'anyone', worldNotPeople: false },
+    },
+  });
+  const world = 'worlds/' + id;
+  const [x, y] = (await api(world + '/map')).meadow;
+  for (const [i, name] of ['Ash', 'Birch', 'Clover', 'Dale', 'Elm', 'Fern'].entries()) {
+    await api(world + '/humans', { name, sex: i % 2 ? 'M' : 'F', x, y, surprise: true });
+  }
+  const control = (body) => api(world + '/control', body);
+  await control({ fastForwardYears: 60 });
+  const humanIds = (await api(world + '/humans')).filter((h) => h.alive).map((h) => h.id);
+  const photograph = async (file) => {
+    await page.waitForTimeout(1100);
+    await shot(page, file);
+  };
+  const visit = async (person) => {
+    await page.goto(base + '/' + world + (person ? '?human=' + person : ''));
+    await ui('human-count').waitFor();
+    await page.keyboard.press('Escape');
+  };
+  await visit(humanIds[0]);
+  await ui('open-wonders').click();
+  await ui('miracle-rain').waitFor();
+  await photograph('13-wonders.png');
+  await ui('wonders-close').click();
+  for (const kind of ['rain', 'turn_wolves', 'bless_harvest', 'rainbow']) {
+    await api(world + '/miracles', { kind });
+  }
+  await ui('open-interventions').click();
+  await ui('tally-rainbow').waitFor();
+  // Let the passing waves clear the map before reading the tally.
+  await page.waitForTimeout(2750);
+  await photograph('14-counter.png');
+  await ui('interventions-close').click();
+}
+
 async function main() {
   mkdirSync(OUT, { recursive: true });
   const dataDir = mkdtempSync(path.join(tmpdir(), 'qh-shots-'));
@@ -115,10 +168,16 @@ async function main() {
     // 01 login (no passphrase entered yet)
     await page.goto(`${base}/login`);
     await page.getByLabel('Passphrase').waitFor({ timeout: 15_000 });
-    await shot(page, '01-login.png');
+    const wondersOnly = process.argv.includes('--wonders');
+    if (!wondersOnly) await shot(page, '01-login.png');
     await page.getByLabel('Passphrase').fill(PASSPHRASE);
     await page.getByRole('button', { name: 'Enter' }).click();
     await page.waitForURL(/\/worlds$/, { timeout: 15_000 });
+
+    if (wondersOnly) {
+      await wonderShots(page, base);
+      return;
+    }
 
     // 02 new world wizard (seed 1, medium, Eco globally selected)
     await page.goto(`${base}/worlds/new`);
@@ -266,6 +325,7 @@ async function main() {
     await page.getByRole('heading', { name: 'Network' }).scrollIntoViewIfNeeded();
     await page.waitForTimeout(200);
     await shot(page, '12-settings-network.png');
+    await wonderShots(page, base);
   } finally {
     if (browser) await browser.close().catch(() => undefined);
     server.kill('SIGTERM');
