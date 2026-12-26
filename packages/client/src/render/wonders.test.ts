@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { WONDER_IDS } from '@qh/contracts';
-import { sources, Effects } from './wonders.js';
+import { sources, Effects, villageOrigins } from './wonders.js';
 it('every wonder is drawn from data or from an event', () => {
   expect(Object.keys(sources).sort()).toEqual([...WONDER_IDS].sort());
   expect(
@@ -36,4 +36,15 @@ it('with reduced motion nothing moves', () => {
   expect(effects.shake(350, true)).toEqual([0, 0]);
   expect(effects.shake(350, false)).not.toEqual([0, 0]);
   expect(effects.shake(851, false)).toEqual([0, 0]);
+});
+
+it('sends one wave out from nearby huts in either direction of the island', () => {
+  const huts = [
+    { x: 10, y: 10 },
+    { x: 16, y: 4 },
+    { x: 19, y: 19 },
+    { x: 34, y: 10 },
+  ];
+  expect(villageOrigins(huts)).toEqual([huts[0], huts[3]]);
+  expect(villageOrigins([])).toEqual([]);
 });

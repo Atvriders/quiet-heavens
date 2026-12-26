@@ -134,11 +134,9 @@ export class Effects {
         const centers = sites.filter((s) =>
           m.kind === 'turn_wolves' ? s.kind === 'hut' : s.kind === 'field',
         );
-        const origins: XY[] = [];
-        for (const s of centers) {
+        const origins = m.kind === 'turn_wolves' ? villageOrigins(centers) : centers;
+        for (const s of origins) {
           const [u, v] = foot(s.x, s.y);
-          if (m.kind === 'turn_wolves' && origins.some(([a, b]) => Math.hypot(u - a, v - b) < 260)) continue;
-          origins.push([u, v]);
           wave(c, u, v, m.kind === 'turn_wolves' ? 386 : 53, p);
         }
         if (!origins.length) wave(c, (cam.width / 2 - cam.x) / z, (cam.height / 2 - cam.y) / z, 350, p);
@@ -149,6 +147,16 @@ export class Effects {
       c.restore();
     }
   }
+}
+
+// Space the waves in tiles. The isometric projection halves vertical distances,
+// and a wave reaches about 8.5 tiles on either axis before it fades.
+export function villageOrigins(huts: Pick<StructureView, 'x' | 'y'>[]) {
+  const origins: typeof huts = [];
+  for (const hut of huts) {
+    if (!origins.some((other) => Math.hypot(hut.x - other.x, hut.y - other.y) < 16)) origins.push(hut);
+  }
+  return origins;
 }
 
 function wave(c: Brush, x: number, y: number, r: number, p: number) {
