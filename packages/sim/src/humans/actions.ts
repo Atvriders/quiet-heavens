@@ -1,5 +1,6 @@
 import { covered } from '../flood/level.js';
 import { arriveCarryUp, creditGreatWork, finishGreatWork, isGreatSite, isGreatSiteOpen } from '../flood/works.js';
+import { askDoor } from '../flood/door.js';
 import { fromHome } from '../core/places.js';
 import { exclusiveWork, occupied, reserveWork, WORK_REACH } from './work.js';
 import { FORD_FLOOD_LEVEL } from '@qh/contracts';
@@ -836,6 +837,7 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
         if (!p || !p.alive) continue;
         for (const d of knowledge) grant(state, p, d);
       }
+      if (!s.refuge) askDoor(state, s);
     }
     if (s.kind === 'lean_to') tryDiscover(state, h, 'lean_to', {});
     markPlan(h, a, true);

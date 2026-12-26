@@ -1,4 +1,4 @@
-import { clipText, contactState, speaksOfFlood } from '@qh/contracts';
+import { asksToOpen, clipText, contactState, speaksOfFlood } from '@qh/contracts';
 import type { StoryState, WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
@@ -11,6 +11,8 @@ import { recordCreatorPromises } from './promises.js';
 import { recordHistoricalEvent } from '../history/records.js';
 import { phaseAt } from '../flood/level.js';
 import { voiceSure, warn } from '../flood/warned.js';
+import { askDoor, doorOwner } from '../flood/door.js';
+import { isRefugeBuilding } from '../flood/works.js';
 
 export interface CreatorMessageInput {
   threadId: number;
@@ -116,6 +118,13 @@ export function deliverCreatorMessage(
     h.belief.heardVoice = true;
     h.belief.firstHeardTick ??= state.tick;
     h.belief.trustInVoice = Math.min(1, h.belief.trustInVoice + 0.05);
+    if (asksToOpen(m.text)) {
+      for (const st of state.structures) {
+        if (!isRefugeBuilding(st) || st.builtTick === null) continue;
+        const owner = st.refuge?.ownerId ?? doorOwner(state, st)?.id ?? null;
+        if (owner === h.id) askDoor(state, st, 0.5 * h.belief.trustInVoice, m.text);
+      }
+    }
     emitMemoryWrite(state, h.id, {
       kind: 'revelation',
       text: `The voice that is not a sound said: "${clipText(m.text, 200)}"`,

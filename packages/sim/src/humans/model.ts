@@ -122,6 +122,10 @@ export interface Human {
   cameForLight?: { x: number; y: number };
   /** ext: r6 C-REFUGE — the great ship they are aboard or the high house they are inside */
   refugeId?: number | null;
+  /** ext: r6 C-REFUGE §5 — the ship or house they are walking to */
+  doorGoalId?: number | null;
+  /** ext: r6 C-REFUGE §5 — turned away from a door once, never twice */
+  doorTurnedAway?: boolean;
   /** ext: r6 C-SUMMIT — the last day this person rolled for the sign at the summit */
   lastSummitRollDay?: number;
   /** ext: r6 C-SUMMIT §5 — the person showing them a place of the sign, until midnight */

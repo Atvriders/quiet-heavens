@@ -33,6 +33,7 @@ import { emitMemoryWrite, type MemoryWrite } from './memoryEvents.js';
 import { applyRetellText, bestStoryForListener, tellStoryDirect } from '../story/stories.js';
 import { ideaWarns, warn } from '../flood/warned.js';
 import { resolveGreatWater } from '../flood/decide.js';
+import { resolveDoor } from '../flood/door.js';
 import { createDeity, ecoDeityDomain } from '../religion/deities.js';
 import { resolveFollow, resolveLeave } from '../groups/split.js';
 import { namePeople, nameSettlement } from '../groups/peoples.js';
@@ -454,6 +455,11 @@ function applyDecide(state: WorldState, h: Human, payload: Record<string, unknow
   const decision = String(payload.decision ?? '');
   if (decision === 'great_water') {
     resolveGreatWater(state, h, out.choice);
+    return;
+  }
+  if (decision === 'door_rule') {
+    const s = state.structures.find((x) => x.id === Number(payload.structureId));
+    if (s) resolveDoor(state, s, out.choice);
     return;
   }
   // ext: r3 C-KINGDOM: king/priest decisions.
