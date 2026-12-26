@@ -1,11 +1,14 @@
+import { DISCOVERIES } from '@qh/contracts';
 import type { EcoFragment } from './types.js';
 import { slotsIn } from './grammar.js';
 import {
   COVERAGE_RELATIONSHIPS, COVERAGE_TOPICS, FAITH_BANDS, MOOD_BANDS, NEED_STATES, PROFILE_GROUPS, TECH_ERAS,
-  MURMUR_CHAT_INTENTS, MURMUR_MOODS, MURMUR_TACTICS, WHISPER_SITUATIONS, REPLY_SITUATIONS,
-  CHRONICLE_EVENT_TYPES, CHRONICLE_MIN_FRAMES, CHRONICLE_MIN_CONNECTIVES, TOTAL_FRAGMENTS_MIN,
+  MURMUR_CHAT_INTENTS, MURMUR_MOODS, MURMUR_TACTICS, WHISPER_SITUATIONS, REPLY_SITUATIONS, REACT_MOMENTS, TALK_WITH_ONE,
+  TOTAL_FRAGMENTS_MIN,
 } from './corpus.js';
-import { PROFILES } from './profiles.js';
+import { PROFILES, profileGroup } from './profiles.js';
+import { matches } from './select.js';
+import { CHRONICLE_WHATS } from './chronicle.js';
 
 export const SLOT_CATALOG = new Set([
   'name', 'other', 'partner', 'child', 'place', 'landmark', 'deity', 'voice_name', 'creator_noun',
@@ -17,7 +20,9 @@ export const SLOT_CATALOG = new Set([
   // C-ASK: the true words in the answer to a plain question
   'age', 'doing', 'here', 'home', 'children', 'parent', 'parent_word', 'parents', 'siblings', 'friends', 'rivals', 'count', 'knows',
   // P7.8 chronicle frames and biography clauses
-  'year', 'text', 'people', 'role', 'lineage', 'faith', 'version',
+  'year', 'people', 'role', 'lineage', 'faith', 'version',
+  // r5 chronicle: one thing, or several told together
+  'craft', 'crafts', 'thing', 'things', 'names', 'words', 'from', 'to',
 ]);
 
 export const MODERN_BLOCKLIST = [
@@ -57,7 +62,8 @@ export function validateCorpus(
   for (const f of fragments) {
     if (ids.has(f.id)) problems.push(`duplicate id: ${f.id}`);
     ids.add(f.id);
-    if (f.text.trim().split(/\s+/).length > 20) problems.push(`more than 20 words: ${f.id}`);
+    const most = f.kind === 'CHRONICLE' ? 26 : 20;
+    if (f.text.trim().split(/\s+/).length > most) problems.push(`more than ${most} words: ${f.id}`);
     for (const slot of slotsIn(f.text)) {
       if (slot === 'native') continue;
       if (!SLOT_CATALOG.has(slot)) problems.push(`unknown slot {${slot}} in ${f.id}`);
@@ -81,7 +87,7 @@ export function validateCorpus(
       if (have < 3) problems.push(`coverage scene opener ${rel}/${mood}: ${have} < 3`);
     }
   }
-  for (const topic of COVERAGE_TOPICS) {
+  for (const topic of [...COVERAGE_TOPICS, ...TALK_WITH_ONE]) {
     for (const band of STANCE_BANDS) {
       const have = scene.filter((f) => f.part === 'beat' && f.when.topic === topic && f.when.stanceBand === band).length;
       if (have < 6) problems.push(`coverage scene beat ${topic}/${band}: ${have} < 6`);
@@ -95,22 +101,24 @@ export function validateCorpus(
   }
   if (scene.filter((f) => f.part === 'closer').length < 20) problems.push('coverage scene closers < 20');
 
-  const react = fragments.filter((f) => f.kind === 'REACT' && f.part === 'memory');
-  const eventClasses = new Set(react.map((f) => String(f.when.eventClass ?? '')));
-  counts.reactClasses = eventClasses.size;
-  if (eventClasses.size < 40) problems.push(`coverage REACT classes: ${eventClasses.size} < 40`);
-  for (const cls of eventClasses) {
-    for (const group of PROFILE_GROUPS) {
-      const have = react.filter((f) => f.when.eventClass === cls && f.when.profileGroup === group).length;
-      if (have < 3) problems.push(`coverage REACT ${cls}/${group}: ${have} < 3`);
+  // r5: many lines are for everybody, so what counts is how many a person has to choose from.
+  counts.reactMoments = REACT_MOMENTS.length;
+  for (const moment of REACT_MOMENTS) {
+    const [eventClass, side] = moment.split(' ');
+    for (const part of ['memory', 'line', 'thought'] as const) {
+      const lines = fragments.filter((f) => f.kind === 'REACT' && f.part === part && f.when.eventClass === eventClass && f.when.side === side);
+      for (const group of PROFILE_GROUPS) {
+        const have = lines.filter((f) => (f.when.profileGroup ?? group) === group).length;
+        if (have < 2) problems.push(`coverage REACT ${part} ${moment}/${group}: ${have} < 2`);
+      }
     }
   }
 
   const thoughts = fragments.filter((f) => f.kind === 'PLAN' && f.part === 'thought');
   for (const profile of PROFILES) {
-    for (const need of NEED_STATES) {
-      const have = thoughts.filter((f) => f.when.profile === profile && f.when.need === need).length;
-      if (have < 2) problems.push(`coverage PLAN thought ${profile}/${need}: ${have} < 2`);
+    for (const [need, least] of [...NEED_STATES.map((n) => [n, 6] as const), ['content', 30] as const]) {
+      const have = thoughts.filter((f) => matches(f.when, { profile, profileGroup: profileGroup(profile), need })).length;
+      if (have < least) problems.push(`coverage PLAN thought ${profile}/${need}: ${have} < ${least}`);
     }
   }
   const prayers = fragments.filter((f) => f.kind === 'PLAN' && f.part === 'prayer');
@@ -123,8 +131,14 @@ export function validateCorpus(
 
   const insights = fragments.filter((f) => f.kind === 'REFLECT' && f.part === 'insight');
   for (const era of TECH_ERAS) {
-    const have = insights.filter((f) => f.when.era === era).length;
+    const have = insights.filter((f) => matches(f.when, { era })).length;
     if (have < 30) problems.push(`coverage REFLECT insight ${era}: ${have} < 30`);
+  }
+  for (const part of ['conception', 'doubt'] as const) {
+    for (const faithBand of FAITH_BANDS) {
+      const have = fragments.filter((f) => f.kind === 'REFLECT' && f.part === part && matches(f.when, { faithBand })).length;
+      if (have < 5) problems.push(`coverage REFLECT ${part} ${faithBand}: ${have} < 5`);
+    }
   }
 
   if (opts.phase === 'full') {
@@ -189,22 +203,18 @@ export function validateCorpus(
     counts.whisper = whispers.length;
     counts.murmurChat = chats.length;
 
-    // P7.8 C-ECO chronicle and biography minimums: >= 6 frames per event
-    // type, >= 30 connectives, and the total corpus floor.
+    // P7.8 C-ECO, r5: whole sentences for everything a chronicle can tell of, and the total corpus floor.
     const chronicle = fragments.filter((f) => f.kind === 'CHRONICLE');
     const frames = chronicle.filter((f) => f.part === 'sentence');
-    for (const type of CHRONICLE_EVENT_TYPES) {
-      const have = frames.filter((f) => String(f.when.event ?? '') === type).length;
-      if (have < CHRONICLE_MIN_FRAMES) {
-        problems.push(`coverage CHRONICLE frames ${type}: ${have} < ${CHRONICLE_MIN_FRAMES}`);
-      }
+    for (const what of CHRONICLE_WHATS) {
+      const have = frames.filter((f) => f.when.event === what && !f.when.many && !f.when.again).length;
+      if (have < 2) problems.push(`coverage CHRONICLE ${what}: ${have} < 2`);
     }
-    const connectives = chronicle.filter((f) => f.part === 'connective');
-    if (connectives.length < CHRONICLE_MIN_CONNECTIVES) {
-      problems.push(`coverage CHRONICLE connectives: ${connectives.length} < ${CHRONICLE_MIN_CONNECTIVES}`);
+    for (const craft of DISCOVERIES) {
+      const have = frames.filter((f) => f.when.event === 'first' && f.when.craft === craft.toLowerCase()).length;
+      if (have < 1) problems.push(`coverage CHRONICLE first ${craft}: ${have} < 1`);
     }
     counts.chronicleFrames = frames.length;
-    counts.chronicleConnectives = connectives.length;
     counts.chronicle = chronicle.length;
     counts.biography = fragments.filter((f) => f.kind === 'BIOGRAPHY').length;
     if (fragments.length < TOTAL_FRAGMENTS_MIN) {

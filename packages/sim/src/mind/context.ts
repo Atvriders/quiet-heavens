@@ -10,6 +10,7 @@ import {
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { ageOf, needsText, stageFor } from '../humans/model.js';
+import { kinOf } from '../humans/life.js';
 import { regardBetween, regardsFrom, relationshipTextVersion, tieBetween } from '../social/relationships.js';
 import { lexOf } from '../lexicon/coin.js';
 import { intelligibility, sharedWords as sharedBetween } from '../lexicon/intelligibility.js';
@@ -139,7 +140,9 @@ export function relationshipsText(state: WorldState, h: Human): string {
     }
     const tie = tieBetween(state, h.id, e.other.id);
     const bond = tie?.bond ?? 'none';
-    const label = bond !== 'none' ? bond : e.other.partnerId === h.id ? 'partner' : 'friend';
+    // A person's own child is their child here, not a "friend"; only a quarrel says more than that.
+    const kin = kinOf(state, h, e.other);
+    const label = bond === 'rival' ? bond : kin !== 'none' ? kin : bond !== 'none' ? bond : 'friend';
     parts.push(`${e.other.name} (${label}, ${trustWord(e.trust)})`);
   }
   const text = parts.join('; ');

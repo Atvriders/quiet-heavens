@@ -8,6 +8,10 @@ export interface ChronicleEventView {
   text: string;
   /** ext: r5 C-HISTORY — evidence that makes the event traceable */
   eventId?: number;
+  /** r5: for the Eco chronicle: the kind of the history record, when it was, and whose it is. An AI does not see these three. */
+  kind?: string;
+  tick?: number;
+  people?: string;
   who?: string[];
   where?: string;
   witnesses?: number;

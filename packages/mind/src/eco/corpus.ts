@@ -18,6 +18,12 @@ export function corpusDir(): string {
 
 let cached: EcoCorpus | null = null;
 
+/** The hand-written files hold one JSON object per line, which is read a hundred times faster than YAML. */
+function perLine(text: string): unknown[] | null {
+  const lines = text.split('\n').filter((line) => line.trim() && !line.startsWith('#'));
+  return lines.length > 0 && lines.every((line) => line.startsWith('- {"')) ? lines.map((line) => JSON.parse(line.slice(2)) as unknown) : null;
+}
+
 /**
  * Loads and lightly checks the committed YAML corpus (C-ECO-R3 §1 "Loading").
  * Reads every *.yaml in the folder, grammar first; there is no fixed file list.
@@ -32,7 +38,7 @@ export function loadCorpusFrom(dir: string): EcoCorpus {
   for (const file of ordered) {
     if (!names.includes(file)) continue;
     const text = readFileSync(`${dir}/${file}`, 'utf8');
-    const parsed = parse(text) as unknown;
+    const parsed = perLine(text) ?? (parse(text) as unknown);
     if (file === 'grammar.yaml') {
       grammar = (parsed ?? {}) as Record<string, string[]>;
       continue;
@@ -61,6 +67,21 @@ export function setCorpusForTests(corpus: EcoCorpus | null): void {
   cached = corpus;
 }
 
+/**
+ * r5: what can happen to people in the simulation, and to whom: "mob to_me" is a mob that comes for them, "mob by_me" one
+ * that they called. Each needs lines to remember, to say and to think.
+ */
+export const REACT_MOMENTS = [
+  'death', 'birth', 'discovery', 'bond', 'whisper', 'miracle', 'healing', 'voice_true', 'sighting', 'prophecy', 'prophecy_end',
+  'messenger', 'rule_broken', 'split', 'persecution', 'idol', 'temple', 'mob to_me', 'mob by_me',
+  'sign_seen', 'herald_idea', 'recitation', 'ship_built', 'copy_error_found', 'copy_error_found by_me',
+  'messenger_denounced', 'messenger_denounced to_me', 'messenger_denounced by_me', 'missionary_preached', 'missionary_preached by_me',
+  'taken_to_serve', 'taken_to_serve to_me', 'taken_to_serve by_me', 'made_servants', 'made_servants to_me', 'made_servants by_me',
+  'household_punished', 'household_punished to_me', 'rescued', 'rescued to_me', 'rescued by_me',
+] as const;
+/** r5: talk with the one whom the topic is about */
+export const TALK_WITH_ONE = ['to_messenger', 'to_prophet'] as const;
+
 export const COVERAGE_TOPICS = [
   'shared_need', 'food', 'weather', 'season', 'place', 'recent_event', 'voice',
   'child', 'work', 'story', 'idol', 'messenger', 'grief', 'gossip',
@@ -68,7 +89,7 @@ export const COVERAGE_TOPICS = [
 ] as const;
 
 export const COVERAGE_RELATIONSHIPS = [
-  'partner', 'parent', 'child', 'sibling', 'friend', 'rival', 'stranger', 'other_people',
+  'partner', 'parent', 'child', 'sibling', 'friend', 'rival', 'neighbour', 'stranger', 'other_people',
 ] as const;
 
 export const NEED_STATES = ['hungry', 'thirsty', 'tired', 'cold', 'lonely', 'afraid'] as const;
@@ -90,16 +111,4 @@ export const MURMUR_CHAT_INTENTS = [
 
 export type CorpusConcept = Concept;
 
-/** P7.8 C-ECO chronicle coverage: every era event type and the connective floor. */
-export const CHRONICLE_EVENT_TYPES = [
-  'drought', 'famine', 'epidemic', 'split', 'merge', 'extinct', 'idol',
-  'cult', 'temple', 'prophet', 'settlement', 'technology', 'awareness', 'notable_death',
-  // ext: r2 P10.7 new event frames
-  'contest', 'persecution', 'recant', 'exodus', 'relic', 'haven',
-  // ext: r3 C-STRUCTURES / C-CANON / C-KINGDOM corpus mapping
-  'sign_seen', 'herald_idea', 'recitation', 'copy_error_found', 'messenger_denounced',
-  'missionary_preached', 'taken_to_serve', 'made_servants', 'household_punished', 'rescued', 'ship_built',
-] as const;
-export const CHRONICLE_MIN_FRAMES = 6;
-export const CHRONICLE_MIN_CONNECTIVES = 30;
 export const TOTAL_FRAGMENTS_MIN = 3000;

@@ -5,7 +5,7 @@ import type { RecentLines } from './recent.js';
 export type EcoPart =
   | 'opener' | 'surprise' | 'answer' | 'aside' | 'core' | 'followup' | 'echo' | 'ground' | 'situation' | 'line' | 'thought' | 'prayer' | 'memory'
   | 'insight' | 'whisper' | 'sentence' | 'reason' | 'closer' | 'response' | 'beat'
-  | 'connective' | 'role' | 'lineage' | 'faith' | 'version' | 'conception';
+  | 'connective' | 'role' | 'lineage' | 'faith' | 'version' | 'conception' | 'doubt';
 
 export interface EcoTags {
   mentionsCreator?: boolean;
@@ -61,6 +61,8 @@ export interface EcoWorldView {
   role: string;
   era: string;
   eventClass: string;
+  /** r5: 'to_me' or 'by_me' when the event happened to them or was their own doing */
+  eventSide?: string;
   intent: string;
   contact: string;
   creatorMessage: string;

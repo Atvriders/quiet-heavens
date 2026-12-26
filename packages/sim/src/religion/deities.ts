@@ -3,6 +3,7 @@ import type { DeityDomain } from '@qh/contracts';
 import { emit } from '../core/events.js';
 import type { ArtifactState, DeityState, WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
+import { sampleWords } from '../lexicon/coin.js';
 import { createMindRequest } from '../mind/triggers.js';
 
 /** C-RELIGION: an idol's site is "by the river" within this many tiles. */
@@ -125,7 +126,10 @@ export function carveIdol(state: WorldState, h: Human): ArtifactState {
     state,
     'NAME',
     [h],
-    { artifactId: artifact.id, nearRiver: nearRiver(state, artifact.x, artifact.y) },
+    {
+      artifactId: artifact.id, nearRiver: nearRiver(state, artifact.x, artifact.y),
+      nameQuestion: 'You carved the figure of a god. Name the god.', exampleWords: sampleWords(state, h.peopleId, `god:${artifact.id}`),
+    },
     { priority: 1 },
   );
   return artifact;

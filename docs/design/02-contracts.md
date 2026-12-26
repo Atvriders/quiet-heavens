@@ -1576,7 +1576,7 @@ export const DEFAULT_SETTINGS: Settings = {
 | COMPILE | the pattern compiler (C-COVENANT) |
 | MURMUR_PLAN | C-MURMUR targeting; whispers built from the target's **actual** recent events (credit shifting names their real achievement; "silence" names their real unanswered prayer) |
 | MURMUR_CHAT | mood × the Creator's intent |
-| CHRONICLE, BIOGRAPHY | prose from the event list, with ≥ 6 sentence frames per event type and varied connectives |
+| CHRONICLE, BIOGRAPHY | CHRONICLE: whole written lines about what happened (C-ECO-R5 §6). BIOGRAPHY: prose from the facts of a life |
 
 **Corpus format** (`packages/mind/eco/corpus/*.yaml`; validated at build; committed; original English text only)
 
@@ -1610,7 +1610,7 @@ export const DEFAULT_SETTINGS: Settings = {
 | PLAN | morning thoughts: 12 profiles × 6 need states, ≥ 2 each · prayers: 5 faith bands × 6 need/event states, ≥ 3 each |
 | REFLECT | ≥ 30 insight frames per tech era |
 | Murmur | whispers: 8 tactics × 4 situations, ≥ 4 each · chat: 5 moods × 8 Creator intents, ≥ 2 each |
-| Chronicle | ≥ 6 frames per event type, ≥ 30 connectives |
+| Chronicle | ≥ 2 lines for everything it can tell (`CHRONICLE_WHATS`), ≥ 1 for the first of each craft (C-ECO-R5 §6) |
 | Total | ≥ 3,000 fragments |
 
 **"Feels equal": the measured quality gate (P8.6).** Run 30 game days of Eco on seed 1 with 6 founders. All of these must hold:
@@ -2460,3 +2460,17 @@ In v1.2.0 the page stopped the world by a rule of its own, its banner said "Paus
 ## Round 5 rule tags (C-RELIABILITY, C-CONVERSATION, C-HERDING, C-CONSTRUCTION, C-FARMING, C-FOOD, C-SOCIETY, C-HISTORY, C-FAMILY, C-PAGE-R5, C-FARM)
 
 Round 5 adds the civilisation systems and their additive contracts without changing the existing API shapes: discoveries and construction sites, farming/food economy, complete human actions and plan outcomes, family and relationships, grounded conversation and promises, religion and Murmur pressures, societies (labour, culture, exchange, territory), evidence-backed history and chronicle continuity, Codex data contracts, per-world fault isolation/diagnostics, and autonomous gameplay validation. The full field/event/endpoint handoff for Codex is in `CODEX_SIMULATION_HANDOFF.md`; the Round 5 validation report is `ROUND5_REPORT.md`.
+
+## C-ECO-R5 (talk that answers, a chronicle that tells)
+
+Replaces what C-ECO, C-ECO-R3 §5b and C-ECO-R4 say about the same things. Tests: `packages/mind/src/r5/lines.test.ts`, `packages/mind/src/eco/chronicle.test.ts`, `packages/sim/src/round5/talk.test.ts`, `packages/sim/src/round5/names.test.ts`.
+
+1. **Two people take turns.** Whoever did not speak last raises the next topic and the other one answers. Only what is theirs alone (their need, their child, a word to the messenger or the prophet) may be brought up by the one who has just spoken. No line comes twice in a talk.
+2. **Answers of their own.** `when.to` holds the id of the line that a response answers. A line that has such answers gets one of them, or none; the general responses are for the others.
+3. **What stays of a talk** is a written line (part `memory`) or, when none is left, what the other one really said: `Lark said: "…"`. It carries no mark (`mentionsCreator`, `thinksOfCreator`, emotions): marks become faith and mood, and those must not depend on how many lines there are. The same holds for thoughts and insights.
+4. **Who talks.** A `CONVERSE_SCENE` request carries `tie` (what the two are to each other) and `littleOnes` (a small child of each, or null). `{child}`, `{partner}` and `{need}` belong to the speaker. A line about a need (`when.need`) is only for somebody who has it. In Eco mode the followed person has whole talks like everybody else.
+5. **What happened.** `readEvent` turns the simulation's own sentences into a class, a side (`to_me`, `by_me` or neither) and the words a line may use (`{other}`, `{discovery}`). Lines with `when.side` go first. A new sentence in `mind/salience.ts` needs an entry there and lines of its own.
+6. **The chronicle.** `readHappening` (`eco/chronicle.ts`) does the same for everything the simulation writes into a chronicle. Things of one kind are told together (`when.many`), a people named in the sentence before is "they" (`when.again`), and exact lines (`when.craft`, `when.cause`, `when.wonder`) go before general ones. A season has at most 7 sentences and an age 9, chosen by weight and told in the order of time, 1,200 characters in all. Every sentence is one written line, and every name, number and word in it comes from the events.
+7. **Names.** Whoever names a people, a place, a god or a child gets a question and three words of the people. A name is made of pieces of those words, and `fitsAsName` keeps out words that would turn a sentence into nonsense ("I", "On", "The"). A refused name changes nothing else in the world.
+8. **On the page** the lines of one talk appear one after the other, 1.8 seconds apart.
+9. **Counted by what fits.** The validator counts the lines that really fit a person in each situation, not the lines in a file.

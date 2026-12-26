@@ -1,113 +1,126 @@
 import { Rng, type MindRequest } from '@qh/contracts';
 import { describe, expect, it } from 'vitest';
 import { SCHEMAS } from '../schemas.js';
-import type { ChronicleEventInput } from '../templates/chronicle.js';
+import { CHRONICLE_QUIET, type ChronicleEventInput, type ChronicleTemplatePayload } from '../templates/chronicle.js';
 import type { BiographyTemplatePayload } from '../templates/biography.js';
-import {
-  CHRONICLE_EVENT_TYPES,
-  CHRONICLE_MIN_CONNECTIVES,
-  CHRONICLE_MIN_FRAMES,
-  TOTAL_FRAGMENTS_MIN,
-  loadCorpus,
-} from './corpus.js';
-import {
-  ecoBiography,
-  ecoChronicle,
-  ecoChronicleConnectives,
-  ecoChronicleFrames,
-  sentenceFromEcoEvents,
-} from './chronicle.js';
+import { TOTAL_FRAGMENTS_MIN, loadCorpus } from './corpus.js';
+import { CHRONICLE_WHATS, ecoBiography, ecoChronicle, readHappening } from './chronicle.js';
 import { EcoEngine } from './engine.js';
+import { capitalizeSentences, fillSlots } from './grammar.js';
 import { validateCorpus } from './validateCorpus.js';
 
 const corpus = loadCorpus();
+const byId = new Map(corpus.fragments.map((f) => [f.id, f]));
 
-const EVENTS: ChronicleEventInput[] = [
+const AGE: ChronicleEventInput[] = [
   { type: 'drought', year: 3, text: 'a drought held the land for 9 days' },
   { type: 'idol', year: 4, text: 'the First People carved its first idol' },
-  { type: 'drought', year: 6, text: 'a drought held the land for 3 days' },
-  { type: 'split', year: 7, text: 'the River folk parted from the First People' },
-  { type: 'drought', year: 8, text: 'a drought held the land for 12 days' },
-  { type: 'technology', year: 8, text: 'the River folk learned farming' },
-  { type: 'epidemic', year: 9, text: 'a sickness passed through the River folk' },
-  { type: 'drought', year: 10, text: 'a drought held the land for 5 days' },
-  { type: 'notable_death', year: 10, text: 'Ash, the messenger, died' },
+  { type: 'split', year: 7, text: 'Rofolk parted from the First People and 12 people went with it' },
+  { type: 'technology', year: 8, text: 'Rofolk learned farming' },
+  { type: 'technology', year: 8, text: 'Rofolk learned huts' },
+  { type: 'epidemic', year: 9, text: 'a sickness passed through Rofolk' },
+  { type: 'messenger_death', year: 10, text: 'Ash, the messenger, died' },
 ];
+/** What the simulation writes down in a season; the ones with an eventId come from the history. */
+const SEASON: ChronicleEventInput[] = [
+  { type: 'event', year: 2, tick: 20_000, text: 'Fern learned the spear' },
+  { type: 'event', year: 2, tick: 20_010, eventId: 1, kind: 'discovery.first', text: 'Fern was the first of their people to learn the spear.' },
+  { type: 'event', year: 2, tick: 20_020, eventId: 2, kind: 'birth', text: 'Moss was born to Wren.' },
+  { type: 'event', year: 2, tick: 20_020, text: 'Wren had a child' },
+  { type: 'event', year: 2, tick: 20_300, eventId: 3, kind: 'death', text: 'Old Pine died of old age.' },
+  { type: 'event', year: 2, tick: 20_400, text: 'A fire pit was built' },
+  { type: 'event', year: 2, tick: 20_410, text: 'A hut was built' },
+  { type: 'event', year: 2, tick: 20_420, text: 'A hut was built' },
+  { type: 'event', year: 2, tick: 20_430, text: 'A grave was built' },
+];
+const season = (events: ChronicleEventInput[]): ChronicleTemplatePayload => ({ fromYear: 2, toYear: 2, tickFrom: 17_280, tickTo: 17_280 + 4_319, events });
+const age = (events: ChronicleEventInput[]): ChronicleTemplatePayload => ({ fromYear: 3, toYear: 10, events });
+const tell = (payload: ChronicleTemplatePayload, seed = 1) => ecoChronicle(payload, Rng.fromSeed(seed, 'chron'), corpus.fragments);
 
-function sentencesOf(text: string): string[] {
-  return text
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
-function frameOf(sentence: string, events: ChronicleEventInput[]): string | null {
-  let body = sentence;
-  for (const c of ecoChronicleConnectives(corpus.fragments)) {
-    if (body.startsWith(`${c} `)) {
-      body = body.slice(c.length + 1);
-      break;
-    }
-  }
-  const lower = body.charAt(0).toLowerCase() + body.slice(1);
-  for (const ev of events) {
-    for (const frame of ecoChronicleFrames(corpus.fragments, ev.type)) {
-      const filled = frame.replace('{year}', String(ev.year)).replace('{text}', ev.text.replace(/\.+$/, ''));
-      const fLower = filled.charAt(0).toLowerCase() + filled.slice(1);
-      if (fLower === lower) return `${ev.type}::${frame}`;
-    }
-  }
-  return null;
-}
-
-describe('P7.8 Eco chronicle and biographies', () => {
-  it('every sentence of an era chronicle cites an event in the list (traceable)', () => {
-    const out = ecoChronicle({ fromYear: 3, toYear: 10, events: EVENTS }, Rng.fromSeed(1, 'chron'), corpus.fragments);
-    expect(SCHEMAS.CHRONICLE.safeParse(out).success).toBe(true);
-    expect(out.title).toBe('Years 3–10');
-    const sentences = sentencesOf(out.text);
-    expect(sentences).toHaveLength(EVENTS.length);
-    for (const s of sentences) {
-      expect(sentenceFromEcoEvents(s, EVENTS, corpus.fragments), s).toBe(true);
-    }
-    for (const ev of EVENTS) expect(out.text).toContain(ev.text);
-    const outside: ChronicleEventInput = { type: 'drought', year: 4, text: 'a drought held the land for 99 days' };
-    expect(sentenceFromEcoEvents('In Year 4, a drought held the land for 99 days.', EVENTS, corpus.fragments)).toBe(false);
-    expect(sentenceFromEcoEvents(`In Year 4, ${outside.text}.`, [outside], [])).toBe(true);
-    // deterministic for a fixed seed
-    const again = ecoChronicle({ fromYear: 3, toYear: 10, events: EVENTS }, Rng.fromSeed(1, 'chron'), corpus.fragments);
-    expect(again).toEqual(out);
-  });
-
-  it('repeated event types use >= 3 different frames, no frame repeats within an entry, and connectives vary', () => {
-    for (let seed = 1; seed <= 12; seed++) {
-      const out = ecoChronicle({ fromYear: 3, toYear: 10, events: EVENTS }, Rng.fromSeed(seed, 'chron'), corpus.fragments);
-      const sentences = sentencesOf(out.text);
-      const frames = sentences.map((s) => frameOf(s, EVENTS));
-      expect(frames.every((f) => f !== null), `seed ${seed}`).toBe(true);
-      // No frame repeats within one entry.
-      expect(new Set(frames).size, `seed ${seed} unique frames`).toBe(frames.length);
-      // The four drought events use at least three different frames.
-      const droughtFrames = frames.filter((f) => f!.startsWith('drought::'));
-      expect(new Set(droughtFrames).size, `seed ${seed} drought frames`).toBeGreaterThanOrEqual(3);
-      // Connectives vary across the entry.
-      const connectors = new Set<string>();
-      for (const s of sentences.slice(1)) {
-        for (const c of ecoChronicleConnectives(corpus.fragments)) {
-          if (s.startsWith(`${c} `)) connectors.add(c);
+describe('r5 Eco chronicle: whole written sentences about what happened', () => {
+  it('says each thing in one written line, and every word in a {slot} comes from the events', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      for (const payload of [age(AGE), season(SEASON)]) {
+        const out = tell(payload, seed);
+        expect(SCHEMAS.CHRONICLE.safeParse(out).success).toBe(true);
+        expect(out.textParts.map((part) => part.text).join(' ')).toBe(out.text);
+        expect(new Set(out.textParts.map((part) => part.fragmentId)).size).toBe(out.textParts.length);
+        const words = payload.events!.map((ev) => ev.text).join(' ');
+        for (const part of out.textParts) {
+          const line = byId.get(part.fragmentId)!;
+          expect(line.kind).toBe('CHRONICLE');
+          expect(capitalizeSentences(fillSlots(line.text, part.slots)!)).toBe(part.text);
+          for (const slot of ['name', 'other', 'year'] as const) {
+            const value = part.slots[slot];
+            if (value) expect(`${words} ${payload.events!.map((ev) => ev.year).join(' ')}`, `${slot} of ${line.id}`).toContain(value.replace(/^the (?=Rofolk)/, ''));
+          }
         }
+        expect(out.text).not.toMatch(/\{|undefined|\s\s/);
       }
-      expect(connectors.size, `seed ${seed} connectives`).toBeGreaterThanOrEqual(5);
     }
-    // Every drought frame offered by the corpus is a real frame with {year} and {text}.
-    const drought = ecoChronicleFrames(corpus.fragments, 'drought');
-    expect(drought.length).toBeGreaterThanOrEqual(CHRONICLE_MIN_FRAMES);
-    for (const f of drought) {
-      expect(f).toContain('{year}');
-      expect(f).toContain('{text}');
-    }
+    expect(tell(age(AGE), 7)).toEqual(tell(age(AGE), 7));
   });
 
+  it('calls a people "the Rofolk", and tells what it learned in one year in one sentence', () => {
+    const { text } = tell(age(AGE));
+    expect(text.toLowerCase()).toContain('the rofolk');
+    expect(text.toLowerCase()).toContain('sow and harvest and build huts');
+    expect(text).not.toMatch(/(?<!the )Rofolk/i);
+  });
+
+  it('does not tell a thing twice when the public log and the history both have it', () => {
+    const { text, textParts } = tell(season(SEASON));
+    expect(text.match(/Moss/g)).toHaveLength(1);
+    expect(Object.values(textParts.at(-1)!.slots).join(' ')).not.toContain('grave');
+    expect(textParts.map((part) => byId.get(part.fragmentId)!.when.event)).toEqual(['first', 'birth', 'death', 'built']);
+    expect(text.toLowerCase()).toContain('a fire pit and two huts');
+  });
+
+  it('tells things of one kind together: births of a season, droughts of an age', () => {
+    const births = ['Moss', 'Lark', 'Bay', 'Ivy', 'Heron'].map((name, i) => ({ type: 'event', year: 2, tick: 18_000 + i, eventId: i, kind: 'birth', text: `${name} was born to Wren.` }));
+    const born = tell(season(births)).textParts;
+    expect(born).toHaveLength(1);
+    expect(byId.get(born[0]!.fragmentId)!.when.many).toBe('yes');
+    // A line may leave some of the words out, but the ones it uses are these.
+    const five = { count: 'five', names: 'Moss, Lark, Bay and two others' };
+    expect({ ...five, ...born[0]!.slots }).toEqual(five);
+    const dry = [3, 5, 8, 9].map((year) => ({ type: 'drought', year, text: 'a drought held the land for 9 days' }));
+    const told = tell(age(dry)).textParts;
+    expect(told).toHaveLength(1);
+    const four = { count: 'four', from: '3', to: '9' };
+    expect({ ...four, ...told[0]!.slots }).toEqual(four);
+    // Three things in one and the same year are not "between Year 5 and Year 5".
+    const sameYear = tell(age([1, 2, 3].map(() => ({ type: 'cult', year: 5, text: 'a new cult arose among the First People' })))).textParts;
+    for (const part of sameYear) expect(Object.keys(part.slots)).not.toEqual(expect.arrayContaining(['from']));
+  });
+
+  it('keeps what mattered most when a season was full, in the order in which it happened', () => {
+    const crowd = Array.from({ length: 60 }, (_, i) => ({ type: 'event', year: 2, tick: 18_000 + i, text: i % 2 ? `Fern and Moss fought` : `Ash and Ivy became partners` }));
+    const out = tell(season([...crowd, { type: 'event', year: 2, tick: 21_000, text: 'A kingdom was founded under Robin' }, { type: 'event', year: 2, tick: 17_900, text: 'Two commandments contradicted each other' }]));
+    expect(out.textParts.map((part) => byId.get(part.fragmentId)!.when.event)).toEqual(['conflict', 'bond', 'fight', 'kingdom']);
+    expect(out.text.length).toBeLessThanOrEqual(1200);
+  });
+
+  it('is called after its season or its years, and says so when nothing happened', () => {
+    expect(tell(season(SEASON)).title).toBe('Spring of Year 2');
+    expect(tell(age(AGE)).title).toBe('Years 3–10');
+    expect(tell({ fromYear: 4, toYear: 4, events: [] }).title).toBe('Year 4');
+    const quiet = tell(season([]));
+    expect(byId.get(quiet.textParts[0]!.fragmentId)!.when.event).toBe('quiet');
+    expect(ecoChronicle(season([]), Rng.fromSeed(1, 'chron'), []).text).toBe(CHRONICLE_QUIET);
+  });
+
+  it('has written lines for everything it can tell, and reads the words of the simulation', () => {
+    for (const what of CHRONICLE_WHATS) expect(corpus.fragments.filter((f) => f.kind === 'CHRONICLE' && f.when.event === what).length, what).toBeGreaterThanOrEqual(2);
+    const read = (text: string, type = 'event') => readHappening({ type, year: 1, text })?.what ?? null;
+    expect(read('Rowan led 14 people away to found a new people.')).toBe('founded');
+    expect(read('Fern learned the spear')).toBeNull();
+    expect(read('the First People learned the raft', 'technology')).toBe('technology');
+    expect(readHappening({ type: 'event', kind: 'promise.kept', year: 1, text: 'Ash heard a promise: "Rain will come"' })).toMatchObject({ what: 'promise_kept', words: { words: 'Rain will come' } });
+  });
+});
+
+describe('P7.8 Eco biographies and the engine', () => {
   it('biographies mention role, lineage and the people’s current Creator story', () => {
     const payload: BiographyTemplatePayload = {
       peopleName: 'the River folk',
@@ -152,15 +165,11 @@ describe('P7.8 Eco chronicle and biographies', () => {
     expect(ecoBiography({ peopleName: 'the Hill folk', persons: many }, Rng.fromSeed(3, 'bio'), corpus.fragments).people).toHaveLength(6);
   });
 
-  it('meets the C-ECO corpus minimums (coverage validator, frames per event type, connectives, total)', () => {
+  it('meets the C-ECO corpus minimums (coverage validator, total)', () => {
     const verdict = validateCorpus(corpus.fragments, corpus.grammar, { phase: 'full' });
     expect(verdict.problems).toEqual([]);
     expect(verdict.ok).toBe(true);
     expect(corpus.fragments.length).toBeGreaterThanOrEqual(TOTAL_FRAGMENTS_MIN);
-    expect(verdict.counts.chronicleConnectives).toBeGreaterThanOrEqual(CHRONICLE_MIN_CONNECTIVES);
-    for (const type of CHRONICLE_EVENT_TYPES) {
-      expect(ecoChronicleFrames(corpus.fragments, type).length, type).toBeGreaterThanOrEqual(CHRONICLE_MIN_FRAMES);
-    }
     expect(ecoBiography({ peopleName: 'x', persons: [{ key: '1', name: 'A' }] }, Rng.fromSeed(1, 'x'), corpus.fragments).people).toHaveLength(1);
   });
 
@@ -177,12 +186,13 @@ describe('P7.8 Eco chronicle and biographies', () => {
       subjects: [],
       persons: [],
       situation: null,
-      payload: { fromYear: 3, toYear: 10, events: EVENTS },
+      payload: { fromYear: 3, toYear: 10, events: AGE },
       memoryQuery: '',
     };
-    const out = engine.complete(req, [], {} as never) as { title: string; text: string };
+    const out = engine.complete(req, [], {} as never) as ReturnType<typeof ecoChronicle>;
     expect(SCHEMAS.CHRONICLE.safeParse(out).success).toBe(true);
-    for (const s of sentencesOf(out.text)) expect(sentenceFromEcoEvents(s, EVENTS, corpus.fragments), s).toBe(true);
+    expect(out.title).toBe('Years 3–10');
+    for (const part of out.textParts) expect(byId.get(part.fragmentId)?.kind).toBe('CHRONICLE');
 
     const bioReq: MindRequest = {
       ...req,

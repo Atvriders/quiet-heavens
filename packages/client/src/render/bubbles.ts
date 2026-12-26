@@ -9,12 +9,16 @@ export interface Bubble {
   english: string;
   native: string | null;
   bornAt: number;
+  /** the same for all lines of one talk */
+  talk: string | null;
   /** prayers stay a little longer as a candle flame */
   ttlMs: number;
 }
 
 export const BUBBLE_MS = 8000;
 export const PRAYER_MS = 14_000;
+/** time to read a line before the other one answers */
+export const TURN_MS = 1800;
 
 /** Turns the live event stream into bubbles; null for everything else. */
 export function bubbleFromEvent(ev: SimEvent, now: number): Bubble | null {
@@ -27,6 +31,7 @@ export function bubbleFromEvent(ev: SimEvent, now: number): Bubble | null {
         english: ev.english,
         native: ev.native,
         bornAt: now,
+        talk: `${ev.tick}|${[...new Set([ev.speakerId, ...ev.toIds])].sort((a, b) => a - b).join()}`,
         ttlMs: BUBBLE_MS,
       };
     case 'thought':
@@ -37,6 +42,7 @@ export function bubbleFromEvent(ev: SimEvent, now: number): Bubble | null {
         english: ev.text,
         native: null,
         bornAt: now,
+        talk: null,
         ttlMs: BUBBLE_MS,
       };
     case 'prayer':
@@ -47,6 +53,7 @@ export function bubbleFromEvent(ev: SimEvent, now: number): Bubble | null {
         english: ev.text,
         native: null,
         bornAt: now,
+        talk: null,
         ttlMs: PRAYER_MS,
       };
     default:
@@ -59,6 +66,12 @@ export function bubbleText(b: Bubble, translate: boolean): string {
   if (b.kind !== 'speech') return b.english;
   if (translate) return b.english;
   return b.native && b.native.trim() ? b.native : '(gestures)';
+}
+
+/** A whole talk arrives in one moment. Each line waits until the one before it has been read. */
+export function inTurn(before: readonly Bubble[], b: Bubble): Bubble {
+  const last = b.talk && before.findLast((o) => o.talk === b.talk);
+  return last ? { ...b, bornAt: Math.max(b.bornAt, last.bornAt + TURN_MS) } : b;
 }
 
 export function pruneBubbles(bubbles: readonly Bubble[], now: number): Bubble[] {

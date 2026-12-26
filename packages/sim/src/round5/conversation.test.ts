@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_WORLD_CONFIG, TICKS_PER_DAY, TICKS_PER_YEAR, type MindRequest, type PersonContext, type PersonFacts } from '@qh/contracts';
-import { EcoEngine, asksIn, extractFeatures, factsText } from '@qh/mind';
+import { EcoEngine, asksIn, extractFeatures, factsText, loadCorpus } from '@qh/mind';
 import { Sim } from '../index.js';
 import type { Human } from '../humans/model.js';
 import { factsFor } from '../creator/facts.js';
@@ -32,8 +32,10 @@ function spawn(sim: Sim, name: string, sex: 'F' | 'M', ageYears = 25): Human {
   throw new Error('no room');
 }
 
+const whenOf = new Map(loadCorpus().fragments.map((f) => [f.id, f.when]));
 let nextMessage = 1;
-function ask(sim: Sim, h: Human, message: string): { facts: PersonFacts; reply: string; request: MindRequest } {
+/** `said`: which question was answered with which truth, such as "can/yes". The words are free to change. */
+function ask(sim: Sim, h: Human, message: string): { facts: PersonFacts; reply: string; said: string; request: MindRequest } {
   deliverCreatorMessage(sim.state, {
     threadId: 1,
     messageId: nextMessage++,
@@ -44,8 +46,9 @@ function ask(sim: Sim, h: Human, message: string): { facts: PersonFacts; reply: 
   });
   const request = sim.drainMindRequests().filter((r) => r.kind === 'REPLY').at(-1)!;
   const view = extractFeatures(request, [], 1);
-  const out = new EcoEngine().complete(request, [], view) as { reply: string };
-  return { facts: request.payload.facts as PersonFacts, reply: out.reply, request };
+  const out = new EcoEngine().complete(request, [], view) as { reply: string; parts: Array<{ fragmentId: string }> };
+  const said = out.parts.map((p) => whenOf.get(p.fragmentId)!).filter((when) => when.ask).map((when) => `${String(when.ask)}/${String(when.state)}`).join('+');
+  return { facts: request.payload.facts as PersonFacts, reply: out.reply, said, request };
 }
 
 const asks = (message: string): string => asksIn(message, 'Ash').questions.map((q) => q.ask).join('+');
@@ -125,14 +128,14 @@ describe('R5.6 conversations, memory and understanding', () => {
     expect(ask(sim, h, 'What did you do today?').reply).toMatch(/gathering wood|fishing/i);
     expect(ask(sim, h, 'What will you do tomorrow?').reply).toMatch(/building/i);
     expect(ask(sim, h, 'Who taught you that?').reply).toContain('Cedar');
-    expect(ask(sim, h, 'Where is your mother?').reply).toMatch(/My mother (?:is|can be found|was last seen)/);
+    expect(ask(sim, h, 'Where is your mother?')).toMatchObject({ said: 'kin_where/alive', reply: expect.stringContaining('My mother') });
     expect(ask(sim, h, 'What are you afraid of?').reply).toContain('hunger');
     expect(ask(sim, h, 'What happened to your village?').reply).toContain('river rose');
     expect(ask(sim, h, 'What happened to your mother?').reply).toMatch(/mother/i);
-    expect(ask(sim, h, 'Can you make fire?').reply).toMatch(/know how to make fire/i);
-    expect(ask(sim, h, 'Can you build a boat?').reply).toMatch(/do not know how to build a boat|never learned build a boat|shown me how to build a boat/i);
+    expect(ask(sim, h, 'Can you make fire?')).toMatchObject({ said: 'can/yes', reply: expect.stringMatching(/make fire/i) });
+    expect(ask(sim, h, 'Can you build a boat?')).toMatchObject({ said: 'can/no', reply: expect.stringMatching(/build a boat/i) });
     expect(ask(sim, h, 'What is your occupation?').reply).toMatch(/gathering food/i);
-    expect(ask(sim, h, 'What do you believe?').reply.toLowerCase()).toMatch(/believe|faith|doubt|not sure/);
+    expect(ask(sim, h, 'What do you believe?').said).toMatch(/^belief\/(?:faith|doubt)$/);
   });
 
   it('admits ignorance instead of inventing facts', () => {
@@ -146,13 +149,13 @@ describe('R5.6 conversations, memory and understanding', () => {
     expect(facts.promise).toBeNull();
     expect(facts.prediction).toBeNull();
     expect(facts.belief?.heardVoice).toBe(false);
-    expect(ask(sim, h, 'Who died?').reply.toLowerCase()).toMatch(/no one close|not taken my family|not buried anyone/);
-    expect(ask(sim, h, 'Can you make fire?').reply.toLowerCase()).toMatch(/do not know how to make fire|never learned make fire|shown me how to make fire/);
-    expect(ask(sim, h, 'Where is your mother?').reply.toLowerCase()).toMatch(/no mother|never given a mother|no .* lives for me/);
-    expect(ask(sim, h, 'Who taught you that?').reply.toLowerCase()).toMatch(/nobody taught|worked it out|no teacher/);
-    expect(ask(sim, h, 'Do you remember what I promised?').reply.toLowerCase()).toMatch(/never promised|no promise|cannot recall/);
-    expect(ask(sim, h, 'Did your prediction come true?').reply.toLowerCase()).toMatch(/no prophecy|foretold nothing|never prophesied|no prediction/);
-    expect(ask(sim, h, 'What happened to your village?').reply.toLowerCase()).toMatch(/nothing important|without a great event|no news/);
+    expect(ask(sim, h, 'Who died?').said).toBe('dead/none');
+    expect(ask(sim, h, 'Can you make fire?').said).toBe('can/no');
+    expect(ask(sim, h, 'Where is your mother?').said).toBe('kin_where/none');
+    expect(ask(sim, h, 'Who taught you that?').said).toBe('teacher/none');
+    expect(ask(sim, h, 'Do you remember what I promised?').said).toBe('promise/none');
+    expect(ask(sim, h, 'Did your prediction come true?').said).toBe('prediction/none');
+    expect(ask(sim, h, 'What happened to your village?').said).toBe('events/none');
   });
 
   it('remembers promises, callbacks and broken promises; and tracks fulfilled and failed predictions', () => {
@@ -175,7 +178,7 @@ describe('R5.6 conversations, memory and understanding', () => {
     performMiracle(sim.state, 'rain', h.id);
     facts = factsFor(sim.state, h, 'Do you remember what I promised?');
     expect(facts.promise?.status).toBe('kept');
-    expect(ask(sim, h, 'Do you remember what I promised?').reply.toLowerCase()).toMatch(/kept|came true|did it/);
+    expect(ask(sim, h, 'Do you remember what I promised?').said).toBe('promise/kept');
 
     deliverCreatorMessage(sim.state, {
       threadId: 1,
@@ -191,7 +194,7 @@ describe('R5.6 conversations, memory and understanding', () => {
     facts = factsFor(sim.state, h, 'Do you remember what I promised?');
     expect(facts.promise?.status).toBe('broken');
     expect(facts.promise?.text).toContain('heal the sick');
-    expect(ask(sim, h, 'Do you remember what I promised?').reply.toLowerCase()).toMatch(/nothing came|waited|failed/);
+    expect(ask(sim, h, 'Do you remember what I promised?').said).toBe('promise/broken');
 
     // The memory of the promise survives a save/restore cycle.
     const restored = Sim.restore(sim.snapshot());
@@ -205,9 +208,9 @@ describe('R5.6 conversations, memory and understanding', () => {
     facts = factsFor(sim.state, h, 'Did your prediction come true?');
     expect(facts.prediction).toMatchObject({ status: 'fulfilled' });
     expect(ask(sim, h, 'Did your prediction come true?').reply.toLowerCase()).toContain('rain will come');
-    expect(ask(sim, h, 'Did your prediction come true?').reply.toLowerCase()).toMatch(/came true|was right|proved my words/);
+    expect(ask(sim, h, 'Did your prediction come true?').said).toBe('prediction/fulfilled');
     sim.state.prophecies[0]!.fulfilled = false;
-    expect(ask(sim, h, 'Did your prediction come true?').reply.toLowerCase()).toMatch(/was wrong|failed|did not happen/);
+    expect(ask(sim, h, 'Did your prediction come true?').said).toBe('prediction/failed');
   });
 
   it('gives a factual reason for doubt and answers Creator-told and trust questions', () => {
@@ -222,8 +225,8 @@ describe('R5.6 conversations, memory and understanding', () => {
       id: 1, humanId: h.id, tick: sim.state.tick - 5 * TICKS_PER_DAY, text: 'Please send rain.', status: 'open', chargedThroughDay: 0,
     });
     const facts = factsFor(sim.state, h, "Why don't you believe me?");
-    expect(facts.belief?.doubtReason).toMatch(/prayer|promise|silent/i);
-    expect(ask(sim, h, "Why don't you believe me?").reply.toLowerCase()).toMatch(/because|doubt/);
+    expect(facts.belief?.doubtReason).toBe('you never answered when I asked: "Please send rain."');
+    expect(ask(sim, h, "Why don't you believe me?")).toMatchObject({ said: 'belief/doubt', reply: expect.stringContaining('Please send rain') });
 
     deliverCreatorMessage(sim.state, {
       threadId: 1, messageId: nextMessage++, toIds: [h.id], text: 'The river is a gift. Keep the old paths.', kind: 'speech', factId: null,

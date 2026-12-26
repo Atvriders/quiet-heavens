@@ -3,7 +3,7 @@ import { createStructure, type StructureState } from '../build/basic.js';
 import type { HouseholdState, PeopleState, SettlementState, StoryState, WorldState } from '../core/state.js';
 import { fidelity as fidelityOf } from '../story/fidelity.js';
 import { ageOf, clamp01, freshBelief, freshSkills, freshTraits, fullNeeds, round3, type Human } from '../humans/model.js';
-import { ensurePhonology, makeWord, type Phonology } from '../lexicon/phonology.js';
+import { ensurePhonology, makeName, makeWord, type Phonology } from '../lexicon/phonology.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
 import { createMindRequest } from '../mind/triggers.js';
 import { createDeity } from '../religion/deities.js';
@@ -127,7 +127,7 @@ function capital(word: string): string {
 
 function uniqueName(phon: Phonology, rng: ReturnType<typeof eraRng>, used: Set<string>, lineage: string | null): string {
   for (let attempt = 0; attempt < 24; attempt++) {
-    const first = capital(makeWord(phon, rng));
+    const first = makeName(phon, rng);
     let name = first;
     if (lineage && rng.next() < 0.5) {
       const fam = capital(lineage.replace(/[^A-Za-z]/g, ''));
@@ -139,7 +139,7 @@ function uniqueName(phon: Phonology, rng: ReturnType<typeof eraRng>, used: Set<s
       return name;
     }
   }
-  const fallback = capital(makeWord(phon, rng)).slice(0, 20) + String(used.size % 10);
+  const fallback = makeName(phon, rng).slice(0, 20) + String(used.size % 10);
   used.add(fallback);
   return fallback.slice(0, 24);
 }
@@ -814,7 +814,7 @@ function sitesFor(state: WorldState, people: PeopleState, count: number): Settle
   const taken = new Set(state.settlements.map((s) => s.name));
   const freshName = (): string => {
     let name = '';
-    for (let i = 0; i < 20 && (name === '' || taken.has(name)); i++) name = capital(makeWord(ensurePhonology(state, people.id), names));
+    for (let i = 0; i < 20 && (name === '' || taken.has(name)); i++) name = makeName(ensurePhonology(state, people.id), names);
     taken.add(name);
     return name;
   };
@@ -928,7 +928,7 @@ function layoutStructures(state: WorldState, agg: EraAggregate, members: Draft[]
     const artifactId = state.counters.artifact! + 1;
     const domain = i % 4 === 0 ? 'river' : i % 4 === 1 ? 'stone' : i % 4 === 2 ? 'sun' : 'sky';
     const deity = createDeity(state, {
-      name: capital(makeWord(phon, rng)),
+      name: makeName(phon, rng),
       gloss: 'a god of the people',
       domain,
       peopleId: people.id,

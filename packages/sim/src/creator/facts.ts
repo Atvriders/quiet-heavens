@@ -86,14 +86,21 @@ function wherePhrase(state: WorldState, o: Human): string {
   return `${AT_TEXT[place.biome] ?? 'on the land'}${place.landmark ? `, near ${place.landmark}` : ''}`;
 }
 
+/** A sentence as the second half of one: "because the hungry are still hungry". Names and "I" keep their capital. */
+function afterBecause(state: WorldState, sentence: string): string {
+  const first = /^[\w-]+/.exec(sentence)?.[0] ?? '';
+  return first === 'I' || state.humans.some((h) => h.name === first) ? sentence : sentence.charAt(0).toLowerCase() + sentence.slice(1);
+}
+
 function beliefFacts(state: WorldState, h: Human): NonNullable<PersonFacts['belief']> {
   const open = state.prayers.filter((p) => p.humanId === h.id && p.status === 'open');
   const unanswered = open.filter((p) => Math.floor((state.tick - p.tick) / TICKS_PER_DAY) >= PRAYER_PATIENCE_DAYS);
   const latest = [...unanswered].sort((a, b) => a.tick - b.tick).at(-1);
-  const prayerReason = latest ? `you did not answer my prayer about ${clipText(latest.text, 50)}` : null;
+  const prayerReason = latest ? `you never answered when I asked: "${clipText(latest.text, 50)}"` : null;
+  const doubt = h.belief.doubts.at(-1);
   const doubtReason =
     prayerReason ??
-    (h.belief.doubts.length > 0 ? h.belief.doubts[h.belief.doubts.length - 1]! : null) ??
+    (doubt ? afterBecause(state, doubt) : null) ??
     (h.belief.heardVoice && h.belief.trustInVoice < 0.35 ? 'you have been silent when I called' : null);
   return {
     heardVoice: h.belief.heardVoice,
@@ -110,7 +117,7 @@ export function placeFacts(state: WorldState, x: number, y: number): PlaceFacts 
   return { biome: BIOMES[state.map!.biome[y * state.map!.size + x]!] ?? 'grass', landmark: near?.displayName ?? null };
 }
 
-function tieTo(state: WorldState, h: Human, o: Human): FactTie {
+export function tieTo(state: WorldState, h: Human, o: Human): FactTie {
   if (o.id === h.id) return 'self';
   const kin = kinOf(state, h, o);
   if (kin !== 'none' && kin !== 'grandparent') return kin;
@@ -236,12 +243,13 @@ export function factsFor(state: WorldState, h: Human, message: string): PersonFa
     .slice(0, 3)
     .map((s) => SKILL_WORD[s]);
   const teacherText = teacherFor(state, h, message);
-  const memory = rememberedEvent(state, h, message) ?? h.recentMoments.at(-1);
+  const memory = rememberedEvent(state, h, message);
   const eventText = memory ? clipText(memory.replace(/\b[A-Z][A-Z_]{2,}\b/g, (key) => key.toLowerCase().replace(/_/g, ' ')), 140) : null;
   const heldStory = [...state.stories]
     .filter((s) =>
       (s.originKind === 'creator_message' || s.originKind === 'commandment') &&
       s.originalText !== message &&
+      !s.originalText.trim().endsWith('?') &&
       s.versions.some((v) => v.holderId === h.id),
     )
     .sort((a, b) => a.originTick - b.originTick)

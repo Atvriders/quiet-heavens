@@ -205,7 +205,7 @@ describe('check-lines round 3: what v1.1.0 shipped fails', () => {
       expect(rules).toEqual(expect.arrayContaining([
         'C6 sentence in more than 2 fragments', 'C7 4-word ending in more than 4 fragments',
         'C8 reply claims a personal event without a situation condition',
-        'C9 not a hand-written fragment of round 3 or 4',
+        'C9 not a hand-written fragment of rounds 3 to 5',
       ]));
       expect(rules.filter((r) => r.startsWith('C8'))).toHaveLength(1); // the gated copy (r2) passes
     } finally {

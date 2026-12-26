@@ -5,7 +5,7 @@ import { ageOf, moveIn } from '../humans/model.js';
 import { createMindRequest } from '../mind/triggers.js';
 import { getRegardRaw } from '../social/relationships.js';
 import { findSplitSite } from './siteSearch.js';
-import { foundPeople } from './peoples.js';
+import { foundPeople, UNNAMED_PEOPLE } from './peoples.js';
 
 /**
  * C-GROUPS split step 3: every other adult is asked whether to follow the
@@ -107,7 +107,7 @@ export function finalizeSplit(state: WorldState): void {
     parentId: split.peopleId,
     leaderId: leader.id,
     memberIds,
-    name: 'a new people',
+    name: UNNAMED_PEOPLE,
     gloss: 'the ones who left',
   });
   state.settlements.push({

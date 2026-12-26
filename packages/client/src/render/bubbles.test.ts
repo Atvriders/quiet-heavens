@@ -1,5 +1,14 @@
 import { expect, it } from 'vitest';
-import { placeBubbles, overlaps, type Candidate } from './bubbles.js';
+import type { SimEvent } from '@qh/contracts';
+import {
+  bubbleFromEvent,
+  inTurn,
+  placeBubbles,
+  overlaps,
+  TURN_MS,
+  type Bubble,
+  type Candidate,
+} from './bubbles.js';
 const windowSize = { width: 1060, height: 620 };
 const group = (n: number) =>
   Array.from({ length: n }, (_, i): Candidate => ({
@@ -32,4 +41,15 @@ it('respects the edge, including the top corner, and closed space beneath a pane
 it('gives the selected speaker priority, then the newest five', () => {
   const people = group(7).map((a, i) => ({ ...a, x: 150 + 245 * (i % 4), y: 170 + 300 * Math.floor(i / 4) }));
   expect(placeBubbles(people, [], windowSize, 0).map((b) => b.id)).toEqual([0, 6, 5, 4, 3, 2]);
+});
+it('shows the lines of one talk one after the other, and does not hold back anyone else', () => {
+  const line = (seq: number, speakerId: number, toIds: number[], tick = 40) =>
+    bubbleFromEvent(
+      { type: 'speech', seq, tick, speakerId, toIds, english: 'Yes.', native: 'ka' } as SimEvent,
+      1000,
+    )!;
+  const shown: Bubble[] = [];
+  for (const b of [line(1, 5, [9]), line(2, 9, [5]), line(3, 7, []), line(4, 5, [9]), line(5, 9, [5], 41)])
+    shown.push(inTurn(shown, b));
+  expect(shown.map((b) => b.bornAt - 1000)).toEqual([0, TURN_MS, 0, 2 * TURN_MS, 0]);
 });

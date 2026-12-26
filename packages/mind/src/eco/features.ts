@@ -28,7 +28,44 @@ function creatorEntitiesOf(req: MindRequest, message: string): string[] {
 
 const NEED_WORDS = ['hungry', 'thirsty', 'tired', 'cold', 'lonely', 'afraid'] as const;
 
-/** 40 event classes (C-ECO); first match wins. */
+/**
+ * r5: the simulation's own sentences about what happened, each with its class. The third entry says that it happened to
+ * them ('to_me') or was their own doing ('by_me'); named groups are the words a line may use.
+ */
+const EVENT_SENTENCES: ReadonlyArray<readonly [cls: string, sentence: RegExp, side?: 'to_me' | 'by_me']> = [
+  ['death', /^(?<other>.+) (?:is gone|died)\.$/],
+  ['birth', /^A child, (?<other>.+), was born to us\.$/],
+  ['discovery', /^You learned (?<discovery>.+)\.$/],
+  ['bond', /^You bonded with (?<other>.+)\.$/],
+  ['whisper', /^A thought came: /],
+  ['miracle', /^(?:The sky answered|Rain came out of a clear sky|The storm stopped as if it had been told to)\.$/],
+  ['healing', /^(?<other>.+) was made well\.$/],
+  ['voice_true', /^What the voice (?:said was true\.$|told you came true: )/],
+  ['sighting', /^You saw a strange shape in the /],
+  ['prophecy', /^A prophecy was spoken\.$/],
+  ['prophecy_end', /^A prophecy came to its end\.$/],
+  ['messenger', /^You heard (?<other>.+) speak of the voice\.$/],
+  ['rule_broken', /^A rule of the voice was broken\.$/],
+  ['split', /^You left your people to make a new home\.$/],
+  ['mob', /^They are coming for you\.$/, 'to_me'],
+  ['mob', /^You spoke against (?<other>.+)\.$/, 'by_me'],
+  ['rescued', /^You were pulled out of the mob and rescued\.$/, 'to_me'],
+  ['rescued', /^You pulled (?<other>.+) out of the mob\.$/, 'by_me'],
+  ['messenger_denounced', /^(?<other>.+) denounced you before the people\.$/, 'to_me'],
+  ['messenger_denounced', /^You denounced (?<other>.+) before the people\.$/, 'by_me'],
+  ['messenger_denounced', /^.+ denounced (?<other>.+) before the people\.$/],
+  ['taken_to_serve', /^You were taken to serve the temple\.$/, 'to_me'],
+  ['taken_to_serve', /^You took (?<other>.+) to serve the temple\.$/, 'by_me'],
+  ['made_servants', /^Your people were made servants of another people\.$/, 'to_me'],
+  ['made_servants', /^A neighbouring people were made servants to the kingdom\.$/, 'by_me'],
+  ['household_punished', /^Your household was punished for hiding /, 'to_me'],
+  ['copy_error_found', /^You checked the tablet and found the copy was wrong\.$/, 'by_me'],
+  ['copy_error_found', /^(?<other>.+) found the copy was wrong\.$/],
+  ['missionary_preached', /^You went as a missionary /, 'by_me'],
+  ['missionary_preached', /^(?<other>.+) came as a missionary /],
+];
+
+/** Event classes (C-ECO) by words, for a sentence that is not one of the above; first match wins. */
 const EVENT_CLASSES: Array<{ cls: string; words: string[] }> = [
   // ext: r3 C-STRUCTURES / corpus mapping — round-3 event classes first
   { cls: 'sign_seen', words: ['moved in the night', 'stone where none was', 'old stone moved', 'old stele moved', 'old idol moved', 'part of the old stone', 'a sign moved'] },
@@ -97,10 +134,27 @@ const EVENT_CLASSES: Array<{ cls: string; words: string[] }> = [
   { cls: 'rest', words: ['rested', 'sat', 'quiet day'] },
 ];
 
+/** Whole words only: "ill" is not in "will", "ate" not in "late". */
+const EVENT_WORDS = EVENT_CLASSES.map((e) => ({ cls: e.cls, words: new RegExp(`\\b(?:${e.words.join('|')})(?:s|es|d|ed|ing)?\\b`, 'i') }));
+
+export interface EventRead {
+  cls: string;
+  side: '' | 'to_me' | 'by_me';
+  /** the words of the sentence a line may use: {other}, {discovery} */
+  slots: Record<string, string>;
+}
+
+/** What a sentence about something that happened says. */
+export function readEvent(text: string): EventRead {
+  for (const [cls, sentence, side = ''] of EVENT_SENTENCES) {
+    const found = sentence.exec(text);
+    if (found) return { cls, side, slots: { ...found.groups } };
+  }
+  return { cls: EVENT_WORDS.find((e) => e.words.test(text))?.cls ?? 'ordinary', side: '', slots: {} };
+}
+
 export function eventClassOf(text: string): string {
-  const lower = text.toLowerCase();
-  for (const e of EVENT_CLASSES) if (e.words.some((w) => lower.includes(w))) return e.cls;
-  return 'ordinary';
+  return readEvent(text).cls;
 }
 
 export const EVENT_CLASS_NAMES = EVENT_CLASSES.map((e) => e.cls).concat('ordinary');
@@ -217,6 +271,7 @@ const HOT_TOPIC_PATTERNS: Array<[string, RegExp]> = [
   ['inscription', /\binscription\b|\bstele\b|\btablet\b/i],
   ['split', /\bnew home\b|\bleft your people\b|\bnew people\b|\bsplit\b/i],
   ['messenger', /\bmessenger\b/i],
+  ['grief', /\b(?:is gone|died)\.$/],
 ];
 
 function hotTopicsOf(req: MindRequest, person: PersonContext | null, memories: readonly MemoryItem[]): string[] {
@@ -282,6 +337,23 @@ function plainAnswers(req: MindRequest, person: PersonContext | null, message: s
   return { answers, restIntent: answers.length > 0 && /\S\s+\S/.test(asked.rest) ? intentOf(asked.rest) : '' };
 }
 
+/** What some skills are called after "we learned"; the others are called by their name. */
+const SKILL_WORDS: Partial<Record<string, string>> = { SPEAR: 'the spear', HUT: 'huts', DOMESTICATION: 'herding', RAFT: 'the raft' };
+/** r5: the slot values that are about one person. Of two people who talk, each speaks of their own need and child. */
+export function ownSlots(req: MindRequest, person: PersonContext): Record<string, string> {
+  const slots: Record<string, string> = { name: person.name };
+  const need = needOf(person);
+  if (need !== 'content') slots.need = need;
+  for (const [, name, kin] of person.relationshipsText.matchAll(/(?:^|; )(\S+) \((child|partner)\b/g)) slots[kin!] ??= name!;
+  const { littleOnes } = req.payload;
+  const little: unknown = Array.isArray(littleOnes) ? littleOnes[req.persons.indexOf(person)] : undefined;
+  if (typeof little === 'string') slots.child = little;
+  else if (little === null) delete slots.child;
+  const discovery = person.knowledge[Math.abs(person.id * 13) % Math.max(1, person.knowledge.length)];
+  if (discovery) slots.discovery = SKILL_WORDS[discovery] ?? discovery.toLowerCase().replace(/_/g, ' ');
+  return slots;
+}
+
 /** Builds the read-only world view the engine may use (C-ECO pipeline step 1). */
 export function extractFeatures(
   req: MindRequest,
@@ -295,13 +367,14 @@ export function extractFeatures(
   const eventText = typeof req.payload.eventText === 'string' ? req.payload.eventText : '';
   const eventClassOverride =
     typeof req.payload.eventClass === 'string' && req.payload.eventClass ? req.payload.eventClass : null;
+  const event = readEvent(eventText);
   const creatorMessage = typeof req.payload.creatorMessage === 'string' ? req.payload.creatorMessage : '';
   const other = req.persons[1] ?? null;
   const placeText = situation?.placeText ?? 'the island';
   const near = placeText.match(/near (.+)$/);
   const slots: Record<string, string> = {};
   if (person) {
-    slots.name = person.name;
+    Object.assign(slots, ownSlots(req, person));
     if (other) slots.other = other.name;
     if (!slots.other && Array.isArray(req.payload.otherNames)) {
       const name = req.payload.otherNames.find((n): n is string => typeof n === 'string');
@@ -312,20 +385,10 @@ export function extractFeatures(
     slots.place = placeText.replace(/^the /, '');
     if (near) slots.landmark = near[1]!;
     slots.voice_name = '';
-    slots.need = needOf(person);
-    const parentOrChild =
-      person.relationshipsText
-        .split(';')
-        .map((s) => s.trim())
-        .find((s) => /\((child|parent|partner)\)/.test(s)) ?? '';
-    const relName = parentOrChild.split(' ')[0];
-    if (/\(child\)/.test(parentOrChild) && relName) slots.child = relName;
-    if (/\(partner\)/.test(parentOrChild) && relName) slots.partner = relName;
-    const discovery = person.knowledge[Math.abs(person.id * 13) % Math.max(1, person.knowledge.length)];
-    if (discovery) slots.discovery = discovery.toLowerCase().replace(/_/g, ' ');
     const memory = memories[0]?.text;
     if (memory) slots.event = clipText(memory, 70);
     if (eventText) slots.event = clipText(eventText, 70);
+    Object.assign(slots, event.slots);
     const told = typeof req.payload.tellerVersion === 'string' ? req.payload.tellerVersion : '';
     if (told) slots.story_excerpt = clipText(told, 90);
     const noun = creatorNounOf(creatorMessage);
@@ -356,7 +419,8 @@ export function extractFeatures(
     stage: person?.stage ?? 'adult',
     role: person?.roles[0] ?? 'none',
     era: person ? eraOf(person) : 'foraging',
-    eventClass: eventClassOverride ?? eventClassOf(eventText),
+    eventClass: eventClassOverride ?? event.cls,
+    eventSide: event.side,
     intent: intentOf(creatorMessage),
     contact: typeof req.payload.contact === 'string' ? req.payload.contact : 'first',
     creatorMessage,

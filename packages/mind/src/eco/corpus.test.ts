@@ -10,6 +10,8 @@ const REWRITTEN = new Set([
   'CONVERSE_SCENE/opener', 'CONVERSE_SCENE/beat', 'CONVERSE_SCENE/response', 'CONVERSE_SCENE/closer',
   'CONVERSE_TURN/line', 'REPLY/core', 'REPLY/opener', 'REPLY/followup', 'REPLY/echo', 'REPLY/situation',
   'PLAN/prayer', 'MURMUR_PLAN/whisper', 'MURMUR_CHAT/line',
+  // r5: the glued lines of round 1 are gone from the inner life, too
+  'PLAN/thought', 'REFLECT/insight', 'REFLECT/conception', 'REFLECT/doubt', 'REACT/memory', 'REACT/line', 'REACT/thought', 'CONVERSE_SCENE/memory',
 ]);
 
 interface RawFragment {
@@ -20,12 +22,12 @@ interface RawFragment {
 }
 
 describe('P11.2 hand-written corpus replaces the generated one', () => {
-  it('every fragment of the rewritten kinds is hand-written (added r3 or r4)', () => {
+  it('every fragment of the rewritten kinds is hand-written (added r3, r4 or r5)', () => {
     const corpus = loadCorpus();
     const rewritten = corpus.fragments.filter((f) => REWRITTEN.has(`${f.kind}/${f.part}`));
     expect(rewritten.length).toBeGreaterThan(3000);
-    expect(rewritten.filter((f) => f.added !== 'r3' && f.added !== 'r4').slice(0, 5)).toEqual([]);
-    expect(rewritten.filter((f) => !/^r[34]\./.test(f.id)).slice(0, 5)).toEqual([]);
+    expect(rewritten.filter((f) => !/^r[345]$/.test(f.added ?? '')).slice(0, 5)).toEqual([]);
+    expect(rewritten.filter((f) => !/^r[345]\./.test(f.id)).slice(0, 5)).toEqual([]);
     // The part kinds the contract removed are gone.
     expect(corpus.fragments.filter((f) => f.kind === 'REPLY' && ['ground', 'thought', 'memory', 'insight'].includes(f.part))).toEqual([]);
     // CONVERSE_SCENE memory and PLAN thought survive (C-ECO-R3 §1).

@@ -1,0 +1,3 @@
+# Hand-written lines of round 5, one per line. Written with eco-lines.mjs.
+- {"id":"r5.prayer.783","kind":"PLAN","part":"prayer","when":{"faithBand":"mid","need":"tired"},"text":"Let me sleep through once, only once. I'll do the rest.","tags":{"mentionsCreator":false,"thinksOfCreator":true,"emotions":["hope"]},"joins":[],"weight":1,"added":"r5","author":"claude"}
+- {"id":"r5.prayer.797","kind":"PLAN","part":"prayer","when":{"faithBand":"mid","need":"tired"},"text":"Carry something for me, {voice_name}, anything. My arms are done.","tags":{"mentionsCreator":false,"thinksOfCreator":true,"emotions":[]},"joins":[],"weight":1,"added":"r5","author":"claude"}

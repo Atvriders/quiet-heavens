@@ -205,9 +205,8 @@ function remember(state: WorldState, humanId: number, mem: MemoryOut, extra: Par
 }
 
 function say(state: WorldState, speaker: Human, toNames: readonly (string | null)[], text: string): void {
-  const toIds = toNames
-    .map((n) => (n ? livingByName(state, n)?.id : undefined))
-    .filter((id): id is number => id !== undefined);
+  const heard = toNames.map((n) => (n ? livingByName(state, n)?.id : undefined)).filter((id): id is number => id !== undefined);
+  const toIds = [...new Set(heard)];
   const names = [speaker.name, ...toIds.map((id) => state.humans.find((h) => h.id === id)?.name ?? '')];
   emit(state, 'speech', { speakerId: speaker.id, toIds, english: text, native: renderNative(text, lexOf(state, speaker), names) });
   speaker.recentMoments = [...speaker.recentMoments, `You said: "${text}"`].slice(-8);

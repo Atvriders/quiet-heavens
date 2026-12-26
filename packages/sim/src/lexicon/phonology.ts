@@ -1,4 +1,4 @@
-import { Rng } from '@qh/contracts';
+import { Rng, fitsAsName } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 
 /** C-LEXICON phonology: 10–14 consonants, 4–6 vowels, 3 sound-change rules. */
@@ -81,4 +81,13 @@ export function makeWord(phon: Phonology, rng: Rng): string {
     out.push(syl);
   }
   return out.join('');
+}
+
+/** A word of theirs that can be a name, with a capital letter. */
+export function makeName(phon: Phonology, rng: Rng): string {
+  let word = makeWord(phon, rng);
+  // Another try takes its numbers from a copy, so that a refused name changes nothing else in the world.
+  const again = new Rng([...rng.s] as [number, number, number, number]);
+  for (let i = 0; i < 40 && !fitsAsName(word); i++) word = makeWord(phon, again);
+  return word.charAt(0).toUpperCase() + word.slice(1);
 }

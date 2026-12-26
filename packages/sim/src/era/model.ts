@@ -15,7 +15,7 @@ import { maxPeoples } from '../groups/tension.js';
 import { annualHazard } from '../humans/life.js';
 import { copyWithDrift } from '../lexicon/drift.js';
 import { forkPeopleLexicon } from '../lexicon/fork.js';
-import { ensurePhonology } from '../lexicon/phonology.js';
+import { ensurePhonology, makeName } from '../lexicon/phonology.js';
 import { DISCOVERY_DEFS, meetsPrerequisites } from '../tech/discoveries.js';
 import { weatherDay } from '../weather/table.js';
 import { recordEraEvent } from './events.js';
@@ -353,7 +353,8 @@ function doSplit(
   const parentPeople = state.people.find((p) => p.id === agg.peopleId);
   const people: PeopleState = {
     id: newId,
-    name: 'a new people',
+    // Nobody can ask them in an age, so they take a word of their own language.
+    name: makeName(phonology, Rng.fromSeed(state.worldSeed >>> 0, `era-people|${newId}`)),
     gloss: 'the ones who left',
     hue: ((parentPeople?.hue ?? 24) + 137) % 360,
     foundedTick: state.tick + TICKS_PER_YEAR,

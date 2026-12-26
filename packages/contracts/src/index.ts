@@ -3,6 +3,7 @@ export * from './rng.js';
 export * from './sigil.js';
 export * from './world.js';
 export * from './human.js';
+export * from './names.js';
 export * from './actions.js';
 export * from './social.js';
 export * from './culture.js';

@@ -4,6 +4,7 @@ import type { Human } from '../humans/model.js';
 import { ageOf, clamp01, moveIn } from '../humans/model.js';
 import { NUTRITION } from '../humans/items.js';
 import { emit } from '../core/events.js';
+import { sampleWords } from '../lexicon/coin.js';
 import { createMindRequest } from '../mind/triggers.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
 import { influenceFor } from '../roles/influence.js';
@@ -173,6 +174,7 @@ export function checkKingdoms(state: WorldState): void {
         {
           peopleId: people.id,
           nameQuestion: `A kingdom has formed around ${chief.name}. Name this people.`,
+          exampleWords: sampleWords(state, people.id, 'kingdom'),
         },
         { priority: 2 },
       );

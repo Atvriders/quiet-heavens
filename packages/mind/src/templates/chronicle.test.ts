@@ -1,7 +1,6 @@
 import type { MindRequest } from '@qh/contracts';
 import { describe, expect, it } from 'vitest';
 import { EcoEngine } from '../eco/engine.js';
-import { sentenceFromEcoEvents } from '../eco/chronicle.js';
 import { loadCorpus } from '../eco/corpus.js';
 import { SCHEMAS } from '../schemas.js';
 import {
@@ -99,7 +98,7 @@ describe('P7.3 CHRONICLE template', () => {
     expect(out.text.length).toBeLessThanOrEqual(1200);
   });
 
-  it('the Eco engine answers CHRONICLE with a schema-valid, traceable corpus entry', () => {
+  it('the Eco engine answers CHRONICLE with a schema-valid entry of written lines', () => {
     const corpus = loadCorpus();
     const engine = new EcoEngine(corpus);
     const req: MindRequest = {
@@ -123,9 +122,11 @@ describe('P7.3 CHRONICLE template', () => {
       },
       memoryQuery: '',
     };
-    const out = engine.complete(req, [], {} as never) as { title: string; text: string };
+    const out = engine.complete(req, [], {} as never) as { title: string; text: string; textParts: Array<{ fragmentId: string }> };
     expect(SCHEMAS.CHRONICLE.safeParse(out).success).toBe(true);
     expect(out.title).toBe('Years 3–10');
-    for (const s of sentencesOf(out.text)) expect(sentenceFromEcoEvents(s, EVENTS, corpus.fragments), s).toBe(true);
+    const written = new Set(corpus.fragments.map((f) => f.id));
+    expect(out.textParts.length).toBeGreaterThan(5);
+    for (const part of out.textParts) expect(written.has(part.fragmentId)).toBe(true);
   });
 });

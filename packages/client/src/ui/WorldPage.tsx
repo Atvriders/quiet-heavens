@@ -56,7 +56,7 @@ import { ObjectInspector } from './ObjectInspector.js';
 import { FastForwardDialog } from './FastForwardDialog.js';
 import { ChronicleReader } from './ChronicleReader.js';
 import { Charts } from './Charts.js';
-import { bubbleFromEvent, pruneBubbles, type Bubble } from '../render/bubbles.js';
+import { bubbleFromEvent, inTurn, pruneBubbles, type Bubble } from '../render/bubbles.js';
 
 export function WorldPage({ worldId }: { worldId: string }) {
   const host = useRef<HTMLDivElement | null>(null);
@@ -239,7 +239,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
           const ev = (msg as unknown as { event: SimEvent }).event;
           setEvents((prev) => [...prev.slice(-200), ev]);
           const bubble = bubbleFromEvent(ev, Date.now());
-          if (bubble) setBubbles((prev) => [...prev.slice(-11), bubble]);
+          if (bubble) setBubbles((prev) => [...prev.slice(-23), inTurn(prev, bubble)]);
           // P7.7: era progress is driven by WS `era` messages; refresh the summary at the end.
           if (ev.type === 'era.started') {
             setEraProgress({ fraction: 0, year: (ev as unknown as { fromYear?: number }).fromYear ?? 1 });

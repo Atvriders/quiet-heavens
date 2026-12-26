@@ -7,6 +7,10 @@ export interface ChronicleEventInput {
   text: string;
   /** ext: r3 — the people named by {people} in a chronicle frame */
   people?: string;
+  /** r5: the number and the kind of the history record this is */
+  eventId?: number;
+  kind?: string;
+  tick?: number;
 }
 
 /** P-CHRONICLE / P-BIOGRAPHY payload subset the templates read. */
@@ -14,6 +18,8 @@ export interface ChronicleTemplatePayload {
   scopeText?: string;
   fromYear?: number;
   toYear?: number;
+  tickFrom?: number;
+  tickTo?: number;
   eventsText?: string;
   events?: ChronicleEventInput[];
 }

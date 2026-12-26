@@ -17,7 +17,7 @@
 //      two #rule# per fragment and never two in a row, no nested rules, unique ids.
 //   4. Round 3 (the corpus itself): in the kinds Claude rewrote by hand (conversation, replies, prayers, the Murmur), no
 //      sentence in more than 2 fragments (C6), no 4-word ending in more than 4 (C7), no reply that claims a personal
-//      event without a `situation` condition (C8), and only hand-written fragments of rounds 3 and 4 (C9). Round 2 shipped
+//      event without a `situation` condition (C8), and only hand-written fragments of rounds 3 to 5 (C9). Round 2 shipped
 //      1,428 scene fragments built from 682 sentences and 12 stock tails used 29 times each; C6/C7 make that fail.
 //   5. Round 4 (repeats, C-ECO-R4 §5): over a dump of 500 or more spoken lines, at most 1% were already said by anyone in
 //      the last 3 days (F1), and at most 1% by the same person in the last 30 days (F2). In v1.2.0 it was 16% and 9%.
@@ -120,11 +120,13 @@ export function checkCorpus(corpus) {
   return out;
 }
 
-/** Kinds and parts Claude rewrote by hand in round 3; C6–C9 apply to these. */
+/** Kinds and parts rewritten by hand in rounds 3 to 5; C6–C9 apply to these. */
 export const ROUND3_REWRITTEN = new Set([
   'CONVERSE_SCENE/opener', 'CONVERSE_SCENE/beat', 'CONVERSE_SCENE/response', 'CONVERSE_SCENE/closer', 'CONVERSE_TURN/line',
   'REPLY/surprise', 'REPLY/answer', 'REPLY/aside', 'REPLY/core', 'REPLY/opener', 'REPLY/followup', 'REPLY/echo', 'REPLY/situation',
   'PLAN/prayer', 'MURMUR_PLAN/whisper', 'MURMUR_CHAT/line',
+  // round 5: the last kinds that still had the glued lines of round 1
+  'PLAN/thought', 'REFLECT/insight', 'REFLECT/conception', 'REFLECT/doubt', 'REACT/memory', 'REACT/line', 'REACT/thought', 'CONVERSE_SCENE/memory',
 ]);
 const PERSONAL_CLAIM = /\b(my|our) (door|house|home|hut|roof)\b[^.!?]*\b(marked|burn(ed|t|ing)?)\b|\b(marked|burned) (my|our) (door|house|home|hut|roof)\b|\bexiles?\b|\bin exile\b|\bthe tally\b|\bwhen the stones flew\b|\b(I|we) fled\b|\bhunt(s|ed|ing)? (for )?me\b|\bas (a|their) servants?\b|\bwe serve them\b|\bthis haven\b/i;
 const sentenceKey = (s) => s.toLowerCase().replace(/\{[a-z_:A-Z]+\}/g, '{}').replace(/#[a-z0-9_]+#/g, '#').replace(/[^a-z{}#' ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -136,7 +138,7 @@ export function checkRound3(corpus) {
   const byEnding = new Map();
   for (const f of corpus.fragments.values()) {
     if (!ROUND3_REWRITTEN.has(`${f.kind}/${f.part}`)) continue;
-    if (f.added !== 'r3' && f.added !== 'r4') out.push({ rule: 'C9 not a hand-written fragment of round 3 or 4', id: f.id, text: f.text });
+    if (!['r3', 'r4', 'r5'].includes(f.added)) out.push({ rule: 'C9 not a hand-written fragment of rounds 3 to 5', id: f.id, text: f.text });
     if (f.kind === 'REPLY' && PERSONAL_CLAIM.test(f.text) && !(f.when && f.when.situation)) {
       out.push({ rule: 'C8 reply claims a personal event without a situation condition', id: f.id, text: f.text });
     }

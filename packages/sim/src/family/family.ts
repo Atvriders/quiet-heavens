@@ -2,6 +2,7 @@ import { Rng, TICKS_PER_DAY, TICKS_PER_YEAR, type Discovery, type FamilyMemberVi
 import type { WorldState, FamilyTraditionState } from '../core/state.js';
 import type { Human, PlanStep } from '../humans/model.js';
 import { ageOf, clamp01, round3, stageFor } from '../humans/model.js';
+import { discoveryWords } from '../chronicle/text.js';
 import { emit } from '../core/events.js';
 import { humanById } from '../core/humansIndex.js';
 import { grant } from '../tech/discoveries.js';
@@ -328,12 +329,12 @@ export function familyEducationDaily(state: WorldState): number {
             (h.discoveryTeachers ??= {})[discovery] = { teacherId: parent.id, tick: state.tick };
             emit(state, 'human.taught', { from: parent.id, to: h.id, discovery });
             emit(state, 'family.taught', { fromId: parent.id, toId: h.id, discovery });
-            remember(h, `${parent.name} taught you ${discovery.charAt(0)}${discovery.slice(1).toLowerCase()}.`);
+            remember(h, `${parent.name} taught you ${discoveryWords(discovery)}.`);
             recordFamilyTradition(state, {
               householdId: h.householdId,
               peopleId: h.peopleId,
               kind: discovery === 'FIRE' || discovery === 'SHELTER' || discovery === 'COOKING' || discovery === 'FARMING' || discovery === 'WEAVING' ? 'custom' : 'craft',
-              label: `${parent.name}'s ${discovery.charAt(0)}${discovery.slice(1).toLowerCase()}`,
+              label: `${parent.name}'s ${discoveryWords(discovery)}`,
               discovery,
               createdBy: parent.id,
               passedTo: h.id,

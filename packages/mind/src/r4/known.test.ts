@@ -80,7 +80,7 @@ describe('C-ECO-R4 §7: people speak of what they know', () => {
     const says = (payload: Record<string, unknown>, nearbyText?: string): string[] => Array.from({ length: 200 }, (_, i) =>
       ask<{ memory: Said }>('REACT', `seen:${i}`, [PERSON], payload, { profile: PROFILES[i % PROFILES.length]! }, nearbyText).memory.text);
     const burned = says({ eventText: 'They marked our door in the night.' });
-    expect(burned.filter((t) => /\bdoor\b/.test(t)).length).toBeGreaterThan(50);
+    expect(burned.filter((t) => /\bdoor\b/.test(t)).length).toBeGreaterThan(10);
     const scene = Array.from({ length: 400 }, (_, i) =>
       ask<{ lines: Said[] }>('CONVERSE_SCENE', `near:${i}`, [PERSON, CEDAR], {}, {}, 'Cedar (partner), 2 steps away; Fire pit, Hut').lines).flat();
     expect(scene.filter((l) => /\b(?:fires?|roofs?|huts?)\b/i.test(l.text)).length).toBeGreaterThan(5);

@@ -21,10 +21,11 @@ import { humanById } from '../core/humansIndex.js';
 import { dayEndTick } from './expire.js';
 import { effectiveLod, intervalMultiplier, recomputeLod } from './lod.js';
 import { SALIENCE, salienceFor } from './salience.js';
+import { tieTo } from '../creator/facts.js';
 import { emitMemoryWrite } from './memoryEvents.js';
 import { memoryQuery, personContext, situation } from './context.js';
 import { speakerSituation } from './situation.js';
-import { coinWord } from '../lexicon/coin.js';
+import { sampleWords } from '../lexicon/coin.js';
 import { takeIntrusiveWhisper } from '../murmur/inject.js';
 import { murmurPlanDue, murmurPlanPayload } from '../murmur/plan.js';
 import { takeProxyIdea } from '../murmur/proxy.js';
@@ -319,7 +320,9 @@ function conversationTriggers(state: WorldState): void {
     rb.lastTalkTick = state.tick;
     ensureTie(state, a.id, b.id);
     const followed = state.focus.followedId;
-    if (followed === a.id || followed === b.id) {
+    const watched = followed === a.id || followed === b.id;
+    // An AI speaks the followed person's own lines one by one. In Eco mode a whole talk costs nothing, so there both speak.
+    if (watched && !state.mindRuntime.ecoMode) {
       const speaker = followed === a.id ? a : b;
       const other = speaker === a ? b : a;
       createMindRequest(state, 'CONVERSE_TURN', [speaker], {
@@ -327,11 +330,21 @@ function conversationTriggers(state: WorldState): void {
         transcript: [],
       }, { priority: 2 });
     } else {
-      remaining--;
+      if (!watched) remaining--;
       const hotTopics = [...new Set([...hotTopicsFor(state, a), ...hotTopicsFor(state, b)])];
-      createMindRequest(state, 'CONVERSE_SCENE', [a, b], hotTopics.length > 0 ? { hotTopics } : {});
+      createMindRequest(state, 'CONVERSE_SCENE', [a, b], {
+        ...(hotTopics.length > 0 ? { hotTopics } : {}),
+        tie: tieTo(state, a, b),
+        littleOnes: [littleOneOf(state, a), littleOneOf(state, b)],
+      }, watched ? { priority: 2 } : {});
     }
   });
+}
+
+/** A child of theirs who runs about and is not grown yet: the one whom Eco lines about "{child}" are for. */
+function littleOneOf(state: WorldState, h: Human): string | null {
+  const children = h.children.map((id) => humanById(state, id));
+  return children.find((c) => c?.alive && stageFor(ageOf(c, state.tick)) === 'child')?.name ?? null;
 }
 
 /** One REACT per person per tick, at the highest salience the tick offered. */
@@ -444,11 +457,7 @@ function reactionTriggers(state: WorldState, events: readonly SimEvent[]): void 
     createMindRequest(state, 'NAME', [mother], {
       childId: child.id,
       nameQuestion: `A child was born to you. Name ${child.sex === 'F' ? 'her' : 'him'}.`,
-      exampleWords: [
-        coinWord(state.worldSeed, mother.peopleId, `sample:${mother.id}:1`, 1),
-        coinWord(state.worldSeed, mother.peopleId, `sample:${mother.id}:2`, 1),
-        coinWord(state.worldSeed, mother.peopleId, `sample:${mother.id}:3`, 1),
-      ],
+      exampleWords: sampleWords(state, mother.peopleId, String(mother.id)),
     });
   }
 }

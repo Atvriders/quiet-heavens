@@ -357,14 +357,14 @@ const CAPABILITY_RULES: ReadonlyArray<readonly [RegExp, string, Discovery]> = [
   [/\bcarv|\bfigure\b|\bstatue\b/, 'carve a figure', 'CARVING'],
   [/\braft\b/, 'make a raft', 'RAFT'],
   [/\bweav|\bcloth\b/, 'weave cloth', 'WEAVING'],
-  [/\bwrite\b|\bmarks?\b|\btablet\b/, 'write marks', 'WRITING'],
+  [/\bstars?\b|\bsky\b/, 'read the stars', 'ASTRONOMY'],
   [/\bread\b/, 'read marks', 'WRITING'],
+  [/\bwrite\b|\bmarks?\b|\btablet\b/, 'write marks', 'WRITING'],
   [/\bheal|\bherbs?\b|\bmedicine\b/, 'heal with herbs', 'MEDICINE'],
   [/\banimals?\b|\bgoats?\b|\bherd\b|\btame\b/, 'keep animals', 'DOMESTICATION'],
   [/\bspear\b/, 'make a spear', 'SPEAR'],
   [/\bstone\b|\bknife\b|\baxe\b|\btools?\b/, 'work stone', 'STONE_TOOLS'],
   [/\bcount\b|\btally\b/, 'count marks', 'COUNTING'],
-  [/\bstars?\b|\bsky\b/, 'read the stars', 'ASTRONOMY'],
   [/\btombs?\b|\bgrave\b|\bbury\b/, 'build a tomb', 'TOMBS'],
   [/\bcut stone\b|\bmason|\bmasonry\b/, 'cut stone', 'MASONRY'],
 ];
@@ -380,6 +380,8 @@ function capabilityOf(t: string): { label: string; discovery: Discovery | null }
   if (/^count\b/.test(phrase)) {
     return /^count(?: (?:the )?(?:marks|numbers))?$/.test(phrase) ? { label: 'count marks', discovery: 'COUNTING' } : null;
   }
+  // Only what somebody wrote, and the sky, can be read. "Can you read my mind?" is no question about a skill.
+  if (/^read\b/.test(phrase) && !/^read(?: .*\b(?:marks?|writing|words?|tablets?|signs?|steles?|inscriptions?|stars?|sky))?$/.test(phrase)) return null;
   for (const [re, label, discovery] of CAPABILITY_RULES) if (re.test(phrase)) return { label, discovery };
   return { label: phrase || 'do that', discovery: null };
 }

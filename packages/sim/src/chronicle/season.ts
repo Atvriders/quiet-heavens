@@ -1,6 +1,7 @@
 import { calendarAt, tickAt } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { createMindRequest } from '../mind/triggers.js';
+import { humanById } from '../core/humansIndex.js';
 import { historyEventsBetween, humanName } from '../history/records.js';
 import { chronicleEventsText, type ChronicleEventView } from './text.js';
 
@@ -20,9 +21,17 @@ export function seasonChronicleDaily(state: WorldState, dayIndex: number): void 
   const tickFrom = dayIndex <= SEASON_DAYS ? 0 : tickAt(dayIndex - SEASON_DAYS, 0);
   const calFrom = calendarAt(tickFrom);
   const calTo = calendarAt(tickTo);
+  const peopleNames = new Map(state.people.map((p) => [p.id, p.name]));
+  const peopleOf = (id: number | undefined): { people?: string } => {
+    const people = id === undefined ? undefined : peopleNames.get(id);
+    return people ? { people } : {};
+  };
   const publicEvents: ChronicleEventView[] = state.publicLog
     .filter((e) => e.tick > tickFrom && e.tick <= tickTo)
-    .map((e) => ({ type: e.kind ?? 'event', year: calendarAt(e.tick).year, text: e.text.replace(/\.+$/, '') }));
+    .map((e) => ({
+      type: e.kind ?? 'event', year: calendarAt(e.tick).year, tick: e.tick, text: e.text.replace(/\.+$/, ''),
+      ...peopleOf(e.people[0] === undefined ? undefined : humanById(state, e.people[0])?.peopleId),
+    }));
   // r5 C-HISTORY: structured records keep who, where, witnesses, cause and consequences
   // for the same season. They are views of public events, never private thoughts.
   const historical: ChronicleEventView[] = historyEventsBetween(state, tickFrom, tickTo)
@@ -33,6 +42,9 @@ export function seasonChronicleDaily(state: WorldState, dayIndex: number): void 
       year: e.year,
       text: e.summary.replace(/\.+$/, ''),
       eventId: e.id,
+      kind: e.type,
+      tick: e.tick,
+      ...peopleOf(e.peopleIds[0]),
       who: e.humanIds.map((id) => humanName(state, id)),
       ...(e.place?.label ? { where: e.place.label } : {}),
       ...(e.witnessIds.length > 0 ? { witnesses: e.witnessIds.length } : {}),

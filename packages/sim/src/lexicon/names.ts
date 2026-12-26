@@ -1,7 +1,7 @@
 import { Rng } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
-import { ensurePhonology, makeWord } from './phonology.js';
+import { ensurePhonology, makeName } from './phonology.js';
 import { copyWithDrift } from './drift.js';
 
 /** The mother's lexicon, copied with drift at age twelve (C-LEXICON). */
@@ -46,8 +46,7 @@ export function proceduralNameFor(state: WorldState, surnameOf: Human | null): s
   const peopleId = surnameOf?.peopleId ?? state.people[0]?.id ?? 1;
   const phon = ensurePhonology(state, peopleId);
   const rng = Rng.fromSeed(state.worldSeed >>> 0, `lexicon|name|${state.tick}|${state.counters.human ?? 0}`);
-  const word = makeWord(phon, rng);
-  const first = word.charAt(0).toUpperCase() + word.slice(1);
+  const first = makeName(phon, rng);
   const family = surnameOf ? surnameOf.name.split(' ')[1] : undefined;
   return family ? `${first} ${family}` : first;
 }

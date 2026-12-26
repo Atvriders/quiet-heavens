@@ -63,11 +63,11 @@ export class RecentUse {
         if (this.uses % SWEEP_EVERY === 0) this.sweep(req.createdTick - RECENT_TICKS);
       }
     };
-    const lines = (output as { lines?: unknown } | null)?.lines;
+    const { lines, outcomes } = (output ?? {}) as { lines?: unknown; outcomes?: unknown };
     if (Array.isArray(lines)) {
-      for (const line of lines as Array<{ speaker?: string }>) {
-        add(req.persons.find((p) => p.name === line.speaker)?.id ?? first, line);
-      }
+      const idOf = (name?: string): number => req.persons.find((p) => p.name === name)?.id ?? first;
+      for (const line of lines as Array<{ speaker?: string }>) add(idOf(line.speaker), line);
+      if (Array.isArray(outcomes)) for (const outcome of outcomes as Array<{ name?: string }>) add(idOf(outcome.name), outcome);
     } else add(first, output);
   }
 

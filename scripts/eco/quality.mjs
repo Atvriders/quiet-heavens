@@ -610,73 +610,32 @@ function runWorld() {
     }
   }
   topPerPersonRepeated.sort((a, b) => b.count - a.count);
-  // ext: r2 P10.7 — include one real Eco REACT per round-2 event class in the
-  // provenance dump so check-lines proves the new written lines too.
-  const r2EventTexts = [
-    'They marked our door in the night.',
-    'A dwelling was burned in the night.',
-    'I took it back at the temple.',
-    'The faithful left by night for a new home.',
-    'A chip of the broken stele was kept close.',
-    'A priest stood against the named day.',
-    'A dead messenger was given a quiet haven.',
+  // r2 P10.7, r3 P12.7, r5: one real Eco REACT for everything that can happen to somebody, in the simulation's own
+  // sentences (mind/salience.ts), and further down one DECIDE reason per mapped decision and chronicles of everything the
+  // simulation writes down, so that check-lines proves those lines too.
+  const events = [
+    ['Cedar is gone.'], ['A child, Fern, was born to us.'], ['You learned fishing.'], ['You bonded with Cedar.'],
+    ['A thought came: Nobody is listening.'], ['The sky answered.'], ['Cedar was made well.'], ['What the voice said was true.'],
+    ['You saw a strange shape in the sky.'], ['A prophecy was spoken.'], ['A prophecy came to its end.'], ['You heard Cedar speak of the voice.'],
+    ['A rule of the voice was broken.'], ['You left your people to make a new home.'], ['A dwelling was burned in the night.'],
+    ['An idol was carved among us.'], ['A temple of stone was raised among us.'], ['They are coming for you.'], ['You spoke against Cedar.'],
+    ['The old stone moved in the night. It stands here now.', 'sign_seen'],
+    ['An idea came to you in the night. It was not yours, and it would not leave.', 'herald_idea'],
+    ['At dawn the old words were read aloud among us.', 'recitation'], ['A great ship was finished on dry land.', 'ship_built'],
+    ['You checked the tablet and found the copy was wrong.', 'copy_error_found'], ['Cedar found the copy was wrong.', 'copy_error_found'],
+    ['Cedar denounced you before the people.', 'messenger_denounced'], ['You denounced Cedar before the people.', 'messenger_denounced'],
+    ['Reed denounced Cedar before the people.', 'messenger_denounced'], ['Cedar came as a missionary and preached to your people.', 'missionary_preached'],
+    ['You went as a missionary and preached to another people.', 'missionary_preached'], ['You were taken to serve the temple.', 'taken_to_serve'],
+    ['You took Cedar to serve the temple.', 'taken_to_serve'], ['Your people were made servants of another people.', 'made_servants'],
+    ['A neighbouring people were made servants to the kingdom.', 'made_servants'],
+    ['Your household was punished for hiding the hunted messenger.', 'household_punished'],
+    ['You were pulled out of the mob and rescued.', 'rescued'], ['You pulled Cedar out of the mob.', 'rescued'],
   ];
   const r2People = sim.state.humans.filter((h) => h.alive);
-  for (let i = 0; i < r2EventTexts.length; i++) {
+  for (const [i, [eventText, eventClass]] of events.entries()) {
     const h = r2People[i % Math.max(1, r2People.length)];
     if (!h) continue;
-    const req = createMindRequest(sim.state, 'REACT', [h], { eventText: r2EventTexts[i], salience: 8 }, { priority: 2 });
-    const view = extractFeatures(req, [], config.seed);
-    const output = engine.complete(req, [], view);
-    const checked = SCHEMAS.REACT.safeParse(output);
-    records.push({
-      kind: 'REACT',
-      tick: req.createdTick,
-      ok: checked.success,
-      output: checked.success ? checked.data : null,
-      rawOutput: output,
-      personId: h.id,
-    });
-  }
-  // ext: r3 P12.7 — one real Eco REACT per round-3 event class, one DECIDE
-  // reason per mapped decision, and one CHRONICLE over the r3 event frames, so
-  // check-lines proves the written round-3 lines too.
-  const r3EventClasses = [
-    'sign_seen',
-    'herald_idea',
-    'recitation',
-    'copy_error_found',
-    'messenger_denounced',
-    'missionary_preached',
-    'taken_to_serve',
-    'made_servants',
-    'household_punished',
-    'rescued',
-    'ship_built',
-  ];
-  const r3EventTexts = [
-    'The old stone moved in the night. It stands here now.',
-    'An idea came to you in the night. It was not yours, and it would not leave.',
-    'At dawn the old words were read aloud among us.',
-    'You checked the tablet and found the copy was wrong.',
-    'An elder denounced the messenger before the people.',
-    'A missionary came to preach to your people.',
-    'You were taken to serve the temple.',
-    'Your people were made servants of another people.',
-    'Your household was punished for hiding the hunted messenger.',
-    'You were pulled out of the mob and rescued.',
-    'A great ship was finished on dry land.',
-  ];
-  for (let i = 0; i < r3EventTexts.length; i++) {
-    const h = r2People[i % Math.max(1, r2People.length)];
-    if (!h) continue;
-    const req = createMindRequest(
-      sim.state,
-      'REACT',
-      [h],
-      { eventText: r3EventTexts[i], eventClass: r3EventClasses[i], salience: 8 },
-      { priority: 2 },
-    );
+    const req = createMindRequest(sim.state, 'REACT', [h], { eventText, ...(eventClass && { eventClass }), salience: 8 }, { priority: 2 });
     const view = extractFeatures(req, [], config.seed);
     const output = engine.complete(req, [], view);
     const checked = SCHEMAS.REACT.safeParse(output);
@@ -725,39 +684,46 @@ function runWorld() {
       personId: h.id,
     });
   }
-  const r3ChronicleEvents = r3EventTexts.map((text, i) => ({
-    type: r3EventClasses[i],
-    year: 1,
-    text,
-    people: 'the Meadow folk',
-  }));
-  const r3ChronReq = createMindRequest(
-    sim.state,
-    'CHRONICLE',
-    [],
-    {
-      scope: 'world',
-      peopleId: null,
-      tickFrom: 0,
-      tickTo: sim.state.tick,
-      fromYear: 1,
-      toYear: 1,
-      scopeText: 'The chronicle of the world',
-      eventsText: r3ChronicleEvents.map((e) => `Year 1: ${e.text}`).join('\n'),
-      events: r3ChronicleEvents,
-    },
-    { priority: 5 },
-  );
-  const r3ChronOutput = engine.complete(r3ChronReq, [], extractFeatures(r3ChronReq, [], config.seed));
-  const r3ChronChecked = SCHEMAS.CHRONICLE.safeParse(r3ChronOutput);
-  records.push({
-    kind: 'CHRONICLE',
-    tick: r3ChronReq.createdTick,
-    ok: r3ChronChecked.success,
-    output: r3ChronChecked.success ? r3ChronChecked.data : null,
-    rawOutput: r3ChronOutput,
-    personId: undefined,
-  });
+  // r5: chronicles of seasons and ages in which each of these happened, once and several times.
+  const ofASeason = [
+    'Fern was born to Wren', 'Fern died of old age', 'Fern died of illness', 'Fern died of starvation', 'Fern died of dehydration', 'Fern died of exposure',
+    'Fern died of injury', 'Fern died of violence', 'Fern died of drowning', 'Fern died', 'Fern and Cedar became partners', 'Fern and Cedar fought',
+    ...['fire', 'shelter', 'cooking', 'stone tools', 'the spear', 'fishing', 'basketry', 'farming', 'huts', 'pottery', 'herding', 'carving', 'the raft', 'counting', 'medicine', 'astronomy', 'writing', 'weaving', 'masonry', 'tombs']
+      .map((craft) => `Fern was the first of their people to learn ${craft}`),
+    'A temple was built', 'A hut was built', 'An oven was built', 'Fern made an idol', 'Fern wrote an inscription', 'Fern led 14 people away to found a new people',
+    'A wonder of rain was seen', 'A wonder of calm was seen', 'A wonder of heal was seen', 'A wonder of bless_harvest was seen', "Fern's prayer was answered: \"Let it rain on us\"",
+    'Two commandments contradicted each other', 'Fern turned to Tesha', 'Fern prophesied: "Rain within 3 days"', 'A prophecy came true', 'A prophecy failed',
+    'A land dispute ended by treaty', 'Fern spoke against Cedar', "Fern stood against Cedar's named day", 'Fern took it back at the temple', "Fern began a tally against the messenger's followers",
+    'A door was marked in the night: Fern', 'A dwelling burned: Fern', 'The tally ended', 'Fern led the faithful out by night', 'The travelers arrived and made a new home', 'Fern kept a keepsake: a chip of the stele',
+    'A haven was granted to Fern', 'The old stone moved in the night', 'Fern woke with an idea that came in the night', 'At dawn the old words were read aloud', 'Fern found the copy was wrong', 'Fern denounced Cedar before the people',
+    'Fern was pulled out of the mob and rescued', 'A kingdom made a neighbouring people servants', 'Fern was taken to serve the temple', 'Fern was sent as a missionary', 'Households were punished for hiding the messenger',
+    'A great ship was finished on dry land', 'A kingdom was founded under Fern', 'The king sent searchers after Fern', 'the Meadow folk and the Reed folk disputed their border',
+  ].map((text) => ({ type: 'event', text }));
+  for (const kind of ['promise.made', 'promise.kept', 'promise.broken']) ofASeason.push({ type: 'event', kind, text: 'Fern heard a promise: "I will send you rain"' });
+  const ofAnAge = [
+    ['drought', 'a drought held the land for 40 days'], ['famine', 'food ran short among the Meadow folk'], ['epidemic', 'a sickness passed through the Meadow folk'],
+    ['split', 'the Reed folk parted from the Meadow folk'], ['merge', 'the remnant of the Reed folk joined the Meadow folk'], ['extinct', 'the Reed folk was seen no more'],
+    ['idol', 'the Meadow folk carved its first idol'], ['cult', 'a new cult arose among the Meadow folk'], ['temple', 'the Meadow folk raised a temple'], ['prophet', 'a prophet spoke among the Meadow folk'],
+    ['settlement', 'the Meadow folk founded a new settlement'], ['technology', 'the Meadow folk learned pottery'], ['technology', 'the Meadow folk learned the raft'], ['awareness', '3 of the Meadow folk came to see the pattern'],
+    ['messenger_death', 'Fern, the messenger, died'], ['notable_death', 'Fern, a notable of the Meadow folk, died'],
+  ].map(([type, text]) => ({ type, text }));
+  const chronicles = [{ fromYear: 2, toYear: 2, tickFrom: 17_280, tickTo: 21_599, events: [] }, { fromYear: 2, toYear: 90, events: [] }];
+  for (const times of [1, 3]) {
+    for (let i = 0; i < ofASeason.length; i += 5) {
+      const events = ofASeason.slice(i, i + 5).flatMap((ev, n) => ['Fern', 'Moss', 'Lark'].slice(0, times).map((name, k) => ({ ...ev, year: 2, tick: 17_300 + 60 * n + k, eventId: 10 * n + k, people: 'the Meadow folk', text: ev.text.replaceAll('Fern', name) })));
+      chronicles.push({ fromYear: 2, toYear: 2, tickFrom: 17_280, tickTo: 21_599, events });
+    }
+    for (let i = 0; i < ofAnAge.length; i += 6) {
+      const events = ofAnAge.slice(i, i + 6).flatMap((ev, n) => [5, 40, 71].slice(0, times).map((year) => ({ ...ev, year: year + n })));
+      chronicles.push({ fromYear: 2, toYear: 90, events: events.sort((x, y) => x.year - y.year) });
+    }
+  }
+  for (const payload of chronicles) {
+    const req = createMindRequest(sim.state, 'CHRONICLE', [], { scope: 'world', peopleId: null, scopeText: 'The chronicle of the world', ...payload }, { priority: 5 });
+    const output = engine.complete(req, [], extractFeatures(req, [], config.seed));
+    const checked = SCHEMAS.CHRONICLE.safeParse(output);
+    records.push({ kind: 'CHRONICLE', tick: req.createdTick, ok: checked.success, output: checked.success ? checked.data : null, rawOutput: output, personId: undefined });
+  }
   const dumpRecords = collectDumpRecords(records);
   return {
     dumpRecords,

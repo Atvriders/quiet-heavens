@@ -1,6 +1,6 @@
-import { Rng, type MemoryItem, type MindRequest, type PersonContext } from '@qh/contracts';
+import { Rng, fitsAsName, type MemoryItem, type MindRequest, type PersonContext, type Role } from '@qh/contracts';
 import { loadCorpus } from './corpus.js';
-import { relationshipOf } from './features.js';
+import { eraOf, faithBandOf, moodBandOf, needOf, ownSlots, relationshipOf } from './features.js';
 import { canSpeakOf, knownTo, needsOf } from './known.js';
 import { intentionsFor } from './plans.js';
 import { profileGroup, profileOf } from './profiles.js';
@@ -38,6 +38,8 @@ const OPTIONAL = new Set([
 ]);
 /** C-ECO-R4 §1: the longest single line. A longer one is not chosen; nothing is cut. */
 const MAX_LINE = 160;
+/** r5: how many moments the engine remembers the fitting lines of */
+const MOMENTS_KEPT = 4000;
 const wordCount = (text: string): number => text.trim().split(/\s+/).filter(Boolean).length;
 
 const STANCE_BAND = (stance: number): string => (stance < -0.2 ? 'cold' : stance > 0.2 ? 'warm' : 'neutral');
@@ -56,6 +58,7 @@ function featuresOf(view: EcoWorldView, extra: Record<string, string> = {}): Fea
     role: view.role,
     era: view.era,
     eventClass: view.eventClass,
+    side: view.eventSide ?? '',
     intent: view.intent,
     contact: view.contact,
     stanceBand: STANCE_BAND(view.stance),
@@ -75,18 +78,29 @@ export class EcoEngine {
   private swaps: RetellSwap[] | undefined;
   /** the corpus by "KIND/part", so a choice looks only at the lines that could be said there */
   private readonly byPart = new Map<string, EcoFragment[]>();
+  /** r5: the names of the conditions that the lines of a part use, and the lines that fitted each moment so far */
+  private readonly conditions = new Map<string, string[]>();
+  private readonly shapes = new Map<EcoFragment, { slots: readonly string[]; afterArticle: readonly string[]; words: number }>();
+  private readonly fitting = new Map<string, readonly EcoFragment[]>();
+  /** r5: the answers written for one line of a talk, by the id of that line */
+  private readonly answers = new Map<string, EcoFragment[]>();
+  /** r5: what the corpus has something to say about */
+  private readonly topics = new Set<string>();
   /** C-ECO-R4 §7: the discoveries a line depends on; only lines that depend on any are here */
   private readonly needs = new Map<EcoFragment, ReturnType<typeof needsOf>>();
 
   constructor(private corpus: EcoCorpus = loadCorpus()) {
     for (const f of corpus.fragments) {
-      const key = `${f.kind}/${f.part}`;
-      const list = this.byPart.get(key);
+      const own = f.part === 'response' && f.when.to !== undefined;
+      const [lines, key] = own ? [this.answers, String(f.when.to)] : [this.byPart, `${f.kind}/${f.part}`];
+      const list = lines.get(key);
       if (list) list.push(f);
-      else this.byPart.set(key, [f]);
+      else lines.set(key, [f]);
+      if (f.part === 'beat') this.topics.add(String(f.when.topic));
       const needs = needsOf(f.text);
       if (needs.length > 0) this.needs.set(f, needs);
     }
+    for (const [key, lines] of this.byPart) this.conditions.set(key, [...new Set(lines.flatMap((f) => Object.keys(f.when)))]);
   }
 
   complete(req: MindRequest, memories: readonly MemoryItem[], view: EcoWorldView): unknown {
@@ -133,10 +147,23 @@ export class EcoEngine {
 
   // ---- selection -------------------------------------------------------
 
+  /** The lines of a part whose conditions fit the moment. The same moment is looked up once. */
+  private linesFor(key: string, feat: FeatureRecord): readonly EcoFragment[] {
+    const moment = [key, ...(this.conditions.get(key) ?? []).map((name) => String(feat[name]))].join('|');
+    let lines = this.fitting.get(moment);
+    if (!lines) {
+      lines = (this.byPart.get(key) ?? []).filter((f) => matches(f.when, feat));
+      if (this.fitting.size >= MOMENTS_KEPT) this.fitting.clear();
+      this.fitting.set(moment, lines);
+    }
+    return lines;
+  }
+
   /**
    * C-ECO-R4: a whole written line that fits the moment, is short enough for the speaker's age, and that this speaker
    * has not used in the last 30 days. When every fitting line was used: null for an optional part, else the one used
-   * longest ago.
+   * longest ago. r5, `how`: `preferred` lines go first; `own` are the answers to choose among instead, or null; `optional`
+   * says which of the two it is here.
    */
   private choose(
     kind: MindRequest['kind'],
@@ -144,12 +171,13 @@ export class EcoEngine {
     view: EcoWorldView,
     rng: Rng,
     extra: Record<string, string> = {},
-    preferred?: (f: EcoFragment) => boolean,
+    how: { preferred?: (f: EcoFragment) => boolean; own?: readonly EcoFragment[]; optional?: boolean } = {},
   ): Chosen | null {
+    const { preferred, own } = how;
     const feat = featuresOf(view, extra);
     const key = `${kind}/${part}`;
-    let pool = (this.byPart.get(key) ?? []).filter((f) => matches(f.when, feat) && this.slotsFor(f, view) !== null);
-    const optional = OPTIONAL.has(key);
+    let pool = (own?.filter((f) => matches(f.when, feat)) ?? this.linesFor(key, feat)).filter((f) => this.slotsFor(f, view) !== null);
+    const optional = how.optional ?? (own !== undefined || OPTIONAL.has(key));
     // C-ECO-R4 §7: nobody talks about a thing that their people have not worked out yet.
     const { known } = view;
     if (known) {
@@ -201,13 +229,28 @@ export class EcoEngine {
     return optional ? null : last;
   }
 
+  /** What is asked about a line again and again: its {slots}, those behind an article, and its words with one for each slot. */
+  private shapeOf(fragment: EcoFragment): { slots: readonly string[]; afterArticle: readonly string[]; words: number } {
+    let shape = this.shapes.get(fragment);
+    if (!shape) {
+      const slots = slotsIn(fragment.text);
+      const afterArticle = slots.filter((name) => new RegExp(`(?:^|\\s)(?:the|a|an|our|your|this)\\s+\\{${name}\\}`, 'i').test(fragment.text));
+      shape = { slots, afterArticle, words: wordCount(fragment.text) };
+      this.shapes.set(fragment, shape);
+    }
+    return shape;
+  }
+
   private wordsIn(fragment: EcoFragment, view: EcoWorldView): number {
-    if (!fragment.text.includes('{')) return wordCount(fragment.text);
-    return wordCount(fillSlots(fragment.text, this.slotsFor(fragment, view) ?? {}) ?? fragment.text);
+    const { slots, words } = this.shapeOf(fragment);
+    if (slots.length === 0) return words;
+    const values = this.slotsFor(fragment, view);
+    return values ? slots.reduce((n, name) => n + wordCount(values[name]!) - 1, words) : words;
   }
 
   private chooseAny(kind: MindRequest['kind'], part: EcoFragment['part'], view: EcoWorldView, rng: Rng): Chosen | null {
-    const candidates = this.byPart.get(`${kind}/${part}`) ?? [];
+    const { known } = view;
+    const candidates = (this.byPart.get(`${kind}/${part}`) ?? []).filter((f) => !known || canSpeakOf(this.needs.get(f) ?? [], known));
     if (candidates.length === 0) return null;
     for (let attempt = 0; attempt < 16; attempt++) {
       const picked = select(candidates, () => 1, rng);
@@ -219,24 +262,16 @@ export class EcoEngine {
   }
 
   private slotsFor(fragment: EcoFragment, view: EcoWorldView): Record<string, string> | null {
-    if (!fragment.text.includes('{')) return {};
+    const { slots, afterArticle } = this.shapeOf(fragment);
     const out: Record<string, string> = {};
-    const names = slotsIn(fragment.text);
-    for (const name of names) {
+    for (const name of slots) {
       const raw = view.slots[name];
       if (raw === undefined || raw === '') return null;
       out[name] = String(raw).trim();
     }
     // C-ECO-R2: a slot value beginning with "the" after a literal "the" drops
     // one of them; the recorded value is the value actually used.
-    for (const m of fragment.text.matchAll(/\{([a-z_]+(?::[A-Z_]+)?)\}/g)) {
-      const name = m[1]!;
-      const before = fragment.text.slice(0, m.index ?? 0);
-      const value = out[name];
-      if (value && /(?:^|\s)(?:the|a|an)\s+$/i.test(before) && /^(?:the|a|an)\s+/i.test(value)) {
-        out[name] = value.replace(/^(?:the|a|an)\s+/i, '');
-      }
-    }
+    for (const name of afterArticle) out[name] = out[name]!.replace(/^(?:the|a|an)\s+/i, '');
     return out;
   }
 
@@ -258,8 +293,9 @@ export class EcoEngine {
       fragment.part === 'closer' ||
       (fragment.tags.emotions ?? []).some((e) => e === 'joy' || e === 'hope');
     const plain = fragment.kind === 'REPLY' && ['opener', 'surprise', 'answer', 'aside'].includes(fragment.part);
-    const allowTic = !plain && stageLimit(view.stage) === Infinity;
-    text = applyVoice(text, voice, rng, { allowTic, allowExclaim });
+    const spoken = SPOKEN.has(`${fragment.kind}/${fragment.part}`);
+    const allowTic = spoken && !plain && stageLimit(view.stage) === Infinity;
+    if (spoken) text = applyVoice(text, voice, rng, { allowTic, allowExclaim });
     return { fragment, text, parts: [{ fragmentId: fragment.id, text, slots }] };
   }
 
@@ -271,14 +307,14 @@ export class EcoEngine {
   // ---- kinds -----------------------------------------------------------
 
   private plan(_req: MindRequest, view: EcoWorldView, rng: Rng): unknown {
-    const thought = this.textOr('PLAN', 'thought', view, rng, 'The day is mine to use.', {});
-    const fragments = thought.fragment ? [thought.fragment] : [];
+    const thought = this.choose('PLAN', 'thought', view, rng);
+    const fragments = thought ? [thought.fragment] : [];
     const prayerChosen = this.choose('PLAN', 'prayer', view, rng);
     if (prayerChosen) fragments.push(prayerChosen.fragment);
     const tags = tagsFor(fragments, view, rng);
     return {
-      thought: thought.text,
-      thoughtParts: thought.parts,
+      thought: thought?.text ?? '',
+      thoughtParts: thought?.parts ?? [],
       intentions: intentionsFor(view, rng),
       prayer: prayerChosen?.text ?? null,
       prayerParts: prayerChosen?.parts ?? [],
@@ -290,20 +326,22 @@ export class EcoEngine {
   }
 
   private react(_req: MindRequest, view: EcoWorldView, rng: Rng): unknown {
-    const memory = this.textOr('REACT', 'memory', view, rng, 'Something happened today worth keeping.', {
-      eventClass: view.eventClass,
-    });
-    const saysChosen = view.stage === 'infant' ? null : this.choose('REACT', 'line', view, rng, { eventClass: view.eventClass });
-    const thought = this.textOr('PLAN', 'thought', view, rng, 'This will be remembered.');
-    const fragments = [memory.fragment, saysChosen?.fragment, thought.fragment].filter(
-      (f): f is EcoFragment => f !== null && f !== undefined,
-    );
-    const emotions = emotionsForEvent(view.eventClass);
+    // r5: what was done to them or by them has lines of its own; the others are for whoever was near.
+    const theirSide = view.eventSide ? { preferred: (f: EcoFragment): boolean => f.when.side !== undefined } : {};
+    const memory = this.choose('REACT', 'memory', view, rng, {}, theirSide);
+    const saysChosen = view.stage === 'infant' ? null : this.choose('REACT', 'line', view, rng, {}, theirSide);
+    const thought = this.choose('REACT', 'thought', view, rng, {}, theirSide);
+    const fragments = [memory, saysChosen, thought].flatMap((chosen) => (chosen ? [chosen.fragment] : []));
+    const emotions = emotionsForEvent(view.eventClass, view.eventSide);
     return {
-      thought: thought.text,
-      thoughtParts: thought.parts,
+      thought: thought?.text ?? '',
+      thoughtParts: thought?.parts ?? [],
       says: saysChosen ? [{ to: null, text: saysChosen.text, parts: saysChosen.parts }] : [],
-      memory: { text: memory.text, importance: view.eventClass === 'death' ? 9 : view.eventClass === 'birth' ? 8 : 6, parts: memory.parts },
+      memory: {
+        text: memory?.text ?? (view.slots.event || 'Something happened today worth keeping.'),
+        importance: view.eventClass === 'death' ? 9 : view.eventClass === 'birth' ? 8 : 6,
+        parts: memory?.parts ?? [],
+      },
       prayer: null,
       prayerTo: null,
       decision: null,
@@ -315,13 +353,18 @@ export class EcoEngine {
     };
   }
 
+  /**
+   * r5 C-TALK: two people take turns. Whoever did not speak last raises the next topic, the other one answers, and a line
+   * that has answers written for it gets one of those.
+   */
   private scene(req: MindRequest, view: EcoWorldView, rng: Rng): unknown {
-    const people = req.persons.length >= 2 ? req.persons.slice(0, 4) : req.persons;
-    if (people.length < 2) return ecoFallback('CONVERSE_SCENE');
-    const a = people[0]!;
-    const b = people[1]!;
-    const relationship = relationshipOf(a, b.name);
-    const band = STANCE_BAND(view.stance);
+    const [a, b] = req.persons;
+    if (!a || !b) return ecoFallback('CONVERSE_SCENE');
+    const people = req.persons.slice(0, 4);
+    const otherThan = (p: PersonContext): PersonContext => (p === a ? b : a);
+    const views = new Map(people.map((p) => [p, this.viewFor(req, view, p, otherThan(p))]));
+    // "I'm {need} too" is only for two who need the same.
+    if (views.get(b)!.need !== views.get(a)!.need) delete views.get(b)!.slots.need;
     const lines: Array<{
       speaker: string;
       text: string;
@@ -330,74 +373,67 @@ export class EcoEngine {
       stance: number;
       parts: EcoPartRecord[];
     }> = [];
-    const fragments: EcoFragment[] = [];
-    const participantBeliefs = Array.isArray(req.payload.participantBeliefs)
-      ? (req.payload.participantBeliefs as Array<{
-          name?: string;
-          faith?: number;
-          heardVoice?: boolean;
-          stance?: number;
-        }>)
-      : [];
-    const push = (speaker: PersonContext, part: EcoFragment['part'], extra: Record<string, string>): boolean => {
-      const speakerView = this.viewFor(view, speaker);
-      const otherPerson = people.find((p) => p.id !== speaker.id);
-      speakerView.slots = {
-        ...speakerView.slots,
-        name: speaker.name,
-        ...(otherPerson ? { other: otherPerson.name } : {}),
-      };
-      const belief = participantBeliefs.find((b) => b.name === speaker.name);
-      if (belief) {
-        const faith = typeof belief.faith === 'number' ? belief.faith : 0;
-        speakerView.faith = faith;
-        speakerView.faithBand = !belief.heardVoice
-          ? 'unknowing'
-          : faith < 20
-            ? 'doubting'
-            : faith < 45
-              ? 'low'
-              : faith < 70
-                ? 'mid'
-                : 'high';
-        if (typeof belief.stance === 'number') speakerView.stance = belief.stance;
-      }
-      const chosen = this.choose('CONVERSE_SCENE', part, speakerView, rng, extra);
-      if (!chosen) return false;
-      fragments.push(chosen.fragment);
-      const stance = tagsFor([chosen.fragment], speakerView, rng).stanceToCreator;
+    let last: PersonContext | null = null;
+    const used = new Set<string>();
+    const say = (speaker: PersonContext, part: EcoPart, extra: Record<string, string>, how: { own?: readonly EcoFragment[]; optional?: boolean } = {}): Chosen | null => {
+      const theirs = views.get(speaker)!;
+      const chosen = this.choose('CONVERSE_SCENE', part, theirs, rng, extra, { ...how, preferred: (f) => !used.has(f.id) });
+      if (!chosen) return null;
+      used.add(chosen.fragment.id);
       lines.push({
         speaker: speaker.name,
         text: chosen.text,
         gesture: rng.next() < 0.2 ? 'nods' : null,
         mentionsCreator: chosen.fragment.tags.mentionsCreator === true,
-        stance,
+        stance: tagsFor([chosen.fragment], theirs, rng).stanceToCreator,
         parts: chosen.parts,
       });
-      return true;
+      last = speaker;
+      return chosen;
+    };
+    const answer = (speaker: PersonContext, { fragment }: Chosen): Chosen | null => {
+      const own = this.answers.get(fragment.id);
+      return own ? say(speaker, 'response', { to: fragment.id }, { own }) : null;
     };
     // C-ECO-R3 §5b: people often just start or stop — opener p 0.6, closer p 0.5.
-    if (rng.next() < 0.6) push(a, 'opener', { relationship, mood: view.moodBand });
-    const topics = topicsAvailable(view, rng);
-    const beats = topics.slice(0, rng.next() < 0.5 ? 1 : 2);
-    for (const topic of beats) {
-      if (push(rng.next() < 0.5 ? a : b, 'beat', { topic, stanceBand: band })) {
-        push(rng.next() < 0.5 ? b : a, 'response', { stanceBand: band, topic });
-      }
+    const greeting = rng.next() < 0.6 ? say(a, 'opener', { relationship: relationshipIn(req, a, b) }) : null;
+    if (greeting && (greeting.text.endsWith('?') || rng.next() < 0.5)) answer(b, greeting);
+    let topicsLeft = rng.next() < 0.5 ? 1 : 2;
+    let firstTopic = '';
+    const topics = topicsAvailable(view, rng, this.topics);
+    // Whoever has said all they have to say about one thing this month speaks of another, and only then says something again.
+    for (const [i, about] of [...topics, ...topics].entries()) {
+      const again = i >= topics.length;
+      if (topicsLeft === 0 || (again && firstTopic)) break;
+      const theirOwn = TOPIC_OF_ONE[about];
+      const them = theirOwn && [a, b].find((p) => p.roles.includes(theirOwn.role));
+      const topic = them ? theirOwn.topic : about;
+      if (!this.topics.has(topic)) continue;
+      // Their need, their child: only the first person's made it a topic.
+      const speaker: PersonContext = them ? otherThan(them) : topic === 'shared_need' || topic === 'child' ? a : last ? otherThan(last) : rng.pick([a, b]);
+      const said = say(speaker, 'beat', { topic }, { optional: !again });
+      if (!said) continue;
+      const listener = otherThan(speaker);
+      const theirNeed = views.get(speaker)!.need;
+      if (!answer(listener, said)) say(listener, 'response', topic === 'shared_need' ? { topic, need: theirNeed } : { topic });
+      firstTopic ||= topic;
+      topicsLeft--;
     }
-    if (rng.next() < 0.5) push(a, 'closer', {});
+    if (rng.next() < 0.5) say(last ? otherThan(last) : a, 'closer', {});
     const outcomes = people.map((p) => {
-      const mem = this.choose('CONVERSE_SCENE', 'memory', this.viewFor(view, p), rng, { topic: beats[0] ?? 'weather' });
+      const theirs = views.get(p)!;
+      const mem = this.choose('CONVERSE_SCENE', 'memory', theirs, rng, { topic: firstTopic }, { optional: true, preferred: (f) => !used.has(f.id) });
+      if (mem) used.add(mem.fragment.id);
       return {
         name: p.name,
-        memory: { text: mem?.text ?? `Talked with the others.`, importance: 3 },
+        memory: { text: mem?.text ?? whatTheySaid(otherThan(p).name, lines), importance: 3, parts: mem?.parts ?? [] },
         relationshipChanges: people
           .filter((o) => o.id !== p.id)
           .slice(0, 2)
           .map((o) => ({ name: o.name, affinity: 2, trust: 1, respect: 0 })),
         taught: null,
         storyTold: false,
-        tags: tagsFor(mem?.fragment ? [mem.fragment] : [], this.viewFor(view, p), rng),
+        tags: tagsFor(mem ? [mem.fragment] : [], theirs, rng),
       };
     });
     return { lines: lines.slice(0, 8), coined: [], outcomes };
@@ -406,20 +442,20 @@ export class EcoEngine {
   private turn(req: MindRequest, view: EcoWorldView, rng: Rng): unknown {
     const transcript = Array.isArray(req.payload.transcript) ? (req.payload.transcript as unknown[]) : [];
     const extra = {
-      topic: topicsAvailable(view, rng)[0] ?? 'weather',
+      topic: topicsAvailable(view, rng, this.topics)[0] ?? 'weather',
       stanceBand: STANCE_BAND(view.stance),
     };
     const chosen =
       this.choose('CONVERSE_TURN', 'line', view, rng, extra) ??
-      this.chooseAny('CONVERSE_TURN', 'line', view, rng) ??
-      this.choose('CONVERSE_SCENE', 'beat', view, rng, extra);
-    const thought = this.textOr('PLAN', 'thought', view, rng, 'They mean well.');
+      this.choose('CONVERSE_SCENE', 'beat', view, rng, extra) ??
+      this.chooseAny('CONVERSE_TURN', 'line', view, rng);
+    const thought = this.choose('PLAN', 'thought', view, rng);
     return {
       says: chosen?.text ?? '',
       parts: chosen?.parts ?? [],
       gesture: null,
-      thought: thought.text,
-      thoughtParts: thought.parts,
+      thought: thought?.text ?? '',
+      thoughtParts: thought?.parts ?? [],
       endConversation: transcript.length >= 3,
       memory: null,
       relationshipChanges: [],
@@ -432,13 +468,9 @@ export class EcoEngine {
     const picks: Chosen[] = [];
     const count = rng.next() < 0.4 ? 2 : 1;
     for (let i = 0; i < count; i++) {
-      const chosen = this.choose('REFLECT', 'insight', view, rng, { era: view.era }) ?? this.chooseAny('REFLECT', 'insight', view, rng);
+      const chosen = this.choose('REFLECT', 'insight', view, rng, {}, { preferred: (f) => f !== picks[0]?.fragment });
       if (chosen) picks.push(chosen);
     }
-    const previous = req.persons[0]?.lifeSummary ?? '';
-    const today = typeof req.payload.todayAction === 'string' ? (req.payload.todayAction as string) : '';
-    const clause = today ? ` Today I mostly ${today.toLowerCase()}.` : '';
-    const lifeSummary = `${previous}${clause}`.slice(-400);
     const fragments = picks.map((p) => p.fragment);
     const tags = tagsFor(fragments, view, rng, view.faithBand === 'doubting' ? ['doubt'] : []);
     return {
@@ -447,9 +479,9 @@ export class EcoEngine {
         importance: 4,
         parts: p.parts,
       })),
-      lifeSummary,
-      conception: conceptionFor(view),
-      doubts: view.faithBand === 'doubting' || view.faithBand === 'low' ? ['It has not answered.'] : [],
+      lifeSummary: (req.persons[0]?.lifeSummary ?? '').slice(0, 400),
+      conception: this.belief(view, 'conception'),
+      doubts: view.faithBand === 'doubting' || view.faithBand === 'low' ? [this.belief(view, 'doubt')] : [],
       devotionShift: [],
       summary: null,
       traitShift: null,
@@ -529,14 +561,11 @@ export class EcoEngine {
   }
 
   private name(req: MindRequest, view: EcoWorldView, rng: Rng): unknown {
-    const chunks: string[] = [];
-    for (const word of view.exampleWords.slice(0, 8)) {
-      for (let i = 0; i < word.length; i += 2) chunks.push(word.slice(i, i + 2));
-    }
-    const pool = chunks.length >= 3 ? chunks : ['ka', 'ro', 'mi', 'the', 'lu', 'sa', 'ne', 'vo'];
-    const syllables = rng.int(1, 2);
+    // Pieces of the people's own words, cut after the vowels, so that a name sounds like one of theirs.
+    const own = view.exampleWords.slice(0, 8).flatMap((word) => word.toLowerCase().match(/[^aeiou\W]*[aeiou]+(?:[^aeiou\W]+$)?/g) ?? []);
+    const pool = [...new Set(own.length >= 3 ? own : [...own, 'ka', 'ro', 'mi', 'lu', 'sa', 'ne', 'vo'])];
     let out = '';
-    for (let i = 0; i < syllables; i++) out += rng.pick(pool);
+    for (let i = 0; i < 20 && !(out.length > 2 && out.length < 11 && fitsAsName(out)); i++) out = rng.shuffle([...pool]).slice(0, 2).join('');
     const name = out.charAt(0).toUpperCase() + out.slice(1);
     const payload = req.payload ?? {};
     const nameKind =
@@ -584,7 +613,7 @@ export class EcoEngine {
       /** Says one more line if it fits; a line with room for the answers to come is taken first. */
       const add = (part: EcoPart, seen: EcoWorldView, extra: Record<string, string> = {}, more = 0): void => {
         const withIt = (text: string): string => [...spoken.map((c) => c.text), text].join(' ');
-        const next = this.choose('REPLY', part, seen, rng, extra, (f) => fits(withIt(f.text), more));
+        const next = this.choose('REPLY', part, seen, rng, extra, { preferred: (f) => fits(withIt(f.text), more) });
         if (next && fits(withIt(next.text))) spoken.splice(part === 'opener' || part === 'surprise' ? 0 : spoken.length, 0, next);
       };
       view.answers.forEach(({ ask, state, slots }, i) =>
@@ -639,7 +668,7 @@ export class EcoEngine {
       replyText = only?.text ?? '';
       replyParts = only?.parts ?? [];
     }
-    const thought = this.choose('PLAN', 'thought', view, rng);
+    const thought = view.need === 'content' ? null : this.choose('PLAN', 'thought', view, rng);
     // C-ECO-R3 §3 removed the REPLY memory/thought/insight corpus parts. The
     // reply's own hand-written words are the core memory of the answer.
     const memoryText = replyText || 'The voice spoke to me.';
@@ -652,7 +681,7 @@ export class EcoEngine {
       thought: (thought?.text ?? '').slice(0, 240),
       thoughtParts: thought?.parts ?? [],
       memory: { text: memoryText.slice(0, 280), importance: 7, parts: [] },
-      conception: conceptionFor(view),
+      conception: this.belief(view, 'conception'),
       willDo: null,
       tellOthers: warm ? true : rng.next() < 0.5,
       coin: [],
@@ -675,6 +704,13 @@ export class EcoEngine {
     };
   }
 
+  /** r5: what somebody believes, or doubts, about the voice. It is theirs: it stays the same as long as their faith does. */
+  private belief(view: EcoWorldView, part: 'conception' | 'doubt'): string {
+    const lines = this.linesFor(`REFLECT/${part}`, featuresOf(view));
+    if (lines.length === 0) return part === 'doubt' ? 'It has not answered.' : conceptionFor(view);
+    return Rng.fromSeed(view.worldSeed >>> 0, `eco-${part}|${view.personId}|${view.faithBand}`).pick([...lines]).text;
+  }
+
   private retellSwaps(): RetellSwap[] {
     if (this.swaps === undefined) {
       this.swaps = this.corpus.fragments
@@ -693,21 +729,52 @@ export class EcoEngine {
     return { text: retellText(told, budget, this.retellSwaps(), rng) };
   }
 
-  private viewFor(view: EcoWorldView, person: PersonContext): EcoWorldView {
+  /** The same moment as one of the two who talk sees it: their own temperament, mood, need, faith, child and knowledge. */
+  private viewFor(req: MindRequest, view: EcoWorldView, person: PersonContext, other: PersonContext): EcoWorldView {
+    const shared = { ...view.slots };
+    for (const own of ['name', 'partner', 'child', 'need', 'discovery']) delete shared[own];
+    const beliefs = req.payload.participantBeliefs as Array<{ name?: string; faith?: number; heardVoice?: boolean; stance?: number }> | undefined;
+    const belief = Array.isArray(beliefs) ? beliefs.find((one) => one.name === person.name) : undefined;
     return {
       ...view,
       personId: person.id,
       personName: person.name,
       profile: profileOf(person),
       stage: person.stage,
-      moodBand: view.moodBand,
+      role: person.roles[0] ?? 'none',
+      era: eraOf(person),
+      need: needOf(person),
+      moodBand: moodBandOf(person),
       known: knownTo(person, view.named),
-      slots: { ...view.slots },
+      ...(belief && { faith: belief.faith ?? 0, faithBand: faithBandOf(belief), stance: belief.stance ?? view.stance }),
+      slots: { ...shared, ...ownSlots(req, person), other: other.name },
     };
   }
 }
 
-function emotionsForEvent(eventClass: string): string[] {
+/** r5: what somebody remembers of a talk when there is no line about it that is still fresh: what the other one said. */
+function whatTheySaid(name: string, lines: ReadonlyArray<{ speaker: string; text: string }>): string {
+  const said = lines.filter((l) => l.speaker === name).sort((a, b) => b.text.length - a.text.length)[0]?.text;
+  return said ? `${name} ${said.endsWith('?') ? 'asked me' : 'said'}: "${said}"` : `Talked with ${name}.`;
+}
+
+/** r5: topics that are about one person of the village. With that person, one talks to them, not about them. */
+const TOPIC_OF_ONE: Record<string, { role: Role; topic: string }> = {
+  messenger: { role: 'messenger', topic: 'to_messenger' },
+  prophecy: { role: 'prophet', topic: 'to_prophet' },
+};
+
+/** r5: who the second is to the first. Requests from before `tie` have only the text about the first one's closest people. */
+function relationshipIn(req: MindRequest, a: PersonContext, b: PersonContext): string {
+  const { tie } = req.payload;
+  if (typeof tie !== 'string') return relationshipOf(a, b.name);
+  if (tie !== 'known' && tie !== 'stranger') return tie;
+  return a.peopleName === b.peopleName ? (tie === 'known' ? 'neighbour' : 'stranger') : 'other_people';
+}
+
+function emotionsForEvent(eventClass: string, side = ''): string[] {
+  // What a mob does to the one it is after, and to the one who called it, the simulation reckons itself.
+  if (eventClass === 'mob' && side) return [];
   switch (eventClass) {
     case 'death':
       return ['grief'];
@@ -730,6 +797,9 @@ function emotionsForEvent(eventClass: string): string[] {
       return ['awe', 'hope'];
     case 'discovery':
       return ['awe', 'joy'];
+    case 'miracle':
+    case 'voice_true':
+      return ['awe'];
     case 'voice':
     case 'sighting':
       return ['awe', 'doubt'];
@@ -753,11 +823,14 @@ function conceptionFor(view: EcoWorldView): string {
   }
 }
 
-export function topicsAvailable(view: EcoWorldView, rng: Rng): string[] {
+/** r5: everyday topics that were written later. They are open once the corpus has lines for them. */
+const LATER_TOPICS = ['neighbours', 'animals', 'dreams', 'old_days'];
+
+export function topicsAvailable(view: EcoWorldView, rng: Rng, written: ReadonlySet<string> = new Set()): string[] {
   const out: string[] = [];
   const has = (k: string) => view.slots[k] !== undefined && view.slots[k] !== '';
   if (has('need') && view.need !== 'content') out.push('shared_need');
-  out.push('food', 'weather', 'season', 'place', 'work');
+  out.push('food', 'weather', 'season', 'place', 'work', ...LATER_TOPICS.filter((topic) => written.has(topic)));
   if (has('event')) out.push('recent_event');
   if (view.faithBand !== 'unknowing') out.push('voice');
   if (has('child')) out.push('child');

@@ -3,7 +3,9 @@ import { emit } from '../core/events.js';
 import type { PeopleState, SettlementState, WorldState } from '../core/state.js';
 import { forkPeopleLexicon } from '../lexicon/fork.js';
 import { copyWithDrift } from '../lexicon/drift.js';
+import { sampleWords } from '../lexicon/coin.js';
 import { ensurePhonology } from '../lexicon/phonology.js';
+import { ageOf, type Human } from '../humans/model.js';
 import { createMindRequest } from '../mind/triggers.js';
 
 /** C-GROUPS settlements. */
@@ -19,6 +21,16 @@ function peopleOfDwelling(state: WorldState, structureId: number): number | unde
 
 /** What a settlement is called until its people name it. */
 export const UNNAMED_SETTLEMENT = 'a new settlement';
+/** What a people is called until it has named itself. */
+export const UNNAMED_PEOPLE = 'a new people';
+
+function askPeopleForName(state: WorldState, people: PeopleState, leader: Human | undefined): void {
+  createMindRequest(
+    state, 'NAME', leader ? [leader] : [],
+    { peopleId: people.id, nameQuestion: 'You have left, and you are a people of your own now. Name your people.', exampleWords: sampleWords(state, people.id, 'people') },
+    { priority: 1 },
+  );
+}
 
 /**
  * C-GROUPS settlements, once a day: a people's first dwelling founds a
@@ -26,8 +38,14 @@ export const UNNAMED_SETTLEMENT = 'a new settlement';
  * settlements founds another (with a NAME job); a settlement with no dwelling
  * for 30 days is abandoned.
  */
-export function settlementsDaily(state: WorldState, _dayIndex: number): void {
+export function settlementsDaily(state: WorldState, dayIndex: number): void {
   const tick = state.tick;
+  // Peoples that split off in an age were never asked for a name before r5.
+  for (const people of dayIndex % 10 === 0 ? state.people : []) {
+    if (people.name !== UNNAMED_PEOPLE || state.mindRequests.some((r) => r.kind === 'NAME' && r.payload.peopleId === people.id)) continue;
+    const somebody = state.humans.find((h) => h.alive && h.peopleId === people.id && ageOf(h, tick) >= 16);
+    if (somebody) askPeopleForName(state, people, somebody);
+  }
   for (const s of state.structures) {
     if (s.builtTick === null || !DWELLINGS.has(s.kind)) continue;
     const peopleId = peopleOfDwelling(state, s.id);
@@ -51,7 +69,11 @@ export function settlementsDaily(state: WorldState, _dayIndex: number): void {
     state.settlements.push(settlement);
     if (own.length > 0) {
       const builder = s.builderId !== null ? state.humans.find((h) => h.id === s.builderId) : undefined;
-      createMindRequest(state, 'NAME', builder ? [builder] : [], { settlementId: settlement.id }, { priority: 2 });
+      createMindRequest(
+        state, 'NAME', builder ? [builder] : [],
+        { settlementId: settlement.id, nameQuestion: 'You live in a new place now, away from the others. Name it.', exampleWords: sampleWords(state, peopleId, `settlement:${settlement.id}`) },
+        { priority: 2 },
+      );
     }
   }
   state.settlements = state.settlements.filter((st) => {
@@ -145,8 +167,7 @@ export function foundPeople(
     leaderId: opts.leaderId,
     memberIds: [...opts.memberIds],
   });
-  const leader = state.humans.find((h) => h.id === opts.leaderId);
-  createMindRequest(state, 'NAME', leader ? [leader] : [], { peopleId: people.id }, { priority: 1 });
+  askPeopleForName(state, people, state.humans.find((h) => h.id === opts.leaderId));
   return people;
 }
 
@@ -154,6 +175,8 @@ export function namePeople(state: WorldState, peopleId: number, name: string, gl
   const p = state.people.find((x) => x.id === peopleId);
   if (!p) return;
   const clean = name.trim().slice(0, 24);
+  // Their first settlement is called like themselves.
+  for (const s of clean ? state.settlements : []) if (s.peopleId === peopleId && s.name === p.name) s.name = clean;
   if (clean) p.name = clean;
   const g = gloss.trim().slice(0, 60);
   if (g) p.gloss = g;

@@ -16,6 +16,11 @@ export function coinWord(worldSeed: number, peopleId: number, key: string, coinI
   return makeWord(phon, rng);
 }
 
+/** Three words of a people, for whoever has to find a name in their sounds. */
+export function sampleWords(state: WorldState, peopleId: number, key: string): string[] {
+  return [1, 2, 3].map((i) => coinWord(state.worldSeed, peopleId, `sample:${key}:${i}`, 1));
+}
+
 /**
  * The words a person can say: the household's shared lexicon, their own forms
  * (which drift at twelve), and any private (bond) words.

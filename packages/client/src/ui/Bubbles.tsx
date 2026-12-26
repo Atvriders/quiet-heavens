@@ -54,6 +54,7 @@ export function Bubbles({
       const items: Candidate[] = [];
       let selected: number | null = null;
       for (const b of shown) {
+        if (b.bornAt > Date.now()) continue;
         const p = stage.speaker(b.humanId);
         if (!p) continue;
         if (p.selected) selected = b.humanId;
