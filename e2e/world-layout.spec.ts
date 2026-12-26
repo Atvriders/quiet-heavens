@@ -24,9 +24,9 @@ for (const [width, height] of [
       const box = await canvas.boundingBox();
       expect(box).toEqual({ x: 0, y: 0, width, height });
       await page.getByTestId('open-prayers').click();
-      const openers = page.locator('.qh-dock [data-testid^="open-"]'),
+      const openers = page.locator('.qh-dock [data-testid^="open-"],.qh-world-bar [data-testid^="open-"]'),
         play = page.locator('.qh-timebar button[aria-pressed]');
-      await expect(openers).toHaveCount(15);
+      await expect(openers).toHaveCount(17);
       await expect(play).toHaveCount(6);
       for (const group of [play, openers])
         for (const button of await group.all()) await button.click({ trial: true, timeout: 3000 });
