@@ -1251,7 +1251,11 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
     case 'INSPECT': {
       h.emotionBias = Math.min(20, h.emotionBias + 1);
       h.skills.foraging = Math.min(100, h.skills.foraging + 0.1);
-      const node = state.nodes.find((n) => n.kind === 'stone' && n.x === h.x && n.y === h.y);
+      const targeted = target?.kind === 'node' && typeof target.id === 'number' ? nodeById(state, target.id) : undefined;
+      const node =
+        targeted && Math.max(Math.abs(targeted.x - h.x), Math.abs(targeted.y - h.y)) <= 1
+          ? targeted
+          : state.nodes.find((n) => n.kind === 'stone' && n.x === h.x && n.y === h.y);
       if (node) {
         revealFact(state, h, { kind: 'node', id: node.id });
         emit(state, 'human.inspected', { humanId: h.id, targetKind: 'node', targetId: node.id, x: h.x, y: h.y });

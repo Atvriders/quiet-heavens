@@ -1,6 +1,7 @@
 import { floodTick } from '../flood/flood.js';
 import { tryRiverbedSighting, trySummitSighting } from '../metrics/awareness.js';
 import { TICKS_PER_DAY, calendarAt, type SimEvent } from '@qh/contracts';
+import { inspectAfterLight } from '../creator/wonders.js';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import type { Human } from './model.js';
@@ -86,6 +87,7 @@ const EMPTY_EVENTS: SimEvent[] = [];
 
 export function humanTick(state: WorldState, h: Human): SimEvent[] {
   if (!h.alive) return EMPTY_EVENTS;
+  if (h.cameForLight && calendarAt(state.tick).minuteOfDay === 0) delete h.cameForLight;
   const day = dayOf(state);
   const tempC = tempAt(state, h.x, h.y);
   const night = isNightTick(state.tick);
@@ -121,7 +123,9 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
   if (h.action?.kind === 'SLEEP' && state.tick % 6 === 0) wakeInEmergency(state, h);
 
   if(!h.action) chooseAction(state,h);
-  if (h.action) tickAction(state, h, (hh, to) => walk(state, hh, to));
+  const outcome = h.action ? tickAction(state, h, (hh, to) => walk(state, hh, to)) : null;
+  if (outcome?.completed && outcome.kind === 'EXPLORE') inspectAfterLight(state, h);
+  if (outcome?.completed && outcome.kind === 'INSPECT') delete h.cameForLight;
   // C-AWARE: the two quiet chances — the dry riverbed and the peak.
   if (state.tick % 6 === 0) {
     trySummitSighting(state, h);

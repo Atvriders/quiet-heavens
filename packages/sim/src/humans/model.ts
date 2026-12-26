@@ -111,6 +111,8 @@ export interface Human {
   shieldUntilTick?: number;
   /** ext: r6 C-WONDERS — the picture they will dream at the end of the next sleep */
   dreamWaiting?: import('@qh/contracts').DreamPicture;
+  /** ext: r6 C-WONDERS — the tile of the guiding light they walked to, until they look there or midnight */
+  cameForLight?: { x: number; y: number };
   /** ext: r6 C-REFUGE — the great ship they are aboard or the high house they are inside */
   refugeId?: number | null;
   /** ext: r6 C-SUMMIT — the last day this person rolled for the sign at the summit */

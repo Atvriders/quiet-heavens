@@ -12,14 +12,15 @@ import { WATER_FACT_TEXT } from '../facts/water.js';
 import { revealFact } from '../facts/reveal.js';
 import { biomeNameOf, forgetPaths, pathFinderFor } from '../humans/path.js';
 import { conceive } from '../humans/life.js';
-import { ageOf, type Human } from '../humans/model.js';
+import { ageOf, type Human, type TargetRef } from '../humans/model.js';
+import { startAction } from '../humans/actions.js';
 import { darkNoonSighting } from '../metrics/awareness.js';
 import { worldFaith } from '../metrics/faith.js';
 import { summitOf } from '../metrics/summit.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
 import { createMindRequest } from '../mind/triggers.js';
 import { DISCOVERY_DEFS, grant, meetsPrerequisites } from '../tech/discoveries.js';
-import { rewriteWeather } from '../weather/table.js';
+import { rewriteWeather, weatherDay } from '../weather/table.js';
 import { recordIntervention } from './interventions.js';
 import { answerMatchingPrayers } from './prayers.js';
 import { resolvePromisesForMiracle } from './promises.js';
@@ -348,9 +349,17 @@ export function wondersTick(state: WorldState): void {
 }
 
 function wondersHourly(state: WorldState): void {
-  const { hour } = calendarAt(state.tick);
+  const { hour, dayIndex } = calendarAt(state.tick);
   const people = state.humans.filter((h) => h.alive);
   const outside = (h: Human): boolean => h.action?.kind !== 'SLEEP' && ageOf(h, state.tick) >= 5;
+  const today = weatherDay(state, dayIndex);
+  if (today.override === 'miracle_storm') {
+    for (const s of [...state.structures]) {
+      if (s.builtTick === null) continue;
+      if (s.kind === 'lean_to') damage(state, s, 25 / 24);
+      else if (s.kind === 'hut') damage(state, s, 10 / 24);
+    }
+  }
   if (state.darkHours && state.tick === state.darkHours.from + HOUR) for (const h of people) if (outside(h)) darkNoonSighting(state, h);
   if (state.rainbowHours && state.tick >= state.rainbowHours.from && state.tick < state.rainbowHours.from + HOUR) {
     for (const h of people) {
@@ -369,6 +378,7 @@ function wondersHourly(state: WorldState): void {
         if (next() >= 0.25 * h.traits.curiosity) continue;
         h.forcedAction = 'EXPLORE';
         h.forcedTarget = { kind: 'tile', x: light.x, y: light.y };
+        h.cameForLight = { x: light.x, y: light.y };
         going++;
       }
   }
@@ -388,4 +398,29 @@ function wondersHourly(state: WorldState): void {
       h.emotionBias = Math.min(20, h.emotionBias + 10);
     }
   }
+}
+
+/** ext: r6 C-WONDERS: after the walk a guiding light caused ends near it, inspect what lies there. */
+export function inspectAfterLight(state: WorldState, h: Human): boolean {
+  const light = h.cameForLight;
+  if (!light || far(h, light) > 3 || h.action) return false;
+  const hidden = (n: WorldState['nodes'][number]): boolean =>
+    state.facts.some(
+      (f) =>
+        !f.revealed &&
+        ((f.object.kind === 'node' && f.object.id === n.id) ||
+          (f.object.kind === 'tile' && f.object.x === n.x && f.object.y === n.y)),
+    );
+  const stone = state.nodes
+    .filter((n) => n.kind === 'stone' && far(n, light) <= 3 && hidden(n))
+    .sort((a, b) => far(a, light) - far(b, light) || a.id - b.id)[0];
+  const landmark = (state.map?.landmarks ?? [])
+    .filter((l) => far(l, light) <= 3)
+    .sort((a, b) => far(a, light) - far(b, light) || a.id.localeCompare(b.id))[0];
+  const targets: TargetRef[] = [];
+  if (stone) targets.push({ kind: 'node', id: stone.id });
+  if (landmark) targets.push({ kind: 'landmark', id: landmark.id });
+  targets.push({ kind: 'tile', x: light.x, y: light.y });
+  for (const target of targets) if (startAction(state, h, 'INSPECT', target)) return true;
+  return false;
 }
