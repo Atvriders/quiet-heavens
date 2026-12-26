@@ -1,5 +1,6 @@
 import { floodTick } from '../flood/flood.js';
 import { doorStep } from '../flood/door.js';
+import { aboardStep } from '../flood/aboard.js';
 import { tryRiverbedSighting, trySummitSighting } from '../metrics/awareness.js';
 import { TICKS_PER_DAY, calendarAt, type SimEvent } from '@qh/contracts';
 import { dreamed, inspectAfterLight } from '../creator/wonders.js';
@@ -108,14 +109,20 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
   tickNeeds(state, h, ctx);
   if (state.tick - h.birthTick < 6 * 120 * TICKS_PER_DAY) careTick(state, h);
 
+  // ext: r6 C-REFUGE §6: aboard a ship or inside a high house.
+  let aboardMode: 0 | 1 | 2 = 0;
+  if (state.flood || h.refugeId || h.houseGuestId) {
+    aboardMode = aboardStep(state, h);
+    if (aboardMode === 2) return EMPTY_EVENTS;
+  }
   // ext: r6 C-REFUGE §5: the door is tried before floodTick sends them up.
   let doorMode: 0 | 1 | 2 = 0;
-  if (state.flood) {
+  if (state.flood && aboardMode !== 1) {
     doorMode = doorStep(state, h);
     if (doorMode === 2) return EMPTY_EVENTS;
   }
   // ext: r6 C-FLOOD §6
-  if (state.flood && doorMode !== 1 && floodTick(state, h, (x, y) => {
+  if (state.flood && aboardMode !== 1 && doorMode !== 1 && floodTick(state, h, (x, y) => {
     h.action = null;
     h.path = null;
     h.pathIndex = 0;

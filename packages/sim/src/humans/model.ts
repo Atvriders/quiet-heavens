@@ -126,6 +126,8 @@ export interface Human {
   doorGoalId?: number | null;
   /** ext: r6 C-REFUGE §5 — turned away from a door once, never twice */
   doorTurnedAway?: boolean;
+  /** ext: r6 C-REFUGE §6 — the high house whose guest this person is, inside or out */
+  houseGuestId?: number | null;
   /** ext: r6 C-SUMMIT — the last day this person rolled for the sign at the summit */
   lastSummitRollDay?: number;
   /** ext: r6 C-SUMMIT §5 — the person showing them a place of the sign, until midnight */

@@ -81,6 +81,7 @@ import { pressureView } from './views/pressure.js';
 import { floodHourly, floodView } from './flood/flood.js';
 import { expireGreatWaterRequest, greatWaterHourly } from './flood/decide.js';
 import { doorTick, expireDoorRequest } from './flood/door.js';
+import { aboardHourly } from './flood/aboard.js';
 import { waterStands } from './flood/level.js';
 import { pruneHeardOfWater } from './flood/warned.js';
 import { floodEstimate } from './flood/estimate.js';
@@ -311,6 +312,7 @@ export class Sim {
       if (this.state.tick % 6 === 0) {
         floodHourly(this.state);
         doorTick(this.state);
+        if (this.state.flood || this.state.silt) aboardHourly(this.state);
         greatWaterHourly(this.state);
         ecologyHourly(this.state);
         persecutionHourly(this.state);

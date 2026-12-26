@@ -2,7 +2,7 @@ import { calendarAt } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { coverOf } from '../flood/level.js';
 import { weatherDay } from '../weather/table.js';
-import { finders } from './pathCache.js';
+import { finders, walkFinders } from './pathCache.js';
 export { forgetPaths } from './pathCache.js';
 export interface PathResult {
   tiles: Array<[number, number]>;
@@ -345,6 +345,26 @@ export function pathFinderFor(state: WorldState): PathFinder {
       deterministic,
     );
     finders.set(state, f);
+  }
+  return f;
+}
+
+/** Door walkers may cross land the water has reached; old water still stops them. */
+export function doorPathFinderFor(state: WorldState): PathFinder {
+  const map = state.map!;
+  let f = walkFinders.get(state);
+  if (!f) {
+    f = new PathFinder(
+      map.size,
+      Uint8Array.from(map.biome),
+      () => riverToday(state),
+      new Set(state.structures.filter((s) => s.kind === 'raft' && s.builtTick !== null).map((s) => `${s.x},${s.y}`)),
+      new Set(),
+      state.dryRiverUntilTick !== undefined,
+      null,
+      true,
+    );
+    walkFinders.set(state, f);
   }
   return f;
 }

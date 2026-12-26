@@ -129,6 +129,10 @@ export function giveBirth(state: WorldState, mother: Human): void {
       peopleId: mother.peopleId,
       homeX: mother.homeX,
       homeY: mother.homeY,
+      ...(mother.refugeId
+        ? { refugeId: mother.refugeId, x: mother.x, y: mother.y }
+        : {}),
+      ...(mother.houseGuestId ? { houseGuestId: mother.houseGuestId } : {}),
     };
     // buildHuman created its own id; put the human back with the intended id.
     state.humans.push(child);

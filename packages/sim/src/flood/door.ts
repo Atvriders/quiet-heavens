@@ -17,6 +17,7 @@ import { getRegardRaw } from '../social/relationships.js';
 import { covered, heightsOf, levelAt } from './level.js';
 import { waterMoment } from './moments.js';
 import { isRefugeBuilding, worksContributors } from './works.js';
+import { doorPathFinderFor } from '../humans/path.js';
 
 /** One hour: the length of a door decision, and the last stretch before home is covered. */
 const HOUR = 6;
@@ -83,7 +84,7 @@ function insideCount(state: WorldState, s: StructureState): number {
   let n = 0;
   for (const id of s.refuge.guests) {
     const h = state.humans.find((x) => x.id === id);
-    if (h && h.alive && h.refugeId === s.id) n++;
+    if (h && h.alive && (h.refugeId === s.id || h.houseGuestId === s.id)) n++;
   }
   return n;
 }
@@ -271,6 +272,8 @@ function enterRefuge(state: WorldState, s: StructureState, h: Human): void {
   h.forcedAction = null;
   delete h.forcedTarget;
   h.doorGoalId = null;
+  if (s.kind === 'high_house') h.houseGuestId = s.id;
+  else delete h.houseGuestId;
   if (!r.guests.includes(h.id)) r.guests.push(h.id);
   emit(state, 'refuge.entered', { structureId: s.id, humanId: h.id });
   waterMoment(state, s.kind === 'ship' ? 'came_aboard' : 'let_in', h);
@@ -315,6 +318,7 @@ export function doorStep(state: WorldState, h: Human): 0 | 1 | 2 {
   if (h.refugeId) {
     const s = state.structures.find((x) => x.id === h.refugeId);
     if (s && isRefugeBuilding(s) && s.builtTick !== null) {
+      if (s.kind === 'high_house') return 0;
       h.x = s.x;
       h.y = s.y;
       h.action = null;
@@ -323,6 +327,7 @@ export function doorStep(state: WorldState, h: Human): 0 | 1 | 2 {
     }
     h.refugeId = null;
   }
+  if (h.houseGuestId !== null && h.houseGuestId !== undefined) return 0;
   let goal: StructureState | undefined;
   if (h.doorGoalId !== null && h.doorGoalId !== undefined) {
     goal = state.structures.find((x) => x.id === h.doorGoalId && isRefugeBuilding(x) && x.builtTick !== null && x.refuge);
@@ -351,8 +356,17 @@ export function doorStep(state: WorldState, h: Human): 0 | 1 | 2 {
   if (h.action?.kind !== 'MOVE' || !h.action.target || h.action.target.kind !== 'tile' || h.action.target.x !== goal.x || h.action.target.y !== goal.y) {
     h.action = null;
     h.path = null;
+    h.pathIndex = 0;
     h.forcedAction = 'MOVE';
     h.forcedTarget = tile;
+    const found = doorPathFinderFor(state).find([h.x, h.y], [goal.x, goal.y]);
+    if (found) {
+      h.path = found.tiles;
+      h.pathIndex = 0;
+      h.forcedAction = null;
+      delete h.forcedTarget;
+      h.action = { kind: 'MOVE', target: tile, startedTick: state.tick, durationTicks: 1 };
+    }
   }
   return 1;
 }

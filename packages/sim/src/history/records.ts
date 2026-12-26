@@ -198,6 +198,16 @@ export function recordHistoryFromEvents(state: WorldState, events: readonly SimE
         });
         break;
       }
+      case 'ship.landed': {
+        const place = placeAt(state, ev.x, ev.y);
+        push({
+          type: 'ship.landed', tick: ev.tick, humanIds: [], place,
+          witnessIds: witnessesNear(state, ev.x, ev.y, []),
+          cause: 'the great water', consequences: [WATER_HISTORY.landed],
+          summary: WATER_HISTORY.landed,
+        });
+        break;
+      }
       case 'structure.built': {
         const structure = state.structures.find((s) => s.id === ev.structureId);
         const builder = structure?.builderId ?? null;

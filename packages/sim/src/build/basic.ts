@@ -179,8 +179,13 @@ export function waterReachesTile(state: WorldState, x: number, y: number): boole
   const map = state.map;
   if (!map) return false;
   if (x < 0 || y < 0 || x >= map.size || y >= map.size) return false;
-  const biome = BIOMES[map.biome[y * map.size + x]!] ?? 'ocean';
-  return SHIP_WATER_BIOMES.has(biome);
+  const i = y * map.size + x;
+  const biome = BIOMES[map.biome[i]!] ?? 'ocean';
+  if (SHIP_WATER_BIOMES.has(biome)) return true;
+  const f = state.flood;
+  if (!f || f.level < 0) return false;
+  const elevation = Math.max(0, Math.min(255, Math.round((map.elevation[i] ?? 0) * 255)));
+  return elevation <= f.level;
 }
 
 /** ext: r3 C-STRUCTURES: a built ship floats once water reaches its tile. */
