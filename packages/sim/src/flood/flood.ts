@@ -7,6 +7,7 @@ import { forgetPaths } from '../humans/path.js';
 import type { Human } from '../humans/model.js';
 import { summitOf } from '../metrics/summit.js';
 import { covered, heightsOf, levelAt, phaseAt } from './level.js';
+import { waterMoment } from './moments.js';
 
 const WILD = new Set(['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs', 'reeds', 'wonder_tree']);
 const STAYS = new Set(['grave', 'stele', 'field', 'ship', 'raft', 'well', 'canal']);
@@ -89,9 +90,17 @@ function wear(state: WorldState): void {
   for (const s of state.structures) if (s.builtTick !== null && !STAYS.has(s.kind) && covered(state, s.x, s.y)) s.condition -= (ofStone(s) ? 2 : 10) / 24;
   const gone = state.structures.filter((s) => s.condition <= 0 && s.builtTick !== null && !STAYS.has(s.kind) && covered(state, s.x, s.y));
   if (gone.length === 0) return;
+  const told = new Set<number>();
   for (const s of gone) {
     recordBurnedStructure(state, s);
-    for (const [id, [x, y]] of Object.entries(state.flood!.homes)) if (x === s.x && y === s.y) emit(state, 'home.lost', { humanId: Number(id), x, y });
+    for (const [id, [x, y]] of Object.entries(state.flood!.homes)) {
+      const humanId = Number(id);
+      if (told.has(humanId) || x !== s.x || y !== s.y) continue;
+      told.add(humanId);
+      emit(state, 'home.lost', { humanId, x, y });
+      const h = state.humans.find((o) => o.id === humanId);
+      if (h) waterMoment(state, 'home_lost', h);
+    }
   }
   state.structures = state.structures.filter((s) => !gone.includes(s));
 }

@@ -238,6 +238,8 @@ export interface WorldState {
   /** ext: r6 C-FLOOD */
   flood?: FloodState;
   silt?: SiltState;
+  /** ext: r6 C-ECO-R6 §1 — how many people were asked about each water moment today */
+  waterAsked?: { day: number; count: Partial<Record<string, number>> };
   /** ext: r6 C-REFUGE §1 — when somebody heard the voice speak of a great water */
   heardOfWater?: Record<number, number>;
   /** ext: r6 C-COUNTER */
