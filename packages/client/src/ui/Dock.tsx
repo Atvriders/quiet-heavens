@@ -4,6 +4,7 @@ const labels = {
   prayers: 'Prayers',
   covenant: 'Covenant',
   vows: 'Vows',
+  wonders: 'Wonders',
   signs: 'Signs',
   herald: 'Herald',
   ledger: 'Ledger',
@@ -17,7 +18,7 @@ const labels = {
 export type Panel = keyof typeof labels | 'atlas' | 'previously';
 const groups: [string, (keyof typeof labels)[]][] = [
   ['Listen', ['voice', 'prayers', 'murmur', 'messenger']],
-  ['Guide', ['vows', 'covenant', 'signs', 'herald']],
+  ['Guide', ['wonders', 'vows', 'covenant', 'signs', 'herald']],
   ['Remember', ['peoples', 'stories', 'ledger', 'charts', 'chronicle']],
 ];
 export function Dock({
@@ -30,9 +31,6 @@ export function Dock({
   translate,
   thoughts,
   toggle,
-  wonders,
-  blocked,
-  onWonder,
 }: {
   camera: ReactNode;
   active: Panel | null;
@@ -43,9 +41,6 @@ export function Dock({
   translate: boolean;
   thoughts: boolean;
   toggle: (key: 'translate' | 'showThoughts', on: boolean) => void;
-  wonders: boolean;
-  blocked: boolean;
-  onWonder: (kind: string) => void;
 }) {
   return (
     <nav className="qh-dock" aria-label="World tools">
@@ -77,30 +72,6 @@ export function Dock({
           ))}
         </div>
       ))}
-      <div className="qh-tools" role="group" aria-label="Wonders">
-        <span>Wonders</span>
-        {['rain', 'calm', 'heal', 'bless_harvest'].map((kind) => {
-          const peopleBlocked = kind === 'heal' && blocked;
-          return (
-            <button
-              type="button"
-              key={kind}
-              disabled={!wonders || peopleBlocked}
-              title={
-                !wonders
-                  ? 'You vowed: no wonders.'
-                  : peopleBlocked
-                    ? 'You vowed: world, not people.'
-                    : 'Ask for a wonder.'
-              }
-              data-testid={'miracle-' + kind}
-              onClick={() => onWonder(kind)}
-            >
-              {kind.replace('_', ' ')}
-            </button>
-          );
-        })}
-      </div>
       <div className="qh-tools" role="group" aria-label="View">
         <span>View</span>
         <button

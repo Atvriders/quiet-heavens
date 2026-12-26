@@ -1,3 +1,5 @@
+import { WondersPanel } from './WondersPanel.js';
+import type { FloodView } from '@qh/contracts';
 import { Recovery } from './Recovery.js';
 import { useIslandSound } from './sound.js';
 import { Previously } from './Previously.js';
@@ -63,6 +65,8 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const stage = useRef<Stage | null>(null);
   const socket = useRef<WorldSocket | null>(null);
   const [world, setWorld] = useState<WorldSummary | null>(null);
+  const [flood, setFlood] = useState<FloodView | null>(null);
+  const [acts, actChanged] = useState(0);
   const [stats, setStats] = useState<StatsView | null>(null);
   const [weather, setWeather] = useState<WeatherNow | null>(null);
   const sound = useIslandSound(stage, weather);
@@ -175,6 +179,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
             map: StaticMap;
             stats: StatsView;
             dyn: {
+              flood?: FloodView | null;
               animals: AnimalView[];
               weather: WeatherNow;
               humans?: HumanView[];
@@ -188,6 +193,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
           setAddressMode(hello.world.vows?.addressMode ?? 'anyone');
           if (hello.dyn.age) setAge(hello.dyn.age);
           setStats(hello.stats);
+          setFlood(hello.dyn.flood ?? null);
           setWeather(hello.dyn.weather);
           setSpeed(hello.world.speed);
           setPausedBy(hello.world.pausedBy ?? null);
@@ -204,12 +210,14 @@ export function WorldPage({ worldId }: { worldId: string }) {
           showHumans(hello.dyn.humans ?? []);
         } else if (msg.t === 'delta') {
           const delta = msg as unknown as {
+            flood?: FloodView | null;
             animals?: AnimalView[];
             weather?: WeatherNow;
             humans?: HumanView[];
             structures?: StructureView[];
             pressure?: PressureView;
           };
+          if (delta.flood !== undefined) setFlood(delta.flood);
           if (delta.animals) s.setAnimals(delta.animals);
           if (delta.structures) s.setStructures(delta.structures);
           if (delta.pressure) setPressure(delta.pressure);
@@ -237,6 +245,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
           setEraProgress({ fraction: e.fraction, year: e.year });
         } else if (msg.t === 'event') {
           const ev = (msg as unknown as { event: SimEvent }).event;
+          if (ev.type === 'intervention.counted' || ev.type === 'miracle') actChanged((n) => n + 1);
           setEvents((prev) => [...prev.slice(-200), ev]);
           const bubble = bubbleFromEvent(ev, Date.now());
           if (bubble) setBubbles((prev) => [...prev.slice(-23), inTurn(prev, bubble)]);
@@ -427,6 +436,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
       if (world?.fault) return;
       if (
         e.defaultPrevented ||
+        (e.code === 'Space' && (e.target as Element)?.closest?.('button')) ||
         e.ctrlKey ||
         e.altKey ||
         e.metaKey ||
@@ -741,16 +751,22 @@ export function WorldPage({ worldId }: { worldId: string }) {
           translate={translate}
           thoughts={showThoughts}
           toggle={toggleUi}
-          wonders={world?.vows.noWonders === false}
-          blocked={!!world?.vows.worldNotPeople}
-          onWonder={(kind) =>
-            void api
-              .post('/worlds/' + worldId + '/miracles', { kind, targetId: selected })
-              .catch((err: Error) => setRefused(err.message))
-          }
         />
         {panel ? (
           <Drawer key={panel}>
+            {panel === 'wonders' && world && (
+              <WondersPanel
+                worldId={worldId}
+                people={humans}
+                selected={selected}
+                stage={stage.current}
+                vows={world.vows}
+                flood={!!flood}
+                revision={acts + (stats?.interventions ?? 0)}
+                close={() => setPanel(null)}
+                vowsPanel={() => setPanel('vows')}
+              />
+            )}
             {panel === 'atlas' && (
               <Atlas
                 pins={pins}

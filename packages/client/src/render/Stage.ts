@@ -31,6 +31,66 @@ export class Stage {
   private life = new AbortController();
   private resize?: ResizeObserver;
   private ready = false;
+  private placing?: { radius: number; at: XY; hover: XY | null; select: (xy: XY | null) => void };
+
+  private canPlace([x, y]: XY) {
+    const land = this.island?.land;
+    const t = land?.tiles[y * land.map.size + x];
+    return !!t && !['ocean', 'shallows', 'lake', 'river'].includes(t.biome);
+  }
+
+  chooseWonder(radius: number, select: (xy: XY | null) => void) {
+    const cam = this.camera;
+    const start = cam.tile(cam.width / 2, cam.height / 2) ?? this.island?.land.map.meadow ?? [0, 0];
+    const state: NonNullable<Stage['placing']> = { radius, at: start, hover: null, select };
+    this.placing = state;
+    const keys = (e: KeyboardEvent) => {
+      const directions: Record<string, XY> = {
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+      };
+      const d = directions[e.key];
+      if (!d || !this.island) return;
+      e.preventDefault();
+      const bound = (v: number) => clamp(v, 0, cam.size - 1);
+      state.at = [bound(state.at[0] + d[0]), bound(state.at[1] + d[1])];
+      state.hover = null;
+      select(this.canPlace(state.at) ? state.at : null);
+      const pt = cam.project(...state.at);
+      if (pt.x < 48 || pt.y < 120 || pt.x > cam.width - 48 || pt.y > cam.height - 70)
+        this.centreOn(...state.at);
+    };
+    window.addEventListener('keydown', keys, true);
+    return () => {
+      window.removeEventListener('keydown', keys, true);
+      this.placing = undefined;
+    };
+  }
+
+  private drawPlacement(ctx: CanvasRenderingContext2D) {
+    const state = this.placing;
+    if (!state) return;
+    const at = state.hover ?? state.at,
+      point = this.camera.project(...at),
+      r = state.radius * this.camera.scale;
+    const good = this.canPlace(at);
+    ctx.beginPath();
+    ctx.ellipse(point.x, point.y, Math.SQRT2 * 32 * r, Math.SQRT2 * 16 * r, 0, 0, Math.PI * 2);
+    ctx.fillStyle = good ? '#f9e9a133' : '#e6464538';
+    ctx.fill();
+    ctx.strokeStyle = '#10293d';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.strokeStyle = good ? '#fff4a9' : '#ff8366';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(point.x, point.y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.fill();
+  }
   private onTile?: (x: number, y: number) => void;
   private onHuman?: (id: number) => void;
   private waterTiles: XY[] = [];
@@ -130,8 +190,16 @@ export class Stage {
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         this.island.draw(ctx, cam, now, this.reduced, calendarAt(this.tick), dpr);
+        this.drawPlacement(ctx);
         ctx.restore();
       }),
+    );
+    canvas.addEventListener(
+      'pointerleave',
+      () => {
+        if (this.placing) this.placing.hover = null;
+      },
+      { signal },
     );
     this.controls(canvas, signal);
     this.app.start();
@@ -165,6 +233,12 @@ export class Stage {
         const last = pointers.get(e.pointerId);
         const [x, y] = relative(e);
         if (!last) {
+          if (this.placing) {
+            this.placing.hover = cam.tile(x, y);
+            canvas.style.cursor =
+              this.placing.hover && this.canPlace(this.placing.hover) ? 'crosshair' : 'not-allowed';
+            return;
+          }
           canvas.style.cursor = hit(x, y) != null ? 'pointer' : 'grab';
           return;
         }
@@ -191,6 +265,13 @@ export class Stage {
         canvas.style.cursor = 'grab';
         if (this.dragged || e.detail > 1) return;
         const [x, y] = relative(e);
+        if (this.placing) {
+          const at = cam.tile(x, y);
+          if (at) this.placing.at = at;
+          this.placing.hover = null;
+          this.placing.select(at && this.canPlace(at) ? at : null);
+          return;
+        }
         const picked = hit(x, y);
         if (picked != null) {
           this.onHuman?.(picked);
