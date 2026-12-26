@@ -1,6 +1,7 @@
 import { FLOOD_SIZES, FLOOD_WATER_BIOMES, TICKS_PER_DAY, calendarAt, underWater, type FloodPhase, type FloodSize, type GreatWaterChoice, type WarnedBy } from '@qh/contracts';
 import type { TileMapState, WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
+import type { Human } from '../humans/model.js';
 import { biomeNameOf, forgetPaths } from '../humans/path.js';
 
 /** ext: r6 C-FLOOD: the great water. The ticks are fixed when it is called; `level` follows from them. */
@@ -159,10 +160,10 @@ export function landPieces(state: WorldState, dry: (i: number) => boolean, key: 
 export function pieceAt(state: WorldState, x: number, y: number): number {
   const f = state.flood;
   if (!f || f.level < 0) return -1;
-  const cover = coverFor(state);
   const { size } = state.map!;
   if (x < 0 || y < 0 || x >= size || y >= size) return -1;
-  return landPieces(state, (i) => cover.walk[i] === 1, floodKey(state)).of[Math.round(y) * size + Math.round(x)]!;
+  const cover = coverFor(state);
+  return landPieces(state, (i) => cover.walk[i] === 1, cover.key).of[Math.round(y) * size + Math.round(x)]!;
 }
 const walks = new WeakMap<WorldState, { key: string; walk: Uint8Array }>();
 function coverFor(state: WorldState): { key: string; walk: Uint8Array } {
@@ -179,5 +180,24 @@ function coverFor(state: WorldState): { key: string; walk: Uint8Array } {
 export function onPiece(state: WorldState, piece: number, x: number, y: number): boolean {
   if (piece === -1) return true;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (pieceAt(state, x + dx, y + dy) === piece) return true;
+  return false;
+}
+
+/** ext: r6 C-FLOOD §5: can this person reach a place, staying on their own piece of dry land? */
+export function reachable(state: WorldState, h: Human, x: number, y: number): boolean {
+  if (h.refugeId) {
+    const ship = state.structures.find((s) => s.id === h.refugeId && s.kind === 'ship');
+    if (ship) return x === ship.x && y === ship.y;
+  }
+  if (!state.flood || state.flood.level < 0) return true;
+  const cover = coverFor(state);
+  const { size } = state.map!;
+  const { of } = landPieces(state, (i) => cover.walk[i] === 1, cover.key);
+  const at = (px: number, py: number): number =>
+    px < 0 || py < 0 || px >= size || py >= size ? -1 : of[Math.round(py) * size + Math.round(px)]!;
+  const piece = at(h.x, h.y);
+  if (piece === -1) return true;
+  for (let dy = -1; dy <= 1; dy++)
+    for (let dx = -1; dx <= 1; dx++) if (at(x + dx, y + dy) === piece) return true;
   return false;
 }

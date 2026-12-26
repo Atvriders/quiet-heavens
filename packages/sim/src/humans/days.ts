@@ -1,6 +1,7 @@
 import { Rng, START_MINUTE_OF_DAY, TICK_MINUTES, TICKS_PER_DAY, type ActionKind, type Discovery, type ItemKind } from '@qh/contracts';
 import { structureAt } from '../build/basic.js';
 import type { WorldState } from '../core/state.js';
+import { reachable } from '../flood/level.js';
 import { regardBetween } from '../social/relationships.js';
 import { anyHumanWithin, forEachHumanWithin, stepAside } from '../social/spatial.js';
 import { tileTempC } from '../weather/now.js';
@@ -213,7 +214,17 @@ export function hearthOf(state: WorldState, h: Human, range = 3): WorldState['st
 
 /** From 17:00 until bedtime people sit together: round the nearest hearth within 12 tiles of home, else at home. */
 export function eveningPlace(state: WorldState, h: Human): TargetRef {
-  const hearth = hearthOf(state, h, 12);
+  let hearth: WorldState['structures'][number] | undefined;
+  let bestD = 13;
+  for (const s of state.structures) {
+    if (s.kind !== 'fire_pit' || s.builtTick === null) continue;
+    if (!reachable(state, h, s.x, s.y)) continue;
+    const d = far(s, h.homeX, h.homeY);
+    if (d < bestD) {
+      bestD = d;
+      hearth = s;
+    }
+  }
   return hearth ? { kind: 'structure', id: hearth.id } : { kind: 'tile', x: h.homeX, y: h.homeY };
 }
 
@@ -233,6 +244,7 @@ export function nearestTo(state: WorldState, h: Human, radius: number, fits: (o:
     const d = far(o, h.x, h.y);
     if (d > bestD || (d === bestD && best !== null && o.id > best.id)) return;
     if (o.action?.kind === 'SLEEP' || ageOf(o, state.tick) < 3 || !fits(o)) return;
+    if (!reachable(state, h, o.x, o.y)) return;
     best = o;
     bestD = d;
   });

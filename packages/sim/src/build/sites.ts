@@ -1,4 +1,5 @@
 import { workSites } from '../humans/work.js';
+import { reachable } from '../flood/level.js';
 import type { Discovery, ItemKind } from '@qh/contracts';
 import { TICKS_PER_DAY } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
@@ -347,6 +348,7 @@ export function activeSiteFor(state: WorldState, h: Human, radius = 34): Structu
   let bestScore = Infinity;
   for (const s of workSites(state,'pending')) {
     if (s.builtTick !== null || s.progress >= 100) continue;
+    if (!reachable(state, h, s.x, s.y)) continue;
     const d = Math.min(
       Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)),
       Math.max(Math.abs(s.x - h.homeX), Math.abs(s.y - h.homeY)),
@@ -422,6 +424,7 @@ export function placeForMaterial(state: WorldState, h: Human, item: string, radi
   let bestD = radius;
   for (const n of state.nodes) {
     if (!kinds.includes(n.kind) || n.qty <= 0) continue;
+    if (!reachable(state, h, n.x, n.y)) continue;
     const d = Math.max(Math.abs(n.x - h.x), Math.abs(n.y - h.y));
     if (d < bestD) {
       bestD = d;

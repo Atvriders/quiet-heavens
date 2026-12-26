@@ -1,6 +1,7 @@
 import type { ItemKind } from '@qh/contracts';
 import { TICKS_PER_DAY } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
+import { reachable } from '../flood/level.js';
 import type { Human, TargetRef } from '../humans/model.js';
 import { addItemForce, bestFood, countItem, foodUnits, NUTRITION, removeItem, SPOIL_DAYS } from '../humans/items.js';
 import { emit } from '../core/events.js';
@@ -81,6 +82,7 @@ export function nearestFoodStore(state: WorldState, h: Human, radius = 20): { st
     if (s.builtTick === null || (s.kind !== 'granary' && s.kind !== 'pile')) continue;
     const item = bestStoredFood(s);
     if (!item) continue;
+    if (!reachable(state, h, s.x, s.y)) continue;
     const d = Math.min(Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)), Math.max(Math.abs(s.x - h.homeX), Math.abs(s.y - h.homeY)));
     if (d < bestD) {
       bestD = d;
