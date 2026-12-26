@@ -20,7 +20,7 @@ import { countItem } from './items.js';
 import { anyHumanWithin } from '../social/spatial.js';
 import { getRegardRaw, hasRivalNear, tieBetween, tieNeighbors } from '../social/relationships.js';
 import { ritualSiteFor } from '../religion/worship.js';
-import { humanById } from '../core/humansIndex.js';
+import { humanById, livingCount } from '../core/humansIndex.js';
 import { waterRevision } from '../facts/water.js';
 import { tileTempC } from '../weather/now.js';
 
@@ -449,7 +449,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
 
   if (followPlan(state, h, night)) return true;
 
-  if(state.humans.length>80 && h.lod==='BACKGROUND' && (Math.floor(state.tick/6)+h.id)%4!==0 && routine(state,h,night,minute)) return true;
+  if(livingCount(state)>80 && h.lod==='BACKGROUND' && (Math.floor(state.tick/6)+h.id)%4!==0 && routine(state,h,night,minute)) return true;
 
   // Non-emergency: score candidate actions.
   const rng = new Rng([...state.rng.utility!] as [number, number, number, number]);
@@ -604,7 +604,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   if (!night && workHour && stage === 'adult' && Math.max(Math.abs(h.homeX - h.x), Math.abs(h.homeY - h.y)) <= 5) {
     ensureDesiredSite(state, h);
   }
-  const site = !night && workHour ? activeSiteFor(state, h, state.humans.length>80 ? 18 : 34) : null;
+  const site = !night && workHour ? activeSiteFor(state, h, livingCount(state)>80 ? 18 : 34) : null;
   if (!night && workHour && site) {
     const missing = siteMissing(site);
     // R5.5: working beside a rival is less appealing.
@@ -674,7 +674,9 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   if (!night && workHour && hasDiscovery(h, 'CARVING') && countItem(h, 'stone_knife') > 0 && (countItem(h, 'stone') >= 4 || countItem(h, 'wood') >= 4)) {
     // One idol gives a people its first god. After that carving is a decision of the mind, not a daily chore.
     const hasGod = state.deities.some((d) => d.peopleId === h.peopleId) || state.artifacts.some((a) => a.kind === 'idol' && a.deityId === null);
-    if (!hasGod) push('CARVE', null, workBonus + 2);
+    // An idol takes hours. Until it is done nobody else of the same people begins one as a chore.
+    const begun = () => state.humans.some((o) => o.alive && o.id !== h.id && o.peopleId === h.peopleId && o.action?.kind === 'CARVE');
+    if (!hasGod && !begun()) push('CARVE', null, workBonus + 2);
   }
   const corpse = !unburied(state) || night || stage==='child' || stage==='infant' ? undefined : state.humans
     .filter((o) => !o.alive && !o.laidToRest && o.deathCause !== null && !state.structures.some((st) => st.kind === 'grave' && st.data.bodyId === o.id))

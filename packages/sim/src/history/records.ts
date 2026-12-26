@@ -6,11 +6,12 @@ export type HistoricalEventState = HistoricalEventView & { discovery?: string };
 
 const milestones = new Set([
   'people.founded', 'commandment', 'prophecy.fulfilled', 'exodus.arrived', 'culture.identity',
-  'territory.resolved', 'era.started', 'era.finished',
+  'era.started', 'era.finished',
 ]);
 
 function permanent(e: HistoricalEventState): boolean {
-  return e.source === 'era' || milestones.has(e.type) || e.discovery !== undefined;
+  // Of the disputes only the treaties last. A claim that was given up is an everyday record.
+  return e.source === 'era' || milestones.has(e.type) || e.discovery !== undefined || (e.type === 'territory.resolved' && e.cause === 'treaty');
 }
 
 function noun(kind: string): string {
@@ -153,6 +154,9 @@ export function recordHistoryFromEvents(state: WorldState, events: readonly SimE
       case 'human.discovered': {
         const h = state.humans.find((x) => x.id === ev.humanId);
         if (!h || state.history?.some(e => e.discovery === ev.discovery && e.peopleIds.includes(h.peopleId))) break;
+        // Worlds saved before History kept discoveries: others of their people may have known it for years.
+        const justNow = new Set(events.flatMap((e) => (e.type === 'human.discovered' && e.discovery === ev.discovery ? [e.humanId] : [])));
+        if (state.humans.some((o) => o.alive && o.peopleId === h.peopleId && !justNow.has(o.id) && o.knowledge.includes(ev.discovery))) break;
         const craft = String(ev.discovery).toLowerCase().replaceAll('_', ' ');
         push({
           type: 'human.discovered', discovery: ev.discovery, tick: ev.tick, humanIds: [ev.humanId],

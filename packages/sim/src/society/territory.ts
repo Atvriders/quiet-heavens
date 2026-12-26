@@ -9,17 +9,19 @@ export const TERRITORY_TREATY_DAYS = 60;
 export const TERRITORY_RESOLUTION_DAYS = 60;
 
 const far = (a: { x: number; y: number }, x: number, y: number): number => Math.max(Math.abs(a.x - x), Math.abs(a.y - y));
+/** Land belongs to those who live there, wherever they happen to be at midnight. */
+const lives = (h: Human, x: number, y: number): number => Math.max(Math.abs(h.homeX - x), Math.abs(h.homeY - y));
 
 function adultsNear(state: WorldState, peopleId: number, x: number, y: number, radius: number): Human[] {
   return state.humans.filter(
-    (h) => h.alive && h.peopleId === peopleId && ageOf(h, state.tick) >= 16 && far(h, x, y) <= radius,
+    (h) => h.alive && h.peopleId === peopleId && ageOf(h, state.tick) >= 16 && lives(h, x, y) <= radius,
   );
 }
 
 /** Land claimed around a settlement grows with its living population and local institutions. */
 export function territoryRadiusFor(state: WorldState, settlement: SettlementState): number {
   const pop = state.humans.filter(
-    (h) => h.alive && h.peopleId === settlement.peopleId && far(h, settlement.x, settlement.y) <= 12,
+    (h) => h.alive && h.peopleId === settlement.peopleId && lives(h, settlement.x, settlement.y) <= 12,
   ).length;
   const institution = state.structures.some(
     (s) => s.builtTick !== null && (s.kind === 'temple' || s.kind === 'shrine') && far(s, settlement.x, settlement.y) <= 12,
@@ -49,7 +51,7 @@ function resolve(state: WorldState, dispute: TerritoryDisputeState, reason: 'tre
  */
 export function territoryDaily(state: WorldState): number {
   for (const s of state.settlements) {
-    // A forager coming home can expand a claim. Leaving on a trip cannot erase it.
+    // A claim grows with those who live here. It doesn't shrink when some of them move away.
     const radius = territoryRadiusFor(state, s);
     if (radius > (s.territoryRadius ?? 0)) {
       s.territoryRadius = radius;
