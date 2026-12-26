@@ -1,3 +1,4 @@
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
 import { grove } from './helpers/grove';
 
@@ -64,4 +65,44 @@ test('rain, healing, dreams, placing and confirming a wonder', async ({ page, re
   }
   expect(posts[4]).toEqual(posts[3]);
   expect(posts[5]).toMatchObject({ kind: 'lightning' });
+});
+
+test('three rains and a healing stay counted after a reload', async ({ page, request, context }) => {
+  const { url, path } = await grove(request, context, true);
+  const ui = (id: string) => page.getByTestId(id);
+  await page.goto(url);
+  await ui('open-wonders').click();
+  for (const kind of ['rain', 'heal', 'rain', 'rain']) {
+    const saved = page.waitForResponse((r) => r.url().endsWith('/miracles') && r.ok());
+    await ui('miracle-' + kind).click();
+    await saved;
+  }
+  for (const reload of [false, true]) {
+    if (reload) await page.reload();
+    await expect(ui('interventions')).toContainText('Interventions 4');
+    await ui('open-interventions').click();
+    await expect(ui('tally-rain').locator('b')).toHaveText('3');
+    await expect(ui('tally-heal').locator('b')).toHaveText('1');
+    await ui('tally-heal').click();
+    await expect(ui('interventions-panel').locator('li')).toHaveCount(1);
+    await ui('tally-heal').click();
+    await expect(ui('interventions-panel').locator('li')).toHaveCount(4);
+  }
+  // Simulate a pre-2.1 save where the counter predates the retained ledger.
+  const save = JSON.parse(gunzipSync(await (await request.get(path + '/export')).body()).toString());
+  const snapshot = JSON.parse(Buffer.from(save.snapshot.data, 'base64').toString());
+  delete snapshot.state.interventionTally;
+  snapshot.state.interventions = 3;
+  save.snapshot.data = Buffer.from(JSON.stringify(snapshot)).toString('base64');
+  save.ledger = [];
+  const imported = await request.post('/api/worlds/import', {
+    headers: { origin: 'http://127.0.0.1:3160', 'content-type': 'application/gzip' },
+    data: gzipSync(JSON.stringify(save)),
+  });
+  expect(imported.ok(), await imported.text()).toBeTruthy();
+  await page.goto('/worlds/' + (await imported.json()).id);
+  await ui('open-interventions').click();
+  await expect(ui('interventions-panel')).toContainText(
+    '3 from before version 2.1, whose kind is not known.',
+  );
 });

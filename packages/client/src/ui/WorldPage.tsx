@@ -10,7 +10,8 @@ import type { Before, After } from './years.js';
 import { CameraControls, CinemaExit } from './CameraControls.js';
 import { Village } from './Portrait.js';
 import { Dock, type Panel } from './Dock.js';
-import { Drawer } from './Drawer.js';
+import { InterventionsPanel } from './InterventionsPanel.js';
+import { Drawer, coveredRects } from './Drawer.js';
 import { useEffect, useRef, useState } from 'react';
 import type {
   AgeState,
@@ -492,6 +493,8 @@ export function WorldPage({ worldId }: { worldId: string }) {
       <section className="qh-world" data-cinema={cinema} data-front={lastOpened.current} aria-label="World">
         {cinema && <CinemaExit leave={() => setCinema(false)} />}
         <FirmamentBar
+          active={panel === 'interventions'}
+          toggle={() => setPanel(panel === 'interventions' ? null : 'interventions')}
           count={humans.filter((h) => h.alive).length}
           world={world}
           stats={stats}
@@ -754,6 +757,24 @@ export function WorldPage({ worldId }: { worldId: string }) {
         />
         {panel ? (
           <Drawer key={panel}>
+            {panel === 'interventions' && (
+              <InterventionsPanel
+                worldId={worldId}
+                now={stats?.tick ?? world?.tick ?? 0}
+                revision={acts + (stats?.interventions ?? 0)}
+                close={() => setPanel(null)}
+                person={(id) => {
+                  setPanel(null);
+                  inspect(id);
+                }}
+                visit={(x, y) => {
+                  setFollowing(null);
+                  setAuto(false);
+                  setPanel(null);
+                  requestAnimationFrame(() => stage.current?.visit(x, y, coveredRects()));
+                }}
+              />
+            )}
             {panel === 'wonders' && world && (
               <WondersPanel
                 worldId={worldId}
@@ -841,7 +862,12 @@ export function WorldPage({ worldId }: { worldId: string }) {
             {panel === 'covenant' ? <CovenantPanel onClose={() => setPanel(null)} worldId={worldId} /> : null}
             {panel === 'ledger' ? <LedgerPanel onClose={() => setPanel(null)} worldId={worldId} /> : null}
             {panel === 'charts' ? (
-              <Charts onClose={() => setPanel(null)} worldId={worldId} humanId={selected} />
+              <Charts
+                revision={acts + (stats?.interventions ?? 0)}
+                onClose={() => setPanel(null)}
+                worldId={worldId}
+                humanId={selected}
+              />
             ) : null}
             {panel === 'peoples' ? (
               <PeoplesPanel

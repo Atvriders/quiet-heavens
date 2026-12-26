@@ -13,6 +13,8 @@ const WIND_WORD: Record<string, string> = { N: 'north', E: 'east', S: 'south', W
 
 export function FirmamentBar(props: {
   count: number;
+  active: boolean;
+  toggle: () => void;
   world: WorldSummary | null;
   stats: StatsView | null;
   weather: WeatherNow | null;
@@ -48,10 +50,16 @@ export function FirmamentBar(props: {
       <span className="qh-metrics">
         Faith {Math.round(stats?.faith ?? 0)}% · Aware {Math.round(stats?.awareness ?? 0)}% ·{' '}
         <span data-testid="human-count">{props.count} people</span>
-        <span className="qh-interventions" data-testid="interventions">
-          {' '}
-          · Interventions {stats?.interventions ?? 0}
-        </span>
+        <button
+          className="qh-count"
+          data-testid="open-interventions"
+          aria-pressed={props.active}
+          onClick={props.toggle}
+        >
+          <span className="qh-interventions" data-testid="interventions">
+            Interventions {stats?.interventions ?? 0}
+          </span>
+        </button>
         {stats?.followers !== null && stats?.followers !== undefined ? (
           <span className="qh-followers" data-testid="followers">
             {' '}

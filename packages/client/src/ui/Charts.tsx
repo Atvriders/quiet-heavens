@@ -1,3 +1,5 @@
+import { marks } from './interventions.js';
+import { useInterventions } from './useInterventions.js';
 import { Compare } from './Compare.js';
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
@@ -10,7 +12,17 @@ type Metric = (typeof metrics)[number];
 const labels = { faith: 'Faith', awareness: 'Awareness', population: 'Population' };
 const colours = { faith: '#256156', awareness: '#86467a', population: '#93551d' };
 
-function Trend({ points, metric, personal }: { points: Point[]; metric: Metric; personal: boolean }) {
+function Trend({
+  points,
+  metric,
+  personal,
+  acts,
+}: {
+  acts: Map<number, string>;
+  points: Point[];
+  metric: Metric;
+  personal: boolean;
+}) {
   const [hover, setHover] = useState<number | null>(null);
   const end = points.at(-1);
   const max =
@@ -31,6 +43,7 @@ function Trend({ points, metric, personal }: { points: Point[]; metric: Metric; 
       {p ? (
         <p data-testid={metric === 'faith' && !personal && !path.length ? 'faith-point' : undefined}>
           Day {p.dayIndex + 1} · <b>{value(p.value)}</b>
+          {metric === 'faith' && acts.has(p.dayIndex) && ' · ' + acts.get(p.dayIndex)}
         </p>
       ) : null}
       {!path.length ? (
@@ -98,6 +111,15 @@ function Trend({ points, metric, personal }: { points: Point[]; metric: Metric; 
               />
             ) : null,
           )}
+          {metric === 'faith' &&
+            path.map((dot, i) => {
+              const title = acts.get(points[i]!.dayIndex);
+              return title ? (
+                <circle key={'act' + i} cx={dot.x} cy={dot.y} r={3.4} stroke="#603f16" fill="#ffce66">
+                  <title>{title}</title>
+                </circle>
+              ) : null;
+            })}
         </svg>
       )}
     </section>
@@ -106,12 +128,16 @@ function Trend({ points, metric, personal }: { points: Point[]; metric: Metric; 
 export function Charts({
   worldId,
   humanId,
+  revision,
   onClose,
 }: {
   worldId: string;
+  revision: number;
   humanId: number | null;
   onClose: () => void;
 }) {
+  const { data } = useInterventions(worldId, revision, true);
+  const acts = marks(data?.rows ?? []);
   const [tab, choose] = useState<'world' | 'person' | 'pair' | 'peoples'>('world');
   const personal = tab === 'person',
     comparing = tab === 'pair' || tab === 'peoples';
@@ -184,6 +210,7 @@ export function Charts({
           ) : series?.scope === scope ? (
             metrics.map((metric, i) => (
               <Trend
+                acts={acts}
                 key={scope + metric}
                 metric={metric}
                 personal={scope !== 'world'}

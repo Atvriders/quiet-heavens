@@ -15,7 +15,7 @@ const labels = {
   messenger: 'Messenger',
   chronicle: 'Chronicle',
 };
-export type Panel = keyof typeof labels | 'atlas' | 'previously';
+export type Panel = keyof typeof labels | 'interventions' | 'atlas' | 'previously';
 const groups: [string, (keyof typeof labels)[]][] = [
   ['Listen', ['voice', 'prayers', 'murmur', 'messenger']],
   ['Guide', ['wonders', 'vows', 'covenant', 'signs', 'herald']],
