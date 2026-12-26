@@ -47,7 +47,8 @@ Database migrations run automatically on boot. Running worlds resume paused; sta
 the browser when ready.
 
 If 1.2.0 stopped each time a certain world was played (this could happen after a power cut), upgrade
-to 1.3.0 or later: that world then plays on from its last save.
+to 1.3.0 or later to play on from its last save.
+If a world from 1.0.0 stopped with an error, even in 1.3.0, use 2.0.0 or later to open it and play on.
 
 ## Backup
 

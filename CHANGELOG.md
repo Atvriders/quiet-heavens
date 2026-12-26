@@ -2,6 +2,41 @@
 
 All notable releases of Quiet Heavens are recorded here.
 
+## 2.0.0
+
+Back up first. You can carry on with your worlds, settings, whole data folder or exports from
+1.0.0, 1.1.0, 1.2.0 and 1.3.0. This also repairs a fault that stopped some 1.0.0 worlds with an
+error, even in 1.3.0.
+
+### On the island
+
+- **Watch people at work.** Follow someone from a field to a building site, watch the busiest
+  village or let the camera follow events. Cinema mode hides the controls.
+- **Villages grow together.** People raise goats, plant and harvest crops, share building work
+  and trade. A day's walk away from home no longer moves a border.
+- **Follow the generations.** Open a portrait to trace family ties, compare two lives in Charts
+  or find settlements, languages and beliefs in the Island atlas.
+- **Read back through the years.** The Chronicle tells the story of a season in whole sentences.
+  In History, choose **Read older records** to go back beyond the latest 200 events.
+  Discoveries already known in an older world no longer appear as firsts.
+
+### What people say
+
+- **Listen to a conversation.** The lines appear one after another. People take turns, answer one
+  another, greet family as family and remember what was said. Ask about work, fears and promises,
+  or speak to several people together.
+- **Eco** now draws on 16,224 written lines, up from 7,298 in 1.3.0. Peoples, places and gods take
+  their names from the sounds of each people's language.
+- **With an AI preset**, people also listen to each other, use family words and share the new names.
+  In four test worlds with six founders, the presets averaged 6,415 requests over 240 days, close to
+  6,690 in 1.3.0, with about a tenth less text.
+
+### Large villages
+
+Above 80 living people, those you don't follow usually take a shorter daily routine. People you
+follow still consider the full set of choices. In tests on the same machine, a world of 300 ran
+about a quarter faster than in 1.3.0. Worlds of 30 and 100 ran more slowly.
+
 ## 1.3.0
 
 Released as the annotated tag `v1.3.0` (image `ghcr.io/atvriders/quiet-heavens:1.3.0`).

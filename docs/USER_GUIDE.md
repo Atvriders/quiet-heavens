@@ -271,9 +271,10 @@ a locked messenger) is shown to you.
 **Chronicle** reads the history of the world and its ages. Entries are added as ages pass and as
 the world changes; **Load older** brings earlier entries into view.
 
-Choose **Event records** for a searchable list of the latest 200 recorded events. Search by name
-or place and expand an event to see what caused it, who saw it and what happened next. When the
-record has a place or participants, you can visit the location or open a person's card.
+Choose **Event records** to see the latest 200 events. Choose **Read older records** to go further
+back. Search by name or place and expand an event to see what caused it, who saw it and what
+happened next. When the record has a place or participants, you can visit the location or open
+a person's card.
 
 ## Let years pass… (fast-forward)
 

@@ -8,28 +8,23 @@ A tempter, the Murmur, lives in the world too and can only whisper. Over generat
 decay into stories, idols rise, and peoples split apart. You hid a signature in the night sky and
 in the riverbed. The game asks one question: will they find you?
 
-## What's new in 1.3.0
+## What's new in 2.0.0
 
-Your worlds go on where they stopped. There is nothing to set up again.
+- **Follow a life.** Pick a portrait and press **F** to follow someone across the island. Press **A**
+  to follow events or **C** to watch with the controls out of sight.
+- **Listen in.** People take turns, answer what they just heard and remember the conversation.
+  A child knows when they're talking to a parent. Tap a speech bubble to read the whole line.
+- **Ask about tomorrow.** Ask someone what they plan to do, who taught them a skill or whether
+  you kept your promise. You can talk to a group, too.
+- **Watch a village grow.** People tend crops and herds, share the work of building and trade
+  with their neighbors. Open **Peoples → Island atlas** to find their settlements and building sites.
+- **See what changed.** Trace a family through the years, read the season's story in the
+  Chronicle or look back through older events in History.
+- **Play in Eco.** The island has 16,224 written lines, up from 7,298 in 1.3.0. Each people has
+  its own sounds for naming places and gods.
 
-- **People stay alive.** They find water and food, build a roof, keep a fire and feed their children. A
-  founding pair now usually lives through its first year without help, and a village comes through the
-  winter and through a jump of many years.
-- **They live their day.** They sleep at night, explore, gather what they need, teach, quarrel, mourn,
-  and sit round the hearth in the evening. What they plan in the morning they do; the inspector marks
-  each step as under way, done or dropped.
-- **They understand more of what you write**, and say so when they can't follow you. Ask for a name, an
-  age, a family or what somebody needs, and the answer is true.
-- **They answer while the game is paused**, and also when there is no AI key, a provider fails or the
-  budget is spent: the Eco engine then speaks for them.
-- **Livelier minds without AI.** Whole sentences, twelve characters, children who talk like children,
-  hardly a line heard twice, and nobody speaks of things their people have not worked out yet.
-- **The Murmur has moods**, and what you write to it changes them.
-- **The game says why it stopped.** A banner names the reason, and you choose what may stop it.
-- **Max speed runs, and Pause works at once**, in a big village too.
-- **Kingdoms rise** in the course of long ages, and their servants are fed.
-- **A crash no longer harms a world.** After a power cut, 1.2.0 could stop every time you played a
-  certain world. Those worlds play on.
+Back up your data before upgrading. Worlds, settings, data folders and exports from 1.0.0 through
+1.3.0 still work. Even a 1.0.0 world that stopped with an error in 1.3.0 can play on.
 
 ## Quick start
 
@@ -152,9 +147,9 @@ Eco.
 
 ## Eco mode
 
-Eco makes no paid AI calls and costs nothing. Minds are composed locally from pre-written corpora
-and deterministic templates, with the same memory, belief, language, and conversation schemas as
-paid minds. Use it for an offline or zero-cost world, and to try the game before entering any key.
+Eco runs locally and makes no AI calls. Every sentence people say, think or remember comes from
+a written line. The game picks lines that fit the speaker, their relationships and what they know.
+You can play offline without a key.
 Eco also stands in for a paid mind that can't answer: without a key, after a failed call, or when the
 day's budget is spent.
 In **Settings → Eco** you can make everyone focal (no request limit) and toggle the typing delay
