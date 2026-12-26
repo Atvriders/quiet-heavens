@@ -115,7 +115,6 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
     startAction(state, h, 'FLEE', { kind: 'tile', x, y });
   })) {
     if (state.config.kind !== 'haven' && h.needs.health <= 0) {
-      state.flood.lost += 1;
       kill(state, h, 'drowning');
     }
     return EMPTY_EVENTS;

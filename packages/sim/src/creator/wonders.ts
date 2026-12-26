@@ -183,7 +183,7 @@ const DO: Partial<Record<WonderId, Doing>> = {
   },
   quake(state, { x, y }) {
     const next = roll(state, 'misc');
-    for (const s of [...state.structures]) if (s.builtTick !== null && far(s, { x, y }) <= 10 && !['grave', 'stele', 'field'].includes(s.kind)) damage(state, s, 20 + next() * 20);
+    for (const s of [...state.structures]) if (s.builtTick !== null && far(s, { x, y }) <= 10 && !['grave', 'stele', 'field'].includes(s.kind)) damage(state, s, 20 + next() * 20, 'quake');
     for (const kind of ['stone', 'clay']) {
       for (let tries = 0; tries < 60; tries++) {
         const nx = x + Math.floor(next() * 13) - 6;
@@ -280,10 +280,10 @@ function lostOne(state: WorldState, h: Human): Human | null {
       .sort((a, b) => getRegardRaw(state, h.id, b.id).affinity - getRegardRaw(state, h.id, a.id).affinity || a.id - b.id)[0] ?? null
   );
 }
-function damage(state: WorldState, s: WorldState['structures'][number], by: number): void {
+function damage(state: WorldState, s: WorldState['structures'][number], by: number, cause?: 'quake'): void {
   s.condition -= by;
   if (s.condition > 0 || s.builtTick === null) return;
-  recordBurnedStructure(state, s);
+  recordBurnedStructure(state, s, null, cause);
   state.structures = state.structures.filter((o) => o !== s);
 }
 export function onLand(state: WorldState, x: number, y: number): boolean {

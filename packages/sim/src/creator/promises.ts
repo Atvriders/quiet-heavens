@@ -1,4 +1,4 @@
-import { TICKS_PER_DAY, clipText } from '@qh/contracts';
+import { TICKS_PER_DAY, clipText, promisesNoFlood } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { emit } from '../core/events.js';
@@ -46,17 +46,19 @@ const MIRACLE_WORDS: Partial<Record<MiracleKind, RegExp>> = {
 };
 
 function promiseSentences(text: string): string[] {
-  return text
-    .split(/(?<=[.!?])\s+|\n+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0 && PROMISE_SENTENCE.test(s) && !s.endsWith('?'))
-    .map((s) => {
-      const rest = s
-        .replace(/^(?:i promise(?: you)?|i vow|i swear|i give you my word|you have my word)\b[:,]?\s*/i, '')
-        .replace(/[.!?]+$/, '')
-        .trim();
-      return clipText(rest.length > 0 ? rest : s, 160);
-    });
+  const out: string[] = [];
+  for (const raw of text.split(/(?<=[.!?])\s+|\n+/)) {
+    const s = raw.trim();
+    if (s.length === 0 || s.endsWith('?')) continue;
+    const explicit = PROMISE_SENTENCE.test(s);
+    if (!explicit && !promisesNoFlood(s)) continue;
+    const rest = s
+      .replace(/^(?:i promise(?: you)?|i vow|i swear|i give you my word|you have my word)\b[:,]?\s*/i, '')
+      .replace(/[.!?]+$/, '')
+      .trim();
+    out.push(clipText(rest.length > 0 ? rest : s, 160));
+  }
+  return out;
 }
 
 /** Called by deliverCreatorMessage once the recipients and origin story are known. */
@@ -110,7 +112,7 @@ export function resolvePromisesForMiracle(
   if (!words) return 0;
   let kept = 0;
   for (const p of state.creatorPromises) {
-    if (p.status !== 'open' || !affected.has(p.humanId) || !words.test(p.text)) continue;
+    if (p.status !== 'open' || !affected.has(p.humanId) || !words.test(p.text) || promisesNoFlood(p.text)) continue;
     p.status = 'kept';
     emit(state, 'promise.kept', { promiseId: p.id, humanId: p.humanId, text: p.text });
     emitMemoryWrite(state, p.humanId, {
@@ -131,6 +133,7 @@ export function updateCreatorPromisesDaily(state: WorldState): void {
   const limit = PROMISE_PATIENCE_DAYS * TICKS_PER_DAY;
   for (const p of state.creatorPromises) {
     if (p.status !== 'open' || state.tick - p.madeTick < limit) continue;
+    if (promisesNoFlood(p.text)) continue;
     // Use the same evidence as fulfilment. Time alone cannot disprove companionship.
     if (!Object.values(MIRACLE_WORDS).some((words) => words.test(p.text))) continue;
     const h = state.humans.find((x) => x.id === p.humanId && x.alive);
@@ -150,4 +153,32 @@ export function updateCreatorPromisesDaily(state: WorldState): void {
       tags: ['promise', 'broken'],
     });
   }
+}
+
+/** ext: r6 C-REFUGE §8: the next great water breaks every no-flood promise; trust once per person. */
+export function breakNoFloodPromises(state: WorldState): number {
+  if (!state.creatorPromises?.length) return 0;
+  const once = new Set<number>();
+  let broken = 0;
+  for (const p of state.creatorPromises) {
+    if (p.status !== 'open' || !promisesNoFlood(p.text)) continue;
+    p.status = 'broken';
+    emit(state, 'promise.broken', { promiseId: p.id, humanId: p.humanId, text: p.text });
+    broken += 1;
+    if (once.has(p.humanId)) continue;
+    once.add(p.humanId);
+    const h = state.humans.find((x) => x.id === p.humanId && x.alive);
+    if (!h) continue;
+    h.belief.trustInVoice = Math.max(0, Math.min(1, h.belief.trustInVoice - 0.3));
+    h.belief.doubts.push('A promise was not kept.');
+    if (h.belief.doubts.length > 8) h.belief.doubts.splice(0, h.belief.doubts.length - 8);
+    emitMemoryWrite(state, p.humanId, {
+      kind: 'revelation',
+      text: `The voice promised "${clipText(p.text, 120)}" and the great water came.`,
+      importance: 8,
+      core: false,
+      tags: ['promise', 'broken', 'great_water'],
+    });
+  }
+  return broken;
 }

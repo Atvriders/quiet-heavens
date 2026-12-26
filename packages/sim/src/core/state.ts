@@ -252,7 +252,7 @@ export interface WorldState {
     lastIdea?: { targetId: number; text: string; deliverTick: number; perceived: boolean };
   };
   /** ext: r2 P10.7: burned/collapsed structures kept as map markers */
-  burnedStructures?: Array<{ structureId: number; kind: string; x: number; y: number; targetId: number | null; tick: number }>;
+  burnedStructures?: Array<{ structureId: number; kind: string; x: number; y: number; targetId: number | null; tick: number; by?: 'water' | 'quake' }>;
   /** burned dwellings and mob deaths of followers (last 10 days trigger) */
   exodusHarm?: Array<{ kind: 'burned' | 'mob_death'; humanId: number; tick: number }>;
   /** Creator-message direction names seen by the leader, newest last */

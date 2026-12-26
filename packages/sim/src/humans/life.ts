@@ -1,4 +1,4 @@
-import { Rng, TICKS_PER_DAY, TICKS_PER_YEAR } from '@qh/contracts';
+import { Rng, TICKS_PER_DAY, TICKS_PER_YEAR, WATER_DEATHS } from '@qh/contracts';
 import { inheritDevotions } from '../religion/devotion.js';
 import { passRelicsAtDeath } from '../items/relics.js';
 import type { WorldState } from '../core/state.js';
@@ -255,6 +255,9 @@ export function lifeDaily(state: WorldState, tweaks: LifeOptions = {}): void {
 
 export function kill(state: WorldState, h: Human, cause: import('@qh/contracts').DeathCause): void {
   if (!h.alive) return;
+  if (state.flood && state.tick >= state.flood.riseTick && WATER_DEATHS.includes(cause)) {
+    state.flood.lost += 1;
+  }
   if (cause === 'violence' && h.belief.messenger.status === 'follower') {
     (state.exodusHarm ??= []).push({ kind: 'mob_death', humanId: h.id, tick: state.tick });
   }

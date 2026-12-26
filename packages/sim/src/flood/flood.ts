@@ -6,6 +6,7 @@ import { invalidateNodeGrid } from '../core/nodesIndex.js';
 import { forgetPaths } from '../humans/path.js';
 import type { Human } from '../humans/model.js';
 import { summitOf } from '../metrics/summit.js';
+import { rememberAfterFlood } from './after.js';
 import { covered, heightsOf, levelAt, phaseAt } from './level.js';
 import { waterMoment } from './moments.js';
 
@@ -92,7 +93,7 @@ function wear(state: WorldState): void {
   if (gone.length === 0) return;
   const told = new Set<number>();
   for (const s of gone) {
-    recordBurnedStructure(state, s);
+    recordBurnedStructure(state, s, null, 'water');
     for (const [id, [x, y]] of Object.entries(state.flood!.homes)) {
       const humanId = Number(id);
       if (told.has(humanId) || x !== s.x || y !== s.y) continue;
@@ -136,11 +137,14 @@ function finish(state: WorldState): void {
     if (home && h.alive) [h.homeX, h.homeY] = home;
   }
   const { aboard, inside, high } = floodCounts(state);
+  const days = Math.round((state.tick - f.riseTick) / TICKS_PER_DAY);
+  const lost = f.lost;
   moved(state, { level: -1, way: [] });
   moveFish(state);
   delete state.flood;
   state.silt = { crest: f.crest, untilTick: state.tick + SILT_DAYS * TICKS_PER_DAY };
-  emit(state, 'flood.over', { days: Math.round((state.tick - f.riseTick) / TICKS_PER_DAY), lost: f.lost, aboard, inside, high });
+  emit(state, 'flood.over', { days, lost, aboard, inside, high });
+  if (days > 0) rememberAfterFlood(state, lost, aboard, inside);
 }
 /** ext: r6 C-FLOOD §9: twice the growth where the water stood. */
 export const siltGrowth = (state: WorldState, x: number, y: number): number =>

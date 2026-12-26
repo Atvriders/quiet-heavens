@@ -130,10 +130,11 @@ export function recordBurnedStructure(
   state: WorldState,
   s: Pick<StructureState, 'id' | 'kind' | 'x' | 'y'>,
   targetId: number | null = null,
+  by?: 'water' | 'quake',
 ): void {
   const log = (state.burnedStructures ??= []);
   if (log.some((b) => b.structureId === s.id)) return;
-  log.push({ structureId: s.id, kind: s.kind, x: s.x, y: s.y, targetId, tick: state.tick });
+  log.push({ structureId: s.id, kind: s.kind, x: s.x, y: s.y, targetId, tick: state.tick, ...(by ? { by } : {}) });
   if (log.length > 60) state.burnedStructures = log.slice(-60);
 }
 

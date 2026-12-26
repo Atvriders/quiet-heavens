@@ -158,7 +158,9 @@ export interface StructureView { id: number; kind: string; x: number; y: number;
 export interface MarkedDoorView { persecutionId: number; structureId: number; targetId: number; x: number; y: number;
   markedTick: number; burnTick: number }
 export interface BurnedStructureView { structureId: number; kind: string; x: number; y: number;
-  targetId: number | null; tick: number }
+  targetId: number | null; tick: number;
+  /** ext: r6 C-FLOOD §10 — missing means fire, as in older worlds */
+  by?: 'water' | 'quake' }
 export interface ExodusRouteView { id: number; leaderId: number; memberIds: number[]; fromX: number; fromY: number;
   toX: number; toY: number; arrived: boolean;
   /** ext: r5 C-SOCIETY — a travelling group's people, leader, animals and dates when known */
