@@ -9,6 +9,7 @@ import {
   type MindResult,
   type PauseNews,
   type SimEvent,
+  newsText,
   type SpeedIndex,
   type WorldConfig,
   type WorldFaultView,
@@ -620,6 +621,7 @@ export class WorldRunner {
           type === 'follower.changed' && (payload as { status?: string }).status === 'recanted';
         if (
           type === 'miracle' ||
+          type === 'flood.over' ||
           type === 'vow.changed' ||
           type === 'messenger.chosen' ||
           type === 'covenant.compiled' ||
@@ -656,7 +658,14 @@ export class WorldRunner {
           const who = (id: unknown) =>
             this.sim.state.humans.find((h) => h.id === id)?.name ?? 'someone';
           const summary =
-            type === 'miracle'
+            type === 'flood.over'
+              ? Number(p.days) === 0
+                ? 'The great water was called off.'
+                : (newsText(
+                    { seq: 0, tick, type: 'flood.over', ...p } as SimEvent,
+                    (id) => this.sim.state.humans.find((h) => h.id === id)?.name ?? 'Someone',
+                  ) ?? 'The great water has gone.')
+              : type === 'miracle'
               ? this.sim.views.actSummary({ act: p.kind as InterventionAct, targetId: (p.targetId as number | null) ?? null, x: (p.x as number | undefined) ?? null, y: (p.y as number | undefined) ?? null })
               : type === 'vow.changed'
                 ? `vow ${String(p.vow)}: ${String(p.from)} → ${String(p.to)}${

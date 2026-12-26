@@ -1,5 +1,5 @@
 import { DEFAULT_WORLD_CONFIG } from '@qh/contracts';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { WorldRegistry } from './registry.js';
 import { openDb, type Db } from '../db/db.js';
 import { migrate } from '../db/migrate.js';
@@ -7,11 +7,27 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+const cleanups: Array<() => void> = [];
+afterAll(() => {
+  for (const close of cleanups.splice(0)) close();
+});
+
 function host(now: () => number = Date.now) {
   const dir = mkdtempSync(join(tmpdir(), 'qh-worlds-'));
   const db: Db = openDb(join(dir, 'x.db'));
   migrate(db);
-  return { dir, db, now, close: () => { db.close(); rmSync(dir, { recursive: true, force: true }); } };
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    try {
+      db.close();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  cleanups.push(close);
+  return { dir, db, now, close };
 }
 
 describe('world runner', () => {
