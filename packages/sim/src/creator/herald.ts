@@ -93,7 +93,7 @@ export function heraldTick(state: WorldState): void {
   const perceived = rollHeraldPerception(state, target);
   herald.lastIdea = { targetId, text, deliverTick, perceived };
   emit(state, 'herald.delivered', { targetId, perceived });
-  recordIntervention(state, 'herald_idea', targetId);
+  recordIntervention(state, 'herald_idea', targetId, { targetId });
   if (!perceived) {
     emit(state, 'herald.dissolved', { targetId });
     return;

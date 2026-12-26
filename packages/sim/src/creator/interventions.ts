@@ -9,6 +9,7 @@ export type InterventionKind = 'miracle' | 'sign' | 'herald' | 'herald_idea';
 /** ext: r6 C-COUNTER §2: how many acts are kept with what came of them. */
 export const ACTS_KEPT = 500;
 const FAITH_LATER = 10 * TICKS_PER_DAY;
+const FAITH_WINDOW = 2 * TICKS_PER_DAY;
 
 export const kindOfAct = (act: InterventionAct): InterventionKind => (act === 'sign' || act === 'herald' || act === 'herald_idea' ? act : 'miracle');
 
@@ -41,11 +42,15 @@ export function recordIntervention(state: WorldState, act: InterventionAct, refI
   return emit(state, 'intervention.counted', { kind: kindOfAct(act), refId, act });
 }
 
-/** C-COUNTER §2: ten days later the world's faith is written next to the act. */
+/** C-COUNTER §2: ten days later the world's faith is written next to the act; a time skip leaves it unknown. */
 export function actsDaily(state: WorldState): void {
   if (!state.acts?.some((a) => a.faithAfter10d === null)) return;
   const faith = round1(worldFaith(state));
-  for (const a of state.acts) if (a.faithAfter10d === null && state.tick - a.tick >= FAITH_LATER) a.faithAfter10d = faith;
+  for (const a of state.acts) {
+    if (a.faithAfter10d !== null) continue;
+    const age = state.tick - a.tick;
+    if (age >= FAITH_LATER && age < FAITH_LATER + FAITH_WINDOW) a.faithAfter10d = faith;
+  }
 }
 
 export function interventionTally(state: WorldState): InterventionTally {
