@@ -37,9 +37,12 @@ read them.
 
 ## Upgrade
 
-Back up first (below). Then pull the new image and recreate the container:
+From the folder containing `docker-compose.yml`, stop the game and back up the volume before
+pulling the new image. Move any previous `qh-backup.tgz` somewhere safe first.
 
 ```sh
+docker compose stop
+docker run --rm -v quiet-heavens-data:/data -v "$PWD":/b busybox tar czf /b/qh-backup.tgz -C /data .
 docker compose pull && docker compose up -d
 ```
 
@@ -54,10 +57,16 @@ If a world from 1.0.0 stopped with an error, even in 1.3.0, use 2.0.0 or later t
 
 The whole state is in the `quiet-heavens-data` volume: the SQLite database
 (`/data/quiet-heavens.db`), the server secret key (`/data/secret.key`), and settings including
-encrypted provider keys. From the folder containing `docker-compose.yml`:
+encrypted provider keys. Stop the game first because SQLite can write to three files that must
+be copied together, and a live copy can mix changes from different moments.
+
+Run these commands from the folder containing `docker-compose.yml`. Move any previous
+`qh-backup.tgz` somewhere safe first.
 
 ```sh
+docker compose stop
 docker run --rm -v quiet-heavens-data:/data -v "$PWD":/b busybox tar czf /b/qh-backup.tgz -C /data .
+docker compose start
 ```
 
 This writes `qh-backup.tgz` in the current directory. Keep the backup private: it contains the
@@ -66,12 +75,13 @@ world from the game UI as a portable file.
 
 ## Restore
 
-Put the backup file in the current folder, stop the stack, extract the archive into the volume,
-and start again:
+Restoring replaces the worlds in the volume. Put the backup in the current folder. After a
+crash, SQLite can leave two files behind that belong to the old database. The command below
+clears those files while the game is stopped, then extracts the backup.
 
 ```sh
 docker compose down
-docker run --rm -v quiet-heavens-data:/data -v "$PWD":/b busybox tar xzf /b/qh-backup.tgz -C /data
+docker run --rm -v quiet-heavens-data:/data -v "$PWD":/b busybox sh -c 'rm -f /data/quiet-heavens.db-wal /data/quiet-heavens.db-shm && tar xzf /b/qh-backup.tgz -C /data'
 docker compose up -d
 ```
 
