@@ -1,5 +1,7 @@
+import { calendarAt } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { coverOf } from '../flood/level.js';
+import { weatherDay } from '../weather/table.js';
 export interface PathResult {
   tiles: Array<[number, number]>;
   cost: number;
@@ -295,27 +297,38 @@ export function biomeNameOf(index: number): import('@qh/contracts').Biome {
 }
 
 const finders = new WeakMap<object, PathFinder>();
+const todayRiver = new WeakMap<object, { day: number; level: number }>();
+
+/** Today's river level, read at most once a day; 0.3 when the world has no weather yet. */
+function riverToday(state: WorldState): number {
+  const day = calendarAt(state.tick).dayIndex;
+  const hit = todayRiver.get(state);
+  if (hit?.day === day) return hit.level;
+  const level = state.weatherTable.length > 0 ? weatherDay(state, day).riverLevel : 0.3;
+  todayRiver.set(state, { day, level });
+  return level;
+}
 
 export function forgetPaths(state: object): void {
   finders.delete(state);
 }
 
 /** One finder per world (and map layout), so path results stay warm between callers. */
-export function pathFinderFor(state: { map?: { size: number; seed: number; biome: number[] } | null; structures: Array<{ kind: string; x: number; y: number; builtTick: number | null }>; weatherCursor: { riverLevel: number } | null }): PathFinder {
+export function pathFinderFor(state: WorldState): PathFinder {
   const map = state.map!;
-  let f = finders.get(state as object);
+  let f = finders.get(state);
   if (!f) {
     f = new PathFinder(
       map.size,
       Uint8Array.from(map.biome),
-      () => state.weatherCursor?.riverLevel ?? 0.3,
+      () => riverToday(state),
       new Set(state.structures.filter((s) => s.kind === 'raft' && s.builtTick !== null).map((s) => `${s.x},${s.y}`)),
       // C-SURVIVAL §9: buildings are not walls. People live in them, and wild food can grow where one stands.
       new Set(),
-      (state as { dryRiverUntilTick?: number }).dryRiverUntilTick !== undefined,
-      coverOf(state as unknown as WorldState),
+      state.dryRiverUntilTick !== undefined,
+      coverOf(state),
     );
-    finders.set(state as object, f);
+    finders.set(state, f);
   }
   return f;
 }
