@@ -29,7 +29,14 @@ export function warn(
   const warned = (state.flood.warned ??= {});
   const old = warned[h.id];
   if (old && value <= old.sure) return false;
-  warned[h.id] = { tick: state.tick, by, fromId, sure: value, choice: old?.choice ?? null };
+  warned[h.id] = {
+    tick: state.tick,
+    by,
+    fromId,
+    sure: value,
+    choice: old?.choice ?? null,
+    ...(old?.decidedSure !== undefined ? { decidedSure: old.decidedSure } : {}),
+  };
   if (!old) emit(state, 'flood.warned', { humanId: h.id, by, fromId });
   return !old || value - old.sure >= 0.2 - 1e-9;
 }

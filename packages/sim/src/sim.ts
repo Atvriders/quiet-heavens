@@ -79,6 +79,7 @@ import { timeFactsDaily } from './facts/reveal.js';
 import { artifactDecayDaily, shipsDaily, structureView } from './build/basic.js';
 import { pressureView } from './views/pressure.js';
 import { floodHourly, floodView } from './flood/flood.js';
+import { expireGreatWaterRequest, greatWaterHourly } from './flood/decide.js';
 import { waterStands } from './flood/level.js';
 import { pruneHeardOfWater } from './flood/warned.js';
 import { floodEstimate } from './flood/estimate.js';
@@ -308,6 +309,7 @@ export class Sim {
       }
       if (this.state.tick % 6 === 0) {
         floodHourly(this.state);
+        greatWaterHourly(this.state);
         ecologyHourly(this.state);
         persecutionHourly(this.state);
         if (!waterStands(this.state)) exodusTravelTick(this.state);
@@ -586,6 +588,7 @@ export class Sim {
     const expired: MindRequest[] = [];
     this.state.mindRequests = this.state.mindRequests.filter((req) => {
       if (!expiredAt(req, this.state)) return true;
+      expireGreatWaterRequest(this.state, req);
       expired.push(req);
       emit(this.state, 'mind.expired', { requestId: req.id, kind: req.kind });
       return false;

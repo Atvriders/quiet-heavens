@@ -32,6 +32,7 @@ import { renderNative } from '../lexicon/render.js';
 import { emitMemoryWrite, type MemoryWrite } from './memoryEvents.js';
 import { applyRetellText, bestStoryForListener, tellStoryDirect } from '../story/stories.js';
 import { ideaWarns, warn } from '../flood/warned.js';
+import { resolveGreatWater } from '../flood/decide.js';
 import { createDeity, ecoDeityDomain } from '../religion/deities.js';
 import { resolveFollow, resolveLeave } from '../groups/split.js';
 import { namePeople, nameSettlement } from '../groups/peoples.js';
@@ -451,6 +452,10 @@ function applyReflect(state: WorldState, h: Human, out: ReflectOutput): void {
 
 function applyDecide(state: WorldState, h: Human, payload: Record<string, unknown>, out: DecideOutput): void {
   const decision = String(payload.decision ?? '');
+  if (decision === 'great_water') {
+    resolveGreatWater(state, h, out.choice);
+    return;
+  }
   // ext: r3 C-KINGDOM: king/priest decisions.
   if (decision === 'make_servants') {
     resolveMakeServants(state, h, Number(payload.targetPeopleId), out.choice);

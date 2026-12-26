@@ -31,7 +31,10 @@ export interface FloodState {
   fishIds: number[];
   lost: number;
   /** ext: r6 C-REFUGE §1 — those who know of it, and what they have decided to do */
-  warned?: Record<number, { tick: number; by: WarnedBy; fromId: number | null; sure: number; choice: GreatWaterChoice | null }>;
+  warned?: Record<number, { tick: number; by: WarnedBy; fromId: number | null; sure: number; choice: GreatWaterChoice | null; decidedSure?: number }>;
+  /** ext: r6 C-REFUGE §2 — how many great-water decisions were asked today, and unanswered ones */
+  decisionAsks?: { day: number; count: number };
+  decisionPending?: Record<number, { requestId: string; deadlineTick: number; chances: Record<string, number> }>;
 }
 /** Land that was covered grows twice as fast until then. */
 export interface SiltState { crest: number; untilTick: number }
