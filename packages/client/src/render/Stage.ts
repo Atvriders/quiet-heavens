@@ -553,6 +553,14 @@ export class Stage {
   get buildings() {
     return this.island?.structures ?? [];
   }
+  workers(id: number) {
+    const scene = this.island?.scene;
+    return scene
+      ? [...scene.people.values()]
+          .filter((p) => p.aim?.kind === 'structure' && p.aim.id === id)
+          .map((p) => p.id)
+      : [];
+  }
   buildingStatus(id: number) {
     return this.island?.scene.structures.get(id);
   }

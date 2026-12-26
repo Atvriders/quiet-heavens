@@ -71,6 +71,9 @@ export class Island {
 
   private sky = new Sky();
   private hits: Hit[] = [];
+  private refusals = new Map<number, { site: number; start: number }>();
+  private occupants = new Map<number, HumanView>();
+
   private sparks: Spark[] = [];
   private marks = new Map<number, Marks>();
   private lastUpdate = 0;
@@ -83,6 +86,7 @@ export class Island {
 
   people(list: HumanView[], now: number) {
     this.humans = list.filter((p) => p.alive);
+    this.occupants = new Map(this.humans.map((p) => [p.id, p]));
     const duration = clamp(now - this.lastUpdate, 120, 460);
     this.lastUpdate = now;
     const next = new Map<number, Track>();
@@ -141,6 +145,9 @@ export class Island {
       case 'creator.message':
         for (const targetId of event.toIds) this.spark({ targetId, type: 'voice', start: now });
         break;
+      case 'refuge.turned_away':
+        this.refusals.set(event.humanId, { site: event.structureId, start: now });
+        break;
       case 'human.died': {
         const track = this.tracks.get(event.humanId);
         if (track) this.spark({ position: [track.x, track.y], type: 'memory', start: now });
@@ -185,8 +192,30 @@ export class Island {
     const lights: XY[] = [];
     const selected = this.selected,
       followed = this.followed;
-    const { ground, riders } = families(this.humans, (id) => this.scene.people.get(id)?.carerId);
-    const actors = ground.map((h) => ({ h, ...interpolate(this.tracks.get(h.id)!, now, reduced) }));
+    for (const [id, turn] of this.refusals) if (now - turn.start > 1700) this.refusals.delete(id);
+    const admitted = new Set<number>();
+    for (const site of this.structures) for (const id of site.refuge?.inside ?? []) admitted.add(id);
+    const { ground, riders } = families(
+      admitted.size ? this.humans.filter((h) => !admitted.has(h.id)) : this.humans,
+      (id) => this.scene.people.get(id)?.carerId,
+    );
+    const actors = ground.map((h) => {
+      const pos = interpolate(this.tracks.get(h.id)!, now, reduced);
+      const refusal = this.refusals.get(h.id);
+      const site = refusal && this.structures.find((s) => s.id === refusal.site);
+      if (site && refusal && !reduced) {
+        const [u, v] = foot(site.x, site.y);
+        const t = clamp((now - refusal.start) / 1650);
+        const d = clamp((t - 0.55) / 0.45);
+        return {
+          h,
+          ...pos,
+          x: (u + 18 + 22 * Math.abs(t - 0.28)) * (1 - d) + pos.x * d,
+          y: (v + 15 + t * 23) * (1 - d) + pos.y * d,
+        };
+      }
+      return { h, ...pos };
+    });
     const housed = new Map(
       this.structures
         .filter((s) => s.kind === 'hut' && (s.progress ?? 100) >= 100)
@@ -260,6 +289,13 @@ export class Island {
       for (const layer of this.background.layers) layers.push(layer);
       for (const value of this.background.shadows) shadows.push(value);
     } else {
+      // A roofed deck or a staircase occupies more than the anchor tile.
+      // Keep its working apron clear of foreground tree crowns.
+      const refuges = this.structures
+        .filter((s) => s.great || s.kind === 'high_house')
+        .map((s) => foot(s.x, s.y));
+      const apron = (x: number, y: number) =>
+        refuges.length > 0 && refuges.some(([u, v]) => Math.abs(x - u) < 87 && y > v - 24 && y < v + 83);
       const timber = new Map<number, SceneNode>(),
         covered = new Set<number>();
       for (const n of this.scene.nodes.values()) {
@@ -280,7 +316,7 @@ export class Island {
         const rock = kind === 'crag' || kind === 'summit';
         const little = kind === 'bush' || kind === 'reed' || kind === 'boulder' || kind === 'cactus';
         if (
-          (!t.landmark && town.has(t.tile)) ||
+          (!t.landmark && (town.has(t.tile) || apron(x, y))) ||
           (little && z < 0.34) ||
           !cam.visible(x, y, scale * (rock ? 122 : 90))
         )
@@ -319,7 +355,7 @@ export class Island {
         const slot = node.x + node.y * cam.size;
         const tree = node.kind === 'timber' && node.fill > 0;
         if (node.kind === 'timber' && (!timber.has(slot) || town.has(slot))) continue;
-        if ((!tree && z < 0.43) || !cam.visible(x, y, tree ? 85 : 52)) continue;
+        if ((tree && apron(x, y)) || (!tree && z < 0.43) || !cam.visible(x, y, tree ? 85 : 52)) continue;
         const alpha = tree || node.kind === 'fruit_tree' ? occluded(x, y, 18, 49) : 1;
         const d = this.water.at(slot);
         if (d >= 0 && !tree && node.kind !== 'fruit_tree') continue;
@@ -349,7 +385,26 @@ export class Island {
       const hue = info ? this.scene.structureHue(s.id) : 32;
       const progress = 'progress' in s && typeof s.progress === 'number' ? s.progress : 100,
         floating = 'floating' in s && !!s.floating;
-      const [w, h] = footprint(s.kind);
+      const great = 'great' in s && !!s.great;
+      const special = great || s.kind === 'high_house';
+      const [w, h] = footprint(s.kind, great);
+      const refuge = 'refuge' in s ? s.refuge : undefined;
+      const guests = refuge?.inside ?? [];
+      const visible = great ? Math.min(12, guests.length) : 0;
+      const door = {
+        open: refuge?.rule === 'everyone',
+        full: !!refuge && guests.length >= refuge.capacity,
+        occupied: guests.length > 0,
+      };
+      const denied = !!refuge && [...this.refusals.values()].some((turn) => turn.site === s.id);
+      const deck = (i: number): XY =>
+        i < 6 ? [-43 + 17 * i, -23 + Math.abs(i - 2) * -1] : [-37 + 16 * (i - 6), -13];
+      const badgeY = great ? -91 : -89;
+      for (const [i, id] of guests.entries()) {
+        const [dx, dy] = i < visible ? deck(i) : [0, badgeY + 7];
+        this.hits.push({ id, x: x + dx, y: y + dy, height: i < visible ? 24 : 16, r: i < visible ? 8 : 16 });
+      }
+      if (guests.length) lights.push([x, y - 36]);
       const d = floating ? -1 : this.water.depth(s.x, s.y);
       if (d >= 0 && ['field', 'fire_pit', 'garden'].includes(s.kind)) continue;
       if (
@@ -371,7 +426,7 @@ export class Island {
         x,
         y,
         key:
-          floating || lit
+          floating || lit || special
             ? undefined
             : [
                 s.kind,
@@ -393,17 +448,55 @@ export class Island {
           const key = [
             s.kind,
             hue,
+            great,
+            door.open,
+            door.full,
+            door.occupied,
             Math.floor(progress / 10),
+            Math.floor(progress / 25),
             Math.floor(s.condition / 10),
             floating,
             info?.crop,
             stampScale,
           ].join();
           submerged(c, d, w, h, () =>
-            this.stamps.stamp(c, key, 104, 104, stampScale, (b) =>
-              building(b, s.kind, hue, progress, s.condition, floating, info?.crop),
+            this.stamps.stamp(c, key, special ? 158 : 104, special ? 126 : 104, stampScale, (b) =>
+              building(b, s.kind, hue, progress, s.condition, floating, info?.crop, great, door),
             ),
           );
+          for (let i = 0; i < visible; i++) {
+            const guest = this.occupants.get(guests[i]!);
+            if (!guest) continue;
+            const [dx, dy] = deck(i);
+            c.save();
+            c.translate(dx, dy);
+            if (guest.id === selected || guest.id === followed) oval(c, '#ffdf7e', 0, -10, 9, 14);
+            c.scale(i % 2 ? 0.58 : -0.58, 0.58);
+            this.stamps.stamp(
+              c,
+              'deck-' + guest.id + '-' + guest.stage + '-' + guest.appearance.clothingHue,
+              58,
+              64,
+              2,
+              (b) =>
+                figure(
+                  b,
+                  { ...guest, action: null },
+                  { time: 0, stride: 0, prayer: false, speaking: false, hue: this.scene.hue(guest.peopleId) },
+                ),
+            );
+            c.restore();
+          }
+          if (guests.length > visible) {
+            const num = guests.length - visible;
+            const active = guests.slice(visible).some((id) => id === selected || id === followed);
+            oval(c, active ? '#944828' : '#163e48', 0, badgeY, 16, 10);
+            c.fillStyle = '#fff1c4';
+            c.textAlign = 'center';
+            c.font = 'bold 13px sans-serif';
+            c.fillText((great ? '+' : '') + num, 0, badgeY + 4);
+          }
+          if (denied) turned(c, 26, -103);
           if (sleepers.length) {
             oval(c, sleepers.some((h) => h.id === selected) ? '#b97935' : '#24414e', 0, -13, 10, 7);
             c.fillStyle = '#fff0c0';
@@ -511,7 +604,9 @@ export class Island {
           : person
             ? [person.x, person.y]
             : undefined;
-      const facing = lookAt(x, gaze, orientation);
+      const refusal = this.refusals.get(h.id);
+      const facing =
+        refusal && !reduced ? (now - refusal.start < 460 ? -1 : 1) : lookAt(x, gaze, orientation);
       const speaking = (marks?.talk ?? 0) > now;
       const prayer = (marks?.pray ?? 0) > now;
       const depth = h.refugeId ? -1 : this.water.depth(h.x, h.y);
@@ -622,6 +717,7 @@ export class Island {
             );
           } else figure(c, h, pose);
           c.restore();
+          if (refusal) turned(c, x, y - height - 12);
           if (focus) {
             const top = y - height - 9 / z;
             poly(c, '#fff2ad', x, top + 3 / z, x - 5 / z, top - 4 / z, x + 5 / z, top - 4 / z);
@@ -758,4 +854,13 @@ function resource(c: Brush, node: SceneNode, stamps: Stamps, season: string) {
     oval(c, '#fff4cc', -1, -2, 1.4, 2);
   } else if (kind === 'clay') oval(c, '#b96545', 0, 0, 7, 2.8);
   else if (kind === 'roots') poly(c, '#6d9346', -5, -4 * fill, 0, 0, 4, -5 * fill, 0, -3);
+}
+function turned(c: Brush, x: number, y: number) {
+  oval(c, '#9c3c28', x, y, 9);
+  c.strokeStyle = '#ffe1ab';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(x - 5, y);
+  c.lineTo(x + 5, y);
+  c.stroke();
 }

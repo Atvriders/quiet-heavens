@@ -1,3 +1,4 @@
+import { DOOR_RULE_LABELS, type RefugeView } from '@qh/contracts';
 import type { StructureView } from '@qh/contracts';
 import { phrase } from './words.js';
 
@@ -27,4 +28,13 @@ export function statusOf(site: Pick<Site, 'stage' | 'progress' | 'condition'>) {
   if (site.stage === 'site') return 'New site';
   if (site.progress < 100) return 'Under construction';
   return site.stage === 'damaged' || site.condition < 50 ? 'Damaged' : 'Complete';
+}
+export function refugeLines(refuge: RefugeView, owner?: string) {
+  const { inside, capacity, turnedAway: n, rule } = refuge;
+  return [
+    refuge.ownerId == null ? 'Nobody owns the door.' : 'The door belongs to ' + (owner ?? 'someone') + '.',
+    DOOR_RULE_LABELS[rule] + '.',
+    inside.length + ' of ' + capacity + ' places taken.',
+    n + (n === 1 ? ' was' : ' were') + ' sent away.',
+  ];
 }

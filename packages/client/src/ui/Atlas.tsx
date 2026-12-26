@@ -23,6 +23,8 @@ function colour(mode: Mode, p: PeopleView, source?: PeopleView) {
 }
 
 export function Atlas({
+  inspect,
+  speak,
   siteId,
   pins,
   pressure,
@@ -35,6 +37,8 @@ export function Atlas({
   pins: PinView[];
   pressure: PressureView | null;
   siteId: number | null;
+  inspect: (id: number) => void;
+  speak: (id: number) => void;
   world: string;
   host: HTMLElement | null;
   weather: WeatherNow | null;
@@ -226,6 +230,8 @@ export function Atlas({
         />
       ) : mode === 'Buildings' ? (
         <Sites
+          inspect={inspect}
+          speak={speak}
           world={world}
           sites={stage?.buildings ?? []}
           focus={focus}

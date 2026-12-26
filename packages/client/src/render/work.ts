@@ -1,8 +1,10 @@
 import { line, oval, poly, shape, type Brush } from './paint.js';
 
-const roofs = new Set(['hut', 'lean_to', 'granary', 'temple', 'tomb', 'shrine', 'kiln']);
-export function workStage(kind: string, progress: number) {
+const roofs = new Set(['hut', 'high_house', 'lean_to', 'granary', 'temple', 'tomb', 'shrine', 'kiln']);
+export function workStage(kind: string, progress: number, great = false) {
   if (progress >= 100) return 'finished';
+  if (kind === 'ship' && great)
+    return progress < 25 ? 'keel' : progress < 50 ? 'ribs' : progress < 75 ? 'planks' : 'roof';
   if (kind === 'raft' || kind === 'ship' || kind === 'dock') return 'hull';
   if (!roofs.has(kind)) return 'ground';
   if (progress < 20) return 'footings';

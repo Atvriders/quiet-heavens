@@ -2,6 +2,7 @@ import type { StructureView } from '@qh/contracts';
 
 // Dimensions in projected pixels. Small objects never hide someone behind them.
 const footprints = {
+  high_house: [57, 91],
   hut: [28, 54],
   granary: [28, 66],
   temple: [33, 71],
@@ -27,7 +28,8 @@ const footprints = {
   canal: [25, 15],
 } satisfies Record<string, [number, number]>;
 export type Building = keyof typeof footprints;
-export function footprint(kind: string): [number, number] {
+export function footprint(kind: string, great = false): [number, number] {
+  if (great && kind === 'ship') return [73, 102];
   return footprints[kind as Building] ?? [11, 12];
 }
 

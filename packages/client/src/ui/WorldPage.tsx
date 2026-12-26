@@ -840,6 +840,15 @@ export function WorldPage({ worldId }: { worldId: string }) {
             )}
             {panel === 'atlas' && (
               <Atlas
+                inspect={(id) => {
+                  setPanel(null);
+                  inspect(id);
+                }}
+                speak={(id) => {
+                  inspect(id);
+                  setVoiceMurmur(false);
+                  setPanel('voice');
+                }}
                 pins={pins}
                 pressure={pressure}
                 key={siteId ?? 'atlas'}

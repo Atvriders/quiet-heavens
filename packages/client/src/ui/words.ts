@@ -141,6 +141,7 @@ export const buildings: Record<Building, string> = {
   temple: 'temple',
   tomb: 'tomb',
   ship: 'ship',
+  high_house: 'high house',
   lean_to: 'lean-to',
   well: 'well',
   shrine: 'shrine',
@@ -187,3 +188,4 @@ export function phrase(text: string) {
     (code) => terms[code] ?? code.replaceAll('_', ' ').toLowerCase(),
   );
 }
+export const greatShip = 'The great ship';

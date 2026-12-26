@@ -10,7 +10,8 @@ it('has readable words for the whole vocabulary', () => {
     [TRAITS, traits],
   ] as const)
     expect(Object.keys(record).sort()).toEqual([...keys].sort());
-  expect(Object.keys(buildings)).toHaveLength(23);
+  expect(Object.keys(buildings)).toHaveLength(24);
+  expect(buildings.high_house).toBe('high house');
   expect(Object.keys(attention)).toHaveLength(3);
   for (const list of [actions, items, roles, skills, traits, buildings, attention]) {
     for (const value of Object.values(list).flat()) {

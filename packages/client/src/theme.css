@@ -701,3 +701,6 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
  .qh-crests strong{margin:0}
  .qh-wait button{font-size:13px}
 }
+.qh-refuge{border-left:3px solid #498375;padding:5px 11px;margin:10px 0;background:#f5eddb}
+.qh-refuge p{margin:6px 0}
+.qh-refuge button{margin:2px}

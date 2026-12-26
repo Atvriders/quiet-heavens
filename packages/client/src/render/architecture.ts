@@ -145,8 +145,12 @@ export function building(
   condition: number,
   floating: boolean,
   crop?: number | null,
+  great = false,
+  door: Door = { full: false, open: true, occupied: false },
 ) {
   c.globalAlpha *= structureAlpha({ condition, progress });
+  if (kind === 'ship' && great) return greatShip(c, progress, floating, door);
+  if (kind === 'high_house') return highHouse(c, progress, door);
   const stage = workStage(kind, progress);
   if (stage !== 'finished') {
     const fraction = Math.floor(progress / 10) / 10;
@@ -340,3 +344,153 @@ export function building(
     line(c, '#422d3270', 0.84, x, y, x + 1.5, y - 3, x - 0.4, y - 5);
   }
 }
+
+// A common timber frame makes the ship's cabin and the house read as refuges.
+function refugeDoor(c: Brush, x: number, y: number, full: boolean, open: boolean) {
+  c.save();
+  c.translate(x, y);
+  poly(c, deep, -11, 1, -11, -23, 11, -23, 11, 1);
+  if (!full) {
+    poly(c, grad(c, 0, -21, 0, 0, '#eb892b', '#fff5ae'), -9, 0, -9, -21, 9, -21, 9, 0);
+    poly(c, '#ffc85194', -8, 0, 9, 0, 16, 6, -15, 6);
+  }
+  for (const side of [-1, 1]) {
+    const u = side * 9,
+      v = side * (full ? 0 : open ? 15 : 5);
+    poly(c, side < 0 ? '#803d2b' : '#a55036', u, 0, u, -21, v, -20, v, 1);
+    for (const j of [-18, -4]) line(c, wood, 1.7, u, j, v, j + 1);
+    line(c, edge, 1, u, 0, u, -22);
+  }
+  line(c, ink, 3, -12, -23, 12, -23);
+  line(c, edge, 1.5, -12, -24, 12, -24);
+  if (full) line(c, deep, 4, -10, -9, 10, -9);
+  c.restore();
+}
+
+function shelterRoof(c: Brush, x: number, y: number, width: number) {
+  c.save();
+  c.translate(x, y);
+  const w = width;
+  poly(c, deep, -w, 1, -w, -5, -w + 15, -25, w - 12, -21, w, 0, w, 5, 0, 1);
+  poly(c, '#933928', w, 0, w - 11, -22, w - 25, -4);
+  poly(
+    c,
+    grad(c, 0, -28, 0, 5, '#ffb849', '#ba4025', '#782f30'),
+    -w,
+    -4,
+    -w + 15,
+    -26,
+    w - 11,
+    -22,
+    w - 24,
+    -1,
+  );
+  for (let i = 1; i <= 6; i++) {
+    const h = i / 7;
+    line(c, '#feb57498', 1, -w + 15 * h, -4 - 22 * h, w - 24 + 13 * h, -1 - 21 * h);
+  }
+  for (let i = 0; i < 2 * w - 24; i += 9) line(c, '#772e2c90', 1, -w + i, -4, -w + 15 + i, -26);
+  line(c, '#ffc05a', 2, -w + 12, -26, w - 9, -22, w + 1, -1);
+  line(c, ink, 2, -w, -4, w - 24, -1, w - 11, -22);
+  line(c, rim, 1.6, -w, -5, w - 25, -2);
+  c.restore();
+}
+
+function greatShip(c: Brush, progress: number, floating: boolean, door: Door) {
+  const stage = workStage('ship', progress, true);
+  if (floating) {
+    oval(c, '#0c4052a3', 0, 2, 64, 12);
+    for (const j of [-1, 1]) line(c, '#cffaf5', 1.8, j * 65, -6, j * 55, 3, j * 22, 11, j * 8, 11);
+  } else {
+    oval(c, '#72522770', 0, 4, 65, 11);
+    for (let i = -42; i <= 42; i += 21) {
+      line(c, deep, 7, i - 7, -5, i + 10, 10);
+      line(c, wood, 3, i - 7, -7, i + 10, 8);
+      oval(c, edge, i + 10, 10, 3, 3);
+    }
+  }
+  shape(c, deep, 'M-69 -33 Q-58 4 -18 5 Q51 12 68 -28 L59 -26 Q40 1 -18 1 Q-51 1 -65 -31Z');
+  if (stage === 'keel') return;
+  for (let x = -53; x <= 53; x += 13) {
+    const u = x * x * 0.003;
+    line(c, deep, 4, x - 6, -29 - u, x, 3 - u, x + 7, -16 - u);
+    line(c, edge, 1.5, x - 6, -29 - u, x, 1 - u, x + 6, -16 - u);
+  }
+  if (stage === 'ribs') return;
+  shape(c, '#8b472b', 'M-68 -34 Q-49 -48 23 -37 Q56 -35 68 -31 Q28 0 -68 -34Z');
+  shape(
+    c,
+    grad(c, 0, -29, 0, 5, '#f1a048', '#ab4726', '#572c31'),
+    'M-68 -34 Q-8 -8 68 -31 Q57 10 -16 4 Q-62 3 -68 -34Z',
+  );
+  for (let j = 0; j < 4; j++)
+    shape(
+      c,
+      j === 2 ? '#2d6762' : '#72392e',
+      'M-65 ' +
+        (-30 + j * 4) +
+        ' Q0 ' +
+        (-3 + 6 * j) +
+        ' 65 ' +
+        (-28 + j * 4) +
+        ' Q0 ' +
+        (0 + 6 * j) +
+        ' -65 ' +
+        (-28 + j * 4) +
+        'Z',
+    );
+  line(c, edge, 3, -67, -34, -42, -24, -13, -20, 24, -21, 54, -26, 67, -32);
+  for (let i = -47; i <= 48; i += 12) oval(c, '#ffe9a8', i, -12 - i * i * 0.003, 1.3);
+  if (stage === 'planks') return;
+  // Deckhouse, two tied spars, a turquoise pennant and a gilded prow.
+  poly(c, wall, -45, -30, -45, -59, 11, -55, 11, -28);
+  poly(c, shade, 11, -28, 11, -55, 30, -60, 30, -34);
+  for (let i = -41; i <= 12; i += 17) line(c, plank, 2.5, i, -57, i, -29);
+  for (let x = -34; x <= -17; x += 17) {
+    poly(c, door.occupied ? '#ffd255' : '#4f4140', x - 5, -48, x + 4, -48, x + 4, -36, x - 5, -36);
+    line(c, plank, 1, x, -48, x, -36);
+  }
+  refugeDoor(c, 0, -29, door.full, door.open);
+  if (stage === 'finished') shelterRoof(c, -7, -55, 45);
+  else for (let i = -46; i < 11; i += 14) line(c, wood, 2, i, -57, i + 15, -78, i + 28, -60);
+  line(c, deep, 3, 35, -30, 35, -90);
+  line(c, edge, 1.3, 36, -33, 36, -90);
+  shape(c, '#216863', 'M36 -89 Q51 -94 61 -84 L54 -81 L62 -71 Q50 -77 36 -74Z');
+  poly(c, '#ffce65', 45, -87, 49, -82, 45, -77, 41, -82);
+  line(c, plank, 2, 58, -28, 68, -49, 60, -52);
+  oval(c, '#ffe079', 61, -52, 3.1);
+}
+
+function highHouse(c: Brush, progress: number, door: Door) {
+  const stage = workStage('high_house', progress);
+  oval(c, '#654b3f59', 0, 3, 54, 13);
+  for (let i = -41; i < 52; i += 21) {
+    oval(c, '#887867', i, 5, 6, 3);
+    if (stage === 'footings') continue;
+    line(c, deep, 6, i, 5, i, -30);
+    line(c, wood, 2, i - 1, 4, i - 1, -30);
+    if (i < 42) line(c, plank, 3, i, 1, i + 21, -25);
+  }
+  if (stage === 'footings' || stage === 'posts') return;
+  poly(c, deep, -53, -21, 30, -18, 53, -28, 53, -34, -53, -27);
+  poly(c, '#f2b970', -53, -27, -34, -39, 53, -34, 30, -23);
+  poly(c, wall, -47, -29, -47, -61, 26, -56, 26, -25);
+  poly(c, shade, 26, -25, 26, -56, 47, -66, 47, -35);
+  for (const i of [-46, -22, 1, 25]) line(c, plank, 3, i, -57, i, -27);
+  for (const i of [-35, -12]) {
+    poly(c, deep, i - 8, -51, i + 8, -51, i + 8, -36, i - 8, -36);
+    poly(c, door.occupied ? '#ffe069' : '#395156', i - 6, -49, i + 6, -49, i + 6, -38, i - 6, -38);
+    line(c, plank, 1.7, i, -49, i, -38);
+    line(c, plank, 1.4, i - 6, -43, i + 6, -43);
+  }
+  refugeDoor(c, 13, -26, door.full, door.open);
+  for (let i = 0; i < 8; i++) {
+    const x = 12 - i * 1.7,
+      y = -23 + i * 4;
+    line(c, deep, 5, x - 13, y, x + 12, y + 1);
+    line(c, edge, 2.1, x - 13, y - 1, x + 12, y);
+  }
+  for (let i = 0; i < 5; i++) line(c, plank, 1.7, -47 + i * 19, -57, -24 + i * 19, -83, -13 + i * 19, -56);
+  if (stage === 'finished') shelterRoof(c, 0, -57, 57);
+}
+export type Door = { open: boolean; full: boolean; occupied: boolean };

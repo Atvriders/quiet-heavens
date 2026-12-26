@@ -15,3 +15,20 @@ it('does not show a tool just because somebody knows how to use it', () => {
   expect(carried('basket')).toBe('basket');
   expect(carried('spear')).toBe('spear');
 });
+it('keel, ribs, planks and roof, and a house raised on posts', () => {
+  expect([0, 25, 50, 75, 100].map((n) => workStage('ship', n, true))).toEqual([
+    'keel',
+    'ribs',
+    'planks',
+    'roof',
+    'finished',
+  ]);
+  expect([0, 20, 40, 70, 100].map((n) => workStage('high_house', n))).toEqual([
+    'footings',
+    'posts',
+    'walls',
+    'rafters',
+    'finished',
+  ]);
+  expect(workStage('ship', 25)).toBe('hull');
+});
