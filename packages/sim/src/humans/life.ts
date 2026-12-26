@@ -7,7 +7,7 @@ import type { Human } from './model.js';
 import { clamp01, clamp100, freshBelief, freshSkills, freshTraits, round3, stageFor, ageOf, round3 as r3 } from './model.js';
 import { buildHuman } from './utility.js';
 import { getRegard, ensureTie, respectOf, regardBetween, bumpRelationshipText } from '../social/relationships.js';
-import { humanById } from '../core/humansIndex.js';
+import { humanById, invalidateLivingCount } from '../core/humansIndex.js';
 import { spoilDaily } from './items.js';
 import { coinBondWord } from '../lexicon/coin.js';
 import { learnLexiconAtTwelve, proceduralNameFor } from '../lexicon/names.js';
@@ -260,6 +260,7 @@ export function kill(state: WorldState, h: Human, cause: import('@qh/contracts')
   }
   passRelicsAtDeath(state, h);
   h.alive = false;
+  invalidateLivingCount(state);
   bumpRelationshipText(state);
   h.deathTick = state.tick;
   h.deathCause = cause;

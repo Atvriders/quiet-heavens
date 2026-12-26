@@ -1,3 +1,4 @@
+import { kill } from '../humans/life.js';
 import { expect, it } from 'vitest';
 import { DEFAULT_WORLD_CONFIG, TICKS_PER_DAY } from '@qh/contracts';
 import { Sim } from '../index.js';
@@ -82,4 +83,6 @@ it('a village is big because of the living, not because of its dead', () => {
   const { sim, people } = village(5);
   for (let i = 0; i < 200; i++) people.push({ ...people[0]!, id: 1000 + i, alive: false });
   expect(livingCount(sim.state)).toBe(5);
+  kill(sim.state, people[0]!, 'illness');
+  expect(livingCount(sim.state)).toBe(4);
 });

@@ -34,3 +34,8 @@ export function livingCount(state: WorldState): number {
   }
   return hit.living;
 }
+
+/** Death changes neither the tick nor the length of the array. */
+export function invalidateLivingCount(state: WorldState): void {
+  counts.delete(state);
+}
