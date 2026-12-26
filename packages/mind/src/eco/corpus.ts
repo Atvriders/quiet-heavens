@@ -130,4 +130,4 @@ export const MURMUR_CHAT_INTENTS = [
 
 export type CorpusConcept = Concept;
 
-export const TOTAL_FRAGMENTS_MIN = 16000;
+export const TOTAL_FRAGMENTS_MIN = 17000;
