@@ -102,7 +102,7 @@ export function throwStone(state: WorldState, thrower: Human, victim: Human): bo
   if (!removeItem(thrower, 'stone', 1)) return false;
   const rng = new Rng([...state.rng.social!] as [number, number, number, number]);
   const hit = rng.next() < STONE_HIT_CHANCE;
-  if (hit) {
+  if (hit && (victim.shieldUntilTick ?? 0) <= state.tick) {
     const damage = STONE_DAMAGE_MIN + Math.floor(rng.next() * (STONE_DAMAGE_MAX - STONE_DAMAGE_MIN + 1));
     victim.needs.health = Math.max(0, victim.needs.health - damage);
     if (victim.needs.health <= 0) kill(state, victim, 'violence');

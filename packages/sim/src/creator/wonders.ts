@@ -19,8 +19,11 @@ import { worldFaith } from '../metrics/faith.js';
 import { summitOf } from '../metrics/summit.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
 import { createMindRequest } from '../mind/triggers.js';
+import { getRegardRaw } from '../social/relationships.js';
 import { DISCOVERY_DEFS, grant, meetsPrerequisites } from '../tech/discoveries.js';
+import { weatherNow } from '../weather/now.js';
 import { rewriteWeather, weatherDay } from '../weather/table.js';
+import { heraldAcceptChance } from './herald.js';
 import { recordIntervention } from './interventions.js';
 import { answerMatchingPrayers } from './prayers.js';
 import { resolvePromisesForMiracle } from './promises.js';
@@ -216,7 +219,8 @@ const DO: Partial<Record<WonderId, Doing>> = {
     if (!DREAM_PICTURES.includes(req.picture!)) return refuse('bad_choice');
     if (req.picture === 'lost_one' && !lostOne(state, target!)) return refuse('not_possible');
     target!.dreamWaiting = req.picture;
-    return nextAt(state, 6, nextAt(state, 0));
+    target!.dreamDueTick = nextAt(state, 10, nextAt(state, 0));
+    return state.tick;
   },
   shield(state, { target }) {
     target!.shieldUntilTick = state.tick + 10 * DAY;
@@ -264,10 +268,16 @@ function openWay(state: WorldState, target: Human | null): void {
   forgetPaths(state);
 }
 
-/** The dead relative they were closest to, else the dead friend. */
+/** The dead relative they were closest to, else the dead friend with affinity from 40 on. */
 function lostOne(state: WorldState, h: Human): Human | null {
   const kin = [h.partnerId, ...h.parents, ...h.children];
-  return state.humans.filter((o) => !o.alive && kin.includes(o.id)).sort((a, b) => (b.deathTick ?? 0) - (a.deathTick ?? 0))[0] ?? null;
+  const relative = state.humans.filter((o) => !o.alive && kin.includes(o.id)).sort((a, b) => (b.deathTick ?? 0) - (a.deathTick ?? 0))[0];
+  if (relative) return relative;
+  return (
+    state.humans
+      .filter((o) => !o.alive && o.id !== h.id && getRegardRaw(state, h.id, o.id).affinity >= 40)
+      .sort((a, b) => getRegardRaw(state, h.id, b.id).affinity - getRegardRaw(state, h.id, a.id).affinity || a.id - b.id)[0] ?? null
+  );
 }
 function damage(state: WorldState, s: WorldState['structures'][number], by: number): void {
   s.condition -= by;
@@ -299,6 +309,8 @@ export function performWonder(state: WorldState, req: WonderRequest): void {
   const seen = seers(state, notice);
   emit(state, 'miracle', { kind: req.kind, targetId, ...(place ?? {}), witnesses: seen.length, prayersAnswered, promisesKept });
   recordIntervention(state, req.kind, targetId ?? 0, { targetId, place, witnesses: seen.length, prayersAnswered, promisesKept, faithBefore });
+  // A dream is seen at the end of the next sleep (or its 10:00 fallback), not now.
+  if (req.kind === 'dream') return;
   if (seenAt <= state.tick) react(state, notice);
   else (state.wonderNotices ??= []).push(notice);
 }
@@ -383,20 +395,106 @@ function wondersHourly(state: WorldState): void {
       }
   }
   for (const h of people) {
-    if (!h.dreamWaiting || hour !== 6) continue;
-    const picture = h.dreamWaiting;
-    delete h.dreamWaiting;
-    emitMemoryWrite(state, h.id, { kind: 'dream', text: DREAMS[picture].text.replace('{name}', lostOne(state, h)?.name ?? 'Somebody'), importance: 8, core: true, tags: ['wonder', 'dream', picture] });
-    if (picture === 'high_ground') {
-      h.forcedAction = 'CLIMB';
-      const [x, y] = summitOf(state);
-      h.forcedTarget = { kind: 'tile', x, y };
-    } else if (picture === 'rising_water') h.needs.safety = Math.max(0, h.needs.safety - 20);
-    else if (picture === 'lost_one') h.emotionBias = Math.min(20, h.emotionBias + 20);
-    else if (picture === 'peace') {
-      h.needs.safety = 100;
-      h.emotionBias = Math.min(20, h.emotionBias + 10);
+    if (!h.dreamWaiting) continue;
+    if (h.action?.kind === 'SLEEP') continue;
+    if (h.dreamDueTick === undefined ? hour === 6 : state.tick >= h.dreamDueTick) dreamed(state, h);
+  }
+  for (const h of people) seekSignHourly(state, h);
+}
+
+/** ext: r6 C-WONDERS: the dream is told and reacted to in the same tick, at the end of sleep or at the 10:00 fallback. */
+export function dreamed(state: WorldState, h: Human): void {
+  const picture = h.dreamWaiting;
+  if (!picture) return;
+  delete h.dreamWaiting;
+  delete h.dreamDueTick;
+  const lost = picture === 'lost_one' ? lostOne(state, h) : null;
+  emitMemoryWrite(state, h.id, {
+    kind: 'dream',
+    text: DREAMS[picture].text.replace('{name}', lost?.name ?? 'Somebody'),
+    importance: 8,
+    core: true,
+    tags: ['wonder', 'dream', picture],
+  });
+  react(state, { tick: state.tick, kind: 'dream', targetId: h.id, x: null, y: null });
+  if (picture === 'high_ground') {
+    h.knowsSummit = true;
+    h.forcedAction = 'CLIMB';
+    const [x, y] = summitOf(state);
+    h.forcedTarget = { kind: 'tile', x, y };
+  } else if (picture === 'rising_water') h.needs.safety = Math.max(0, h.needs.safety - 20);
+  else if (picture === 'ship') {
+    const ideaText = 'build a ship';
+    createMindRequest(
+      state,
+      'DECIDE',
+      [h],
+      {
+        decision: 'accept_idea',
+        questionText: `An idea came to you in the night: '${ideaText}'. Will you act on it?`,
+        options: [
+          { id: 'act', label: 'act' },
+          { id: 'ignore', label: 'ignore' },
+        ],
+        ideaText,
+        acceptChance: heraldAcceptChance(state, h, ideaText),
+      },
+      { priority: 1 },
+    );
+  } else if (picture === 'sign_place') {
+    h.seeking = { untilTick: state.tick + 5 * DAY };
+    delete h.seekingDay;
+  } else if (picture === 'lost_one') h.emotionBias = Math.min(20, h.emotionBias + 20);
+  else if (picture === 'peace') {
+    h.needs.safety = 100;
+    h.emotionBias = Math.min(20, h.emotionBias + 10);
+  }
+}
+
+/** ext: r6 C-WONDERS: once a day a dream of the sign sends somebody to an unseen place where it can be seen. */
+function seekSignHourly(state: WorldState, h: Human): void {
+  const seeking = h.seeking;
+  if (!seeking) return;
+  const cal = calendarAt(state.tick);
+  if (state.tick > seeking.untilTick) {
+    const seen = h.belief.sightings;
+    if (seen.sky === null && seen.riverbed === null && seen.summit === null) seeking.untilTick = state.tick + DAY;
+    else {
+      delete h.seeking;
+      return;
     }
+  }
+  const day = cal.dayIndex;
+  if (h.seekingDay === day || h.forcedAction || h.action?.kind === 'SLEEP') return;
+  const today = weatherDay(state, day);
+  const now = cal.minuteOfDay;
+  if (h.belief.sightings.summit === null && today.sky === 'clear') {
+    const [sx, sy] = summitOf(state);
+    const minutes = Math.max(Math.abs(sx - h.x), Math.abs(sy - h.y)) * 13;
+    if (now + minutes <= 14 * 60) {
+      if (now + minutes >= 10.5 * 60) {
+        h.forcedAction = 'CLIMB';
+        h.forcedTarget = { kind: 'tile', x: sx, y: sy };
+        h.seekingDay = day;
+      }
+      return;
+    }
+  }
+  if (h.belief.sightings.riverbed === null && weatherNow(state).day.riverLevel < 0.25) {
+    const stones = state.map?.riverbedSigil ?? [];
+    const distance = (p: [number, number]): number => Math.max(Math.abs(p[0] - h.x), Math.abs(p[1] - h.y));
+    const target = [...stones].sort((a, b) => distance(a) - distance(b) || a[1] - b[1] || a[0] - b[0])[0];
+    if (target) {
+      h.forcedAction = 'EXPLORE';
+      h.forcedTarget = { kind: 'tile', x: target[0], y: target[1] };
+      h.seekingDay = day;
+      return;
+    }
+  }
+  if (h.belief.sightings.sky === null && cal.isNight && today.sky === 'clear') {
+    h.forcedAction = 'OBSERVE_SKY';
+    h.forcedTarget = null;
+    h.seekingDay = day;
   }
 }
 

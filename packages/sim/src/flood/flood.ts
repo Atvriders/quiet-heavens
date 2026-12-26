@@ -5,6 +5,7 @@ import { emit } from '../core/events.js';
 import { invalidateNodeGrid } from '../core/nodesIndex.js';
 import { forgetPaths } from '../humans/path.js';
 import type { Human } from '../humans/model.js';
+import { summitOf } from '../metrics/summit.js';
 import { covered, heightsOf, levelAt, phaseAt } from './level.js';
 
 const WILD = new Set(['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs', 'reeds', 'wonder_tree']);
@@ -150,14 +151,31 @@ function dryNear(state: WorldState, x: number, y: number, above: number): [numbe
 }
 /** The place is looked up once per home and hour; whole households go together. */
 const refuges = new WeakMap<WorldState, { key: string; at: Map<string, [number, number] | null> }>();
-function refugeFor(state: WorldState, x: number, y: number): [number, number] | null {
+function refugeFor(state: WorldState, x: number, y: number, knowsSummit = false): [number, number] | null {
   const f = state.flood!;
   const key = `${Math.floor(state.tick / 6)}`;
   let hit = refuges.get(state);
   if (hit?.key !== key) refuges.set(state, (hit = { key, at: new Map() }));
-  const at = `${x}:${y}`;
-  if (!hit.at.has(at)) hit.at.set(at, dryNear(state, x, y, Math.max(levelAt(state, f, state.tick + STAY_DRY), levelAt(state, f, state.tick + AHEAD))) ?? dryNear(state, x, y, levelAt(state, f, state.tick + AHEAD)));
+  const at = `${x}:${y}:${knowsSummit ? 1 : 0}`;
+  if (!hit.at.has(at)) {
+    let dest: [number, number] | null = null;
+    if (knowsSummit) {
+      const [sx, sy] = summitOf(state);
+      const { size } = state.map!;
+      const { bytes } = heightsOf(state);
+      const i = sy * size + sx;
+      if (!underWater(bytes[i]!, f.crest) && Math.max(Math.abs(sx - x), Math.abs(sy - y)) <= 60) dest = [sx, sy];
+    }
+    dest ??= dryNear(state, x, y, Math.max(levelAt(state, f, state.tick + STAY_DRY), levelAt(state, f, state.tick + AHEAD))) ?? dryNear(state, x, y, levelAt(state, f, state.tick + AHEAD));
+    hit.at.set(at, dest);
+  }
   return hit.at.get(at)!;
+}
+function householdOf(state: WorldState, h: Human): Human[] {
+  if (h.householdId === null) return [h];
+  const household = state.households.find((x) => x.id === h.householdId);
+  if (!household) return [h];
+  return household.memberIds.map((id) => state.humans.find((o) => o.id === id)).filter((o): o is Human => o !== undefined && o.alive);
 }
 
 /** Every tick for everybody: leave in time, or swim. True when the tick was spent in the water. */
@@ -174,10 +192,13 @@ export function floodTick(state: WorldState, h: Human, flee: (x: number, y: numb
   const soon = levelAt(state, f, state.tick + AHEAD);
   const low = (x: number, y: number, level = soon): boolean => land[y * size + x] === 1 && underWater(bytes[y * size + x]!, level);
   if (low(h.homeX, h.homeY)) {
-    const to = refugeFor(state, h.homeX, h.homeY);
+    const members = householdOf(state, h);
+    const to = refugeFor(state, h.homeX, h.homeY, members.some((m) => m.knowsSummit === true));
     if (to) {
-      f.homes[h.id] ??= [h.homeX, h.homeY];
-      [h.homeX, h.homeY] = to;
+      for (const m of members) {
+        f.homes[m.id] ??= [m.homeX, m.homeY];
+        [m.homeX, m.homeY] = to;
+      }
     }
   } else if (f.phase === 'falling' && f.homes[h.id] && !low(...f.homes[h.id]!) && !covered(state, ...f.homes[h.id]!)) {
     [h.homeX, h.homeY] = f.homes[h.id]!;

@@ -1512,8 +1512,9 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       // A quarrel hurts; it does not kill.
       let damage = 0;
       if (kind === 'FIGHT') {
-        damage = Math.min(5 + rnd() * 15, Math.max(0, other.needs.health - 10));
-        if ((other.shieldUntilTick ?? 0) <= state.tick) injure(other, damage);
+        const shielded = (other.shieldUntilTick ?? 0) > state.tick;
+        damage = shielded ? 0 : Math.min(5 + rnd() * 15, Math.max(0, other.needs.health - 10));
+        if (!shielded) injure(other, damage);
       }
       emit(state, kind === 'FIGHT' ? 'human.fought' : 'human.argued', {
         a: h.id,
