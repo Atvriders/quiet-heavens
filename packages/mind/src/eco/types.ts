@@ -87,6 +87,11 @@ export interface EcoWorldView {
   /** C-ECO-R6 §3 and §4: what the great water is to them now; what the Creator's message says about it ('' for neither) */
   water?: string;
   about?: string;
+  /** ext: r6 C-ECO-R6: the contract sentence of a REACT request, and the
+   * decision and its chances for a DECIDE request */
+  eventText?: string;
+  decision?: string;
+  chances?: Readonly<Record<string, number>>;
   /** C-ECO-R4 §7: discoveries named by what is happening here, and all that the speaker can talk about (absent: anything) */
   named: ReadonlySet<string>;
   known?: ReadonlySet<string>;
