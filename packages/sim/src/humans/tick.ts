@@ -88,6 +88,7 @@ const EMPTY_EVENTS: SimEvent[] = [];
 export function humanTick(state: WorldState, h: Human): SimEvent[] {
   if (!h.alive) return EMPTY_EVENTS;
   if (h.cameForLight && calendarAt(state.tick).minuteOfDay === 0) delete h.cameForLight;
+  if (h.shownBy !== undefined && calendarAt(state.tick).minuteOfDay === 0) delete h.shownBy;
   const day = dayOf(state);
   const tempC = tempAt(state, h.x, h.y);
   const night = isNightTick(state.tick);

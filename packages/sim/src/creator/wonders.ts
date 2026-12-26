@@ -16,6 +16,7 @@ import { ageOf, type Human, type TargetRef } from '../humans/model.js';
 import { startAction } from '../humans/actions.js';
 import { darkNoonSighting } from '../metrics/awareness.js';
 import { worldFaith } from '../metrics/faith.js';
+import { takeAlong } from '../metrics/showing.js';
 import { summitOf } from '../metrics/summit.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
 import { createMindRequest } from '../mind/triggers.js';
@@ -422,6 +423,7 @@ export function dreamed(state: WorldState, h: Human): void {
     h.forcedAction = 'CLIMB';
     const [x, y] = summitOf(state);
     h.forcedTarget = { kind: 'tile', x, y };
+    takeAlong(state, h, h.forcedTarget);
   } else if (picture === 'rising_water') h.needs.safety = Math.max(0, h.needs.safety - 20);
   else if (picture === 'ship') {
     const ideaText = 'build a ship';
@@ -475,6 +477,7 @@ function seekSignHourly(state: WorldState, h: Human): void {
       if (now + minutes >= 10.5 * 60) {
         h.forcedAction = 'CLIMB';
         h.forcedTarget = { kind: 'tile', x: sx, y: sy };
+        takeAlong(state, h, h.forcedTarget);
         h.seekingDay = day;
       }
       return;
@@ -487,6 +490,7 @@ function seekSignHourly(state: WorldState, h: Human): void {
     if (target) {
       h.forcedAction = 'EXPLORE';
       h.forcedTarget = { kind: 'tile', x: target[0], y: target[1] };
+      takeAlong(state, h, h.forcedTarget);
       h.seekingDay = day;
       return;
     }

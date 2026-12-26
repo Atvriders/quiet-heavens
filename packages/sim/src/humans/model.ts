@@ -124,6 +124,8 @@ export interface Human {
   refugeId?: number | null;
   /** ext: r6 C-SUMMIT — the last day this person rolled for the sign at the summit */
   lastSummitRollDay?: number;
+  /** ext: r6 C-SUMMIT §5 — the person showing them a place of the sign, until midnight */
+  shownBy?: number;
   /** P6.1: tick a kin died (C-MURMUR perception strain) */
   kinDeathTick?: number;
   /** P6.3: proxy prophecy idea hint, consumed by the next PLAN or REACT */
