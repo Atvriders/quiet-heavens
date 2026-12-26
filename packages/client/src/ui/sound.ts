@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
-import type { WeatherDay, WeatherNow } from '@qh/contracts';
+import type { FloodView, WonderId, WeatherDay, WeatherNow } from '@qh/contracts';
 import type { Stage } from '../render/Stage.js';
 
 export function levels(
@@ -40,15 +40,21 @@ function texture(ctx: AudioContext, frequency: number, duration: number, crackle
   node.start();
   return gain.gain;
 }
-export function useIslandSound(stage: MutableRefObject<Stage | null>, weather: WeatherNow | null) {
+export function useIslandSound(
+  stage: MutableRefObject<Stage | null>,
+  weather: WeatherNow | null,
+  flood: FloodView | null,
+) {
   const [on, setOn] = useState(false);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const current = useRef<AudioContext | null>(null);
+  const surf = useRef(0);
   const day = useRef(weather?.day);
   useEffect(() => {
     day.current = weather?.day;
-  }, [weather]);
+    surf.current = flood && flood.level >= 0 ? 0.035 + 0.11 * (flood.level / Math.max(1, flood.crest)) : 0;
+  }, [weather, flood]);
   useEffect(() => {
     if (!on || !current.current) return;
     const ctx = current.current;
@@ -57,10 +63,11 @@ export function useIslandSound(stage: MutableRefObject<Stage | null>, weather: W
       texture(ctx, 3400, 3.8),
       texture(ctx, 830, 4.9),
       texture(ctx, 1650, 5.2, true),
+      texture(ctx, 490, 6.2),
     ];
     function update() {
       const { water, fire } = stage.current?.audible() ?? { water: 0, fire: 0 };
-      const targets = levels(day.current, water, fire);
+      const targets = [...levels(day.current, water, fire), surf.current];
       gains.forEach((gain, i) =>
         gain.setTargetAtTime(document.hidden ? 0 : targets[i]!, ctx.currentTime, 0.21),
       );
@@ -105,5 +112,31 @@ export function useIslandSound(stage: MutableRefObject<Stage | null>, weather: W
       setBusy(false);
     }
   }
-  return { on, toggle, error, busy };
+  function effect(kind: WonderId) {
+    const ctx = current.current;
+    if (!ctx || document.hidden || (kind !== 'lightning' && kind !== 'quake')) return;
+    const quake = kind === 'quake',
+      length = quake ? 1.9 : 3.2;
+    const buffer = ctx.createBuffer(1, Math.round(ctx.sampleRate * length), ctx.sampleRate);
+    const samples = buffer.getChannelData(0);
+    let previous = 0;
+    for (let i = 0; i < samples.length; i++) {
+      previous = previous * 0.98 + (Math.random() - 0.5) * 0.4;
+      samples[i] = previous;
+    }
+    const source = ctx.createBufferSource(),
+      filter = ctx.createBiquadFilter(),
+      gain = ctx.createGain();
+    source.buffer = buffer;
+    const t = ctx.currentTime + (quake ? 0 : 0.24);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(quake ? 93 : 570, t);
+    filter.frequency.exponentialRampToValueAtTime(52, t + length);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.34, t + (quake ? 0.24 : 0.03));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    source.connect(filter).connect(gain).connect(ctx.destination);
+    source.start(t);
+  }
+  return { on, toggle, error, busy, effect };
 }

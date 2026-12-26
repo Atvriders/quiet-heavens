@@ -73,7 +73,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [acts, actChanged] = useState(0);
   const [stats, setStats] = useState<StatsView | null>(null);
   const [weather, setWeather] = useState<WeatherNow | null>(null);
-  const sound = useIslandSound(stage, weather);
+  const sound = useIslandSound(stage, weather, flood);
   const [speed, setSpeed] = useState<SpeedIndex>(0);
   const [showForecast, setShowForecast] = useState(false);
   const [humans, setHumans] = useState<HumanView[]>([]);
@@ -265,6 +265,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
             const p = humansRef.current.find((h) => h.id === ev.humanId);
             if (p) lost.current.push({ x: p.x, y: p.y });
           }
+          if (ev.type === 'miracle') sound.effect(ev.kind);
           if (ev.type === 'intervention.counted' || ev.type === 'miracle') actChanged((n) => n + 1);
           setEvents((prev) => [...prev.slice(-200), ev]);
           const bubble = bubbleFromEvent(ev, Date.now());

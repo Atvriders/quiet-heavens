@@ -189,7 +189,16 @@ export class Stage {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        this.island.draw(ctx, cam, now, this.reduced, calendarAt(this.tick), dpr);
+        const [shakeX, shakeY] = this.island.effects.shake(now, this.reduced);
+        const { x, y } = cam;
+        cam.x += shakeX;
+        cam.y += shakeY;
+        try {
+          this.island.draw(ctx, cam, now, this.reduced, calendarAt(this.tick), dpr);
+        } finally {
+          cam.x = x;
+          cam.y = y;
+        }
         this.drawPlacement(ctx);
         ctx.restore();
       }),

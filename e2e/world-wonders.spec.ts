@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
 import { grove } from './helpers/grove';
@@ -105,4 +106,57 @@ test('three rains and a healing stay counted after a reload', async ({ page, req
   await expect(ui('interventions-panel')).toContainText(
     '3 from before version 2.1, whose kind is not known.',
   );
+});
+
+test('another observer sees a bolt and a quake on a paused island', async ({ page, request, context }) => {
+  const { url, path } = await grove(request, context, true);
+  const {
+    meadow: [x, y],
+  } = await (await request.get(path + '/map')).json();
+  const failures: string[] = [];
+  page.on('pageerror', (err) => failures.push(err.message));
+  await page.goto(url.split('?')[0]!);
+  const canvas = page.locator('.qh-map canvas').first();
+  await expect(canvas).toBeVisible();
+  await expect(page.getByTestId('human-count')).toContainText('3 people');
+  // An imported snapshot has no event history. Collect the live frames on
+  // the same sheet so both momentary effects can be reviewed together.
+  const shot = () =>
+    canvas.evaluate((el: HTMLCanvasElement) => {
+      const frame = document.createElement('canvas');
+      frame.width = 580;
+      frame.height = 330;
+      frame.getContext('2d')!.drawImage(el, 0, 0, 580, 330);
+      return frame.toDataURL('image/jpeg', 0.91);
+    });
+  const frames: string[] = [];
+  for (const kind of ['lightning', 'quake']) {
+    const before = await shot();
+    const res = await request.post(path + '/miracles', { data: { kind, x, y } });
+    expect(res.ok(), await res.text()).toBeTruthy();
+    await expect(page.getByTestId('interventions')).toContainText(
+      kind === 'lightning' ? 'Interventions 1' : 'Interventions 2',
+    );
+    await expect.poll(shot).not.toBe(before);
+    if (process.env.QH_CONTACT_SHEET) {
+      await page.waitForTimeout(kind === 'lightning' ? 160 : 680);
+      frames.push(await shot());
+    }
+  }
+  expect(failures).toEqual([]);
+  if (frames.length) {
+    const sheet = await page.evaluate(async (images) => {
+      const c = document.createElement('canvas');
+      c.width = 1160;
+      c.height = 330;
+      for (const [i, url] of images.entries()) {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        c.getContext('2d')!.drawImage(img, i * 580, 0);
+      }
+      return c.toDataURL('image/jpeg', 0.93);
+    }, frames);
+    writeFileSync('.tmp/sheet-events.jpg', Buffer.from(sheet.split(',')[1]!, 'base64'));
+  }
 });

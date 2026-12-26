@@ -9,9 +9,11 @@ export function sunlight(now: Calendar, weather: WeatherNow) {
     end = SUNSET_MINUTE[now.season];
   const minutes = now.minuteOfDay;
   const twilight = Math.min(minutes - start, end - minutes);
-  const night = weather.isNight
-    ? clamp(0.54 - twilight / 125, 0.54, 1)
-    : clamp(0.09 - twilight / 190, 0, 0.09);
+  const night = weather.dark
+    ? 1
+    : weather.isNight
+      ? clamp(0.54 - twilight / 125, 0.54, 1)
+      : clamp(0.09 - twilight / 190, 0, 0.09);
   const warmth = clamp(1 - Math.abs(twilight - 32) / 118);
   const offset = clamp((minutes - 720) / 360, -1, 1);
   const wind = weather.day.wind === 'W' || weather.day.wind === 'S' ? -1 : 1;
@@ -180,7 +182,7 @@ export class Sky {
         );
       }
     }
-    if (weather.isNight && (kind === 'clear' || kind === 'cloudy')) {
+    if (weather.dark || (weather.isNight && (kind === 'clear' || kind === 'cloudy'))) {
       if (
         !this.stars ||
         this.starKey !== projection ||
@@ -189,6 +191,7 @@ export class Sky {
       ) {
         this.starKey = projection;
         const c = (this.stars = surface(w, h));
+        if (weather.dark) sunRing(c, w, h, water);
         for (const s of stars) {
           const x = s.x * w,
             y = s.y * h;
@@ -224,11 +227,11 @@ export class Sky {
     }
     if (storm || kind === 'rain' || kind === 'snow') {
       const snow = kind === 'snow';
-      const drift = wind * (weather.day.windStrength + 1);
+      const drift = wind * (weather.day.windStrength + 1) * (storm ? 3.1 : 1);
       c.beginPath();
       c.strokeStyle = '#dbffff80';
       c.lineWidth = 1;
-      for (let i = 0; i < (snow ? 170 : storm ? 370 : 210); i++) {
+      for (let i = 0; i < (snow ? 170 : storm ? 540 : 210); i++) {
         const rate = 0.72 + (i % 11) / 18;
         const u = (i * 103.15 + time * drift * rate * (snow ? 12 : 48)) % (w + 44);
         const x = u < 0 ? u + w + 22 : u - 22;
@@ -249,4 +252,38 @@ export class Sky {
 export function eraArc(fraction: number): XY {
   const a = Math.PI * clamp(fraction);
   return [160 - 126 * Math.cos(a), 86 - 68 * Math.sin(a)];
+}
+
+// Find open water inside the visible frame, clear of land on all four sides.
+function sunRing(c: Brush, w: number, h: number, water: (x: number, y: number) => boolean) {
+  const radius = clamp(Math.min(w, h) * 0.058, 18, 56);
+  for (const u of [0.72, 0.28, 0.82, 0.16, 0.57, 0.43, 0.91, 0.08])
+    for (const v of [0.28, 0.18, 0.56, 0.69, 0.82, 0.37]) {
+      const x = u * w,
+        y = v * h;
+      if (
+        !water(x, y) ||
+        ![0, 1, 2, 3, 4, 5, 6, 7].every((i) =>
+          water(x + Math.cos((i * Math.PI) / 4) * radius, y + Math.sin((i * Math.PI) / 4) * radius),
+        )
+      )
+        continue;
+      glow(c, x, y, radius * 2, '#ffc376b3');
+      oval(c, '#ffe0a1', x, y, radius + 2);
+      oval(c, '#101b39', x, y, radius);
+      c.save();
+      c.lineWidth = 1.7;
+      c.strokeStyle = '#fff7d5';
+      c.beginPath();
+      c.arc(x, y, radius + 0.7, 0, Math.PI * 2);
+      c.stroke();
+      for (let i = 0; i < 10; i++) {
+        const len = radius * (0.85 - 0.05 * i),
+          u = x + Math.sin(i * 3) * 8;
+        c.globalAlpha = 0.7 - i * 0.06;
+        line(c, '#ffe1a5', 1.65, u - len, y + radius + i * 4, u + len, y + radius + i * 4);
+      }
+      c.restore();
+      return;
+    }
 }

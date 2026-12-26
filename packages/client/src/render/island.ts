@@ -1,3 +1,4 @@
+import { Effects, gift, guidingLights, rainbow, shield } from './wonders.js';
 import { Water, submerged, swim, band } from './water.js';
 import type {
   AnimalView,
@@ -52,6 +53,7 @@ import { DepthCache, inDepth, type Layer } from './depth.js';
 export class Island {
   land: Landscape;
   water: Water;
+  effects = new Effects();
   guides: LightView[] = [];
   scenery: Scenery[];
   scene = new Scene();
@@ -158,7 +160,7 @@ export class Island {
         this.spark({ targetId: event.humanId, type: 'signal', start: now });
         break;
       case 'miracle':
-        if (event.targetId != null) this.spark({ targetId: event.targetId, type: 'signal', start: now });
+        this.effects.add(event, now);
         break;
       case 'herald.delivered':
         if (event.perceived) this.spark({ targetId: event.targetId, type: 'herald', start: now });
@@ -267,6 +269,7 @@ export class Island {
     const stampScale = z < 0.57 ? 1 : z < 1.8 ? 2 : 3;
     const town = new Set(this.structures.map((s) => s.x + s.y * cam.size));
     const wind = (weather?.day.windStrength ?? 0) + 1;
+    const storm = weather?.day.sky === 'storm';
     // A single visible set suffices. Discard it whenever the view,
     // timber supply, town footprint or selected silhouette changes.
     const overviewKey =
@@ -324,7 +327,9 @@ export class Island {
         const d = this.water.at(t.tile);
         if (d >= 0 && little) continue;
         const sway =
-          !reduced && z > 2.2 && ['fir', 'grove', 'gold', 'violet_tree', 'palm', 'reed'].includes(kind);
+          !reduced &&
+          (z > 2.2 || (storm && z > 0.54)) &&
+          ['fir', 'grove', 'gold', 'violet_tree', 'palm', 'reed'].includes(kind);
         const w = rock ? 154 : little ? 42 : 96,
           h = rock ? 132 : little ? 44 : 104;
         if (d < 0) shadow(x, y, (rock ? 52 : little ? 8 : 21) * scale, (little ? 3 : 22) * scale);
@@ -338,7 +343,12 @@ export class Island {
             c.save();
             c.translate(x, y);
             c.scale(scale, scale);
-            if (sway) c.rotate(Math.sin(time * 1.18 + seed + x * 0.014) * wind * 0.0057);
+            if (sway)
+              c.rotate(
+                storm
+                  ? light.wind * (0.13 + 0.061 * Math.sin(time * 3 + (seed % 3) + x * 0.004))
+                  : Math.sin(time * 1.18 + seed + x * 0.014) * wind * 0.0057,
+              );
             c.globalAlpha = opacity;
             submerged(c, d, w * 0.43, h * 0.68, () =>
               this.stamps.stamp(c, [kind, seed, season, stampScale].join(), w, h, stampScale, (b) =>
@@ -353,9 +363,14 @@ export class Island {
       for (const node of this.scene.nodes.values()) {
         const [x, y] = foot(node.x, node.y);
         const slot = node.x + node.y * cam.size;
-        const tree = node.kind === 'timber' && node.fill > 0;
+        const tree = (node.kind === 'timber' && node.fill > 0) || node.kind === 'wonder_tree';
         if (node.kind === 'timber' && (!timber.has(slot) || town.has(slot))) continue;
-        if ((tree && apron(x, y)) || (!tree && z < 0.43) || !cam.visible(x, y, tree ? 85 : 52)) continue;
+        if (
+          (node.kind === 'timber' && apron(x, y)) ||
+          (!tree && node.kind !== 'spring' && z < 0.43) ||
+          !cam.visible(x, y, tree ? 85 : 52)
+        )
+          continue;
         const alpha = tree || node.kind === 'fruit_tree' ? occluded(x, y, 18, 49) : 1;
         const d = this.water.at(slot);
         if (d >= 0 && !tree && node.kind !== 'fruit_tree') continue;
@@ -363,7 +378,7 @@ export class Island {
         layers.push({
           x,
           y,
-          radius: tree || node.kind === 'fruit_tree' ? 50 : 22,
+          radius: node.kind === 'wonder_tree' ? 94 : tree || node.kind === 'fruit_tree' ? 50 : 32,
           key: ['node', node.id, node.kind, node.fill, x, y, alpha, season, band(d)].join(),
           draw: (c) => {
             c.save();
@@ -470,6 +485,7 @@ export class Island {
             const [dx, dy] = deck(i);
             c.save();
             c.translate(dx, dy);
+            if (guest.shielded) shield(c);
             if (guest.id === selected || guest.id === followed) oval(c, '#ffdf7e', 0, -10, 9, 14);
             c.scale(i % 2 ? 0.58 : -0.58, 0.58);
             this.stamps.stamp(
@@ -640,6 +656,7 @@ export class Island {
             c.stroke();
           }
           c.scale(facing * size, size);
+          if (h.shielded) shield(c);
           const pose = {
             time: time + h.id * 0.73,
             stride: step,
@@ -743,16 +760,22 @@ export class Island {
         reduced,
         lights.map(([x, y]) => [x * z + cam.x, (y - 7) * z + cam.y]),
         z,
-        [cam.x, cam.y, z, this.water.key].join(),
+        [cam.x, cam.y, z, this.water.key, weather.dark].join(),
         (x, y) => {
           const tile = cam.tile(x, y);
           return (
-            !!tile &&
-            (this.water.depth(...tile) >= 0 ||
-              reflections(this.land.tiles[tile[0] + tile[1] * cam.size]?.biome))
+            !tile ||
+            this.water.depth(...tile) >= 0 ||
+            reflections(this.land.tiles[tile[0] + tile[1] * cam.size]?.biome)
           );
         },
       );
+    if (weather?.rainbow) rainbow(c, cam);
+    if (cal.hour >= 20 || cal.hour < 5) guidingLights(c, cam, this.guides, cal.tick);
+    this.effects.paint(c, cam, now, reduced, this.structures, (id) => {
+      const p = this.speaker(id);
+      return p ? [p.x, p.y] : undefined;
+    });
     c.save();
     c.translate(cam.x, cam.y);
     c.scale(z, z);
@@ -810,6 +833,10 @@ export class Island {
 
 function resource(c: Brush, node: SceneNode, stamps: Stamps, season: string) {
   const { kind, id, fill } = node;
+  if (kind === 'spring' || kind === 'wonder_tree') {
+    stamps.stamp(c, 'gift-' + kind, 96, 116, 2, (b) => gift(b, kind));
+    return;
+  }
   const state = vegetation(kind, fill);
   if (kind === 'timber') {
     if (state === 'stumps') {
