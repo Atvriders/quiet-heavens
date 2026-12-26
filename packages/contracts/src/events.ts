@@ -2,6 +2,7 @@ import type { DeathCause } from './human.js';
 import type { Discovery } from './culture.js';
 import type { WeatherDay, MemoryKind } from './world.js';
 import type { MindKind } from './mind.js';
+import type { DoorRule, FloodPhase, FloodSize, InterventionAct, WarnedBy, WonderId } from './wonders.js';
 
 export type SimEvent =
   | E<'day.started', { dayIndex: number }>
@@ -53,12 +54,14 @@ export type SimEvent =
   | E<'inscription.made', { artifactId: number; text: string; makerId: number }>
   | E<'revelation.verified', { humanId: number; factId: number }>
   | E<'fact.revealed', { factId: number; byHumanId: number | null }>
-  | E<'miracle', { kind: 'rain' | 'calm' | 'heal' | 'bless_harvest'; targetId: number | null }>
+  /** `x`, `y`: wonders at a place. `witnesses`, `prayersAnswered`, `promisesKept`: what came of it at once (ext: r6 C-COUNTER). */
+  | E<'miracle', { kind: WonderId; targetId: number | null; x?: number; y?: number; witnesses?: number; prayersAnswered?: number; promisesKept?: number }>
   | E<'vow.changed', { vow: 'noWonders' | 'addressMode' | 'worldNotPeople'; from: string; to: string }>
   | E<'era.started', { fromYear: number; toYear: number }>
   | E<'era.finished', { fromYear: number; toYear: number; population: number }>
   // ext: r3 C-INTERVENTIONS / C-SIGNS / C-HERALD / C-CANON / C-KINGDOM
-  | E<'intervention.counted', { kind: 'miracle' | 'sign' | 'herald' | 'herald_idea'; refId: number }>
+  /** `act` (ext: r6 C-COUNTER): what exactly it was; missing in events from before version 2.1. */
+  | E<'intervention.counted', { kind: 'miracle' | 'sign' | 'herald' | 'herald_idea'; refId: number; act?: InterventionAct }>
   | E<'sign.moved', { objectId: number; fromX: number; fromY: number; toX: number; toY: number }>
   | E<'herald.created', Record<string, never>>
   | E<'herald.delivered', { targetId: number; perceived: boolean }>
@@ -131,7 +134,18 @@ export type SimEvent =
   | E<'territory.dispute', { disputeId: number; aPeopleId: number; bPeopleId: number; aSettlementId: number; bSettlementId: number; x: number; y: number; overlap: number }>
   | E<'territory.resolved', { disputeId: number; winnerPeopleId: number | null; reason: 'treaty' | 'abandoned' | 'timeout' }>
   | E<'labour.changed', { peopleId: number; occupations: Array<{ occupation: string; count: number }> }>
-  | E<'culture.identity', { peopleId: number; summary: string; values: string[]; customs: string[]; lawCount: number; languageWords: number; writtenRecords: number; institutions: number }>;
+  | E<'culture.identity', { peopleId: number; summary: string; values: string[]; customs: string[]; lawCount: number; languageWords: number; writtenRecords: number; institutions: number }>
+  // ext: r6 C-FLOOD / C-REFUGE — the great water, who knows of it, and the doors of ships and high houses
+  | E<'flood.called', { size: FloodSize; riseTick: number }>
+  | E<'flood.phase', { phase: FloodPhase }>
+  | E<'flood.over', { days: number; lost: number; aboard: number; inside: number; high: number }>
+  | E<'flood.warned', { humanId: number; by: WarnedBy; fromId: number | null }>
+  | E<'home.lost', { humanId: number; x: number; y: number }>
+  | E<'refuge.rule', { structureId: number; ownerId: number; rule: DoorRule }>
+  | E<'refuge.entered', { structureId: number; humanId: number }>
+  | E<'refuge.turned_away', { structureId: number; humanId: number; ownerId: number }>
+  | E<'refuge.left', { structureId: number; humanId: number }>
+  | E<'ship.landed', { structureId: number; x: number; y: number }>;
 type E<T extends string, P> = { seq: number; tick: number; type: T } & P;
 
 /** The Ledger is the subset with these types (plus server-side rows). */
@@ -144,6 +158,9 @@ export const LEDGER_EVENT_TYPES = [
   'herald.created',
   'herald.delivered',
   'herald.dissolved',
+  // ext: r6 C-FLOOD
+  'flood.called',
+  'flood.over',
 ] as const;
 
 export type SimEventType = SimEvent['type'];

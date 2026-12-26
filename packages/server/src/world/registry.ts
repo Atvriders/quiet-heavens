@@ -1,3 +1,5 @@
+import { ACT_LABELS, type InterventionAct } from '@qh/contracts';
+import { recountInterventions } from '../creator/interventions.js';
 import {
   clipText,
   DEFAULT_WORLD_CONFIG,
@@ -110,6 +112,7 @@ export class WorldRunner {
     // A restored world resumes on the day of its snapshot: the next auto
     // snapshot waits for a new game day (never overwrites the crash boundary).
     this.lastSnapshotDay = calendarAt(sim.tick).dayIndex;
+    recountInterventions(host.db, id, sim);
   }
 
   get mind(): MindService | undefined {
@@ -654,7 +657,7 @@ export class WorldRunner {
             this.sim.state.humans.find((h) => h.id === id)?.name ?? 'someone';
           const summary =
             type === 'miracle'
-              ? `miracle: ${String(p.kind)}`
+              ? this.sim.views.actSummary({ act: p.kind as InterventionAct, targetId: (p.targetId as number | null) ?? null, x: (p.x as number | undefined) ?? null, y: (p.y as number | undefined) ?? null })
               : type === 'vow.changed'
                 ? `vow ${String(p.vow)}: ${String(p.from)} → ${String(p.to)}${
                     p.vow === 'noWonders' && p.from === 'true' && p.to === 'false'
@@ -682,7 +685,7 @@ export class WorldRunner {
                                   : type === 'exodus.arrived'
                                     ? `the exodus arrived (${Array.isArray(p.memberIds) ? p.memberIds.length : 0} people)`
                                     : type === 'intervention.counted'
-                                      ? `intervention: ${String(p.kind)}`
+                                      ? `intervention ${this.sim.state.interventions}: ${ACT_LABELS[(p.act ?? p.kind) as InterventionAct] ?? String(p.kind)}`
                                       : type === 'sign.moved'
                                         ? signMoveSummary(p)
                                         : type === 'herald.created'

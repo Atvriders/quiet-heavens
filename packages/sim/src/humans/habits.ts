@@ -12,6 +12,7 @@ import { OFFERING_FOODS, offeringMultiplier } from '../religion/offerings.js';
 import { ANCESTOR_RESPECT, tombFor } from '../religion/ancestors.js';
 import { respectOf } from '../social/relationships.js';
 import { isPriest } from '../religion/priests.js';
+import { hasStoryToWrite } from '../writing/inscribe.js';
 import { hasReadInscription } from '../writing/read.js';
 import { canDefend, isKinOfTarget } from '../mob/defend.js';
 import { PREACH_RADIUS } from '../ages/follow.js';
@@ -20,6 +21,7 @@ import { hearthOf, minuteOfDay } from '../humans/days.js';
 import { anyHumanWithin, firstHumanWithin } from '../social/spatial.js';
 import { humanById } from '../core/humansIndex.js';
 import { nearestWork } from './work.js';
+import { summitOf } from '../metrics/summit.js';
 
 export interface ActionChoice {
   kind: import('@qh/contracts').ActionKind;
@@ -319,15 +321,25 @@ registerHabit({
 });
 
 // --- climbing to look ------------------------------------------------------
+// ext: r6 C-SUMMIT §3 and §4: on a clear day, at the hour that brings them there about eleven. Whoever has seen the sign goes far more often.
+const signsSeen = (h: Human): number => Number(h.belief.sightings.sky !== null) + Number(h.belief.sightings.riverbed !== null);
 registerHabit({
   id: 'climbing_to_look',
+  window: [6 * 60 + 30, 14 * 60],
+  oncePer: 'day',
   when: (state, h) => {
-    if (h.traits.curiosity < 0.5) return false;
-    const [px, py] = state.map!.peak;
-    return Math.max(Math.abs(px - h.x), Math.abs(py - h.y)) <= 6;
+    if (h.belief.sightings.summit !== null || (h.traits.curiosity < 0.5 && signsSeen(h) === 0) || ageOf(h, state.tick) < 12) return false;
+    if (Math.min(h.needs.satiety, h.needs.hydration, h.needs.energy, h.needs.warmth, h.needs.health) < 40 || skyToday(state) !== 'clear') return false;
+    const [x, y] = summitOf(state);
+    const minutes = Math.max(Math.abs(x - h.x), Math.abs(y - h.y)) * 13;
+    const now = minuteOf(state.tick);
+    return now + minutes >= 10.5 * 60 && now + minutes <= 14 * 60;
   },
-  chance: () => 0.03,
-  act: () => ({ kind: 'CLIMB', target: null }),
+  chance: (_state, h) => [0.01, 0.1, 0.35][signsSeen(h)]!,
+  act: (state) => {
+    const [x, y] = summitOf(state);
+    return { kind: 'CLIMB', target: { kind: 'tile', x, y } };
+  },
 });
 
 // --- checking a told fact (C-HABITS, C-REVELATION) --------------------------
@@ -429,7 +441,7 @@ registerHabit({
 });
 
 // --- scribing (C-HABITS, C-STORY) -------------------------------------------
-// Knows WRITING, holds a story of importance >= 8, carries stone or clay,
+// Knows WRITING, holds a story of importance >= 8 that isn't written near them yet, carries stone or clay,
 // 08:00-16:00; 0.05 per day; WRITE.
 registerHabit({
   id: 'scribing',
@@ -438,7 +450,7 @@ registerHabit({
   when: (state, h) =>
     h.knowledge.includes('WRITING') &&
     (countItem(h, 'stone') >= 4 || countItem(h, 'clay') >= 2) &&
-    state.stories.some((s) => s.importance >= 8 && versionOf(s, h.id) !== undefined),
+    hasStoryToWrite(state, h),
   chance: () => 0.05,
   act: () => ({ kind: 'WRITE', target: null }),
 });

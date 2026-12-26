@@ -4,6 +4,7 @@ import { emit } from '../core/events.js';
 import { weatherNow } from '../weather/now.js';
 import { calendarAt } from '@qh/contracts';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
+import { summitOf } from './summit.js';
 
 /** C-AWARE: where a sigil may be seen. */
 export type SightWhere = 'sky' | 'riverbed' | 'summit';
@@ -70,8 +71,7 @@ export function tryRiverbedSighting(state: WorldState, h: Human): boolean {
   const day = Math.floor(state.tick / 144);
   if (h.lastRiverbedRollDay === day) return false;
   if (h.belief.sightings.riverbed !== null) return false;
-  const riverLevel = weatherNow(state).day.riverLevel;
-  if (riverLevel >= 0.25) return false;
+  if (weatherNow(state).day.riverLevel >= 0.25) return false;
   if (!nearWideStretch(state, h)) return false;
   h.lastRiverbedRollDay = day;
   const curiosity = h.traits.curiosity ?? 0.5;
@@ -80,14 +80,25 @@ export function tryRiverbedSighting(state: WorldState, h: Human): boolean {
   return true;
 }
 
-/** C-AWARE summit roll: on arriving at the peak between 10:00 and 14:00. */
+/** ext: r6 C-WONDERS `dark_noon`: the sky at noon, for whoever is awake outside. */
+export function darkNoonSighting(state: WorldState, h: Human): boolean {
+  if (h.belief.sightings.sky !== null) return false;
+  const astronomy = h.knowledge.includes('ASTRONOMY') ? 3 : 1;
+  if (!chance(state, h, 0.05 * (0.5 + (h.traits.curiosity ?? 0.5)) * astronomy)) return false;
+  sighted(state, h, 'sky');
+  return true;
+}
+
+/** C-AWARE / C-SUMMIT §2: once a day, within a tile of the summit, 10:00 to 14:59 under a clear sky. */
 export function trySummitSighting(state: WorldState, h: Human): boolean {
-  const peak = state.map?.peak;
-  if (!peak) return false;
-  if (h.x !== peak[0] || h.y !== peak[1]) return false;
+  if (!state.map || h.belief.sightings.summit !== null) return false;
+  const [x, y] = summitOf(state);
+  if (Math.max(Math.abs(h.x - x), Math.abs(h.y - y)) > 1) return false;
   const cal = calendarAt(state.tick);
+  if (h.lastSummitRollDay === cal.dayIndex) return false;
   if (cal.hour < 10 || cal.hour > 14) return false;
   if (weatherNow(state).day.sky !== 'clear') return false;
+  h.lastSummitRollDay = cal.dayIndex;
   const curiosity = h.traits.curiosity ?? 0.5;
   if (!chance(state, h, 0.2 * (0.5 + curiosity))) return false;
   sighted(state, h, 'summit');

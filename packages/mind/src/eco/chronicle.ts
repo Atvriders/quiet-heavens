@@ -1,4 +1,4 @@
-import { TICKS_PER_DAY, TICKS_PER_YEAR, calendarAt, clipText } from '@qh/contracts';
+import { TICKS_PER_DAY, TICKS_PER_YEAR, WATER_HISTORY, calendarAt, clipText, wonderOfNoun } from '@qh/contracts';
 import type { Discovery, Rng } from '@qh/contracts';
 import { CHRONICLE_QUIET, type ChronicleEventInput, type ChronicleTemplatePayload } from '../templates/chronicle.js';
 import type { BiographyTemplateOut, BiographyTemplatePayload } from '../templates/biography.js';
@@ -25,6 +25,9 @@ const craftOf = (word: string): Discovery | undefined => {
 };
 /** Not worth a line in a chronicle: a grave belongs to the death, a tablet to what is written on it. */
 const PLAIN_WORKS = new Set(['grave', 'pile', 'cairn', 'tablet', 'stele', 'ship']);
+
+/** r6: a sentence of the contract as a pattern, without its full stop. */
+const asWritten = (sentence: string): RegExp => new RegExp(`^${sentence.replace(/\.$/, '').replace('{name}', '(?<name>.+)').replace('{count}', '(?<count>\\d+)')}$`);
 
 /** [what happened, how much it matters, the simulation's sentence for it]; the named groups are the words a line may use. */
 const HAPPENINGS: ReadonlyArray<readonly [what: string, weight: number, sentence: RegExp]> = [
@@ -72,6 +75,14 @@ const HAPPENINGS: ReadonlyArray<readonly [what: string, weight: number, sentence
   ['ship_built', 10, /^A great ship was finished on dry land$/],
   ['kingdom', 10, /^A kingdom was founded under (?<name>.+)$/],
   ['hunt', 8, /^The king sent searchers after (?<name>.+)$/],
+  // r6
+  ['given', 6, /^(?<name>.+) was given (?<wonder>.+)$/],
+  ['flood', 12, asWritten(WATER_HISTORY.came)],
+  ['flood_over', 12, asWritten(WATER_HISTORY.gone)],
+  ['flood_spared', 11, asWritten(WATER_HISTORY.spared)],
+  ['house_built', 9, asWritten(WATER_HISTORY.house)],
+  ['ship_landed', 10, asWritten(WATER_HISTORY.landed)],
+  ['door_shut', 9, asWritten(WATER_HISTORY.door)],
   // ages: what the years brought to a whole people
   ['drought', 6, /^a drought held the land for (?<count>\d+) days$/],
   ['famine', 8, /^food ran short among (?<people>.+)$/],
@@ -92,7 +103,9 @@ const HAPPENINGS: ReadonlyArray<readonly [what: string, weight: number, sentence
 /** What happens to a whole people in an age. The others are things that somebody did in a season. */
 const OF_AN_AGE = new Set(['drought', 'famine', 'epidemic', 'split', 'merge', 'extinct', 'idol', 'cult', 'temple', 'prophet', 'settlement', 'technology', 'awareness', 'messenger_death', 'notable_death']);
 /** What the chronicle can tell of; each needs lines (validateCorpus). */
-export const CHRONICLE_WHATS: readonly string[] = [...HAPPENINGS.map(([what]) => what), 'promise_kept', 'promise_broken', 'quiet'];
+/** r6: these are open until each has its first line. */
+export const NEW_CHRONICLE_WHATS: readonly string[] = ['given', 'flood', 'flood_over', 'flood_spared', 'house_built', 'ship_landed', 'door_shut'];
+export const CHRONICLE_WHATS: readonly string[] = [...HAPPENINGS.map(([what]) => what).filter((what) => !NEW_CHRONICLE_WHATS.includes(what)), 'promise_kept', 'promise_broken', 'quiet'];
 
 interface Moment {
   what: string;
@@ -131,7 +144,7 @@ export function readHappening(ev: ChronicleEventInput): Moment | null {
     return {
       what, weight: is === 'promise_made' && what !== is ? 8 : weight, year: ev.year, at: ev.tick ?? ev.year * TICKS_PER_YEAR,
       words: { people: ev.people ? thePeople(ev.people) : 'the people', ...words, ...(thing && { thing }), ...(craft && { craft: CRAFTS[craft] }), ...(words.count && { count: inWords(Number(words.count)) }), year: String(ev.year) },
-      exact: { ...(cause && { cause: cause.replaceAll(' ', '_') }), ...(wonder && { wonder: wonder.replaceAll(' ', '_') }), ...(craft && { craft: craft.toLowerCase() }) },
+      exact: { ...(cause && { cause: cause.replaceAll(' ', '_') }), ...(wonder && { wonder: wonderOfNoun(wonder) ?? wonder.replaceAll(' ', '_') }), ...(craft && { craft: craft.toLowerCase() }) },
     };
   }
   return null;

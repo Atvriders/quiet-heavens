@@ -8,6 +8,7 @@ export const PIN_GLYPH: Record<PinKind, string> = {
   stele: '\u25ae',
   ship: '\u26f5',
   tablet: '\u25a4',
+  high_house: '\u2302',
 };
 
 export const PIN_COLOR: Record<PinKind, string> = {
@@ -17,6 +18,7 @@ export const PIN_COLOR: Record<PinKind, string> = {
   stele: '#b8c7d6',
   ship: '#8a6a3a',
   tablet: '#d8c890',
+  high_house: '#b98a5a',
 };
 
 export function pinTitle(pin: PinView): string {

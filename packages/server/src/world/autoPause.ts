@@ -12,7 +12,7 @@ const LEADERS = ['messenger', 'chief', 'king', 'priest', 'prophet'] as const;
 export const FOLLOWER_NEWS = [1, 2, 3, 10, 25, 50, 100, 250];
 
 /** When several things happen in the same game hour, the first of these is the one shown. */
-const ORDER: readonly PauseTrigger[] = ['prayer', 'death', 'split', 'awareness', 'follower', 'whisper', 'discovery', 'birth'];
+const ORDER: readonly PauseTrigger[] = ['flood', 'prayer', 'death', 'split', 'awareness', 'follower', 'whisper', 'discovery', 'birth'];
 
 export type PauseSwitches = Record<PauseTrigger, boolean>;
 
@@ -48,6 +48,11 @@ function triggerOf(state: WorldState, ev: SimEvent): PauseTrigger | null {
     }
     case 'awareness.changed':
       return living(ev.humanId) && !state.humans.some((h) => h.alive && h.id !== ev.humanId && h.belief.awareness >= ev.level) ? 'awareness' : null;
+    // ext: r6 C-FLOOD
+    case 'flood.phase':
+      return ev.phase === 'rising' ? 'flood' : null;
+    case 'flood.over':
+      return 'flood';
     default:
       return null;
   }

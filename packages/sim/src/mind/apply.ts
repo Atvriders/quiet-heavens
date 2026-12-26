@@ -153,7 +153,7 @@ interface CompileOutput {
 }
 
 const RESOURCE_KINDS = new Set([
-  'berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'reeds', 'clay', 'flint', 'stone', 'timber', 'fish', 'eggs',
+  'berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'reeds', 'clay', 'flint', 'stone', 'timber', 'fish', 'eggs', 'wonder_tree',
 ]);
 
 function livingByName(state: WorldState, name: string): Human | null {

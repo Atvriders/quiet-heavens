@@ -107,6 +107,14 @@ export interface Human {
   inventory: InventorySlot[];
   /** the last day this person looked for the riverbed pattern (C-AWARE) */
   lastRiverbedRollDay?: number;
+  /** ext: r6 C-WONDERS — nothing harms this person until then */
+  shieldUntilTick?: number;
+  /** ext: r6 C-WONDERS — the picture they will dream at the end of the next sleep */
+  dreamWaiting?: import('@qh/contracts').DreamPicture;
+  /** ext: r6 C-REFUGE — the great ship they are aboard or the high house they are inside */
+  refugeId?: number | null;
+  /** ext: r6 C-SUMMIT — the last day this person rolled for the sign at the summit */
+  lastSummitRollDay?: number;
   /** P6.1: tick a kin died (C-MURMUR perception strain) */
   kinDeathTick?: number;
   /** P6.3: proxy prophecy idea hint, consumed by the next PLAN or REACT */

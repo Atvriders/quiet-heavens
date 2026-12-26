@@ -79,6 +79,25 @@ export const REACT_MOMENTS = [
   'taken_to_serve', 'taken_to_serve to_me', 'taken_to_serve by_me', 'made_servants', 'made_servants to_me', 'made_servants by_me',
   'household_punished', 'household_punished to_me', 'rescued', 'rescued to_me', 'rescued by_me',
 ] as const;
+/**
+ * r6 C-WONDERS / C-REFUGE: what round 6 adds. A moment without a single line of its own is still being written: people then
+ * get a line that fits any moment. As soon as there is one, it needs as many as the others (validateCorpus).
+ */
+export const NEW_REACT_MOMENTS = [
+  'storm_called', 'dry_spell', 'dark_noon', 'guiding_light', 'rainbow', 'spring', 'dry_way', 'great_water', 'water_falls',
+  'good_harvest', 'plenty', 'wonder_tree', 'herd_comes', 'wolves_turn', 'lightning', 'quake', 'child_promised to_me',
+  'eyes_opened to_me', 'dream_sent to_me', 'shielded to_me',
+  'water_warning', 'home_lost to_me', 'came_aboard to_me', 'let_in to_me', 'turned_away to_me', 'turned_away by_me', 'land_back',
+] as const;
+/** r6 C-ECO-R6: the other new lines. Each of these is open until it has its first line; then it needs as many as validateCorpus says. */
+export const NEW_REASONS = [
+  'great_water build_ship', 'great_water build_house', 'great_water carry_up', 'great_water stay',
+  'door_rule everyone', 'door_rule own_people', 'door_rule same_belief', 'door_rule helpers',
+] as const;
+export const WATER_TIMES = ['before', 'during', 'after'] as const;
+/** what the Creator says about it: that it comes, that it never comes again, that the door should be opened */
+export const WATER_MESSAGES = ['great_water', 'no_flood', 'open_door'] as const;
+export const WATER_TACTICS = ['fear', 'grievance', 'tangible'] as const;
 /** r5: talk with the one whom the topic is about */
 export const TALK_WITH_ONE = ['to_messenger', 'to_prophet'] as const;
 

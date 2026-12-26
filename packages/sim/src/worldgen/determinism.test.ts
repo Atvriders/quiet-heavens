@@ -11,7 +11,9 @@ describe('worldgen determinism pins', () => {
   it('staticMap(seed 1, M) is byte-identical to the inspected render', () => {
     // Pinned after scripts/dev/render-map.mjs wrote evidence/P1.2/seed1.png and a human looked at it.
     const sim = Sim.create({ worldId: 'w_hash00000000', config: cfg(1, 'M') });
-    expect(fnv1a64Hex(canonicalStringify(sim.views.staticMap()))).toBe('ec5128596841eed2');
+    const { summit, ...map } = sim.views.staticMap(); // ext: r6 C-SUMMIT came later and is worked out from the map
+    expect(summit).toHaveLength(2);
+    expect(fnv1a64Hex(canonicalStringify(map))).toBe('ec5128596841eed2');
   });
 
   it('two creations of the same world produce the same snapshot bytes', () => {

@@ -1,8 +1,9 @@
+import { covered } from '../flood/level.js';
 import { fromHome } from '../core/places.js';
 import { exclusiveWork, occupied, reserveWork, WORK_REACH } from './work.js';
 import { FORD_FLOOD_LEVEL } from '@qh/contracts';
 import { WARMUP_START } from '../weather/table.js';
-import { trySkySighting } from '../metrics/awareness.js';
+import { trySkySighting, trySummitSighting } from '../metrics/awareness.js';
 import { revealFact } from '../facts/reveal.js';
 import { harvestMultiplier } from '../creator/miracles.js';
 import { harvestField, nearestField, plantField } from '../farm/crops.js';
@@ -34,7 +35,7 @@ import {
 import type { ActionKind, Discovery, ItemKind, LifeStage } from '@qh/contracts';
 import { TICKS_PER_DAY } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
-import { nodesWithinRadius } from '../core/nodesIndex.js';
+import { FOOD_NODE_KINDS, nodesWithinRadius } from '../core/nodesIndex.js';
 import { humanById } from '../core/humansIndex.js';
 import { emit } from '../core/events.js';
 import { gateCovenant } from '../covenant/checker.js';
@@ -123,7 +124,7 @@ const WATER_BIOMES = new Set(['river', 'ford', 'lake', 'shallows', 'ocean', 'mar
 export function isWaterTile(state: WorldState, x: number, y: number): boolean {
   const size = state.map!.size;
   if (x < 0 || y < 0 || x >= size || y >= size) return false;
-  return WATER_BIOMES.has(biomeNameOf(state.map!.biome[y * size + x]!));
+  return WATER_BIOMES.has(biomeNameOf(state.map!.biome[y * size + x]!)) || covered(state, x, y);
 }
 
 /** Land tiles adjacent to fresh water: where DRINK and FISH happen. */
@@ -174,7 +175,7 @@ export function nearestOf(list: Array<[number, number]>, x: number, y: number, m
 
 export const NODE_FOR_ITEM: Partial<Record<ItemKind, string[]>> = {
   berries: ['berry_bush'],
-  fruit: ['fruit_tree'],
+  fruit: ['fruit_tree', 'wonder_tree'],
   grain: ['wild_grain'],
   roots: ['roots'],
   eggs: ['eggs'],
@@ -292,7 +293,8 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
   // C-DAYS §2: the time goes into the walk; with nowhere to go, into looking around.
   WANDER: { minStage: 'child', requires: () => true, duration: () => 6, work: (_s, _h, t) => (t ? 2 : 6) },
   EXPLORE: { minStage: 'child', requires: () => true, duration: () => 30, work: (_s, _h, t) => (t ? 6 : 30) },
-  CLIMB: { minStage: 'child', requires: (s) => s.map!.landmarks.some((l) => l.kind === 'summit' || l.kind === 'old_road'), duration: () => 6, work: () => 6 },
+  // ext: r6 C-SUMMIT §3
+  CLIMB: { minStage: 'adolescent', requires: () => true, duration: () => 6, work: () => 6, range: 1 },
   CROSS: { minStage: 'child', requires: (s, h) => crossAllowed(s, h), duration: () => 4, work: () => 4 },
   FLEE: { minStage: 'child', requires: () => true, duration: () => 6, work: () => 6 },
   MIGRATE: { minStage: 'adult', requires: (_s, h) => (h.status ?? 'free') === 'free', duration: () => 1, work: () => 18, range: 0 },
@@ -803,12 +805,13 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
     return { kind: a.kind, target: a.target, completed: false };
   }
   // Count whole builder-ticks so 30 ticks of a 30-work hut lands exactly on 100%.
-  if (s.data.workTicks === undefined) s.data.workTicks = Math.round((s.progress * def.work) / 100);
+  const work = s.data.work ?? def.work;
+  if (s.data.workTicks === undefined) s.data.workTicks = Math.round((s.progress * work) / 100);
   const ticks = s.data.workTicks + 1;
   s.data.workTicks = ticks;
-  s.progress = Math.min(100, (ticks * 100) / def.work);
-  h.skills.building = Math.min(100, h.skills.building + 0.8 / def.work);
-  if (ticks >= def.work) {
+  s.progress = Math.min(100, (ticks * 100) / work);
+  h.skills.building = Math.min(100, h.skills.building + 0.8 / work);
+  if (ticks >= work) {
     s.progress = 100;
     s.builtTick = state.tick;
     if (s.kind === 'raft') forgetPaths(state);
@@ -927,11 +930,11 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       break;
     }
     case 'FORAGE': {
-      const near = adjacentNodes(state, h, ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs']);
+      const near = adjacentNodes(state, h, FOOD_NODE_KINDS);
       const node = near[0];
       if (node) {
         node.qty = Math.max(0, node.qty - 1);
-        const item = node.kind === 'berry_bush' ? 'berries' : node.kind === 'fruit_tree' ? 'fruit' : node.kind === 'wild_grain' ? 'grain' : node.kind === 'roots' ? 'roots' : 'eggs';
+        const item = node.kind === 'berry_bush' ? 'berries' : node.kind === 'fruit_tree' || node.kind === 'wonder_tree' ? 'fruit' : node.kind === 'wild_grain' ? 'grain' : node.kind === 'roots' ? 'roots' : 'eggs';
         // C-MIRACLES: a blessed season gives half again.
         const plenty = Math.ceil((8 + Math.floor(h.skills.foraging / 25)) * harvestMultiplier(state, h));
         // C-DAYS §3: nobody throws a stone away for a ninth handful of berries; four always fit.
@@ -1310,8 +1313,8 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
     case 'CLIMB': {
       h.emotionBias = Math.min(20, h.emotionBias + 3);
       h.skills.foraging = Math.min(100, h.skills.foraging + 0.15);
-      const summit = state.map!.landmarks.find((l) => l.kind === 'summit' || l.kind === 'old_road');
-      emit(state, 'human.climbed', { humanId: h.id, landmarkId: summit?.id ?? null, x: h.x, y: h.y });
+      emit(state, 'human.climbed', { humanId: h.id, landmarkId: null, x: h.x, y: h.y });
+      trySummitSighting(state, h);
       remember(h, 'You climbed high and looked out over the land.');
       break;
     }
@@ -1506,7 +1509,7 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       let damage = 0;
       if (kind === 'FIGHT') {
         damage = Math.min(5 + rnd() * 15, Math.max(0, other.needs.health - 10));
-        injure(other, damage);
+        if ((other.shieldUntilTick ?? 0) <= state.tick) injure(other, damage);
       }
       emit(state, kind === 'FIGHT' ? 'human.fought' : 'human.argued', {
         a: h.id,

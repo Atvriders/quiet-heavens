@@ -140,8 +140,8 @@ describe('R5.2 construction economy', () => {
     expect(countItem(a, 'clay') + countItem(b, 'clay')).toBe(0);
   });
 
-  it('makes all 23 structure kinds constructible with site accounting', () => {
-    expect(STRUCTURES).toHaveLength(23);
+  it('makes all 24 structure kinds constructible with site accounting', () => {
+    expect(STRUCTURES).toHaveLength(24);
     const done = new Set<string>();
     for (const kind of STRUCTURES) {
       const sim = makeSim(100 + STRUCTURES.indexOf(kind));
@@ -189,7 +189,7 @@ describe('R5.2 construction economy', () => {
       expect(view.required, kind).toEqual(STRUCTURE_DEFS[kind].needs);
       done.add(kind);
     }
-    expect(done.size).toBe(23);
+    expect(done.size).toBe(24);
   });
 
   it('plans structures from settlement needs and places them sensibly', () => {

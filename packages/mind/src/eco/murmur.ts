@@ -15,6 +15,8 @@ export interface WhisperTargetInfo {
   situation?: string;
   latestAchievement?: string | null;
   unansweredPrayer?: string | null;
+  /** ext: r6 C-REFUGE §7: they know that a great water is coming */
+  water?: string;
 }
 
 /** C-ECO-R3 §6b: slot values in speech are lowercase common words (FARMING → farming). */
@@ -57,7 +59,7 @@ export function buildWhisperPart(
 ): { text: string; parts: EcoPartRecord[] } | null {
   const situation = target.situation ?? 'calm';
   const all = fragments.filter(
-    (f) => f.kind === 'MURMUR_PLAN' && f.part === 'whisper' && f.when.tactic === tactic && (!known || canSpeakOf(needsOf(f.text), known)),
+    (f) => f.kind === 'MURMUR_PLAN' && f.part === 'whisper' && f.when.tactic === tactic && (f.when.water ?? target.water) === target.water && (!known || canSpeakOf(needsOf(f.text), known)),
   );
   // C-MURMUR-R4 §3: not one of the recent whispers, while another fits.
   const unsaid = (list: readonly EcoFragment[]) =>
@@ -66,7 +68,8 @@ export function buildWhisperPart(
       return text !== null && !recentWhispers.includes(text);
     });
   const here = all.filter((f) => f.when.situation === situation);
-  let pool = [unsaid(here), unsaid(all), here, all].find((p) => p.length > 0) ?? [];
+  const ofTheWater = target.water ? all.filter((f) => f.when.water === target.water) : [];
+  let pool = [unsaid(ofTheWater), unsaid(here), unsaid(all), here, all].find((p) => p.length > 0) ?? [];
   if (tactic === 'credit' && target.latestAchievement) {
     const withFact = pool.filter((f) => f.text.includes('{achievement}'));
     if (withFact.length > 0) pool = withFact;

@@ -3,12 +3,12 @@ import type { EcoFragment } from './types.js';
 import { slotsIn } from './grammar.js';
 import {
   COVERAGE_RELATIONSHIPS, COVERAGE_TOPICS, FAITH_BANDS, MOOD_BANDS, NEED_STATES, PROFILE_GROUPS, TECH_ERAS,
-  MURMUR_CHAT_INTENTS, MURMUR_MOODS, MURMUR_TACTICS, WHISPER_SITUATIONS, REPLY_SITUATIONS, REACT_MOMENTS, TALK_WITH_ONE,
+  MURMUR_CHAT_INTENTS, MURMUR_MOODS, MURMUR_TACTICS, WHISPER_SITUATIONS, REPLY_SITUATIONS, REACT_MOMENTS, NEW_REACT_MOMENTS, NEW_REASONS, TALK_WITH_ONE, WATER_MESSAGES, WATER_TACTICS, WATER_TIMES,
   TOTAL_FRAGMENTS_MIN,
 } from './corpus.js';
 import { PROFILES, profileGroup } from './profiles.js';
 import { matches } from './select.js';
-import { CHRONICLE_WHATS } from './chronicle.js';
+import { CHRONICLE_WHATS, NEW_CHRONICLE_WHATS } from './chronicle.js';
 
 export const SLOT_CATALOG = new Set([
   'name', 'other', 'partner', 'child', 'place', 'landmark', 'deity', 'voice_name', 'creator_noun',
@@ -103,8 +103,14 @@ export function validateCorpus(
 
   // r5: many lines are for everybody, so what counts is how many a person has to choose from.
   counts.reactMoments = REACT_MOMENTS.length;
-  for (const moment of REACT_MOMENTS) {
+  counts.pending = 0;
+  for (const moment of [...REACT_MOMENTS, ...NEW_REACT_MOMENTS]) {
     const [eventClass, side] = moment.split(' ');
+    // r6: not one line yet. `eco-lines.mjs finish` and the release need this to be 0.
+    if ((NEW_REACT_MOMENTS as readonly string[]).includes(moment) && !fragments.some((f) => f.kind === 'REACT' && f.when.eventClass === eventClass && f.when.side === side)) {
+      counts.pending++;
+      continue;
+    }
     for (const part of ['memory', 'line', 'thought'] as const) {
       const lines = fragments.filter((f) => f.kind === 'REACT' && f.part === part && f.when.eventClass === eventClass && f.when.side === side);
       for (const group of PROFILE_GROUPS) {
@@ -113,6 +119,24 @@ export function validateCorpus(
       }
     }
   }
+
+  // r6 C-ECO-R6: a part that is still being written has no line at all; it is open, not wrong.
+  const partOfR6 = (name: string, least: number, belongs: (f: EcoFragment) => boolean): void => {
+    const have = fragments.filter(belongs).length;
+    if (have === 0) counts.pending!++;
+    else if (have < least) problems.push(`coverage r6 ${name}: ${have} < ${least}`);
+  };
+  for (const reason of NEW_REASONS) {
+    const [decision, choice] = reason.split(' ');
+    partOfR6(`reason ${reason}`, 4, (f) => f.kind === 'DECIDE' && f.part === 'reason' && f.when.decision === decision && f.when.choice === choice);
+  }
+  for (const water of WATER_TIMES) {
+    partOfR6(`thought ${water}`, 10, (f) => f.kind === 'PLAN' && f.part === 'thought' && f.when.water === water);
+    for (const band of STANCE_BANDS) partOfR6(`talk ${water}/${band}`, 6, (f) => f.kind === 'CONVERSE_SCENE' && f.part === 'beat' && f.when.topic === 'great_water' && f.when.water === water && f.when.stanceBand === band);
+  }
+  for (const about of WATER_MESSAGES) partOfR6(`reply ${about}`, 8, (f) => f.kind === 'REPLY' && f.part === 'core' && f.when.about === about);
+  for (const tactic of WATER_TACTICS) partOfR6(`whisper ${tactic}`, 5, (f) => f.kind === 'MURMUR_PLAN' && f.part === 'whisper' && f.when.tactic === tactic && f.when.water === 'before');
+  for (const what of NEW_CHRONICLE_WHATS) partOfR6(`chronicle ${what}`, 2, (f) => f.kind === 'CHRONICLE' && f.part === 'sentence' && f.when.event === what && !f.when.many && !f.when.again);
 
   const thoughts = fragments.filter((f) => f.kind === 'PLAN' && f.part === 'thought');
   for (const profile of PROFILES) {

@@ -157,15 +157,18 @@ describe('C-KINGDOM-R4 3: servants live too', () => {
 
   it('in twenty days of service none of them goes hungry, and the store fills', () => {
     const { sim, serving } = servants();
-    for (let day = 0; day < 20; day++) {
-      sim.step(144);
+    // Hunger goes up and down with the meals, so it is measured every two hours of the last five days, not at one moment (round 6).
+    const satiety: number[] = [];
+    for (let i = 0; i < 20 * 12; i++) {
+      sim.step(12);
       sim.drainMindRequests();
+      if (i >= 15 * 12) satiety.push(...serving.filter((h) => h.alive).map((h) => h.needs.satiety));
     }
     // One in some hundred falls ill and dies in twenty days, servant or not; nobody dies of want.
     expect(serving.filter((h) => !h.alive && h.deathCause !== 'illness')).toEqual([]);
     const living = serving.filter((h) => h.alive);
     expect(living.length).toBeGreaterThanOrEqual(8);
-    expect(living.reduce((n, h) => n + h.needs.satiety, 0) / living.length).toBeGreaterThan(40);
+    expect(satiety.reduce((n, s) => n + s, 0) / satiety.length).toBeGreaterThan(40);
     expect(kingdomOf(sim.state, 1)!.store.reduce((n, s) => n + s.qty, 0)).toBeGreaterThan(50);
   }, 60_000);
 });

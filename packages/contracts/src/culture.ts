@@ -100,7 +100,7 @@ export interface SettlementView {
   boundary?: { kind: 'claimed_radius'; centerX: number; centerY: number; radius: number; claimedTick: number | null };
 }
 
-export type PinKind = 'idol' | 'tomb' | 'temple' | 'stele' | 'ship' | 'tablet';
+export type PinKind = 'idol' | 'tomb' | 'temple' | 'stele' | 'ship' | 'tablet' | 'high_house';
 export interface PinView {
   id: number; kind: PinKind; label: string; x: number; y: number; year: number;
   /** ext: r5 C-HISTORY — underlying entity ids and monument evidence, when known */

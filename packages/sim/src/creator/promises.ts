@@ -20,11 +20,29 @@ export const PROMISE_PATIENCE_DAYS = 30;
 const MAX_PROMISES_PER_PERSON = 12;
 
 const PROMISE_SENTENCE = /\b(?:i promise\b|i vow\b|i swear\b|i give you my word\b|you have my word\b)/i;
-const MIRACLE_WORDS: Record<MiracleKind, RegExp> = {
+const MIRACLE_WORDS: Partial<Record<MiracleKind, RegExp>> = {
   rain: /\b(?:rain|shower|water|wet|drink|sky)\b/i,
   calm: /\b(?:storm|calm|quiet|wind|peace)\b/i,
   heal: /\b(?:heal|healed|sick|ill|illness|pain|wound|well)\b/i,
   bless_harvest: /\b(?:harvest|crop|grain|food|field|fields|bread)\b/i,
+  // ext: r6 C-WONDERS §6
+  storm: /\b(?:storm|thunder)\b/i,
+  dry_spell: /\b(?:dry|drought|sun)\b/i,
+  dark_noon: /\b(?:sign|dark|darkness)\b/i,
+  guiding_light: /\b(?:light|sign|show|guide|lead)\b/i,
+  rainbow: /\b(?:rainbow|sign)\b/i,
+  spring: /\b(?:water|spring|drink|well)\b/i,
+  dry_way: /\b(?:way|cross|path)\b/i,
+  high_water: /\b(?:flood|great water|sea)\b/i,
+  low_water: /\b(?:flood|great water|land)\b/i,
+  plenty: /\b(?:food|plenty|eat|hungry?)\b/i,
+  wonder_tree: /\b(?:tree|fruit|food)\b/i,
+  call_herd: /\b(?:herd|deer|goats?|meat|hunt|food)\b/i,
+  turn_wolves: /\b(?:wolf|wolves|safe|protect)\b/i,
+  bless_child: /\b(?:child|children|baby|son|daughter)\b/i,
+  open_eyes: /\b(?:teach|show|learn|know)\b/i,
+  dream: /\b(?:dream|sleep|night|show)\b/i,
+  shield: /\b(?:safe|protect|keep|guard|harm)\b/i,
 };
 
 function promiseSentences(text: string): string[] {
@@ -78,8 +96,8 @@ export function resolvePromisesForMiracle(
   state: WorldState,
   kind: MiracleKind,
   targetId: number | null,
-): void {
-  if (!state.creatorPromises?.length) return;
+): number {
+  if (!state.creatorPromises?.length) return 0;
   const target = targetId !== null ? state.humans.find((h) => h.id === targetId) : undefined;
   const affected = new Set<number>();
   for (const h of state.humans) {
@@ -89,6 +107,8 @@ export function resolvePromisesForMiracle(
     else if (target && Math.max(Math.abs(h.x - target.x), Math.abs(h.y - target.y)) <= 10) affected.add(h.id);
   }
   const words = MIRACLE_WORDS[kind];
+  if (!words) return 0;
+  let kept = 0;
   for (const p of state.creatorPromises) {
     if (p.status !== 'open' || !affected.has(p.humanId) || !words.test(p.text)) continue;
     p.status = 'kept';
@@ -100,7 +120,9 @@ export function resolvePromisesForMiracle(
       core: false,
       tags: ['promise', 'kept', kind],
     });
+    kept += 1;
   }
+  return kept;
 }
 
 /** Daily: a promise left unkept past its patience is remembered as broken. */

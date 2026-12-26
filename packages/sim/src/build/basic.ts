@@ -1,11 +1,11 @@
 import { forgetPaths } from '../humans/path.js';
-import { BIOMES, type Discovery, type CropStageView, type PenHerdView, type StructureView } from '@qh/contracts';
+import { BIOMES, HIGH_HOUSE_CAPACITY, type CropStageView, type Discovery, type DoorRule, type PenHerdView, type RefugeView, type StructureView } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 
 /** ext: r5 C-FARMING — days from planting until a field is ripe (shared with crops.ts). */
 export const FIELD_RIPEN_DAYS = 40;
 
-export type StructureKind = 'fire_pit' | 'lean_to' | 'hut' | 'granary' | 'temple' | 'raft' | 'ship' | 'grave' | 'pile' | 'cairn' | 'workbench' | 'loom' | 'kiln' | 'shrine' | 'tomb' | 'dock' | 'field' | 'pen' | 'stockade' | 'tablet' | 'stele' | 'canal' | 'well';
+export type StructureKind = 'fire_pit' | 'lean_to' | 'hut' | 'granary' | 'temple' | 'raft' | 'ship' | 'grave' | 'pile' | 'cairn' | 'workbench' | 'loom' | 'kiln' | 'shrine' | 'tomb' | 'dock' | 'field' | 'pen' | 'stockade' | 'tablet' | 'stele' | 'canal' | 'well' | 'high_house';
 
 export interface StructureMaterial {
   item: string;
@@ -31,6 +31,8 @@ export interface StructureState {
   /** ext: r5 C-CONSTRUCTION — materials the site requires and what has been delivered. */
   required?: StructureMaterial[];
   delivered?: StructureMaterial[];
+  /** ext: r6 C-REFUGE §4 — a finished great ship or high house: whom its door lets in, who came, who was sent away */
+  refuge?: { rule: DoorRule; ownerId: number | null; helpers: number[]; guests: number[]; turnedAway: number[] };
 }
 
 export interface StructureDef {
@@ -45,7 +47,7 @@ export interface StructureDef {
   decayPerDay: number;
 }
 
-export const STRUCTURES: StructureKind[] = ['fire_pit', 'lean_to', 'hut', 'granary', 'temple', 'raft', 'ship', 'grave', 'pile', 'cairn', 'workbench', 'loom', 'kiln', 'shrine', 'tomb', 'dock', 'field', 'pen', 'stockade', 'tablet', 'stele', 'canal', 'well'];
+export const STRUCTURES: StructureKind[] = ['fire_pit', 'lean_to', 'hut', 'granary', 'temple', 'raft', 'ship', 'grave', 'pile', 'cairn', 'workbench', 'loom', 'kiln', 'shrine', 'tomb', 'dock', 'field', 'pen', 'stockade', 'tablet', 'stele', 'canal', 'well', 'high_house'];
 
 export const STRUCTURE_DEFS: Record<StructureKind, StructureDef> = {
   fire_pit: { kind: 'fire_pit', work: 18, needs: [{ item: 'stone', qty: 3 }, { item: 'wood', qty: 2 }], discovery: 'FIRE', shelter: false, fire: true, decayPerDay: 0.2 },
@@ -71,7 +73,11 @@ export const STRUCTURE_DEFS: Record<StructureKind, StructureDef> = {
   stele: { kind: 'stele', work: 60, needs: [{ item: 'stone', qty: 6 }], discovery: 'MASONRY', shelter: false, fire: false, decayPerDay: 0 },
   canal: { kind: 'canal', work: 100, needs: [], discovery: 'FARMING', shelter: false, fire: false, decayPerDay: 0.2 },
   well: { kind: 'well', work: 12, needs: [], discovery: null, shelter: false, fire: false, decayPerDay: 0.1 },
+  // ext: r6 C-REFUGE §3
+  high_house: { kind: 'high_house', work: 2400, needs: [{ item: 'wood', qty: 120 }, { item: 'stone', qty: 40 }], discovery: 'HUT', shelter: true, fire: false, decayPerDay: 0.1 },
 };
+/** ext: r6 C-REFUGE §3: a ship (`data.great = 1`) that a village lives on while the water stands; written into the site when it is begun. */
+export const GREAT_SHIP = { work: 3600, needs: [{ item: 'wood', qty: 200 }, { item: 'reeds', qty: 40 }] };
 
 export function createStructure(state: WorldState, kind: StructureKind, x: number, y: number, builderId: number | null): StructureState {
   const id = ++state.counters.structure!;
@@ -244,7 +250,7 @@ export function structureView(s: StructureState, state?: WorldState): StructureV
   return {
     id: s.id,
     kind: s.kind,
-    name: STRUCTURE_NAMES[s.kind] ?? s.kind,
+    name: s.data.great === 1 ? 'Great Ship' : (STRUCTURE_NAMES[s.kind] ?? s.kind),
     x: s.x,
     y: s.y,
     progress: s.progress,
@@ -257,13 +263,20 @@ export function structureView(s: StructureState, state?: WorldState): StructureV
     required,
     delivered,
     missing,
-    workDone: Math.round(s.data.workTicks ?? (s.progress * (def?.work ?? 0)) / 100),
-    workTotal: def?.work ?? 0,
+    workDone: Math.round(s.data.workTicks ?? (s.progress * (s.data.work ?? def?.work ?? 0)) / 100),
+    workTotal: s.data.work ?? def?.work ?? 0,
     ...(s.storage && s.storage.length > 0 ? { storage: s.storage.map((x) => ({ item: x.item, qty: x.qty })) } : {}),
     ...(s.kind === 'ship' ? { floating: s.data.floating === 1, capacity: SHIP_CAPACITY } : {}),
     ...(s.kind === 'field' ? { crop: cropStageFor(s, day) } : {}),
     ...(s.kind === 'pen' ? { herd: penHerdFor(s, state) } : {}),
+    ...(s.data.great === 1 ? { great: true } : {}),
+    ...(s.refuge ? { refuge: refugeView(s, state) } : {}),
   };
+}
+function refugeView(s: StructureState, state?: WorldState): RefugeView {
+  const { rule, ownerId, turnedAway } = s.refuge!;
+  const inside = (state?.humans ?? []).filter((h) => h.alive && h.refugeId === s.id).map((h) => h.id);
+  return { rule, ownerId, inside, capacity: s.kind === 'ship' ? SHIP_CAPACITY : HIGH_HOUSE_CAPACITY, turnedAway: turnedAway.length };
 }
 
 export const FIRE_TICKS = 6 * 6;
@@ -272,5 +285,5 @@ export const STRUCTURE_NAMES: Partial<Record<StructureKind, string>> = {
   fire_pit: 'Fire Pit', lean_to: 'Lean-to', hut: 'Hut', raft: 'Raft', ship: 'Ship', grave: 'Grave',
   pile: 'Pile', cairn: 'Cairn', workbench: 'Workbench', loom: 'Loom', kiln: 'Kiln',
   shrine: 'Shrine', tomb: 'Tomb', dock: 'Dock', field: 'Field', pen: 'Pen',
-  stockade: 'Stockade', tablet: 'Tablet', stele: 'Stele', canal: 'Canal', well: 'Well',
+  stockade: 'Stockade', tablet: 'Tablet', stele: 'Stele', canal: 'Canal', well: 'Well', high_house: 'High House',
 };

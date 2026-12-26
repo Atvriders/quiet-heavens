@@ -22,12 +22,12 @@ interface RawFragment {
 }
 
 describe('P11.2 hand-written corpus replaces the generated one', () => {
-  it('every fragment of the rewritten kinds is hand-written (added r3, r4 or r5)', () => {
+  it('every fragment of the rewritten kinds is hand-written (added r3 to r6)', () => {
     const corpus = loadCorpus();
     const rewritten = corpus.fragments.filter((f) => REWRITTEN.has(`${f.kind}/${f.part}`));
     expect(rewritten.length).toBeGreaterThan(3000);
-    expect(rewritten.filter((f) => !/^r[345]$/.test(f.added ?? '')).slice(0, 5)).toEqual([]);
-    expect(rewritten.filter((f) => !/^r[345]\./.test(f.id)).slice(0, 5)).toEqual([]);
+    expect(rewritten.filter((f) => !/^r[3456]$/.test(f.added ?? '')).slice(0, 5)).toEqual([]);
+    expect(rewritten.filter((f) => !/^r[3456]\./.test(f.id)).slice(0, 5)).toEqual([]);
     // The part kinds the contract removed are gone.
     expect(corpus.fragments.filter((f) => f.kind === 'REPLY' && ['ground', 'thought', 'memory', 'insight'].includes(f.part))).toEqual([]);
     // CONVERSE_SCENE memory and PLAN thought survive (C-ECO-R3 §1).

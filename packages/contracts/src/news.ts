@@ -78,6 +78,13 @@ export function newsText(ev: SimEvent, nameOf: (humanId: number) => string): str
     case 'awareness.changed':
       if (ev.level === 0) return null;
       return `${nameOf(ev.humanId)} ${['has noticed the same sign in the world and wonders about it', 'thinks the sign in the world means something', 'believes that someone made the world'][ev.level - 1]}.`;
+    // ext: r6 C-FLOOD
+    case 'flood.phase':
+      return { waiting: null, rising: 'The sea has begun to climb over the land.', high: 'The great water is at its highest.', falling: 'The great water is going back.' }[ev.phase];
+    case 'flood.over':
+      return `The great water has gone.${ev.lost === 0 ? ' Nobody was lost.' : ` It took ${ev.lost === 1 ? 'one life' : `${ev.lost} lives`}.`}`;
+    case 'refuge.turned_away':
+      return `${nameOf(ev.ownerId)} sent ${nameOf(ev.humanId)} away from the door.`;
     default:
       return null;
   }

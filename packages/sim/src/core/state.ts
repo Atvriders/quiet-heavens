@@ -1,7 +1,8 @@
-import type { DeityDomain, Persecution, RngState, SimEvent, StarView, WeatherDay, WorldConfig } from '@qh/contracts';
+import type { DeityDomain, InterventionAct, LightView, Persecution, RngState, SimEvent, StarView, WeatherDay, WonderId, WorldConfig } from '@qh/contracts';
 import type { MindRequest } from '@qh/contracts';
 import type { Human } from '../humans/model.js';
 import type { StructureState } from '../build/basic.js';
+import type { FloodState, SiltState } from '../flood/level.js';
 import type { PrayerState } from '../creator/prayers.js';
 
 export interface FocusState {
@@ -79,6 +80,8 @@ export interface HerdState {
   lastKillTick: number | null;
   /** tick when the herd last drank */
   lastDrinkTick: number | null;
+  /** ext: r6 C-WONDERS — walks to this place, three tiles an hour, and stays near it until then */
+  drawnTo?: { x: number; y: number; untilTick: number };
   /** ext: r5 C-HERDING — domesticated goats stay tied to a pen, owner and people */
   domesticated?: boolean;
   ownerId?: number | null;
@@ -224,6 +227,22 @@ export interface WorldState {
   /** ext: r3 C-KINGDOM: kingdoms and hunts. */
   kingdoms?: KingdomState[];
   hunts?: HuntState[];
+  /** ext: r6 C-WONDERS — wonders that have been done and not yet been seen; the ticks of each kind within the last 30 days */
+  wonderNotices?: WonderNotice[];
+  wonderUses?: Partial<Record<WonderId, number[]>>;
+  /** ext: r6 C-WONDERS — lights over a place, a dark noon, a rainbow, a river without water */
+  lights?: LightView[];
+  darkHours?: { from: number; until: number };
+  rainbowHours?: { from: number; until: number };
+  dryRiverUntilTick?: number;
+  /** ext: r6 C-FLOOD */
+  flood?: FloodState;
+  silt?: SiltState;
+  /** ext: r6 C-REFUGE §1 — when somebody heard the voice speak of a great water */
+  heardOfWater?: Record<number, number>;
+  /** ext: r6 C-COUNTER */
+  interventionTally?: Partial<Record<InterventionAct, { count: number; firstTick: number; lastTick: number }>>;
+  acts?: ActState[];
   /** ext: r3 C-HERALD: the one Herald, its waiting idea and last delivery. */
   herald?: {
     createdTick: number;
@@ -245,6 +264,23 @@ export interface WorldState {
   /** public preaching/follower records for target knowledge */
   preachingLog?: Array<{ speakerId: number; listenerIds: number[]; tick: number }>;
   followerLog?: Array<{ humanId: number; messengerId: number; status: string; tick: number }>;
+}
+
+/** ext: r6 C-WONDERS §3 */
+export interface WonderNotice { tick: number; kind: WonderId; targetId: number | null; x: number | null; y: number | null }
+
+/** ext: r6 C-COUNTER §2: one thing the Creator did, and what came of it. */
+export interface ActState {
+  tick: number;
+  act: InterventionAct;
+  targetId: number | null;
+  x: number | null;
+  y: number | null;
+  witnesses: number | null;
+  prayersAnswered: number;
+  promisesKept: number;
+  faithBefore: number;
+  faithAfter10d: number | null;
 }
 
 export type EngineState = WorldState;

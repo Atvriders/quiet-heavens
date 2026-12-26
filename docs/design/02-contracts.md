@@ -680,7 +680,7 @@ These are a person's own habits, so every mechanic runs with no AI and for BACKG
 | preaching | the messenger, with ≥ 3 people within 6 tiles | one roll at 09:00, 0.5 | PREACH |
 | drought prophecy | a priest, in a drought ≥ 10 days old | 0.1 per day | PROPHESY "rain within 3 days" (checked against the table) |
 | hunch prophecy | holds a Murmur weather hunch (C-MURMUR proxy) | 0.6 the next day | PROPHESY the hunch |
-| scribing | knows WRITING, holds a story of importance ≥ 8, carries stone or clay, 08:00–16:00 | 0.05 per day | WRITE |
+| scribing | knows WRITING, holds a story of importance ≥ 8 that they haven't written themselves and that doesn't stand in writing within 12 tiles (ext: r6), carries stone or clay, 08:00–16:00 | 0.05 per day | WRITE |
 | reading | knows WRITING, within 2 tiles of an inscription they haven't read | 0.5 | READ |
 | incitement | a priest whose prophecy failed in the last 3 days, with a non-devotee preacher within 10 tiles | 0.2 per day | INCITE (C-MOB) |
 | defence | a kin or friend is the target of a mob within 6 tiles | 0.5·courage + 0.3·[kin] | DEFEND |
@@ -2476,3 +2476,114 @@ Replaces what C-ECO, C-ECO-R3 §5b and C-ECO-R4 say about the same things. Tests
 7. **Names.** Whoever names a people, a place, a god or a child gets a question and three words of the people. A name is made of pieces of those words, and `fitsAsName` keeps out words that would turn a sentence into nonsense ("I", "On", "The"). A refused name changes nothing else in the world.
 8. **On the page** the lines of one talk appear one after the other, 1.8 seconds apart.
 9. **Counted by what fits.** The validator counts the lines that really fit a person in each situation, not the lines in a file.
+
+---
+
+# Round 6 contracts (added 2026-12-26)
+
+Types and texts: `packages/contracts/src/wonders.ts`. Where an older section says something else about the same thing, this one counts. The numbers were measured on grown worlds of 60 to 170 people with Eco minds; change one only with a new measurement.
+
+## C-SUMMIT (the sign can be seen from the top)
+
+On 55 of 72 measured islands the highest tile is river, so nobody could ever stand on it, and CLIMB had no goal on any island.
+
+1. **The summit** is the highest tile of land that can be reached on foot from the meadow at river level 0.5 (ties: smallest y, then smallest x). It is worked out from the map, so old worlds have one too. `summitOf(state)` in `packages/sim/src/metrics/summit.ts`; `StaticMap.summit` carries it.
+2. **The third place of the sign** is within 1 tile of the summit, from 10:00 to 14:59 under a clear sky, at most one roll a day per person, with the chance C-AWARE gives for the summit.
+3. **CLIMB** leads to the summit and is possible for every healthy person from 12 years on who can walk there. The climber sets out so that they stand there about 11:00, and in any case before 14:00.
+4. **Whoever has seen the sign looks for it elsewhere.** On a clear morning somebody with curiosity ≥ 0.5 who has never seen it climbs with chance 0.01 a day; whoever has seen it in one place with 0.1, after two places with 0.35, whatever their curiosity. Nobody climbs with a need below 40 or once they have seen it from there.
+5. **Showing it.** Somebody with awareness 2 or 3 who sets out to a place of the sign takes up to three adults with them who trust them (trust ≥ 60 or partner, parent, child, friend). Each of them rolls for themselves with five times the chance. Being told about it still raises nobody's awareness.
+
+## C-WONDERS (what the Creator can do)
+
+Replaces C-MIRACLES. `WONDERS` is the only list of wonders: the server's check, the page's buttons, the counter, the history and Eco mode read it.
+
+1. **One door.** `Sim.performWonder(req: WonderRequest): SimEvent[]` does all of them. `performMiracle(kind, targetId)` stays as the short form of it. `POST /api/worlds/:id/miracles` takes a `WonderRequest` and returns the Ledger row.
+2. **Refusals**, the first that applies: `vow_no_wonders`, `bad_kind`, `vow_world_not_people` (for `onPeople`), `needs_person` (nobody chosen, or the person is dead), `needs_place` (no whole x and y, off the map, or water), `bad_choice` (`size`, `waitDays`, `picture`), then what the table below says. `SimError.code` is that name; status and sentence come from `WONDER_REFUSALS`. A refused wonder changes nothing and is not counted.
+3. **People react when they can see it,** not when the button is pressed: rain when it rains, a dream after the night, dark noon at noon. Until then it waits in `state.wonderNotices`.
+4. **Who reacts:** everybody whom `seen` names and who is at least 3 years old. The chosen person first and then those who are followed or near (LOD, then distance, then id) get a REACT request with `eventText = event`, salience 9 and priority 0, **at most 12 for one wonder**. Everybody else gets a memory with the sentence (kind `observation`, importance 7, tags `wonder` and the id). All of them: `emotionBias` +6 (`harsh`: −6 and safety −25), and trustInVoice +0.02 if they have heard the voice. Wherever this chapter says "mood", it means `emotionBias` (−20 to 20, it halves daily): `needs.mood` is worked out from it.
+5. **Habit.** The same wonder again within 30 days: half of the requests, mood and trust, and half again each further time.
+6. **Prayers and promises:** `PRAYER_MIRACLE_WORDS` and `MIRACLE_WORDS` have words for every wonder that can answer one. The `miracle` event says how many were answered and kept.
+7. **History and Ledger:** "A wonder of {noun} was seen.", or for `seen: 'one'` "{name} was given {noun}." The Ledger adds for whom or where: "Rain, for Ash.", "Spring, at 34, 51." (the label of `WONDERS`).
+
+| Wonder | What it does |
+|---|---|
+| `rain` | Tomorrow it rains, 15 mm. The river levels after it are reckoned again. |
+| `calm` | Today's storm or rain ends (`cloudy`, wind 0). |
+| `storm` | From now until tomorrow midnight: `storm`, wind 3, 30 mm a day, river reckoned again. Lean-tos and huts under the open sky lose 25 and 10 condition a day. |
+| `dry_spell` | 30 days from tomorrow: `drought`, clear, no rain. The river sinks as if it had not rained for 30 days, so it is below 0.25 within 12 days. People notice after five days. |
+| `dark_noon` | The next 11:00 to 14:00: `WeatherNow.dark`, and the sky is clear for these hours. Everybody awake outside sees the sky; each rolls once for the sign with chance 0.05 × (0.5 + curiosity), three times that with ASTRONOMY. |
+| `guiding_light` | A light over the tile, five nights (20:00 to 5:00), in `DynamicSnapshot.lights`. At 7:00 after each of these nights, people from 16 on with curiosity ≥ 0.4, within 40 tiles and with no need below 40 go there with chance 0.25 × curiosity, at most 8 a day; they INSPECT what lies within 3 tiles. |
+| `rainbow` | Until 19:00, or tomorrow from 8:00 when it is later than 17:00. Everybody outside: mood +10 and safety +20, once a day. |
+| `spring` | The tile becomes a water source for good, like a well (`place_taken` when anything stands there). |
+| `dry_way` | No flood: for 24 hours every river tile can be crossed on foot at the cost of a ford, and the riverbed can be read as at level 0 (`WeatherNow.day.riverLevel` is 0 for that day). In a flood: C-FLOOD §8. |
+| `high_water`, `low_water` | C-FLOOD. |
+| `bless_harvest` | As before. |
+| `plenty` | Berries, fruit, roots, grain, eggs, reeds and fish within 8 tiles are at their maximum, also in winter and after a fire. |
+| `wonder_tree` | A node `wonder_tree` with 12 fruit that grows 1.5 back a day in every season. People forage there as at a fruit tree (`place_taken`). |
+| `call_herd` | The nearest wild herd of deer or goats walks to the tile, 3 tiles an hour, and stays within 5 tiles for 5 days. With no wild herd alive, a new herd of 2 deer. |
+| `turn_wolves` | Every pack within 25 tiles of a home walks, 3 tiles an hour, to land it can reach that is at least 30 tiles from every home (or as far away as the island allows) and stays there for 20 days. |
+| `lightning` | The tile burns if it can. A building on it loses 60 condition, an idol on it breaks, and those devoted to its god doubt. Nobody is hurt by the bolt itself. |
+| `quake` | Buildings within 10 tiles lose 20 to 40 condition (graves, steles and fields none). One node of stone and one of clay appear there, and one buried fact comes to light if there is any. |
+| `heal` | As before; `not_possible` when nobody is ill or hurt (health below 60) and nobody is chosen. |
+| `bless_child` | The woman of the couple conceives now, if both are of age and she is not with child; else `not_possible`. |
+| `open_eyes` | The first discovery in the order of `DISCOVERY_DEFS` that they don't know and whose prerequisites they know; `not_possible` when there is none. |
+| `dream` | At the end of the next sleep a memory of kind `dream`, importance 8, with the text from `DREAMS`. `high_ground`: they climb to the summit within 5 days and know it as a refuge. `rising_water`: safety −20, and they are warned (C-REFUGE) if a great water has been called. `ship`: DECIDE `accept_idea` with "build a ship". `sign_place`: they go to a place of the sign that they have not seen, within 5 days or when it can be seen. `lost_one`: the dead relative or friend they were closest to; mood +20; `not_possible` when they have lost nobody. `peace`: safety 100, mood +10. |
+| `shield` | 10 days: no illness begins, thrown stones and fights do no harm, warmth does not fall below 40, and water does not drown them (`HumanView.shielded`). |
+
+## C-COUNTER (what was done, counted by kind)
+
+1. `INTERVENTION_ACTS` are what counts. `recordIntervention(state, act, …)` adds 1 to `state.interventions` and to `state.interventionTally[act]` (`count`, `firstTick`, `lastTick`) and emits `intervention.counted` with `act`. The sum over all acts plus `uncounted` is always `total`.
+2. **What came of it.** Each act is kept in `state.acts` (the newest 500): tick, act, target, place, `witnesses`, prayers answered, promises kept, and the world's faith before it. Ten days later its faith then is added.
+3. `GET /api/worlds/:id/interventions?before=&limit=` returns an `InterventionsView`, newest first, with the Ledger's `seq`. Acts older than the 500 come from the Ledger with what it knows.
+4. **Older worlds** are counted once, when they are opened: each `intervention.counted` row of the Ledger is one act; one of kind `miracle` takes its kind from the `miracle` row right before it. What can't be found is `uncounted`. The total does not change.
+5. Signs moved and acts of the herald are counted in the same way, with their target and place. The counter survives a restart, a time skip and a duplicate of the world. A haven starts at 0.
+
+## C-FLOOD (the great water)
+
+1. **Calling it.** `high_water` with `size` and `waitDays` sets `state.flood`. It starts to rise at the 06:00 that is `waitDays` days away. While there is one, `high_water` is refused with `flood_running`, and so is a time skip (`POST /api/worlds/:id/control` with `fastForwardYears`: 409). `low_water` without one: `no_flood`. While it still waits, `low_water` calls it off (`flood.over` with `days: 0`); later it starts to fall now and is gone after 3 days.
+2. **The level** is a height on the scale of `StaticMap.elevation`. Sort the heights of all land tiles; part p of the way to the crest covers the lowest `share × p` of them, so the edge moves evenly. It is set once an hour. A land tile is covered when `underWater(height, level)`. The biomes in `FLOOD_WATER_BIOMES` stay water. `FloodEstimate.crest` is the height for a size before anybody has called it. `state.flood.revision` goes up when the covered tiles change; every cache of paths, water and nodes depends on it (`floodKey(state)`).
+3. **Covered land:** nobody can start a path across it, except wading through water that is at most 2 heights deep at three times the cost. Wild food there is gone and does not grow. Stores float away, fires go out, fields lose their crop. Buildings of wood, reed or clay lose 10 condition a day, stone ones 2; graves, steles, wells, canals and ships none.
+4. **The great water can be drunk,** and it brings fish: every fifth tile of land along its edge is a fishing place with 8 fish, wherever the edge is now.
+5. **Dry land comes in pieces.** `landPieces(state)` numbers them. People only choose food, water, work and company on their own piece (`pieceAt`, `onPiece`).
+6. **People leave in time.** Whose home will be covered within 12 hours moves it to the nearest land that stays dry for 36 hours, a whole household to the same place, and lives there until the old home is dry again. Whoever stands on land that will be covered within 2 hours goes there at once. (Not 12 hours: water to drink and fish are always at the edge, and people died of thirst when they were sent away from it.) In water deeper than 2 they swim towards land, one tile a tick, and lose 8 health each time; whoever dies of it has drowned.
+7. **Animals** walk uphill from 12 hours ahead. Herds that the water reaches lose a fifth an hour, but never the last two of a kind on the island.
+8. **`dry_way`** in a flood: from the chosen person (or the largest group on a smaller piece) a path 3 tiles wide to the nearest larger piece of dry land. It can be walked for 24 hours. Whoever still stands on it then is in the water (§6). `not_possible` when there is only one piece.
+9. **While the water stands** (`waterStands(state)`) no trek leaves, no village is founded and no two merge. (A founding village was put down on covered land, and 119 people drowned at once.)
+10. **Afterwards** wild plants on land that was covered grow twice as fast for 60 days, and fields sown there within a year give a quarter more (`DynamicSnapshot.silt` for the 60 days). The history says nothing when the water is called, for nobody can see that; it tells of it when it comes and when it has gone (`WATER_HISTORY`). `flood.over` is news and a story (origin `event`, importance 10) that every survivor over 6 years holds and hands on.
+11. **The numbers** (measured on ten worlds with Eco minds): with nobody warned, 55 to 90 of 100 people of a village of 100 to 170 live through `great`, 73 on average; 90 or more through `lowlands`; nearly everybody through `shores`, and of a village of up to 12 through all three. Hunger kills, not the water. **Food that lies on dry land decides everything:** with 5 units for each person 88 to 99 of 100 live, with 10 units 96 to 99. What people only carry on them does not help.
+
+## C-REFUGE (those who know, and their doors)
+
+"A village" is a settlement with the people of its `peopleId` whose homes are within 8 tiles of it. "Its refuge" is the nearest land, in steps on foot, that stays dry at the crest and has at least 12 dry tiles around it; within 60 steps, else it has none.
+
+1. **Who knows** (from 6 years on). `state.flood.warned[id] = { tick, by, fromId, sure, choice }`, `sure` from 0 to 1, `choice` null until §2. By `voice`: a message that `speaksOfFlood(text)`, heard after the calling or in the 120 days before (`state.heardOfWater[id]` keeps the tick until then); sure = 0.3 + 0.5 × trustInVoice + 0.2 × faith / 100. By `dream` (`rising_water`) 0.5 + 0.3 × trustInVoice. By `idea` 0.4 (an idea about the ship, the high ground or the water that they accept). By a `person` who knows, at the end of a talk, a story or a sermon: their sure × (0.4 + 0.6 × trust in them / 100). By `sight` 1, as soon as covered land is within 10 tiles. Knowing it better replaces knowing it less. Event `flood.warned` the first time only.
+2. **What they do.** Each adult who is warned decides once, and again when their `sure` has grown by 0.2 or more: DECIDE `great_water`, at most 12 requests a day in one world, the surest first; for everybody else a roll in the simulation with the same chances.
+   - `build_ship`: a ship is already begun in the village, or no great ship is finished and 20 days are left (30 when nobody there knows CARVING and RAFT).
+   - `build_house`: the same with a high house and 8 days (14 when nobody there knows HUT), and the village has a refuge.
+   - `carry_up`: 2 days are left and the village has a refuge.
+   - `stay`: always, with chance 1 − sure (at least 0.05). The rest goes to the others in the ratio 3 : 3 : 2; what the village has already begun counts three times.
+3. **Building.** One ship and one high house at a time per village. What they need is written into the building when it is begun (`s.required`, `s.data.work`). An ordinary ship (80 wood, 20 reeds) is no refuge.
+
+   | | wood | reeds | stone | work | who has never built one |
+   |---|---|---|---|---|---|
+   | the ship for the great water (`ship`, `s.data.great = 1`, `GREAT_SHIP`) | 200 | 40 | – | 3600 | twice the work; its builders have learned CARVING and RAFT when it is done |
+   | `high_house` (decay 0.1 a day) | 120 | – | 40 | 2400 | twice the work; its builders have learned HUT when it is done |
+
+   Measured with everybody helping: a ship takes a village of 21 to 39 people 5 to 10 days, one of 10 people 33 days, twice as long without the knowledge; a high house 2 to 6 days. The ship stands at home, on land that the crest covers; the high house stands at the refuge. Those who chose it give it at least half of their waking hours until it is done. Then, and with `carry_up` at once, they bring food there: into the ship, the house (240 units each) or piles at the refuge, until 10 units lie there for each of them.
+4. **The door.** Whoever did most of the work owns it and decides DECIDE `door_rule` when it is finished: `everyone` 0.4 + 0.6 × empathy, `own_people` 0.3 + 0.4 × pride, `same_belief` 0.6 × faith / 100, `helpers` 0.2 + 0.3 × diligence, in proportion. `s.refuge = { rule, ownerId, helpers, guests, turnedAway }`, event `refuge.rule`. A message to the owner that `asksToOpen(text)` lets them decide again, with 0.5 × trustInVoice more for `everyone`. The Creator can't set the rule.
+5. **Going in.** From 12 hours before their home is covered, people go to the ship or house they helped to build, else to the nearest finished one within 20 tiles of their home. Children under 12 and the owner's family (partner, parents, children) always come in, and so does everybody the rule names, until all places are taken (30 on a ship, 40 in a house; the owner's family and the helpers have the first choice until 2 hours before). Who is let in is a guest (`refuge.entered`, once). Whoever the rule or the places keep out is `refuge.turned_away` once: affinity and trust towards the owner −40, a memory of importance 8, and they go to high ground (C-FLOOD §6).
+6. **Aboard** a ship people stay on its tile (`HumanView.refugeId`, their x and y are the ship's). They eat from its store, drink, fish, talk, tell stories, pray, sleep dry and warm. The ship floats while its tile is covered (`floating`); each hour it moves with chance 0.3 one tile with the wind, over covered land only. When the water has left its tile it has landed (`ship.landed`), and a day later everybody goes ashore (`refuge.left`). A **high house** is the home of its guests until the water is gone: they sleep there, eat from its store, and come and go; `refugeId` is set while they are inside.
+7. **The Murmur** uses the tactics `fear` and `grievance` on people who are warned; a whisper that is heard takes 0.2 from their `sure`.
+8. **A promise** that the water will not come again (`promisesNoFlood(text)`) is broken by the next `high_water`: `promise.broken`, trustInVoice −0.3 for everybody who holds it.
+9. **What the player sees:** `FloodEstimate.warned` and `.places`, `FloodView.warned` (how many know), `HumanDetail.greatWater` (what somebody knows and has decided), `FloodView.counts` (`aboard`, `inside`, `high`, `home`, `lost`; everybody alive is in exactly one of the first four), `StructureView.refuge`, and `flood.over` with the same numbers.
+
+## C-ECO-R6 (the right line about a wonder or the water)
+
+Eco people must react to all of this as an AI would. The engine's side is finished in the start version; the lines are written by hand (`codex/ECO_LINES.md`). A part that has no line yet is open: people then say something that fits any moment, and `validateCorpus` counts it in `counts.pending`. For the release that has to be 0.
+
+1. **Moments.** The `event` of a wonder and of `WATER_MOMENTS` are the only sentences used as `eventText` of a REACT request; Eco knows by them what happened (`NEW_REACT_MOMENTS`). For each of the `WATER_MOMENTS` at most 12 people a day are asked in one world, those concerned first; everybody else concerned gets the sentence as a memory (kind `observation`, importance 7, tag `great_water`).
+2. **Decisions** `great_water` and `door_rule` carry `payload.chances`, one number for each option. Eco draws by them and gives a reason written for that choice (`when.decision` and `when.choice`).
+3. **What the water is to somebody:** `PersonContext.water` is `before` for those who know of it, `during` while land is covered, `after` for 30 days. Every second thought is then about it (`when.water`), and it is a topic of talk (`topic: great_water` with `when.water`). An AI model reads it in `Situation.weatherText`.
+4. **Answers to the Creator** about it: `when.about` is `great_water` (it is coming), `no_flood` (never again) or `open_door`.
+5. **The Murmur** works on those who know (`water: 'before'` in its list of people), with `fear`, `grievance` and `tangible`.
+6. **The chronicle** reads the sentences of `WATER_HISTORY` and "{name} was given {noun}." in the history.

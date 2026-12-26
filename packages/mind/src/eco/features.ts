@@ -1,5 +1,5 @@
 import { understandIntent } from './nlu/intent.js';
-import { clipText, TICKS_PER_DAY } from '@qh/contracts';
+import { TICKS_PER_DAY, WATER_MOMENTS, WONDERS, asksToOpen, clipText, promisesNoFlood, speaksOfFlood } from '@qh/contracts';
 import type { MemoryItem, MindRequest, PersonContext, PersonFacts } from '@qh/contracts';
 import type { EcoWorldView } from './types.js';
 import { NOTHING_RECENT, type RecentLines } from './recent.js';
@@ -63,6 +63,9 @@ const EVENT_SENTENCES: ReadonlyArray<readonly [cls: string, sentence: RegExp, si
   ['copy_error_found', /^(?<other>.+) found the copy was wrong\.$/],
   ['missionary_preached', /^You went as a missionary /, 'by_me'],
   ['missionary_preached', /^(?<other>.+) came as a missionary /],
+  // r6: the sentences of the contract, word for word
+  ...[...Object.values(WONDERS).map((w) => ({ ...w, side: w.seen === 'one' ? ('to_me' as const) : null })), ...Object.values(WATER_MOMENTS)]
+    .map(({ moment, event, side }) => [moment, new RegExp(`^${event.replaceAll('.', '\\.').replace('{name}', '(?<other>.+)')}$`), side ?? undefined] as const),
 ];
 
 /** Event classes (C-ECO) by words, for a sentence that is not one of the above; first match wins. */
@@ -283,6 +286,7 @@ function hotTopicsOf(req: MindRequest, person: PersonContext | null, memories: r
     for (const t of req.payload.hotTopics as unknown[]) if (typeof t === 'string') add(t);
   }
   if (person) {
+    if (req.persons.some((p) => p.water)) add('great_water');
     for (const r of person.roles) {
       if (r === 'messenger') add('messenger');
       if (r === 'prophet') add('prophecy');
@@ -336,6 +340,9 @@ function plainAnswers(req: MindRequest, person: PersonContext | null, message: s
   const answers = answersTo(asked, person, facts, moodBandOf(person), nameBefore);
   return { answers, restIntent: answers.length > 0 && /\S\s+\S/.test(asked.rest) ? intentOf(asked.rest) : '' };
 }
+
+/** C-ECO-R6 §4 */
+const aboutWater = (message: string): string => (!message ? '' : speaksOfFlood(message) ? 'great_water' : promisesNoFlood(message) ? 'no_flood' : asksToOpen(message) ? 'open_door' : '');
 
 /** What some skills are called after "we learned"; the others are called by their name. */
 const SKILL_WORDS: Partial<Record<string, string>> = { SPEAR: 'the spear', HUT: 'huts', DOMESTICATION: 'herding', RAFT: 'the raft' };
@@ -433,6 +440,8 @@ export function extractFeatures(
     exampleWords: Array.isArray(req.payload.exampleWords) ? (req.payload.exampleWords as string[]) : [],
     hotTopics: hotTopicsOf(req, person, memories),
     situation: typeof req.payload.situation === 'string' && req.payload.situation ? req.payload.situation : undefined,
+    water: person?.water ?? '',
+    about: aboutWater(creatorMessage),
     named,
     known: knownTo(person, named),
     carries: person ? carriesOf(person.inventoryText) : {},

@@ -1,3 +1,4 @@
+import { floodTick } from '../flood/flood.js';
 import { tryRiverbedSighting, trySummitSighting } from '../metrics/awareness.js';
 import { TICKS_PER_DAY, calendarAt, type SimEvent } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
@@ -103,15 +104,29 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
   tickNeeds(state, h, ctx);
   if (state.tick - h.birthTick < 6 * 120 * TICKS_PER_DAY) careTick(state, h);
 
+  // ext: r6 C-FLOOD §6
+  if (state.flood && floodTick(state, h, (x, y) => {
+    h.action = null;
+    h.path = null;
+    h.pathIndex = 0;
+    startAction(state, h, 'FLEE', { kind: 'tile', x, y });
+  })) {
+    if (state.config.kind !== 'haven' && h.needs.health <= 0) {
+      state.flood.lost += 1;
+      kill(state, h, 'drowning');
+    }
+    return EMPTY_EVENTS;
+  }
   // C-ACTIONS: only an emergency wakes a sleeper.
   if (h.action?.kind === 'SLEEP' && state.tick % 6 === 0) wakeInEmergency(state, h);
 
   if(!h.action) chooseAction(state,h);
   if (h.action) tickAction(state, h, (hh, to) => walk(state, hh, to));
   // C-AWARE: the two quiet chances — the dry riverbed and the peak.
-  const peak = state.map?.peak;
-  if (peak && h.x === peak[0] && h.y === peak[1]) trySummitSighting(state, h);
-  if (state.tick % 6 === 0) tryRiverbedSighting(state, h);
+  if (state.tick % 6 === 0) {
+    trySummitSighting(state, h);
+    tryRiverbedSighting(state, h);
+  }
   h.mood = moodOf(h);
 
 

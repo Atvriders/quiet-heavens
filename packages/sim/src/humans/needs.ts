@@ -58,6 +58,7 @@ export function tickNeeds(state: WorldState, h: Human, ctx: NeedContext): void {
   n.satiety = Math.round((n.satiety < 0 ? 0 : n.satiety > 100 ? 100 : n.satiety) * 1000) / 1000;
   n.hydration = Math.round((n.hydration < 0 ? 0 : n.hydration > 100 ? 100 : n.hydration) * 1000) / 1000;
   n.energy = Math.round((n.energy < 0 ? 0 : n.energy > 100 ? 100 : n.energy) * 1000) / 1000;
+  if ((h.shieldUntilTick ?? 0) > state.tick && n.warmth < 40) n.warmth = 40; // ext: r6 C-WONDERS `shield`
   n.warmth = Math.round((n.warmth < 0 ? 0 : n.warmth > 100 ? 100 : n.warmth) * 1000) / 1000;
   n.health = Math.round((n.health < 0 ? 0 : n.health > 100 ? 100 : n.health) * 1000) / 1000;
   n.social = Math.round((n.social < 0 ? 0 : n.social > 100 ? 100 : n.social) * 1000) / 1000;
@@ -101,6 +102,7 @@ export function makeIll(state: WorldState, h: Human, days: number): void {
 /** Daily illness roll (C-NEEDS). `rng` is the life stream. */
 export function illnessDaily(state: WorldState, h: Human, day: WeatherDay, crowding: number, hasMedicine: boolean, roll: number): void {
   if (h.illUntilTick !== null && state.tick < h.illUntilTick) return;
+  if ((h.shieldUntilTick ?? 0) > state.tick) return;
   let p = 0.002 + (h.needs.warmth < 30 ? 0.01 : 0) + (crowding >= 6 ? 0.005 : 0);
   if (hasMedicine) p /= 2;
   if (roll < p) {

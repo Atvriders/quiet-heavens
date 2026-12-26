@@ -18,3 +18,5 @@ export * from './scene.js';
 export * from './api.js';
 export * from './ws.js';
 export * from './strings.js';
+export * from './wonders.js';
+export * from './waterWords.js';

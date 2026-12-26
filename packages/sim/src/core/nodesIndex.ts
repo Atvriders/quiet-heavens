@@ -108,3 +108,6 @@ export function nodesWithinRadius(
 export function invalidateNodeGrid(state: WorldState): void {
   grids.delete(state);
 }
+
+/** What people forage from. */
+export const FOOD_NODE_KINDS: string[] = ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs', 'wonder_tree'];

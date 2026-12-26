@@ -1,3 +1,4 @@
+import { waterStands } from '../flood/level.js';
 import { TICKS_PER_DAY, clipText, type Discovery } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { forecastTextFor, peopleDigestFor, publicEventsText, whisperHistoryFor } from './digest.js';
@@ -105,6 +106,8 @@ export interface MurmurPlanRequestPayload {
     /** ext: r5 C-MURMUR — real public pressures the Murmur can exploit */
     grief?: boolean; scarcity?: boolean; grievance?: string | null; failedPrediction?: string | null;
     distrustedLeader?: string | null; doubt?: string | null; unansweredPrayers?: number; groupTension?: number;
+    /** ext: r6 C-REFUGE §7 */
+    water?: 'before';
   }>;
   groupConflicts?: string[];
   tacticHints?: string[];
@@ -143,6 +146,7 @@ export function murmurPlanPayload(state: WorldState): MurmurPlanRequestPayload {
       doubt: h.belief.doubts.at(-1) ?? null,
       unansweredPrayers: index.openPrayerCounts.get(h.id) ?? 0,
       groupTension: Math.round((index.tensionByPeople.get(h.peopleId) ?? 0) * 100) / 100,
+      ...(state.flood?.warned?.[h.id] && !waterStands(state) ? { water: 'before' as const } : {}),
     }));
   const groupConflicts = state.people
     .map((p) => ({ p, t: index.tensionByPeople.get(p.id) ?? 0 }))

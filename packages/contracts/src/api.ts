@@ -5,6 +5,7 @@ import type { WorldSize, WeatherNow, StaticMap, AgeState } from './world.js';
 import type { ProviderId, PresetId, Settings } from './settings.js';
 import type { PauseNews } from './news.js';
 import type { Tier } from './mind.js';
+import type { FloodView, RefugeView, SiltView } from './wonders.js';
 
 /** ext: r5 C-RELIABILITY — a paused world's diagnostic record when its simulation or storage failed. */
 export interface WorldFaultView {
@@ -148,7 +149,11 @@ export interface StructureView { id: number; kind: string; x: number; y: number;
   /** ext: r5 C-FARMING — present for fields */
   crop?: CropStageView;
   /** ext: r5 C-HERDING — present for pens */
-  herd?: PenHerdView }
+  herd?: PenHerdView;
+  /** ext: r6 C-REFUGE — a ship built for the great water, from its first plank on */
+  great?: boolean;
+  /** ext: r6 C-REFUGE — present for finished great ships and high houses */
+  refuge?: RefugeView }
 /** ext: r2 P10.7 — the world-pressure overlays (marked doors, burned structures, exodus routes). */
 export interface MarkedDoorView { persecutionId: number; structureId: number; targetId: number; x: number; y: number;
   markedTick: number; burnTick: number }
@@ -161,8 +166,16 @@ export interface ExodusRouteView { id: number; leaderId: number; memberIds: numb
   startedTick?: number | null; arrivedTick?: number | null }
 export interface PressureView { markedDoors: MarkedDoorView[]; burnedStructures: BurnedStructureView[];
   exoduses: ExodusRouteView[] }
+/** ext: r6 C-WONDERS — a light that stands over a tile at night (kind `guiding_light`). */
+export interface LightView { x: number; y: number; untilTick: number }
 export interface DynamicSnapshot { humans: HumanView[]; animals: AnimalView[]; structures: StructureView[];
-  weather: WeatherNow; age: AgeState; murmur: MurmurView; pressure: PressureView }
+  weather: WeatherNow; age: AgeState; murmur: MurmurView; pressure: PressureView;
+  /** ext: r6 C-FLOOD — null or missing when there is no great water */
+  flood?: FloodView | null;
+  /** ext: r6 C-FLOOD — where the water stood, for 60 days after it; else null or missing */
+  silt?: SiltView | null;
+  /** ext: r6 C-WONDERS */
+  lights?: LightView[] }
 export interface ProviderKeyView { hasKey: boolean; keyLast4: string | null }
 export type SettingsView = Settings & { keys: Record<Exclude<ProviderId, 'eco'>, ProviderKeyView> };
 export type SettingsInput = {

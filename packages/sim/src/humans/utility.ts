@@ -1,3 +1,6 @@
+import { FOOD_NODE_KINDS } from '../core/nodesIndex.js';
+import { covered, floodKey, onPiece, pieceAt } from '../flood/level.js';
+import { summitOf } from '../metrics/summit.js';
 import { requireBonus } from '../covenant/checker.js';
 import { nearestWork, workSites } from './work.js';
 import type { ItemKind } from '@qh/contracts';
@@ -34,9 +37,10 @@ interface Derived {
 const derivedCache = new Map<string, Derived>();
 
 function derived(state: WorldState): Derived {
-  const key = `${state.map!.size}:${state.map!.seed}:${waterRevision(state)}`;
+  const key = `${state.map!.size}:${state.map!.seed}:${waterRevision(state)}:${floodKey(state)}`;
   const hit = derivedCache.get(key);
   if (hit) return hit;
+  if (derivedCache.size > 200) derivedCache.clear();
   const d: Derived = { water: waterAccessTiles(state) };
   derivedCache.set(key, d);
   return d;
@@ -49,13 +53,15 @@ export function nearestWater(state: WorldState, x: number, y: number): [number, 
     cache = new Map();
     waterCaches.set(state, cache);
   }
-  const key = `${x}:${y}:${waterRevision(state)}`;
+  const key = `${x}:${y}:${waterRevision(state)}:${floodKey(state)}`;
   if (cache.has(key)) return cache.get(key) ?? null;
   let best: [number, number] | null = null;
   let bestD = Infinity;
   const water = derived(state).water;
+  const piece = pieceAt(state, x, y);
   for (let i = 0; i < water.length; i++) {
     const w = water[i]!;
+    if (piece !== -1 && pieceAt(state, w[0], w[1]) !== piece) continue;
     const dx = w[0] - x;
     const dy = w[1] - y;
     const d = dx < 0 ? (dy < 0 ? (-dx > -dy ? -dx : -dy) : (-dx > dy ? -dx : dy)) : (dy < 0 ? (dx > -dy ? dx : -dy) : (dx > dy ? dx : dy));
@@ -95,7 +101,7 @@ function nodesOfKinds(state: WorldState, kinds: readonly string[]): WorldState['
 }
 interface NearestHit { tick: number; node: { id: number; x: number; y: number; qty: number } | null }
 const nearestCache = new WeakMap<WorldState, { arr: WorldState['nodes']; map: Map<string, Map<number, NearestHit>> }>();
-export const FOOD_NODE_KINDS: readonly string[] = ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs'];
+export { FOOD_NODE_KINDS };
 const FISH_NODE_KINDS: readonly string[] = ['fish'];
 const TIMBER_NODE_KINDS: readonly string[] = ['timber'];
 const STONE_NODE_KINDS: readonly string[] = ['stone', 'flint'];
@@ -108,7 +114,7 @@ export function nearestNode(state: WorldState, kinds: readonly string[], x: numb
     nearestCache.set(state, cache);
   }
   const kindsKey = kindsKeyOf(kinds);
-  const groupKey = kindsKey + '|' + maxDist;
+  const groupKey = kindsKey + '|' + maxDist + '|' + floodKey(state);
   let group = cache.map.get(groupKey);
   if (!group) {
     group = new Map();
@@ -126,9 +132,10 @@ export function nearestNode(state: WorldState, kinds: readonly string[], x: numb
   const list = nodesOfKinds(state, kinds);
   let best: { id: number; x: number; y: number; qty: number } | null = null;
   let bestD = maxDist;
+  const piece = pieceAt(state, xi, yi);
   for (let i = 0; i < list.length; i++) {
     const n = list[i]!;
-    if (n.qty <= 0) continue;
+    if (n.qty <= 0 || (piece !== -1 && ((n.kind !== 'fish' && covered(state, n.x, n.y)) || !onPiece(state, piece, n.x, n.y)))) continue;
     const dx = n.x - xi;
     const dy = n.y - yi;
     const d = dx < 0 ? (dy < 0 ? (-dx > -dy ? -dx : -dy) : (-dx > dy ? -dx : dy)) : (dy < 0 ? (dx > -dy ? dx : -dy) : (dx > dy ? dx : dy));
@@ -578,13 +585,9 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
       }
     }
     // R5.4: climbing a summit or old road is a curiosity-driven outing.
-    if (minute < 15 * 60 && h.traits.curiosity > 0.35) {
-      const climb = state.map!.landmarks
-        .filter((l) => l.kind === 'summit' || l.kind === 'old_road')
-        .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)) || a.id.localeCompare(b.id))[0];
-      if (climb && Math.max(Math.abs(climb.x - h.x), Math.abs(climb.y - h.y)) <= 14) {
-        push('CLIMB', { kind: 'landmark', id: climb.id }, h.traits.curiosity * 10);
-      }
+    if (minute < 14 * 60 && h.traits.curiosity > 0.35 && stage !== 'child') {
+      const [sx, sy] = summitOf(state);
+      if (Math.max(Math.abs(sx - h.x), Math.abs(sy - h.y)) <= 6) push('CLIMB', { kind: 'tile', x: sx, y: sy }, h.traits.curiosity * 10);
     }
     if (minute < 15 * 60 && Math.min(n.satiety, n.hydration, n.energy, n.warmth) > 60) {
       push('EXPLORE', () => somewhereNew(state, h), h.traits.curiosity * 30 + ((h.actionCounts.EXPLORE ?? 0) < LOOKED_AROUND ? 45 : 0));
@@ -792,8 +795,8 @@ function guessTarget(state: WorldState, h: Human, kind: Parameters<typeof startA
     return s ? { kind: 'structure', id: s.id } : null;
   }
   if (kind === 'CLIMB') {
-    const lm = state.map!.landmarks.find((l) => l.kind === 'summit' || l.kind === 'old_road');
-    return lm ? { kind: 'landmark', id: lm.id } : null;
+    const [x, y] = summitOf(state);
+    return { kind: 'tile', x, y };
   }
   if (kind === 'CROSS') {
     const ford = state.map!.fords[0];

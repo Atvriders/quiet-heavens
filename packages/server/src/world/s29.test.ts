@@ -69,7 +69,7 @@ describe('S29 World, not people', () => {
       const counted = entries.filter((e) => e.kind === 'intervention.counted');
       expect(counted).toHaveLength(1);
       expect(counted[0]!.details).toMatchObject({ kind: 'miracle', refId: ash });
-      expect(entries.some((e) => e.kind === 'miracle' && e.summary.includes('rain'))).toBe(true);
+      expect(entries.some((e) => e.kind === 'miracle' && e.summary === 'Rain, for Ash.')).toBe(true);
     } finally {
       await t.close();
     }

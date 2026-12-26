@@ -84,6 +84,9 @@ export interface EcoWorldView {
   hotTopics: string[];
   /** ext: r3 C-ECO-R3 §5: the speaker's most recent situation (marked, burned, exiled, …) or absent */
   situation?: string;
+  /** C-ECO-R6 §3 and §4: what the great water is to them now; what the Creator's message says about it ('' for neither) */
+  water?: string;
+  about?: string;
   /** C-ECO-R4 §7: discoveries named by what is happening here, and all that the speaker can talk about (absent: anything) */
   named: ReadonlySet<string>;
   known?: ReadonlySet<string>;

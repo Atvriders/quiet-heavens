@@ -1,4 +1,4 @@
-import { TICKS_PER_DAY, clipText } from '@qh/contracts';
+import { TICKS_PER_DAY, WONDERS, clipText } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
@@ -39,11 +39,27 @@ export function prayersDaily(state: WorldState, dayIndex: number): void {
   }
 }
 
-const PRAYER_MIRACLE_WORDS: Record<MiracleKind, RegExp> = {
+const PRAYER_MIRACLE_WORDS: Partial<Record<MiracleKind, RegExp>> = {
   rain: /\b(?:rain|water|drink|thirst|shower|wet|sky)\b/i,
   calm: /\b(?:storm|wind|calm|quiet|peace)\b/i,
   heal: /\b(?:heal|sick|ill|health|pain|wound|fever)\b/i,
   bless_harvest: /\b(?:harvest|food|crop|grain|hunger|eat|bread|field)\b/i,
+  // ext: r6 C-WONDERS §6
+  dry_spell: /\b(?:dry|sun|(?:stop|end|enough|less) (?:the |of the |of |this )?rain)\b/i,
+  guiding_light: /\b(?:light|lead|guide|way|path|sign)\b/i,
+  rainbow: /\b(?:sign|hope|peace)\b/i,
+  dark_noon: /\b(?:sign|show (?:me|us) you)\b/i,
+  spring: /\b(?:water|drink|thirst|well|spring)\b/i,
+  dry_way: /\b(?:cross|across|river|flood|way)\b/i,
+  low_water: /\b(?:flood|water|sea|drown)\b/i,
+  plenty: /\b(?:food|hunger|eat|berries|roots|fish|starv\w*)\b/i,
+  wonder_tree: /\b(?:food|hunger|eat|fruit|tree)\b/i,
+  call_herd: /\b(?:food|hunger|eat|meat|hunt|deer|goats?|herd)\b/i,
+  turn_wolves: /\b(?:wolf|wolves|pack|beasts?|teeth)\b/i,
+  bless_child: /\b(?:child|children|baby|son|daughter)\b/i,
+  open_eyes: /\b(?:teach|learn|know|understand|wisdom|how to)\b/i,
+  dream: /\b(?:sign|answer|speak|dream|guide)\b/i,
+  shield: /\b(?:protect|safe|keep|guard|danger|afraid|shield)\b/i,
 };
 
 /** r5 C-RELIGION: a prayer is a person's own hope; the answer is experienced as trust and relief, never forced worship. */
@@ -78,11 +94,13 @@ export function closePrayer(state: WorldState, prayer: PrayerState, status: 'ans
 /** A real wonder answers open prayers whose words ask for what the wonder actually did. */
 export function answerMatchingPrayers(state: WorldState, kind: MiracleKind, targetId: number | null): number {
   const words = PRAYER_MIRACLE_WORDS[kind];
+  if (!words) return 0;
+  const forOne = WONDERS[kind].target === 'person' || kind === 'heal';
   const target = targetId !== null ? state.humans.find((h) => h.id === targetId) : undefined;
   let answered = 0;
   for (const prayer of state.prayers) {
     if (prayer.status !== 'open' || !words.test(prayer.text)) continue;
-    if (kind === 'heal' && targetId !== null && prayer.humanId !== targetId) continue;
+    if (forOne && prayer.humanId !== targetId) continue;
     if (kind === 'bless_harvest' && target) {
       const h = state.humans.find((x) => x.id === prayer.humanId);
       if (!h || h.peopleId !== target.peopleId) continue;

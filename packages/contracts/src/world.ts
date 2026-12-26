@@ -76,6 +76,8 @@ export interface StaticMap {
   fords: Array<[number, number]>;
   meadow: [number, number];
   peak: [number, number];
+  /** ext: r6 C-SUMMIT — the highest tile people can stand on and walk to from the meadow */
+  summit?: [number, number];
   stars: StarView[];
   /** float tile coords of the riverbed sigil stones */
   riverbedSigil: Array<[number, number]>;
@@ -94,9 +96,13 @@ export interface WeatherDay {
   /** days until the next rain front starts (0 = today), null if none within 7 days */
   frontInDays: number | null;
   riverLevel: number; // 0..1, end of day
-  override?: 'miracle_rain' | 'miracle_calm';
+  override?: 'miracle_rain' | 'miracle_calm' | 'miracle_storm' | 'miracle_dry';
 }
-export interface WeatherNow { day: WeatherDay; tempC: number; isNight: boolean; lightning: boolean }
+export interface WeatherNow { day: WeatherDay; tempC: number; isNight: boolean; lightning: boolean;
+  /** ext: r6 C-WONDERS — the sun is hidden in the middle of the day: the stars and the sign can be seen */
+  dark?: boolean;
+  /** ext: r6 C-WONDERS — a rainbow stands over the island */
+  rainbow?: boolean }
 
 // ---- C-MEMORY ----
 export const MEMORY_KINDS = ['observation', 'conversation', 'thought', 'reflection', 'revelation', 'intrusive', 'story', 'dream', 'plan', 'summary'] as const;

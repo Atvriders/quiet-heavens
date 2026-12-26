@@ -52,22 +52,30 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
     const send = (msg: ServerMsg) => {
       if (socket.readyState === 1) socket.send(JSON.stringify(msg));
     };
+    const first = runner.sim.views.dynamicSnapshot();
     send({
       t: 'hello',
       protocol: 1,
       world: runner.summary(),
       map: runner.sim.views.staticMap(),
-      dyn: runner.sim.views.dynamicSnapshot(),
+      dyn: first,
       stats: runner.sim.views.stats(),
     });
     if (runner.mind) send({ t: 'ai', status: runner.mind.status() });
 
     // The page's picture of the world. Each part has its own pace, and the last one sent is always the true one.
     let lastWeatherSent = '';
+    // C-FLOOD, C-WONDERS: the water and the lights go out when they change.
+    let lastFlood = JSON.stringify(first.flood ?? null);
+    let lastSilt = JSON.stringify(first.silt ?? null);
+    let lastLights = JSON.stringify(first.lights ?? []);
     let lastAiJson = '';
     const delta = atMost(200, () => {
       const dyn = runner.sim.views.dynamicSnapshot();
       const weatherKey = JSON.stringify(dyn.weather);
+      const flood = JSON.stringify(dyn.flood ?? null);
+      const silt = JSON.stringify(dyn.silt ?? null);
+      const lights = JSON.stringify(dyn.lights ?? []);
       send({
         t: 'delta',
         tick: runner.sim.tick,
@@ -76,8 +84,14 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
         structures: dyn.structures,
         pressure: dyn.pressure,
         ...(weatherKey !== lastWeatherSent ? { weather: dyn.weather } : {}),
+        ...(flood !== lastFlood ? { flood: dyn.flood ?? null } : {}),
+        ...(silt !== lastSilt ? { silt: dyn.silt ?? null } : {}),
+        ...(lights !== lastLights ? { lights: dyn.lights ?? [] } : {}),
       });
       lastWeatherSent = weatherKey;
+      lastFlood = flood;
+      lastSilt = silt;
+      lastLights = lights;
     });
     const stats = atMost(1000, () => send({ t: 'stats', stats: runner.sim.views.stats() }));
     // C-VIEW-R4: whole after hello, then only what changed.

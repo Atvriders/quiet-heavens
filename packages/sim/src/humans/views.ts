@@ -116,10 +116,13 @@ export function humanView(_state: WorldState, h: Human, tick: number): HumanView
     awareness: h.belief.awareness,
     appearance: h.appearance,
     occupation: occupationFor(h),
+    ...(h.refugeId ? { refugeId: h.refugeId } : {}),
+    ...((h.shieldUntilTick ?? 0) > tick ? { shielded: true } : {}),
   };
 }
 
 export function humanDetail(state: WorldState, h: Human): HumanDetail {
+  const knows = state.flood?.warned?.[h.id];
   const base = humanView(state, h, state.tick);
   // The inspector's "recent thoughts" carry the action history until minds land (P3).
   const thoughts: Array<{ tick: number; text: string }> = h.recentActions.slice(-12).map((a) => ({ tick: a.tick, text: a.kind }));
@@ -129,6 +132,7 @@ export function humanDetail(state: WorldState, h: Human): HumanDetail {
   for (const moment of h.recentMoments.slice(-6)) thoughts.push({ tick: state.tick, text: moment });
   return {
     ...base,
+    ...(knows ? { greatWater: { by: knows.by, fromId: knows.fromId, sure: round3(knows.sure), choice: knows.choice } } : {}),
     birthTick: h.birthTick,
     generation: h.generation,
     parents: h.parents,

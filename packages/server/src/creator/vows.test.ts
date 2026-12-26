@@ -1,4 +1,4 @@
-import { DEFAULT_WORLD_CONFIG, calendarAt } from '@qh/contracts';
+import { DEFAULT_WORLD_CONFIG, WONDERS, calendarAt } from '@qh/contracts';
 import { describe, expect, it } from 'vitest';
 import { doSetup, makeTestApp, TEST_ORIGIN, type TestApp } from '../testHelpers.js';
 import type { WorldRunner } from '../world/registry.js';
@@ -79,9 +79,12 @@ describe('P4.7 vows, miracles and the Ledger', () => {
       expect(tomorrow.override).toBe('miracle_rain');
       expect(tomorrow.precipMm).toBe(15);
 
-      const reacts = sim.state.newMindRequests.filter((r) => r.kind === 'REACT');
-      expect(reacts.length).toBeGreaterThanOrEqual(1); // both founders stood together
-      expect((reacts[0]!.payload as { salience?: number }).salience).toBe(9);
+      // ext: r6 C-WONDERS §3: people speak of the rain when it rains, not when the button is pressed.
+      const reacts = () => sim.state.mindRequests.concat(sim.state.newMindRequests).filter((r) => r.kind === 'REACT' && r.payload.eventText === WONDERS.rain.event);
+      expect(reacts()).toEqual([]);
+      sim.step(300);
+      expect(reacts().length).toBeGreaterThanOrEqual(1); // both founders stood together
+      expect((reacts()[0]!.payload as { salience?: number }).salience).toBe(9);
 
       const ledger = await t.app.inject({
         method: 'GET',
@@ -89,7 +92,7 @@ describe('P4.7 vows, miracles and the Ledger', () => {
         headers: { cookie: world.cookie },
       });
       const entries = ledger.json() as Array<{ kind: string; summary: string }>;
-      expect(entries.some((e) => e.kind === 'miracle' && e.summary.includes('rain'))).toBe(true);
+      expect(entries.some((e) => e.kind === 'miracle' && e.summary === 'Rain, for Ash.')).toBe(true);
     } finally {
       await t.close();
     }
@@ -173,6 +176,9 @@ describe('P4.7 vows, miracles and the Ledger', () => {
         'POST /api/worlds/:id/recover',
         'GET /api/worlds/:id/stats/series',
         'POST /api/worlds/:id/miracles',
+        // ext: r6 C-COUNTER / C-FLOOD — read-only: what was done, and what a flood would cover.
+        'GET /api/worlds/:id/interventions',
+        'GET /api/worlds/:id/flood/estimate',
         // ext: r3 C-INTERVENTIONS — switches noWonders / worldNotPeople (logged as vow.changed).
         'POST /api/worlds/:id/vows',
         'POST /api/worlds/:id/address-mode',

@@ -59,6 +59,8 @@ export interface MurmurPlanPayload {
     unansweredPrayer?: string | null;
     grief?: boolean; scarcity?: boolean; grievance?: string | null; failedPrediction?: string | null;
     distrustedLeader?: string | null; doubt?: string | null; unansweredPrayers?: number; groupTension?: number;
+    /** ext: r6 C-REFUGE §7: 'before' when they know that a great water is coming */
+    water?: string;
   }>;
   groupConflicts?: string[];
   tacticHints?: string[];

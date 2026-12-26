@@ -99,4 +99,6 @@ export const PAGE_EVENT_TYPES = [
   'relationship.reconciled', 'relationship.jealousy', 'family.remembrance', 'family.tradition', 'family.adopted',
   'promise.made', 'promise.kept', 'promise.broken', 'prayer.answered', 'covenant.conflict', 'deity.converted',
   'trade.exchange', 'territory.dispute', 'territory.resolved', 'labour.changed', 'culture.identity',
+  // ext: r6 C-FLOOD / C-REFUGE
+  'flood.called', 'flood.phase', 'flood.over', 'refuge.rule', 'refuge.entered', 'refuge.turned_away', 'ship.landed',
 ] as const satisfies readonly SimEventType[];

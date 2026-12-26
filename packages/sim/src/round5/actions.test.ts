@@ -210,10 +210,10 @@ describe('R5.4 human actions and autonomy', () => {
     expect(h.planSteps[0]!.fate).toBe('done');
 
     // A step whose action cannot start is dropped.
-    sim.state.map!.landmarks = [];
+    sim.state.map!.fords = [];
     Object.assign(h.needs, { satiety: 90, hydration: 90, energy: 90, warmth: 90, social: 90, safety: 100, health: 100 });
     h.action = null;
-    h.planSteps = [{ action: 'CLIMB', when: 'any', target: null, source: 'template' }];
+    h.planSteps = [{ action: 'CROSS', when: 'any', target: null, source: 'template' }];
     decide(sim.state, h);
     expect(h.planSteps[0]!.fate).toBe('dropped');
 

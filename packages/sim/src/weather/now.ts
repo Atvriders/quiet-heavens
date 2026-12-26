@@ -21,15 +21,20 @@ export function tileTempC(state: WorldState, x: number, y: number, tick: number)
   return Math.round(diurnalC(atTile, cal.minuteOfDay) * 10) / 10;
 }
 
+const within = (hours: { from: number; until: number } | undefined, tick: number): boolean => !!hours && tick >= hours.from && tick < hours.until;
+
 export function weatherNow(state: WorldState): WeatherNow {
   const cal = calendarAt(state.tick);
   const day = weatherDay(state, cal.dayIndex);
   const tempC = tileTempC(state, state.map?.meadow[0] ?? 0, state.map?.meadow[1] ?? 0, state.tick);
   return {
-    day,
+    // ext: r6 C-WONDERS `dry_way`: for that day the page draws the empty riverbed, and the bed can be read
+    day: (state.dryRiverUntilTick ?? 0) > state.tick ? { ...day, riverLevel: 0 } : day,
     tempC,
     isNight: cal.isNight,
     lightning: day.sky === 'storm',
+    ...(within(state.darkHours, state.tick) && { dark: true }),
+    ...(within(state.rainbowHours, state.tick) && { rainbow: true }),
   };
 }
 

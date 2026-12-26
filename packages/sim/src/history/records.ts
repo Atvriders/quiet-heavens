@@ -1,4 +1,4 @@
-import { calendarAt, clipText, type HistoricalEventView, type SimEvent } from '@qh/contracts';
+import { WATER_HISTORY, WONDERS, calendarAt, clipText, type HistoricalEventView, type SimEvent, type WonderId } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 
 /** ext: r5 C-HISTORY — a significant event kept with who/what/where/when, witnesses, cause and effects. */
@@ -6,7 +6,7 @@ export type HistoricalEventState = HistoricalEventView & { discovery?: string };
 
 const milestones = new Set([
   'people.founded', 'commandment', 'prophecy.fulfilled', 'exodus.arrived', 'culture.identity',
-  'era.started', 'era.finished',
+  'era.started', 'era.finished', 'flood.phase', 'flood.over',
 ]);
 
 function permanent(e: HistoricalEventState): boolean {
@@ -239,15 +239,30 @@ export function recordHistoryFromEvents(state: WorldState, events: readonly SimE
         break;
       }
       case 'miracle': {
+        // ext: r6 C-FLOOD §10: nobody can see that the great water was called; the history tells of it when it comes, and when it has gone.
+        if (ev.kind === 'high_water' || ev.kind === 'low_water') break;
         const target = ev.targetId !== null ? state.humans.find((h) => h.id === ev.targetId) : undefined;
-        const global = ev.kind === 'rain' || ev.kind === 'calm';
+        const { noun, seen, group } = WONDERS[ev.kind as WonderId];
         const x = target?.x ?? state.map?.meadow[0] ?? 0;
         const y = target?.y ?? state.map?.meadow[1] ?? 0;
         push({
           type: 'miracle', tick: ev.tick, humanIds: target ? [target.id] : [],
           place: placeAt(state, x, y), witnessIds: witnessesNear(state, x, y, target ? [target.id] : []),
-          cause: 'Creator', consequences: [global ? 'The sky changed.' : ev.kind === 'heal' ? `${humanName(state, ev.targetId)} was healed.` : 'The harvest grew heavy.'],
-          beliefEffects: ['Witnesses stood in awe.'], summary: `A wonder of ${ev.kind} was seen.`, source: 'creator',
+          cause: 'Creator', consequences: [ev.kind === 'heal' && target ? `${target.name} was healed.` : ev.kind === 'bless_harvest' ? 'The harvest grew heavy.' : { sky: 'The sky changed.', water: 'The water did what no water does.', land: 'The land changed overnight.', people: 'Something changed in one person.' }[group]],
+          beliefEffects: ['Witnesses stood in awe.'], summary: seen === 'one' && target ? `${target.name} was given ${noun}.` : `A wonder of ${noun} was seen.`, source: 'creator',
+        });
+        break;
+      }
+      // ext: r6 C-FLOOD §10
+      case 'flood.phase':
+      case 'flood.over': {
+        if (ev.type === 'flood.phase' ? ev.phase !== 'rising' : ev.days === 0) break;
+        const [x, y] = state.map!.meadow;
+        const lost = ev.type === 'flood.over' ? ev.lost : 0;
+        push({
+          type: ev.type, tick: ev.tick, humanIds: [], place: placeAt(state, x, y), cause: 'Creator', source: 'creator',
+          consequences: ev.type === 'flood.phase' ? ['The low land went under.'] : [`${ev.aboard} aboard, ${ev.inside} in high houses, ${ev.high} on high ground.`],
+          summary: ev.type === 'flood.phase' ? WATER_HISTORY.came : lost > 0 ? WATER_HISTORY.gone.replace('{count}', String(lost)) : WATER_HISTORY.spared,
         });
         break;
       }

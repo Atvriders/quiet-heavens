@@ -58,8 +58,9 @@ import { exchangeDaily } from './society/exchange.js';
 import { labourDaily } from './society/labour.js';
 import { cultureDaily } from './society/culture.js';
 import { faithDaily } from './metrics/faith.js';
-import { harvestMultiplier, performMiracle, type MiracleKind } from './creator/miracles.js';
-import { recordIntervention } from './creator/interventions.js';
+import { harvestMultiplier, type MiracleKind } from './creator/miracles.js';
+import { WonderError, performWonder, wondersTick } from './creator/wonders.js';
+import { actSummary, actsDaily, interventionTally, recordIntervention } from './creator/interventions.js';
 import {
   heraldTick,
   heraldView,
@@ -77,11 +78,14 @@ import { generateFacts } from './facts/generate.js';
 import { timeFactsDaily } from './facts/reveal.js';
 import { artifactDecayDaily, shipsDaily, structureView } from './build/basic.js';
 import { pressureView } from './views/pressure.js';
+import { floodHourly, floodView } from './flood/flood.js';
+import { waterStands } from './flood/level.js';
+import { floodEstimate } from './flood/estimate.js';
 import { recitationDawn } from './writing/copy.js';
 import { checkClosedCanon } from './story/canon.js';
 import { kingdomDaily } from './groups/kingdom.js';
 import { sceneRows } from './scene.js';
-import { SEASONS, TICKS_PER_DAY } from '@qh/contracts';
+import { SEASONS, TICKS_PER_DAY, WONDERS, type FloodEstimate, type FloodSize, type FloodView, type InterventionRow, type InterventionTally, type WonderRequest } from '@qh/contracts';
 import { mindTick } from './mind/triggers.js';
 import { applyMindOutput } from './mind/apply.js';
 import { emptyMurmurState, whispersPlacedToday } from './murmur/state.js';
@@ -302,9 +306,10 @@ export class Sim {
         checkClosedCanon(this.state);
       }
       if (this.state.tick % 6 === 0) {
+        floodHourly(this.state);
         ecologyHourly(this.state);
         persecutionHourly(this.state);
-        exodusTravelTick(this.state);
+        if (!waterStands(this.state)) exodusTravelTick(this.state);
       }
 
       // humans in ascending id (C-RULES 2)
@@ -314,6 +319,7 @@ export class Sim {
         if (!h.alive) continue;
         humanTick(this.state, h);
       }
+      wondersTick(this.state);
       heraldTick(this.state);
       if (this.state.tick % 6 === 0) humansHourly(this.state);
       mobTick(this.state);
@@ -351,11 +357,12 @@ export class Sim {
     covenantDaily(this.state, dayIndex);
     commandmentConflictDaily(this.state);
     faithDaily(this.state);
+    actsDaily(this.state);
     timeFactsDaily(this.state, dayIndex);
     devotionDaily(this.state);
     prophecyDaily(this.state, dayIndex);
     persecutionDaily(this.state, dayIndex);
-    exodusDaily(this.state, dayIndex);
+    if (!waterStands(this.state)) exodusDaily(this.state, dayIndex);
     rolesDaily(this.state, dayIndex);
     kingdomDaily(this.state, dayIndex);
     settlementsDaily(this.state, dayIndex);
@@ -363,8 +370,11 @@ export class Sim {
     exchangeDaily(this.state);
     labourDaily(this.state);
     cultureDaily(this.state);
-    tensionDaily(this.state, dayIndex);
-    mergeDaily(this.state, dayIndex);
+    // ext: r6 C-FLOOD §5: nobody founds, joins or leaves for another village while the way there is under water
+    if (!waterStands(this.state)) {
+      tensionDaily(this.state, dayIndex);
+      mergeDaily(this.state, dayIndex);
+    }
     murmurDaily(this.state, dayIndex);
     agesDaily(this.state, dayIndex);
     seasonChronicleDaily(this.state, dayIndex);
@@ -455,12 +465,20 @@ export class Sim {
 
   /** C-MIRACLES: refuse when the vow forbids wonders, or people (C-INTERVENTIONS). */
   performMiracle(kind: MiracleKind, targetId: number | null): SimEvent[] {
-    if (this.state.config.vows.noWonders) throw new SimError('vow_no_wonders');
-    if (this.state.config.vows.worldNotPeople && kind === 'heal') {
-      throw new SimError('vow_world_not_people');
+    return this.performWonder({ kind, targetId });
+  }
+
+  /** ext: r6 C-WONDERS §1: the one door for everything the Creator does to the world. */
+  performWonder(req: WonderRequest): SimEvent[] {
+    const { vows } = this.state.config;
+    if (vows.noWonders) throw new SimError('vow_no_wonders');
+    if (vows.worldNotPeople && WONDERS[req.kind]?.onPeople) throw new SimError('vow_world_not_people');
+    try {
+      performWonder(this.state, req);
+    } catch (err) {
+      if (err instanceof WonderError) throw new SimError(err.code);
+      throw err;
     }
-    performMiracle(this.state, kind, targetId);
-    recordIntervention(this.state, 'miracle', targetId ?? 0);
     const events = this.state.eventBuffer.splice(0);
     recordHistoryFromEvents(this.state, events);
     return events;
@@ -659,6 +677,29 @@ export class Sim {
       age: this.views.age(),
       murmur: this.views.murmur(),
       pressure: pressureView(this.state),
+      flood: floodView(this.state),
+      silt: this.state.silt && this.state.tick < this.state.silt.untilTick ? { ...this.state.silt } : null,
+      lights: [...(this.state.lights ?? [])],
+    }),
+    actSummary: (a: Parameters<typeof actSummary>[1]): string => actSummary(this.state, a),
+    // ext: r6 C-FLOOD
+    flood: (): FloodView | null => floodView(this.state),
+    floodEstimate: (size: FloodSize): FloodEstimate => floodEstimate(this.state, size),
+    // ext: r6 C-COUNTER §3: the counter and the newest acts; the server adds the Ledger's numbers and the acts before them
+    interventions: (): { tally: InterventionTally; acts: Array<Omit<InterventionRow, 'seq'>> } => ({
+      tally: interventionTally(this.state),
+      acts: [...(this.state.acts ?? [])].reverse().map((a) => ({
+        tick: a.tick,
+        act: a.act,
+        summary: actSummary(this.state, a),
+        target: ((h) => (h ? { id: h.id, name: h.name, alive: h.alive } : null))(this.state.humans.find((h) => h.id === a.targetId)),
+        place: a.x === null ? null : { x: a.x, y: a.y! },
+        witnesses: a.witnesses,
+        prayersAnswered: a.prayersAnswered,
+        promisesKept: a.promisesKept,
+        faithBefore: a.faithBefore,
+        faithAfter10d: a.faithAfter10d,
+      })),
     }),
     // ext: r4 C-VIEW-R4
     scene: (): SceneRows => sceneRows(this.state),

@@ -112,7 +112,7 @@ function hasMurmurPressure(payload: Partial<EcoMurmurPlanInput>, pool: readonly 
   if ((payload.groupConflicts?.length ?? 0) > 0 || (payload.tacticHints?.length ?? 0) > 0) return true;
   if (payload.conflictingCommandments === true) return true;
   return pool.some(
-    (p) => p.grief === true || p.scarcity === true || Boolean(p.grievance) || Boolean(p.failedPrediction) ||
+    (p) => Boolean(p.water) || p.grief === true || p.scarcity === true || Boolean(p.grievance) || Boolean(p.failedPrediction) ||
       Boolean(p.distrustedLeader) || Boolean(p.doubt) || (p.unansweredPrayers ?? 0) > 0 || (p.groupTension ?? 0) >= 0.45,
   );
 }
@@ -120,6 +120,8 @@ function hasMurmurPressure(payload: Partial<EcoMurmurPlanInput>, pool: readonly 
 function preferredTactics(target: MurmurCandidate, payload: Partial<EcoMurmurPlanInput>): MurmurTactic[] {
   const out: MurmurTactic[] = [];
   const add = (t: MurmurTactic) => { if (!out.includes(t)) out.push(t); };
+  // r6 C-REFUGE §7
+  if (target.water) (['fear', 'grievance', 'tangible'] as const).forEach(add);
   if ((target.unansweredPrayers ?? 0) > 0 || target.unansweredPrayer) add('silence');
   if (target.failedPrediction) { add('silence'); add('other'); }
   if (target.grief) add('fear');
@@ -136,6 +138,7 @@ function preferredTactics(target: MurmurCandidate, payload: Partial<EcoMurmurPla
 
 function pressureRationale(target: MurmurCandidate, payload: Partial<EcoMurmurPlanInput>): string {
   const parts: string[] = [];
+  if (target.water) parts.push('they have heard that a great water is coming');
   if ((target.unansweredPrayers ?? 0) > 0 || target.unansweredPrayer) parts.push('an unanswered prayer leaves silence to exploit');
   if (target.failedPrediction) parts.push(`a failed prophecy (${target.failedPrediction}) feeds doubt`);
   if (target.grievance) parts.push(`grievance: ${target.grievance}`);
@@ -174,7 +177,7 @@ export function ecoMurmurPlan(
     const score = (p: MurmurCandidate): number =>
       (100 - (p.faith ?? 0)) + (p.grief ? 20 : 0) + (p.scarcity ? 15 : 0) + (p.grievance ? 12 : 0) +
       (p.failedPrediction ? 20 : 0) + (p.distrustedLeader ? 12 : 0) + (p.doubt ? 10 : 0) +
-      ((p.unansweredPrayers ?? 0) > 0 ? 18 : 0) + ((p.groupTension ?? 0) * 20);
+      ((p.unansweredPrayers ?? 0) > 0 ? 18 : 0) + (p.water ? 25 : 0) + ((p.groupTension ?? 0) * 20);
     return score(b) - score(a) || (a.faith ?? 0) - (b.faith ?? 0) || a.name.localeCompare(b.name);
   });
   const legacyTarget = costTarget ?? ranked[0]!;

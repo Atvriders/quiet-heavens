@@ -33,6 +33,10 @@ export {
 export { findCommandmentConflicts, commandmentConflictDaily, type CommandmentConflict } from './covenant/conflicts.js';
 export { faithDaily, worldFaith, peopleFaith, componentsFor, knowsCreator, ALPHA_MIN } from './metrics/faith.js';
 export type { FaithDay } from './metrics/faith.js';
+export { pathFinderFor } from './humans/path.js';
+export { nearestWater } from './humans/utility.js';
+export { summitOf } from './metrics/summit.js';
+export { covered, pieceAt } from './flood/level.js';
 export { trySkySighting, tryRiverbedSighting, trySummitSighting, applySignatureTag, worldAwareness } from './metrics/awareness.js';
 export type { SightWhere } from './metrics/awareness.js';
 export { generateFacts, createWeatherFact, stoneFlawFacts, STONE_FLAW_CHANCE, BURIED_TILE_CHANCE } from './facts/generate.js';

@@ -1,3 +1,4 @@
+import type { WarnedView } from './wonders.js';
 import type { ActionKind } from './actions.js';
 import type { BeliefView } from './belief.js';
 import type { Discovery } from './culture.js';
@@ -38,6 +39,10 @@ export interface HumanView {
   faith: number; awareness: 0 | 1 | 2 | 3; appearance: Appearance;
   /** ext: r5 C-SOCIETY — the work this person is known for, inferred from roles, skills and knowledge */
   occupation?: string;
+  /** ext: r6 C-REFUGE — the ship they are aboard or the high house they are inside; their x and y are its own */
+  refugeId?: number | null;
+  /** ext: r6 C-WONDERS `shield` — present and true as long as nothing can harm them */
+  shielded?: boolean;
 }
 export interface RelationshipView {
   otherId: number; otherName: string; kin: Kin; bond: Bond;
@@ -62,6 +67,8 @@ export interface FamilyTraditionView {
 export interface RelicInfo { kind: 'stone' | 'tool'; label: string; storyId: number | null; giverId: number | null; holders: number[] }
 
 export interface HumanDetail extends HumanView {
+  /** ext: r6 C-REFUGE — present while a great water is called and they know of it */
+  greatWater?: WarnedView;
   birthTick: number; generation: number; parents: [number | null, number | null]; partnerId: number | null;
   children: number[]; householdId: number | null; traits: Traits; needs: Needs; mood: number;
   knowledge: Discovery[]; skills: Record<Skill, number>; inventory: Array<{ item: ItemKind; qty: number; relic?: RelicInfo }>;

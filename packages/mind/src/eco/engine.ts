@@ -65,6 +65,8 @@ function featuresOf(view: EcoWorldView, extra: Record<string, string> = {}): Fea
     awareness: view.awareness,
     // C-ECO-R3 §5: a fragment with when.situation matches only that situation.
     situation: view.situation ?? '',
+    water: view.water ?? '',
+    about: view.about ?? '',
     ...extra,
   };
 }
@@ -307,7 +309,9 @@ export class EcoEngine {
   // ---- kinds -----------------------------------------------------------
 
   private plan(_req: MindRequest, view: EcoWorldView, rng: Rng): unknown {
-    const thought = this.choose('PLAN', 'thought', view, rng);
+    // C-ECO-R6 §3: every second thought is about the water, as long as there is one.
+    const ofTheWater = view.water && rng.next() < 0.5 ? { preferred: (f: EcoFragment): boolean => f.when.water !== undefined } : {};
+    const thought = this.choose('PLAN', 'thought', view, rng, {}, ofTheWater);
     const fragments = thought ? [thought.fragment] : [];
     const prayerChosen = this.choose('PLAN', 'prayer', view, rng);
     if (prayerChosen) fragments.push(prayerChosen.fragment);
@@ -495,7 +499,10 @@ export class EcoEngine {
       : [{ id: 'yes', label: 'yes' }, { id: 'no', label: 'no' }];
     const decision = String(req.payload.decision ?? '');
     let choice = options[0]!.id;
-    if (decision === 'bond') choice = rng.next() < 0.65 ? 'yes' : 'not_yet';
+    // C-ECO-R6 §2: the simulation says how likely each choice is.
+    const { chances } = req.payload as { chances?: Record<string, number> };
+    if (chances) choice = rng.weighted(options, options.map((o) => Math.max(0, chances[o.id] ?? 0))).id;
+    else if (decision === 'bond') choice = rng.next() < 0.65 ? 'yes' : 'not_yet';
     else if (decision === 'keep_rule') choice = rng.next() < (view.faithBand === 'high' ? 0.8 : 0.5) ? 'keep' : 'break';
     else if (decision === 'follow_leader') choice = rng.next() < Number(req.payload.ecoFollowChance ?? 0.5) ? 'follow' : 'stay';
     else if (decision === 'defend_mob') choice = rng.next() < Number(req.payload.joinChance ?? 0.5) ? 'join' : 'refuse';
@@ -536,7 +543,7 @@ export class EcoEngine {
       const p = Math.max(0, Math.min(0.9, Number(req.payload.hideChance ?? 0.2)));
       choice = rng.next() < p ? 'hide' : 'refuse';
     } else choice = rng.pick(options).id;
-    const reason = this.textOr('DECIDE', 'reason', view, rng, 'It is the safer road.', { decision });
+    const reason = this.textOr('DECIDE', 'reason', view, rng, 'It is the safer road.', { decision, choice });
     // P5.9: incitement names the real target, defence names the real defender.
     let says: string | null = null;
     let lineFragment: EcoFragment | null = null;
@@ -629,13 +636,15 @@ export class EcoEngine {
       replyParts = spoken.flatMap((c) => c.parts);
       break;
     }
+    // C-ECO-R6 §4: a message about the great water gets an answer about it.
+    const aboutIt = baseView.about ? { preferred: (f: EcoFragment): boolean => f.when.about !== undefined } : {};
     for (let attempt = 0; attempt < 10 && !replyText; attempt++) {
       const opener = whole && rng.next() < 0.35 ? this.choose('REPLY', 'opener', baseView, rng) : null;
       // C-ECO-R4 §6: a message that was not understood but names something gets a line about that name instead.
       const named = baseView.creatorEntities.slice(0, 3).join(' and ');
       const echoView: EcoWorldView = { ...baseView, slots: { ...baseView.slots, entities: named } };
       const lost = baseView.intent === 'unclear';
-      const core = (lost && named ? this.choose('REPLY', 'echo', echoView, rng) : null) ?? this.choose('REPLY', 'core', baseView, rng);
+      const core = (lost && named && !baseView.about ? this.choose('REPLY', 'echo', echoView, rng) : null) ?? this.choose('REPLY', 'core', baseView, rng, {}, aboutIt);
       if (!core) continue;
       let extra: Chosen | null = null;
       if (!whole || lost) {
@@ -803,6 +812,30 @@ function emotionsForEvent(eventClass: string, side = ''): string[] {
     case 'voice':
     case 'sighting':
       return ['awe', 'doubt'];
+    // r6: what a wonder does to the mood, the simulation reckons itself (C-WONDERS §4)
+    case 'dark_noon':
+    case 'guiding_light':
+    case 'rainbow':
+    case 'spring':
+    case 'dry_way':
+    case 'wonder_tree':
+    case 'herd_comes':
+    case 'wolves_turn':
+    case 'eyes_opened':
+    case 'dream_sent':
+    case 'shielded':
+      return ['awe'];
+    case 'water_warning':
+      return ['fear'];
+    case 'home_lost':
+      return ['grief'];
+    case 'came_aboard':
+    case 'let_in':
+      return ['gratitude'];
+    case 'turned_away':
+      return side === 'by_me' ? ['shame'] : ['anger'];
+    case 'land_back':
+      return ['joy'];
     default:
       return [];
   }
@@ -839,7 +872,7 @@ export function topicsAvailable(view: EcoWorldView, rng: Rng, written: ReadonlyS
   if (view.eventClass === 'death') out.push('grief');
   if (view.eventClass === 'stranger') out.push('gossip');
   // P5.9 relevant topics: what happened to this person today gets talked about.
-  for (const t of view.hotTopics) if (!out.includes(t)) out.push(t);
+  for (const t of view.hotTopics) if (!out.includes(t) && (t !== 'great_water' || written.has(t))) out.push(t);
   const shuffled = rng.shuffle(out);
   if (view.hotTopics.length > 0 && rng.next() < 0.7) {
     const hot = shuffled.find((t) => view.hotTopics.includes(t));

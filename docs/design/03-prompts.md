@@ -332,6 +332,8 @@ Answer in JSON: {SCHEMA_HINT}
 | send_missionary (r3) | "{peopleName} believe the voice spoke to them. Will you send someone to tell them otherwise?" | send / let_them_be |
 | hunt_fugitive (r3) | "{messenger} is preaching against your house in your own streets. What will you do?" | hunt / ignore |
 | hide_messenger (r3) | "{messenger} needs somewhere to hide tonight, and the guards are searching." | hide / refuse |
+| great_water (r6) | "{warningText} The water comes in {days} days. What will you do?" (`warningText`: "The voice said that the sea will climb over the land.", "You dreamed that the sea came up past the houses.", "{name} says that the sea will climb over the land." or "The sea is climbing over the land.") | build_ship / build_house / carry_up / stay (only what is possible) |
+| door_rule (r6) | "{thing} is finished, and you did most of the work. There is room for {places}, and {people} live here. Whom will you let in when the water comes?" (`thing`: "The ship" or "The high house"; after a message that asks to open it: "The voice said: '{message}'" goes before it) | everyone / own_people / same_belief / helpers |
 
 ### P-REPLY
 ```text

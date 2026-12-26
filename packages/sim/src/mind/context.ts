@@ -1,12 +1,15 @@
 import { fromHome } from '../core/places.js';
 import {
+  TICKS_PER_DAY,
   TRAITS,
   calendarAt,
   type Discovery,
   type PersonContext,
   type Situation,
   type TraitName,
+  type WaterTime,
 } from '@qh/contracts';
+import { waterStands } from '../flood/level.js';
 import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { ageOf, needsText, stageFor } from '../humans/model.js';
@@ -298,6 +301,7 @@ export function sharedWordsFor(state: WorldState, h: Human): Array<{ concept: st
 export function personContext(state: WorldState, h: Human): PersonContext {
   const people = state.people.find((p) => p.id === h.peopleId);
   const age = ageOf(h, state.tick);
+  const water = waterFor(state, h);
   return {
     id: h.id,
     name: h.name,
@@ -319,16 +323,27 @@ export function personContext(state: WorldState, h: Human): PersonContext {
     lifeSummary: h.lifeSummary.slice(0, 400),
     ideaHint: h.proxyIdea ?? null,
     peopleKnowledge: groupKnowledge(state, h.peopleId),
+    ...(water && { water }),
   };
 }
+/** ext: r6 C-ECO-R6 §3 */
+function waterFor(state: WorldState, h: Human): WaterTime | undefined {
+  if (waterStands(state)) return 'during';
+  if (state.flood) return state.flood.warned?.[h.id] ? 'before' : undefined;
+  return state.silt && state.tick < state.silt.untilTick - 30 * TICKS_PER_DAY ? 'after' : undefined;
+}
+const WATER_TOLD: Record<WaterTime, string> = {
+  before: ' They have heard that a great water is coming.', during: ' The great water covers the low land.', after: ' The great water has just gone back.',
+};
 
 export function situation(state: WorldState, h: Human): Situation {
   const cal = calendarAt(state.tick);
   const now = weatherNow(state);
+  const water = waterFor(state, h);
   return {
     tick: state.tick,
     calendarText: `Year ${cal.year}, ${cal.season}, day ${cal.dayOfSeason}, ${todWord(cal.hour)}`,
-    weatherText: `${SKY_WORD[now.day.sky] ?? now.day.sky}; ${tempWord(now.tempC)}.`,
+    weatherText: `${SKY_WORD[now.day.sky] ?? now.day.sky}; ${tempWord(now.tempC)}.${water ? WATER_TOLD[water] : ''}`,
     placeText: placeText(state, h),
     nearbyText: nearbyText(state, h),
     recentEventsText: h.recentMoments.slice(-8),

@@ -1,5 +1,6 @@
 import type { SimEvent } from './events.js';
-import type { AiStatus, DynamicSnapshot, MessageView, PressureView, PrayerView, StatsView, WorldSummary } from './api.js';
+import type { AiStatus, DynamicSnapshot, LightView, MessageView, PressureView, PrayerView, StatsView, WorldSummary } from './api.js';
+import type { FloodView, SiltView } from './wonders.js';
 import type { StaticMap, WeatherNow } from './world.js';
 import type { AnimalView, StructureView } from './api.js';
 import type { HumanView } from './human.js';
@@ -11,6 +12,12 @@ export type ServerMsg =
   | { t: 'hello'; protocol: 1; world: WorldSummary; map: StaticMap; dyn: DynamicSnapshot; stats: StatsView }
   | { t: 'delta'; tick: number; humans?: HumanView[]; animals?: AnimalView[]; structures?: StructureView[];
       pressure?: PressureView;
+      /** ext: r6 C-FLOOD — sent when it changes; null when the water has gone */
+      flood?: FloodView | null;
+      /** ext: r6 C-FLOOD — sent when it changes: once when the water has gone, null 60 days later */
+      silt?: SiltView | null;
+      /** ext: r6 C-WONDERS — the whole list, sent when it changes */
+      lights?: LightView[];
       removed?: { humans?: number[]; animals?: number[]; structures?: number[] }; weather?: WeatherNow }
   | { t: 'stats'; stats: StatsView }
   | { t: 'event'; event: SimEvent }

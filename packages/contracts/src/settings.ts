@@ -38,7 +38,7 @@ export interface Settings {
     eco: { everyoneFocal: boolean; typingDelay: boolean };
   };
   network: { trustProxy: boolean; trustedProxies: string[]; allowedOrigins: string[] };
-  ui: { autoPause: Record<'prayer' | 'birth' | 'death' | 'discovery' | 'whisper' | 'split' | 'follower' | 'awareness', boolean>;
+  ui: { autoPause: Record<'prayer' | 'birth' | 'death' | 'discovery' | 'whisper' | 'split' | 'follower' | 'awareness' | 'flood', boolean>;
         showThoughts: boolean; translate: boolean; reducedMotion: boolean };
 }
 export const DEFAULT_SETTINGS: Settings = {
@@ -58,7 +58,7 @@ export const DEFAULT_SETTINGS: Settings = {
     eco: { everyoneFocal: true, typingDelay: true },
   },
   network: { trustProxy: false, trustedProxies: [], allowedOrigins: [] },
-  ui: { autoPause: { prayer: true, birth: false, death: true, discovery: true, whisper: true, split: true, follower: true, awareness: true },
+  ui: { autoPause: { prayer: true, birth: false, death: true, discovery: true, whisper: true, split: true, follower: true, awareness: true, flood: true },
         showThoughts: true, translate: true, reducedMotion: false },
 };
 
@@ -105,7 +105,7 @@ export const SettingsSchema = z.object({
   ui: z.object({
     autoPause: z.object({
       prayer: z.boolean(), birth: z.boolean(), death: z.boolean(), discovery: z.boolean(),
-      whisper: z.boolean(), split: z.boolean(), follower: z.boolean(), awareness: z.boolean(),
+      whisper: z.boolean(), split: z.boolean(), follower: z.boolean(), awareness: z.boolean(), flood: z.boolean(),
     }),
     showThoughts: z.boolean(),
     translate: z.boolean(),

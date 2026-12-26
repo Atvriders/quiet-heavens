@@ -17,7 +17,7 @@
 //      two #rule# per fragment and never two in a row, no nested rules, unique ids.
 //   4. Round 3 (the corpus itself): in the kinds Claude rewrote by hand (conversation, replies, prayers, the Murmur), no
 //      sentence in more than 2 fragments (C6), no 4-word ending in more than 4 (C7), no reply that claims a personal
-//      event without a `situation` condition (C8), and only hand-written fragments of rounds 3 to 5 (C9). Round 2 shipped
+//      event without a `situation` condition (C8), and only hand-written fragments of rounds 3 to 6 (C9). Round 2 shipped
 //      1,428 scene fragments built from 682 sentences and 12 stock tails used 29 times each; C6/C7 make that fail.
 //   5. Round 4 (repeats, C-ECO-R4 §5): over a dump of 500 or more spoken lines, at most 1% were already said by anyone in
 //      the last 3 days (F1), and at most 1% by the same person in the last 30 days (F2). In v1.2.0 it was 16% and 9%.
@@ -138,7 +138,7 @@ export function checkRound3(corpus) {
   const byEnding = new Map();
   for (const f of corpus.fragments.values()) {
     if (!ROUND3_REWRITTEN.has(`${f.kind}/${f.part}`)) continue;
-    if (!['r3', 'r4', 'r5'].includes(f.added)) out.push({ rule: 'C9 not a hand-written fragment of rounds 3 to 5', id: f.id, text: f.text });
+    if (!['r3', 'r4', 'r5', 'r6'].includes(f.added)) out.push({ rule: 'C9 not a hand-written fragment of rounds 3 to 6', id: f.id, text: f.text });
     if (f.kind === 'REPLY' && PERSONAL_CLAIM.test(f.text) && !(f.when && f.when.situation)) {
       out.push({ rule: 'C8 reply claims a personal event without a situation condition', id: f.id, text: f.text });
     }

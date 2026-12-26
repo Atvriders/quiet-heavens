@@ -1,3 +1,5 @@
+import { siltGrowth } from '../flood/flood.js';
+import { covered } from '../flood/level.js';
 import { SEASONS, calendarAt, type WeatherDay } from '@qh/contracts';
 import type { HerdState, WorldState } from '../core/state.js';
 
@@ -14,6 +16,8 @@ const REGROW: Record<string, [number, number, number, number]> = {
   timber: [0.02, 0.02, 0.02, 0.02],
   fish: [0.5, 0.5, 0.5, 0.5],
   eggs: [1, 0, 0, 0],
+  // ext: r6 C-WONDERS: bears in every season and every weather
+  wonder_tree: [1.5, 1.5, 1.5, 1.5],
 };
 
 const REGIME_MULT: Record<string, number> = { wet: 1.2, normal: 1, dry: 0.6, drought: 0.2 };
@@ -26,7 +30,8 @@ export function regrowNodes(state: WorldState, day: WeatherDay): void {
     const base = REGROW[node.kind];
     if (!base) continue;
     if (node.burnedUntilDay !== undefined && day.dayIndex < node.burnedUntilDay) continue;
-    let rate = base[seasonIdx]! * mult;
+    if (node.kind !== 'fish' && covered(state, node.x, node.y)) continue;
+    let rate = base[seasonIdx]! * (node.kind === 'wonder_tree' ? 1 : mult) * siltGrowth(state, node.x, node.y);
     if (node.kind === 'fish') rate *= Math.max(0.1, day.riverLevel);
     if (node.qty >= node.max) continue;
     node.qty = Math.min(node.max, Math.round((node.qty + rate) * 1000) / 1000);

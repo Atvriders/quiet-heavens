@@ -1,3 +1,4 @@
+import { pathFinderFor } from '../humans/path.js';
 import { BIOMES, Rng, type AnimalView, type WeatherDay } from '@qh/contracts';
 import type { HerdState, WorldState } from '../core/state.js';
 import { herdHungry, seasonName } from './nodes.js';
@@ -147,11 +148,29 @@ export function herdsDaily(state: WorldState, day: WeatherDay, rng: Rng, events:
 }
 
 /** Hourly animal AI: herds graze, walk, drink, sleep, flee and hunt. */
+/** ext: r6 C-WONDERS: up to three tiles towards the place it is drawn to; true while it is on its way. */
+function drawn(state: WorldState, herd: WorldState['herds'][number]): boolean {
+  const to = herd.drawnTo!;
+  if (state.tick >= to.untilTick) {
+    delete herd.drawnTo;
+    return false;
+  }
+  if (Math.max(Math.abs(herd.x - to.x), Math.abs(herd.y - to.y)) <= 5) return false;
+  const path = pathFinderFor(state).find([Math.floor(herd.x), Math.floor(herd.y)], [Math.floor(to.x), Math.floor(to.y)]);
+  if (!path || path.tiles.length === 0) return false;
+  const [x, y] = path.tiles[Math.min(2, path.tiles.length - 1)]!;
+  herd.x = x + 0.5;
+  herd.y = y + 0.5;
+  herd.state = 'walk';
+  return true;
+}
+
 export function herdsHourly(state: WorldState, rng: Rng): void {
   if (!state.map) return;
   const size = state.map.size;
   for (const herd of state.herds) {
     const roll = rng.next();
+    if (herd.drawnTo && drawn(state, herd)) continue;
     if (herd.kind === 'wolf') {
       const hungry = herdHungry(state, herd);
       herd.state = hungry ? 'hunt' : roll < 0.5 ? 'walk' : 'sleep';

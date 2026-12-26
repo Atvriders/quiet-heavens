@@ -9,7 +9,7 @@ export const ACROSS_RIVER_BONUS = 20;
 export const NORTH_FOREST_BONUS = 10;
 
 const WATER = new Set(['ocean', 'shallows', 'lake', 'river']);
-const FOOD_NODES = new Set(['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs']);
+const FOOD_NODES = new Set(['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs', 'wonder_tree']);
 
 function isWater(state: WorldState, x: number, y: number): boolean {
   const map = state.map!;

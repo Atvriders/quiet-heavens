@@ -1,5 +1,6 @@
 import { BIOMES, type StaticMap } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
+import { summitOf } from '../metrics/summit.js';
 
 function base64(bytes: Uint8Array): string {
   let s = '';
@@ -24,6 +25,7 @@ export function buildStaticMap(state: WorldState): StaticMap {
     fords: map.fords,
     meadow: map.meadow,
     peak: map.peak,
+    summit: summitOf(state),
     stars: map.stars,
     riverbedSigil: map.riverbedSigil,
   };

@@ -1,3 +1,4 @@
+import type { WaterTime } from './wonders.js';
 import type { ActionKind } from './actions.js';
 import type { Discovery } from './culture.js';
 import type { Lod, Needs, Role, Sex, LifeStage } from './human.js';
@@ -37,6 +38,8 @@ export interface PersonContext {
   ideaHint?: string | null;
   /** ext: r4 C-ECO-R4 §7: what anybody alive in their people knows how to do; Eco lines about anything else are not said */
   peopleKnowledge?: Discovery[];
+  /** ext: r6 C-ECO-R6 §3 — missing when there is no great water for them */
+  water?: WaterTime;
 }
 /** ext: r4 C-ASK: somebody by name, and whether they still live. */
 export interface NamedPerson { name: string; alive: boolean }

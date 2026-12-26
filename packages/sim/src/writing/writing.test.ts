@@ -10,6 +10,8 @@ import { receiveStory, versionOf } from '../story/stories.js';
 import { tryDiscover, dailyTriggers } from '../tech/discoveries.js';
 import { glyphSetFor, GLYPH_COUNT } from './script.js';
 import { readInscription, inscriptionNear } from './read.js';
+import { bestStoryToWrite } from './inscribe.js';
+import { HABITS } from '../humans/habits.js';
 import { fidelity } from '../story/fidelity.js';
 
 function makeSim(seed = 2): Sim {
@@ -44,6 +46,7 @@ function spawn(sim: Sim, name: string, k: number, ageYears = 30): Human {
   return h;
 }
 
+const habitsById = (id: string) => HABITS.find((d) => d.id === id)!;
 const idle = () => false;
 
 function work(sim: Sim, h: Human, ticks: number): void {
@@ -175,5 +178,41 @@ describe('P5.7 the mind idea', () => {
     expect(withIdea).toBeGreaterThan(0);
     expect(without).toBeGreaterThan(0);
     expect(withIdea).toBeLessThan(without);
+  });
+});
+
+describe('r6 C-STORY: the same words are not carved twice', () => {
+  const written = (story: { id: number }, by: Human, away: number) => ({ id: 900 + away, kind: 'stele', makerId: by.id, x: by.x + away, y: by.y, createdTick: 0, deityId: null, text: MESSAGE, storyId: story.id }) as never;
+
+  it('a story that stands in writing within 12 tiles is no reason to write; one that is further away is', () => {
+    const sim = makeSim();
+    const [writer, other] = [spawn(sim, 'Ash', 0), spawn(sim, 'Cedar', 1)];
+    writer.knowledge.push('WRITING');
+    addItem(sim.state, writer, 'stone', 8);
+    deliverCreatorMessage(sim.state, { threadId: 1, messageId: 1, toIds: [writer.id, other.id], text: MESSAGE, kind: 'speech', factId: null });
+    const story = sim.state.stories[0]!;
+    const wants = () => habitsById('scribing').when(sim.state, writer);
+    expect(wants()).toBe(true);
+    sim.state.artifacts.push(written(story, other, 10));
+    expect(wants()).toBe(false);
+    sim.state.artifacts = [written(story, other, 20)];
+    expect(wants()).toBe(true);
+    // their own words count wherever they stand
+    sim.state.artifacts = [written(story, writer, 20)];
+    expect(wants()).toBe(false);
+  });
+
+  it('WRITE takes the weightiest story that is not written yet, and the weightiest of all when every one is', () => {
+    const sim = makeSim();
+    const writer = spawn(sim, 'Ash', 0);
+    writer.knowledge.push('WRITING');
+    addItem(sim.state, writer, 'stone', 8);
+    for (const [i, text] of [MESSAGE, 'The river gave us fish when the snow lay deep, and nobody of the village was left out.'].entries()) deliverCreatorMessage(sim.state, { threadId: 1, messageId: i + 1, toIds: [writer.id], text, kind: 'speech', factId: null });
+    const [first, second] = [...sim.state.stories].sort((a, b) => b.importance - a.importance || a.id - b.id);
+    expect(bestStoryToWrite(sim.state, writer)!.id).toBe(first!.id);
+    sim.state.artifacts.push(written(first!, writer, 0));
+    expect(bestStoryToWrite(sim.state, writer)!.id).toBe(second!.id);
+    sim.state.artifacts.push(written(second!, writer, 1));
+    expect(bestStoryToWrite(sim.state, writer)!.id).toBe(first!.id);
   });
 });

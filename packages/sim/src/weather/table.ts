@@ -147,6 +147,23 @@ export function ensureWeatherThrough(state: WorldState, dayIndex: number): void 
   while (state.generatedThroughDay < dayIndex + 7) generateBlock(state);
 }
 
+/**
+ * ext: r6 C-WONDERS: change the weather of some days and reckon the river again from there. A day of a called dry spell counts
+ * as if it had not rained for a month.
+ */
+export function rewriteWeather(state: WorldState, from: number, to: number, change: (day: WeatherDay) => void): void {
+  ensureWeatherThrough(state, to);
+  const at = (d: number): WeatherDay | undefined => state.weatherTable[d - WARMUP_START];
+  for (let d = from; d <= to; d++) change(at(d)!);
+  for (let d = from; d <= state.generatedThroughDay; d++) {
+    let rain30 = 0;
+    if (at(d)!.override !== 'miracle_dry') for (let k = 0; k < 30; k++) rain30 += at(d - k)?.precipMm ?? 0;
+    at(d)!.riverLevel = Math.round((0.9 * (at(d - 1)?.riverLevel ?? 0.6) + 0.1 * (1 - Math.exp(-rain30 / 75))) * 1000) / 1000;
+  }
+  for (let d = from - 7; d <= to; d++) if (at(d)) at(d)!.frontInDays = null;
+  if (state.weatherCursor) state.weatherCursor.riverLevel = at(state.generatedThroughDay)!.riverLevel;
+}
+
 export function regenerateWeatherTable(state: WorldState): void {
   state.weatherTable = [];
   state.generatedThroughDay = WARMUP_START - 1;

@@ -24,6 +24,7 @@ const PAUSES: ReadonlyArray<[PauseTrigger, string]> = [
   ['whisper', 'Somebody hears the Murmur (at most once in 30 days)'],
   ['discovery', 'Somebody discovers what nobody else alive knows'],
   ['birth', 'A child is born'],
+  ['flood', 'The great water begins to rise, or has gone'],
 ];
 
 function splitList(text: string): string[] {

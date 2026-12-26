@@ -1,3 +1,5 @@
+import type { WorldState } from '../core/state.js';
+import { coverOf } from '../flood/level.js';
 export interface PathResult {
   tiles: Array<[number, number]>;
   cost: number;
@@ -38,6 +40,10 @@ export class PathFinder {
     private riverLevel: () => number,
     rafTiles: Set<string>,
     blocked: Set<string>,
+    /** ext: r6 C-WONDERS `dry_way`: the river can be crossed like a ford */
+    private dryRiver = false,
+    /** ext: r6 C-FLOOD: 0 dry, 1 can be waded, 2 too deep, 3 a way through the water */
+    cover: Uint8Array | null = null,
   ) {
     this.size = size;
     const n = size * size;
@@ -47,13 +53,15 @@ export class PathFinder {
     for (let i = 0; i < n; i++) {
       const name = BIOME_NAMES[biome[i]!] ?? 'ocean';
       let kind = 1;
-      if (name === 'ocean' || name === 'shallows' || name === 'lake' || name === 'river') {
+      if (name === 'river' && this.dryRiver) kind = 2;
+      else if (name === 'ocean' || name === 'shallows' || name === 'lake' || name === 'river') {
         kind = name === 'river' ? 3 : 0;
       } else if (name === 'ford') {
         kind = 2;
       }
+      if (cover && cover[i]! > 0) kind = cover[i] === 2 ? 0 : 1;
       this.base[i] = kind;
-      const c = BIOME_MOVE_COST[name] ?? 1;
+      const c = cover?.[i] === 3 ? 1 : (BIOME_MOVE_COST[name] ?? (name === 'river' ? BIOME_MOVE_COST.ford! : 1)) * (cover?.[i] === 1 ? 3 : 1);
       this.costGrid[i] = c;
       this.diagGrid[i] = c * Math.SQRT2;
     }
@@ -304,6 +312,8 @@ export function pathFinderFor(state: { map?: { size: number; seed: number; biome
       new Set(state.structures.filter((s) => s.kind === 'raft' && s.builtTick !== null).map((s) => `${s.x},${s.y}`)),
       // C-SURVIVAL §9: buildings are not walls. People live in them, and wild food can grow where one stands.
       new Set(),
+      (state as { dryRiverUntilTick?: number }).dryRiverUntilTick !== undefined,
+      coverOf(state as unknown as WorldState),
     );
     finders.set(state as object, f);
   }

@@ -64,6 +64,8 @@ export async function registerWorldRoutes(app: FastifyInstance): Promise<void> {
       if (!Number.isInteger(years) || years < 1 || years > 1000) {
         return reply.status(400).send({ error: 'invalid_input', message: 'fastForwardYears must be 1..1000.' });
       }
+      // ext: r6 C-FLOOD §1: a time skip cannot play the days of a great water
+      if (runner.sim.state.flood) return reply.status(409).send({ error: 'flood_running', message: 'The great water has been called. Let it pass first, or send it back.' });
       try {
         return await runner.runEra(years);
       } catch (err) {

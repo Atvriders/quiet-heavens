@@ -1,9 +1,8 @@
 import type { FastifyInstance } from 'fastify';
-import { SimError, type MiracleKind, type SignTargetKind } from '@qh/sim';
-import type { AddressMode } from '@qh/contracts';
+import { SimError, type SignTargetKind } from '@qh/sim';
+import { FLOOD_SIZES, WONDER_REFUSALS, type AddressMode, type FloodSize, type WonderRefusal, type WonderRequest } from '@qh/contracts';
+import { interventionsView } from '../../creator/interventions.js';
 import { requireSession } from '../security.js';
-
-const MIRACLES: MiracleKind[] = ['rain', 'calm', 'heal', 'bless_harvest'];
 
 /** C-API: miracles, address mode and the messenger (C-MIRACLES, C-INTERVENTIONS, C-MESSENGER). */
 export async function registerCreatorActRoutes(app: FastifyInstance): Promise<void> {
@@ -19,14 +18,18 @@ export async function registerCreatorActRoutes(app: FastifyInstance): Promise<vo
       if (runner.eraRunning) {
         return reply.status(409).send({ error: 'era_running', message: 'The Creator is silent while an era runs.' });
       }
-      const body = (req.body ?? {}) as { kind?: unknown; targetId?: unknown };
-      const kind = body.kind as MiracleKind;
-      if (!MIRACLES.includes(kind)) {
-        return reply.status(400).send({ error: 'bad_kind', message: 'Unknown miracle.' });
-      }
-      const targetId = typeof body.targetId === 'number' ? body.targetId : null;
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const num = (v: unknown): number | undefined => (typeof v === 'number' ? v : undefined);
       try {
-        const events = runner.sim.performMiracle(kind, targetId);
+        const events = runner.sim.performWonder({
+          kind: body.kind as WonderRequest['kind'],
+          targetId: num(body.targetId) ?? null,
+          x: num(body.x),
+          y: num(body.y),
+          size: body.size as WonderRequest['size'],
+          waitDays: num(body.waitDays) as WonderRequest['waitDays'],
+          picture: body.picture as WonderRequest['picture'],
+        });
         runner.recordEvents(events);
         // C-INTERVENTIONS: the miracle and its intervention.counted row are
         // adjacent; the route returns the act itself.
@@ -37,17 +40,36 @@ export async function registerCreatorActRoutes(app: FastifyInstance): Promise<vo
           .get(runner.id) as Record<string, unknown>;
         return row;
       } catch (err) {
-        if (err instanceof SimError) {
-          if (err.code === 'vow_no_wonders') {
-            return reply.status(403).send({ error: err.code, message: 'You vowed: no wonders.' });
-          }
-          if (err.code === 'vow_world_not_people') {
-            return reply.status(409).send({ error: err.code, message: 'You vowed: world, not people.' });
-          }
-          return reply.status(400).send({ error: err.code, message: 'That wonder could not be done.' });
-        }
-        throw err;
+        if (!(err instanceof SimError)) throw err;
+        const refusal = WONDER_REFUSALS[err.code as WonderRefusal];
+        return reply.status(refusal?.status ?? 400).send({ error: err.code, message: refusal?.message ?? 'That wonder could not be done.' });
       }
+    },
+  );
+
+  // ext: r6 C-FLOOD — what a great water would cover, before it is called
+  app.get<{ Params: { id: string }; Querystring: { size?: string } }>(
+    '/api/worlds/:id/flood/estimate',
+    { preHandler: requireSession(deps) },
+    async (req, reply) => {
+      const runner = registry.get(req.params.id);
+      if (!runner) return reply.status(404).send({ error: 'not_found', message: 'No such world.' });
+      const size = req.query.size ?? 'great';
+      if (!Object.keys(FLOOD_SIZES).includes(size)) return reply.status(400).send({ error: 'bad_choice', message: WONDER_REFUSALS.bad_choice.message });
+      return runner.sim.views.floodEstimate(size as FloodSize);
+    },
+  );
+
+  // ext: r6 C-COUNTER §3
+  app.get<{ Params: { id: string }; Querystring: { before?: string; limit?: string } }>(
+    '/api/worlds/:id/interventions',
+    { preHandler: requireSession(deps) },
+    async (req, reply) => {
+      const runner = registry.get(req.params.id);
+      if (!runner) return reply.status(404).send({ error: 'not_found', message: 'No such world.' });
+      const before = Number(req.query.before);
+      const limit = Math.floor(Number(req.query.limit ?? 50));
+      return interventionsView(deps.db, runner.id, runner.sim, req.query.before !== undefined && Number.isFinite(before) ? before : null, Math.max(1, Math.min(200, Number.isFinite(limit) ? limit : 50)));
     },
   );
 
