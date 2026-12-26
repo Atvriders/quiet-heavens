@@ -1,0 +1,9 @@
+{
+  "cast": ["rainbow", "bless_harvest", "turn_wolves", "dark_noon", "plenty", "spring"],
+  "castEveryDays": 10,
+  "worlds": [
+    {"world":"S6-60","aliveBase":109,"aliveWonder":107,"meanBase":{"satiety":48.1,"hydration":63.4,"energy":76.9,"warmth":99.2,"health":98.5,"safety":100},"meanWonder":{"satiety":61.7,"hydration":68.4,"energy":98,"warmth":99.9,"health":98.8,"safety":100},"perNeedWorse":[],"faithBase":{"start":0,"end":4.4,"delta":4.4},"faithWonder":{"start":0,"end":3,"delta":3},"thoughts":3322,"topThoughtShare":0.01,"topSentenceShare":0.008},
+    {"world":"M3-60","aliveBase":179,"aliveWonder":175,"meanBase":{"satiety":48,"hydration":64.9,"energy":73.3,"warmth":97.6,"health":96.3,"safety":100},"meanWonder":{"satiety":47.1,"hydration":69.3,"energy":61.7,"warmth":98.7,"health":98.4,"safety":100},"perNeedWorse":["satiety","energy"],"faithBase":{"start":0,"end":6.3,"delta":6.3},"faithWonder":{"start":0,"end":6.3,"delta":6.3},"thoughts":4513,"topThoughtShare":0.009,"topSentenceShare":0.008},
+    {"world":"S8-60","aliveBase":142,"aliveWonder":143,"meanBase":{"satiety":42.6,"hydration":64.1,"energy":70.8,"warmth":92,"health":97.5,"safety":100},"meanWonder":{"satiety":59.6,"hydration":67.9,"energy":97.7,"warmth":99.9,"health":99.4,"safety":100},"perNeedWorse":[],"faithBase":{"start":0,"end":8,"delta":8},"faithWonder":{"start":0,"end":3.7,"delta":3.7},"thoughts":4212,"topThoughtShare":0.009,"topSentenceShare":0.008}
+  ]
+}
