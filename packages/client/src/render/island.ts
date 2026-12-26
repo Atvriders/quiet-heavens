@@ -338,7 +338,9 @@ export class Island {
           x,
           y,
           radius: (rock ? 100 : little ? 24 : 58) * scale,
-          key: sway ? undefined : [kind, x, y, seed, scale, season, opacity, band(d)].join(),
+          key: sway
+            ? undefined
+            : [kind, x, y, seed, scale, season, opacity, d > 40 ? Math.floor(d / 8) : band(d)].join(),
           draw: (c) => {
             c.save();
             c.translate(x, y);
@@ -350,10 +352,16 @@ export class Island {
                   : Math.sin(time * 1.18 + seed + x * 0.014) * wind * 0.0057,
               );
             c.globalAlpha = opacity;
-            submerged(c, d, w * 0.43, h * 0.68, () =>
-              this.stamps.stamp(c, [kind, seed, season, stampScale].join(), w, h, stampScale, (b) =>
-                plant(b, kind, seed, season),
-              ),
+            submerged(
+              c,
+              d,
+              w * 0.43,
+              h * 0.68,
+              () =>
+                this.stamps.stamp(c, [kind, seed, season, stampScale].join(), w, h, stampScale, (b) =>
+                  plant(b, kind, seed, season),
+                ),
+              seed,
             );
             c.restore();
           },
@@ -379,12 +387,22 @@ export class Island {
           x,
           y,
           radius: node.kind === 'wonder_tree' ? 94 : tree || node.kind === 'fruit_tree' ? 50 : 32,
-          key: ['node', node.id, node.kind, node.fill, x, y, alpha, season, band(d)].join(),
+          key: [
+            'node',
+            node.id,
+            node.kind,
+            node.fill,
+            x,
+            y,
+            alpha,
+            season,
+            d > 40 ? Math.floor(d / 8) : band(d),
+          ].join(),
           draw: (c) => {
             c.save();
             c.translate(x, y);
             c.globalAlpha = alpha;
-            submerged(c, d, 18, 49, () => resource(c, node, this.stamps, season));
+            submerged(c, d, 18, 49, () => resource(c, node, this.stamps, season), node.id);
             c.restore();
           },
         });
@@ -452,7 +470,7 @@ export class Island {
                 s.condition,
                 opacity,
                 info?.crop,
-                band(d),
+                d > 40 ? Math.floor(d / 8) : band(d),
                 sleepers.length,
                 sleepers.some((h) => h.id === selected),
               ].join(),

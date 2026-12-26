@@ -229,7 +229,7 @@ export function WondersPanel({
                         >
                           <WonderPicture id={id} />
                           <strong>{DREAMS[id].label}</strong>
-                          <span>{DREAMS[id].text.replace('{name}', 'Someone they miss')}</span>
+                          <span>{DREAMS[id].text.replace('{name}', 'Somebody I miss')}</span>
                         </button>
                       ))}
                       <button onClick={dismiss}>Cancel</button>

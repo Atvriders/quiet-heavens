@@ -16,15 +16,24 @@ export const PIN_COLOR: Record<PinKind, string> = {
   tomb: '#9aa0b4',
   temple: '#c9b8ff',
   stele: '#b8c7d6',
-  ship: '#8a6a3a',
+  ship: '#ffe4a7',
   tablet: '#d8c890',
-  high_house: '#b98a5a',
+  high_house: '#ffcf99',
 };
 
 export function pinTitle(pin: PinView): string {
   return pin.label;
 }
 
-export function pinStyle(pin: PinView, pos: { x: number; y: number }): { left: number; top: number; color: string } {
-  return { left: pos.x, top: pos.y, color: PIN_COLOR[pin.kind] };
+export function pinStyle(
+  pin: PinView,
+  pos: { x: number; y: number },
+  zoom = 1,
+  great = false,
+): { left: number; top: number; color: string } {
+  return {
+    left: pos.x,
+    top: pos.y - (great || pin.kind === 'high_house' ? 106 * zoom : 0),
+    color: PIN_COLOR[pin.kind],
+  };
 }

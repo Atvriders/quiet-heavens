@@ -160,3 +160,70 @@ test('another observer sees a bolt and a quake on a paused island', async ({ pag
     writeFileSync('.tmp/sheet-events.jpg', Buffer.from(sheet.split(',')[1]!, 'base64'));
   }
 });
+
+test('wide totals stay together and a filter finds an older healing', async ({ page, request, context }) => {
+  const { url, path } = await grove(request, context, true);
+  const ui = (id: string) => page.getByTestId(id);
+  const { tally } = await (await request.get(path + '/interventions')).json();
+  let total = 20;
+  await page.route('**/interventions?*', async (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    const start = Number(query.get('before') ?? total + 1) - 1;
+    const count = Math.min(start, Number(query.get('limit') ?? 50));
+    const rows = Array.from({ length: count }, (_, i) => {
+      const seq = start - i,
+        heal = seq === 1;
+      return {
+        seq,
+        act: heal ? 'heal' : 'rain',
+        tick: 0,
+        summary: heal ? 'A healing.' : 'Rain.',
+        target: null,
+        place: null,
+        witnesses: null,
+        prayersAnswered: 0,
+        promisesKept: 0,
+        faithBefore: null,
+        faithAfter10d: null,
+      };
+    });
+    await route.fulfill({
+      json: {
+        tally: {
+          ...tally,
+          total,
+          acts: tally.acts.map((a: { act: string }) => ({
+            ...a,
+            count: a.act === 'rain' ? total - 1 : a.act === 'heal' ? 1 : 0,
+          })),
+        },
+        rows,
+        more: start > count,
+      },
+    });
+  });
+  await page.goto(url);
+  const figure = ui('interventions-panel').locator('.qh-total strong');
+  for (const [width, height, value] of [
+    [1366, 650, 20],
+    [390, 844, 1234],
+  ] as const) {
+    total = value;
+    await page.setViewportSize({ width, height });
+    await ui('open-interventions').click();
+    await expect(figure).toHaveText(value.toLocaleString('en-US'));
+    expect(
+      await figure.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getClientRects().length;
+      }),
+    ).toBe(1);
+    if (value === 20) await ui('interventions-close').click();
+  }
+  await ui('tally-heal').click();
+  await expect(ui('interventions-panel').locator('li')).toContainText('A healing.');
+  await expect(ui('interventions-more')).toHaveCount(0);
+  await ui('tally-heal').click();
+  await expect(ui('interventions-panel').locator('li')).toHaveCount(50);
+});

@@ -110,3 +110,8 @@ describe('P5.8 map pins', () => {
     ).toContain('first idol');
   });
 });
+it('puts a legible pin above a roofed ship at the current zoom', () => {
+  const ship = { id: 2, kind: 'ship' as const, label: 'great ship', x: 2, y: 0, year: 1 };
+  expect(pinStyle(ship, { x: 30, y: 420 }, 2, true).top).toBeLessThan(220);
+  expect(pinStyle(ship, { x: 30, y: 420 }, 1, false).top).toBe(420);
+});

@@ -575,7 +575,10 @@ export function WorldPage({ worldId }: { worldId: string }) {
           {pins.map((pin) => {
             const pos = stage.current?.screenFor(pin.x + 0.5, pin.y + 0.5);
             if (!pos) return null;
-            const style = pinStyle(pin, pos);
+            const great =
+              pin.kind === 'ship' &&
+              stage.current?.buildings.some((s) => s.id === (pin.structureId ?? pin.id) && s.great);
+            const style = pinStyle(pin, pos, stage.current?.zoom, great);
             return (
               <span
                 key={`${pin.kind}-${pin.id}`}

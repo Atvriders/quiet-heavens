@@ -2,6 +2,7 @@ import {
   ACT_LABELS,
   calendarAt,
   type InterventionAct,
+  type InterventionsView,
   type InterventionCount,
   type InterventionRow,
 } from '@qh/contracts';
@@ -46,4 +47,25 @@ export function outcomes(r: InterventionRow) {
         : Math.round(r.faithBefore) + '% → ' + Math.round(r.faithAfter10d) + '% after ten days',
     );
   return details;
+}
+
+/** The cursor is a ledger sequence, never a position in the filtered list. */
+export async function readActs(
+  page: (take: number, before?: number) => Promise<InterventionsView>,
+  filter: InterventionAct | null,
+  limit: number,
+  active = () => true,
+): Promise<InterventionsView> {
+  const take = filter || limit > 50 ? 200 : 50;
+  let part = await page(take);
+  const { tally } = part;
+  const rows: InterventionRow[] = [];
+  for (;;) {
+    for (const r of part.rows) if (!filter || filter === r.act) rows.push(r);
+    const last = part.rows.at(-1);
+    if (!last || !part.more || rows.length >= limit || !active()) {
+      return { tally, rows: rows.slice(0, limit), more: rows.length > limit || (!!last && part.more) };
+    }
+    part = await page(take, last.seq);
+  }
 }

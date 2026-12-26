@@ -1,3 +1,4 @@
+import { readActs } from './interventions.js';
 import { expect, it } from 'vitest';
 import { headline, history, outcomes, used, marks } from './interventions.js';
 import type { InterventionRow } from '@qh/contracts';
@@ -48,4 +49,32 @@ it('leaves unknown details out and distinguishes zero and pending', () => {
       promisesKept: 1,
     }),
   ).toEqual(['seen by 1 person', 'answered 2 prayers', 'kept a promise', '31% → 36% after ten days']);
+});
+it('reaches a healing behind 60 rains, pages by matching acts and preserves the whole tally', async () => {
+  const rows = Array.from({ length: 488 }, (_, i) => ({
+    ...rain,
+    seq: 488 - i,
+    act: i >= 60 && i % 4 === 0 ? ('heal' as const) : ('rain' as const),
+  }));
+  const first = rows.filter((r) => r.act === 'heal');
+  const calls: Array<[number, number | undefined]> = [];
+  const tally = { total: 488, uncounted: 0, lastTick: 0, acts: [] };
+  const page = async (take: number, before?: number) => {
+    calls.push([take, before]);
+    const rest = rows.filter((r) => before === undefined || r.seq < before);
+    return { rows: rest.slice(0, take), more: rest.length > take, tally };
+  };
+  const result = await readActs(page, 'heal', 50);
+  expect(calls).toEqual([
+    [200, undefined],
+    [200, 289],
+  ]);
+  expect(result).toEqual({ tally, rows: first.slice(0, 50), more: true });
+  expect(await readActs(page, 'heal', 150)).toEqual({ tally, rows: first, more: false });
+  const lone = await readActs(
+    async (n) => ({ tally, rows: rows.slice(0, Math.min(n, 61)), more: false }),
+    'heal',
+    50,
+  );
+  expect(lone.rows).toEqual([first[0]]);
 });

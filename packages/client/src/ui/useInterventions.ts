@@ -1,29 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
-import type { InterventionsView } from '@qh/contracts';
+import type { InterventionsView, InterventionAct } from '@qh/contracts';
 import { api } from '../api/http.js';
+import { readActs } from './interventions.js';
 
 /** Fold bursts of socket events into one refresh, including while paused. */
 export function useInterventions(worldId: string, revision: number, chart = false) {
-  const [data, setData] = useState<InterventionsView>();
+  const [selection, setSelection] = useState<{ filter: InterventionAct | null; limit: number }>({
+    filter: null,
+    limit: chart ? Infinity : 50,
+  });
+  const [loaded, setLoaded] = useState<{ selection: typeof selection; data: InterventionsView }>();
   const [error, setError] = useState('');
   const [refresh, retry] = useState(0);
-  const [limit, show] = useState(chart ? Infinity : 50);
   const last = useRef(0);
   useEffect(() => {
     let active = true;
     const load = async () => {
       last.current = Date.now();
-      const base = '/worlds/' + worldId + '/interventions?limit=' + (chart ? 200 : 50);
-      const value = await api.get<InterventionsView>(base);
-      while (active && value.more && value.rows.length < limit) {
-        const end = value.rows.at(-1);
-        if (!end) break;
-        const page = await api.get<InterventionsView>(base + '&before=' + end.seq);
-        value.rows.push(...page.rows);
-        value.more = page.more && page.rows.length > 0;
-      }
+      const data = await readActs(
+        (take, before) =>
+          api.get<InterventionsView>(
+            '/worlds/' +
+              worldId +
+              '/interventions?limit=' +
+              take +
+              (before === undefined ? '' : '&before=' + before),
+          ),
+        selection.filter,
+        selection.limit,
+        () => active,
+      );
       if (active) {
-        setData(value);
+        setLoaded({ selection, data });
         setError('');
       }
     };
@@ -38,12 +46,15 @@ export function useInterventions(worldId: string, revision: number, chart = fals
       active = false;
       clearTimeout(timer);
     };
-  }, [worldId, revision, refresh, limit, chart]);
+  }, [worldId, revision, refresh, selection]);
+  const loading = loaded?.selection !== selection;
   return {
-    data,
+    data: loaded?.data,
     error,
     refresh: () => retry((n) => n + 1),
-    older: () => show((n) => n + 50),
-    loading: !!data?.more && data.rows.length < limit,
+    older: () => setSelection((s) => ({ ...s, limit: s.limit + 50 })),
+    loading,
+    filter: selection.filter,
+    setFilter: (filter: InterventionAct | null) => setSelection({ filter, limit: 50 }),
   };
 }

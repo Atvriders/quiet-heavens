@@ -556,6 +556,9 @@ export class Stage {
   covered(x: number, y: number) {
     return (this.island?.water.depth(x, y) ?? -1) >= 0;
   }
+  get zoom() {
+    return this.camera.scale;
+  }
   get map() {
     return this.island?.land.map;
   }

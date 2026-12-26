@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { ACT_LABELS, calendarAt, type InterventionAct } from '@qh/contracts';
+import { ACT_LABELS, calendarAt } from '@qh/contracts';
 import { WonderPicture } from './WonderPicture.js';
 import { useInterventions } from './useInterventions.js';
 import { headline, used, history, outcomes, when } from './interventions.js';
@@ -12,8 +11,16 @@ interface Props {
   visit: (x: number, y: number) => void;
 }
 export function InterventionsPanel({ worldId, revision, now, close, person, visit }: Props) {
-  const { data, error, refresh, older, loading } = useInterventions(worldId, revision);
-  const [filter, set] = useState<InterventionAct | null>(null);
+  const {
+    data,
+    error,
+    refresh,
+    older,
+    loading,
+    filter,
+    setFilter: set,
+  } = useInterventions(worldId, revision);
+
   const t = data?.tally;
   const unused = t?.acts.filter((a) => !a.count).map((a) => ACT_LABELS[a.act]) ?? [];
   return (
@@ -32,7 +39,7 @@ export function InterventionsPanel({ worldId, revision, now, close, person, visi
       {t && data ? (
         <>
           <div className="qh-total">
-            <strong>{t.total}</strong>
+            <strong>{t.total.toLocaleString('en-US')}</strong>
             <p>{headline(t.total, t.lastTick, now)}</p>
           </div>
           {used(t.acts).map((a) => (
@@ -55,6 +62,7 @@ export function InterventionsPanel({ worldId, revision, now, close, person, visi
           {unused.length > 0 && <p className="qh-unused">Not used yet: {unused.join(', ')}.</p>}
           {t.total > 0 && <h3>What came of it</h3>}
           {filter && <button onClick={() => set(null)}>Showing {ACT_LABELS[filter]} · Show all</button>}
+          {loading && !error && <p role="status">Looking through older entries…</p>}
           <ol>
             {history(data.rows, filter).map((r) => (
               <li key={r.seq}>
@@ -68,7 +76,7 @@ export function InterventionsPanel({ worldId, revision, now, close, person, visi
               </li>
             ))}
           </ol>
-          {data.more && (
+          {data.more && !loading && (
             <button data-testid="interventions-more" disabled={loading && !error} onClick={older}>
               {loading && !error ? 'Loading…' : 'Show older'}
             </button>

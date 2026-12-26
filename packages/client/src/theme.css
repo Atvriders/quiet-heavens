@@ -648,7 +648,7 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 }
 @media(max-width:440px){.qh-playing .qh-world-bar .qh-weather{max-width:68px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .qh-acts .qh-total{display:flex;gap:16px;align-items:center;margin:12px 0;border-block:1px solid #b9a071}
-.qh-total strong{font:48px Georgia,serif;color:#17544f}
+.qh-total strong{flex:none;white-space:nowrap;overflow-wrap:normal;font:clamp(31px,9vw,48px) Georgia,serif;color:#17544f}
 .qh-acts button.qh-tally{display:flex;align-items:center;text-align:left;gap:12px;width:100%;background:#fff8e7;color:#2d392f;padding:6px 10px;margin-bottom:5px}
 .qh-acts button.qh-tally:is(:hover,[aria-pressed=true]){background:#195854;color:#ffefce}
 .qh-tally b{margin-left:auto;font-size:21px}

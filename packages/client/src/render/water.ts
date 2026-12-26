@@ -45,15 +45,25 @@ export class WaterFrame<T> {
 }
 
 /** Paint just the exposed crown or roof, preserving the actual sprite's silhouette. */
-export function submerged(c: Brush, d: number, width: number, height: number, draw: () => void) {
+export function submerged(c: Brush, d: number, width: number, height: number, draw: () => void, seed = 0) {
   if (d < 0) {
     draw();
     return;
   }
   const level = band(d);
   if (level === 'under') {
-    oval(c, '#103c5149', 0, -2, width * 0.72, height * 0.16, -0.12);
-    oval(c, '#123e5428', -width * 0.22, -4, width * 0.54, height * 0.23, 0.2);
+    if (seed % 4 !== 0 || d > 108) return;
+    c.save();
+    c.globalAlpha *= 0.32 * clamp((108 - d) / 67);
+    c.rotate(Math.sin(seed) * 0.35);
+    c.scale(width * 1.24, height * 0.52);
+    const shadow = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    shadow.addColorStop(0, '#093946');
+    shadow.addColorStop(0.58, '#09405289');
+    shadow.addColorStop(1, '#0b495500');
+    c.fillStyle = shadow;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
     return;
   }
   const cut = height * (level === 'wet' ? 0.08 : level === 'half' ? 0.38 : 0.64);
