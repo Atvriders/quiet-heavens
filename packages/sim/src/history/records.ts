@@ -207,7 +207,7 @@ export function recordHistoryFromEvents(state: WorldState, events: readonly SimE
           type: 'structure.built', tick: ev.tick, humanIds: builder !== null ? [builder] : [],
           place, witnessIds: witnessesNear(state, ev.x, ev.y, builder !== null ? [builder] : []),
           cause: 'planned work', consequences: [`${building[0]!.toUpperCase() + building.slice(1)} stood${place?.label ? ' near ' + place.label : ' here'}.`],
-          summary: `${humanName(state, builder)} built ${building}.`,
+          summary: structure?.kind === 'high_house' ? WATER_HISTORY.house : `${humanName(state, builder)} built ${building}.`,
         });
         break;
       }

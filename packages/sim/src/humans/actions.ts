@@ -1,4 +1,5 @@
 import { covered } from '../flood/level.js';
+import { arriveCarryUp, creditGreatWork, finishGreatWork, isGreatSite, isGreatSiteOpen } from '../flood/works.js';
 import { fromHome } from '../core/places.js';
 import { exclusiveWork, occupied, reserveWork, WORK_REACH } from './work.js';
 import { FORD_FLOOD_LEVEL } from '@qh/contracts';
@@ -48,7 +49,7 @@ import { STRUCTURE_DEFS, createStructure, siteMissing, siteRequired, type Struct
 import { depositToSite, planSite, siteShortfall } from '../build/sites.js';
 import { craftBonusFor, craftTicksFor, dockNear } from '../build/effects.js';
 import { injure, makeIll } from './needs.js';
-import { tryDiscover, tryTeach } from '../tech/discoveries.js';
+import { grant, tryDiscover, tryTeach } from '../tech/discoveries.js';
 import { bumpRelationshipText, ensureTie, getRegardRaw, keepCompany, respectOf } from '../social/relationships.js';
 import { coinBondWord } from '../lexicon/coin.js';
 import { armful, openGround, sleepsOn, standClear } from './days.js';
@@ -711,6 +712,7 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
   markPlan(h, a, true);
   h.action = null;
   completeAction(state, h, a.kind, a.target, typeof a.data?.herdId === 'number' ? a.data.herdId : undefined);
+  if (a.kind === 'MOVE' && state.flood) arriveCarryUp(state, h);
   return { kind: a.kind, target: a.target, completed: true };
 }
 
@@ -769,6 +771,13 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
     h.action = null;
     return { kind: a.kind, target: a.target, completed: false };
   }
+  // C-REFUGE §3: once the water has reached it or the wonder was sent back,
+  // nobody works on the great work any more.
+  if (isGreatSite(s) && !isGreatSiteOpen(state, s)) {
+    markPlan(h, a, false);
+    h.action = null;
+    return { kind: a.kind, target: a.target, completed: false };
+  }
   const def = STRUCTURE_DEFS[s.kind];
   if (!def) {
     markPlan(h, a, false);
@@ -797,7 +806,8 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
   // A builder carrying some of what the site lacks drops it off; work waits
   // until every required unit is on site.
   if (siteMissing(s).length > 0) {
-    depositToSite(state, s, h);
+    const delivered = depositToSite(state, s, h);
+    if (delivered > 0 && state.flood) creditGreatWork(state, s, h, delivered);
   }
   if (siteMissing(s).length > 0) {
     markPlan(h, a, false);
@@ -811,6 +821,7 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
   s.data.workTicks = ticks;
   s.progress = Math.min(100, (ticks * 100) / work);
   h.skills.building = Math.min(100, h.skills.building + 0.8 / work);
+  if (state.flood) creditGreatWork(state, s, h, 1);
   if (ticks >= work) {
     s.progress = 100;
     s.builtTick = state.tick;
@@ -818,6 +829,14 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
     s.builderId = h.id;
     s.delivered = siteRequired(s).map((n) => ({ item: n.item, qty: n.qty }));
     emit(state, 'structure.built', { structureId: s.id, kind: s.kind, x: s.x, y: s.y });
+    if (state.flood && isGreatSite(s)) {
+      const { ids, knowledge } = finishGreatWork(state, s, h);
+      for (const id of ids) {
+        const p = state.humans.find((x) => x.id === id);
+        if (!p || !p.alive) continue;
+        for (const d of knowledge) grant(state, p, d);
+      }
+    }
     if (s.kind === 'lean_to') tryDiscover(state, h, 'lean_to', {});
     markPlan(h, a, true);
     h.action = null;

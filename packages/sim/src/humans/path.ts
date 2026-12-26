@@ -48,6 +48,8 @@ export class PathFinder {
     private dryRiver = false,
     /** ext: r6 C-FLOOD: 0 dry, 1 can be waded, 2 too deep, 3 a way through the water */
     cover: Uint8Array | null = null,
+    /** C-FLOOD: a flood world keeps both directions' routes computed, never reversed */
+    public readonly deterministic = false,
   ) {
     this.size = size;
     const n = size * size;
@@ -103,6 +105,17 @@ export class PathFinder {
   find(from: [number, number], to: [number, number]): PathResult | null {
     const key = this.cacheKey(from, to);
     if (this.cache.has(key)) return this.cache.get(key) ?? null;
+    if (this.deterministic) {
+      // Equal-cost A* ties depend on direction, and a reopened world starts with
+      // an empty cache: never return the opposite direction's route.
+      const route = this.compute(from, to);
+      if (this.cache.size >= 20000) {
+        const oldest = this.cache.keys().next().value as number | undefined;
+        if (oldest !== undefined) this.cache.delete(oldest);
+      }
+      this.cache.set(key, route);
+      return route;
+    }
     // Walking is reversible and costs are symmetric; reuse the opposite route.
     const reverseKey = this.cacheKey(to, from);
     if (this.cache.has(reverseKey)) {
@@ -313,7 +326,12 @@ function riverToday(state: WorldState): number {
 /** One finder per world (and map layout), so path results stay warm between callers. */
 export function pathFinderFor(state: WorldState): PathFinder {
   const map = state.map!;
+  const deterministic = state.flood !== undefined;
   let f = finders.get(state);
+  if (f && f.deterministic !== deterministic) {
+    finders.delete(state);
+    f = undefined;
+  }
   if (!f) {
     f = new PathFinder(
       map.size,
@@ -324,6 +342,7 @@ export function pathFinderFor(state: WorldState): PathFinder {
       new Set(),
       state.dryRiverUntilTick !== undefined,
       coverOf(state),
+      deterministic,
     );
     finders.set(state, f);
   }

@@ -35,6 +35,8 @@ export interface FloodState {
   /** ext: r6 C-REFUGE §2 — how many great-water decisions were asked today, and unanswered ones */
   decisionAsks?: { day: number; count: number };
   decisionPending?: Record<number, { requestId: string; deadlineTick: number; chances: Record<string, number> }>;
+  /** ext: r6 C-REFUGE §3 — work and material units given to each great work by each person */
+  works?: Record<number, { by: Record<number, number> }>;
 }
 /** Land that was covered grows twice as fast until then. */
 export interface SiltState { crest: number; untilTick: number }

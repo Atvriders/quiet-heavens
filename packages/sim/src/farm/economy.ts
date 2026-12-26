@@ -1,7 +1,7 @@
 import type { ItemKind } from '@qh/contracts';
-import { TICKS_PER_DAY } from '@qh/contracts';
+import { REFUGE_STORE, TICKS_PER_DAY } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
-import { reachable } from '../flood/level.js';
+import { heightsOf, reachable } from '../flood/level.js';
 import type { Human, TargetRef } from '../humans/model.js';
 import { addItemForce, bestFood, countItem, foodUnits, NUTRITION, removeItem, SPOIL_DAYS } from '../humans/items.js';
 import { emit } from '../core/events.js';
@@ -18,11 +18,32 @@ export function isFoodItem(item: string): boolean {
   return FOOD_SET.has(item);
 }
 
-function storageCapacity(s: { kind: string }): number {
+function storageCapacity(s: { kind: string; data?: Record<string, number> }): number {
   if (s.kind === 'granary') return GRANARY_CAPACITY;
   if (s.kind === 'pile') return PILE_CAPACITY;
   if (s.kind === 'temple' || s.kind === 'shrine') return 30;
+  if (s.kind === 'high_house') return REFUGE_STORE;
+  if (s.kind === 'ship' && s.data?.great === 1) return REFUGE_STORE;
   return 0;
+}
+
+/** C-REFUGE §3: the great ship, the high house, and the piles carried up to the refuge. */
+export function isRefugeStore(state: WorldState, s: { kind: string; data?: Record<string, number>; x: number; y: number }): boolean {
+  if (s.data?.refugeStore === 1) return true;
+  if (s.kind === 'high_house') return true;
+  if (s.kind === 'ship' && s.data?.great === 1) return true;
+  if (s.kind !== 'pile' || !state.flood || !state.map) return false;
+  const size = state.map.size;
+  if (s.x < 0 || s.y < 0 || s.x >= size || s.y >= size) return false;
+  const { bytes, land } = heightsOf(state);
+  const i = s.y * size + s.x;
+  return land[i] === 1 && bytes[i]! > state.flood.crest;
+}
+
+/** Before the water comes, carried-up food is kept for the flood unless somebody is below 25. */
+function lockedRefugeFood(state: WorldState, h: Human, s: { kind: string; data?: Record<string, number>; x: number; y: number }): boolean {
+  if (!state.flood || state.flood.level >= 0 || h.needs.satiety < 25) return false;
+  return isRefugeStore(state, s);
 }
 
 export function storedQty(s: { storage?: Array<{ item: string; qty: number }> }, item: string): number {
@@ -80,6 +101,7 @@ export function nearestFoodStore(state: WorldState, h: Human, radius = 20): { st
   let bestD = radius + 1;
   for (const s of state.structures) {
     if (s.builtTick === null || (s.kind !== 'granary' && s.kind !== 'pile')) continue;
+    if (state.flood && lockedRefugeFood(state, h, s)) continue;
     const item = bestStoredFood(s);
     if (!item) continue;
     if (!reachable(state, h, s.x, s.y)) continue;
@@ -117,6 +139,7 @@ function nearbyStore(state: WorldState, h: Human, radius = 5): WorldState['struc
   let bestD = radius + 1;
   for (const s of state.structures) {
     if (s.builtTick === null || (s.kind !== 'granary' && s.kind !== 'pile')) continue;
+    if (state.flood && lockedRefugeFood(state, h, s)) continue;
     if (!bestStoredFood(s)) continue;
     const d = Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y));
     if (d < bestD) {
@@ -132,7 +155,7 @@ export function canEat(state: WorldState, h: Human, target?: TargetRef | null): 
   if (bestFood(h) !== null) return true;
   if (target?.kind === 'structure' && typeof target.id === 'number') {
     const s = state.structures.find((x) => x.id === target.id);
-    if (s && s.builtTick !== null && bestStoredFood(s)) return true;
+    if (s && s.builtTick !== null && !(state.flood && lockedRefugeFood(state, h, s)) && bestStoredFood(s)) return true;
   }
   if (nearbyStore(state, h, 5)) return true;
   return householdDonor(state, h, undefined, 10) !== null;
@@ -150,7 +173,7 @@ export function eatFromSources(state: WorldState, h: Human, target?: TargetRef |
   }
   if (target?.kind === 'structure' && typeof target.id === 'number') {
     const s = state.structures.find((x) => x.id === target.id);
-    if (s && s.builtTick !== null) {
+    if (s && s.builtTick !== null && !(state.flood && lockedRefugeFood(state, h, s))) {
       const item = bestStoredFood(s);
       if (item && removeFromStorage(s, item, 1)) {
         emit(state, 'food.withdrawn', { humanId: h.id, structureId: s.id, item, qty: 1 });
@@ -204,12 +227,26 @@ export function takeSeed(state: WorldState, h: Human): boolean {
 }
 
 /** Surplus food is carried to a nearby granary/pile; the household keeps about a day's worth. */
+function carryingUp(state: WorldState, h: Human): boolean {
+  const f = state.flood;
+  if (!f) return false;
+  if (f.warned?.[h.id]?.choice === 'carry_up') return true;
+  for (const [sid, w] of Object.entries(f.works ?? {})) {
+    if ((w.by[h.id] ?? 0) <= 0) continue;
+    const s = state.structures.find((x) => x.id === Number(sid));
+    if (s && s.builtTick !== null && (s.kind === 'high_house' || (s.kind === 'ship' && s.data.great === 1))) return true;
+  }
+  return false;
+}
+
 export function depositSurplusDaily(state: WorldState): number {
   const stores = state.structures.filter((s) => s.builtTick !== null && (s.kind === 'granary' || s.kind === 'pile') && storageCapacity(s) > 0);
   if (stores.length === 0) return 0;
   let stored = 0;
   for (const h of state.humans) {
     if (!h.alive) continue;
+    // C-REFUGE §3: food carried up is not put back down by the daily deposit.
+    if (state.flood && carryingUp(state, h)) continue;
     const store = stores
       .filter((s) => Math.max(Math.abs(s.x - h.homeX), Math.abs(s.y - h.homeY)) <= 14)
       .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)) || a.id - b.id)[0];
@@ -286,6 +323,7 @@ export function shareFoodDaily(state: WorldState): number {
     // Then the nearest communal store within reach of the settlement.
     const store = stores
       .filter((s) => Math.max(Math.abs(s.x - h.homeX), Math.abs(s.y - h.homeY)) <= 28)
+      .filter((s) => !state.flood || !lockedRefugeFood(state, h, s) || h.needs.satiety < 25)
       .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)) || a.id - b.id)[0];
     if (!store) continue;
     const food = bestStoredFood(store);
