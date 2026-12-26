@@ -2,6 +2,8 @@ import { calendarAt } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { coverOf } from '../flood/level.js';
 import { weatherDay } from '../weather/table.js';
+import { finders } from './pathCache.js';
+export { forgetPaths } from './pathCache.js';
 export interface PathResult {
   tiles: Array<[number, number]>;
   cost: number;
@@ -296,7 +298,6 @@ export function biomeNameOf(index: number): import('@qh/contracts').Biome {
   return (BIOME_NAMES[index] ?? 'ocean') as import('@qh/contracts').Biome;
 }
 
-const finders = new WeakMap<object, PathFinder>();
 const todayRiver = new WeakMap<object, { day: number; level: number }>();
 
 /** Today's river level, read at most once a day; 0.3 when the world has no weather yet. */
@@ -307,10 +308,6 @@ function riverToday(state: WorldState): number {
   const level = state.weatherTable.length > 0 ? weatherDay(state, day).riverLevel : 0.3;
   todayRiver.set(state, { day, level });
   return level;
-}
-
-export function forgetPaths(state: object): void {
-  finders.delete(state);
 }
 
 /** One finder per world (and map layout), so path results stay warm between callers. */

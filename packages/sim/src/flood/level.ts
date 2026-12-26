@@ -4,6 +4,7 @@ import { emit } from '../core/events.js';
 import type { Human } from '../humans/model.js';
 import { biomeNameOf, forgetPaths } from '../humans/path.js';
 import { breakNoFloodPromises } from '../creator/promises.js';
+import { voiceSure, warn } from './warned.js';
 
 /** ext: r6 C-FLOOD: the great water. The ticks are fixed when it is called; `level` follows from them. */
 export interface FloodState {
@@ -104,6 +105,12 @@ export function callFlood(state: WorldState, size: FloodSize, waitDays: number):
   state.flood = { size, calledTick: state.tick, riseTick, highTick, fallTick, endTick: fallTick + fallDays * TICKS_PER_DAY, top: 1, phase: 'waiting', level: -1, crest: heightFor(state, share), revision: 1, way: [], wayUntilTick: 0, homes: {}, fishIds: [], lost: 0 };
   emit(state, 'flood.called', { size, riseTick });
   breakNoFloodPromises(state);
+  const heardLimit = 120 * TICKS_PER_DAY;
+  for (const [id, tick] of Object.entries(state.heardOfWater ?? {})) {
+    if (state.tick - tick > heardLimit) continue;
+    const h = state.humans.find((o) => o.id === Number(id) && o.alive);
+    if (h) warn(state, h, 'voice', null, voiceSure(h));
+  }
 }
 /** `low_water`: called off while it waits; later it falls from where it stands and is gone after three days. */
 export function sendBack(state: WorldState): void {

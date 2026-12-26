@@ -1,4 +1,6 @@
-import { forgetPaths } from '../humans/path.js';
+import { forgetPaths } from '../humans/pathCache.js';
+import { STRUCTURE_NAMES } from './names.js';
+export { STRUCTURE_NAMES };
 import { BIOMES, HIGH_HOUSE_CAPACITY, type CropStageView, type Discovery, type DoorRule, type PenHerdView, type RefugeView, type StructureView } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 
@@ -281,10 +283,3 @@ function refugeView(s: StructureState, state?: WorldState): RefugeView {
 }
 
 export const FIRE_TICKS = 6 * 6;
-
-export const STRUCTURE_NAMES: Partial<Record<StructureKind, string>> = {
-  fire_pit: 'Fire Pit', lean_to: 'Lean-to', hut: 'Hut', raft: 'Raft', ship: 'Ship', grave: 'Grave',
-  pile: 'Pile', cairn: 'Cairn', workbench: 'Workbench', loom: 'Loom', kiln: 'Kiln',
-  shrine: 'Shrine', tomb: 'Tomb', dock: 'Dock', field: 'Field', pen: 'Pen',
-  stockade: 'Stockade', tablet: 'Tablet', stele: 'Stele', canal: 'Canal', well: 'Well', high_house: 'High House',
-};

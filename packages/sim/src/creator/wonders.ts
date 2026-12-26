@@ -2,7 +2,8 @@ import {
   BIOME_MOVE_COST, DREAMS, DREAM_PICTURES, FLOOD_SIZES, FLOOD_WAIT_DAYS, Rng, TICKS_PER_DAY, WONDERS, WONDER_IDS, WONDER_MAX_REACTIONS, WONDER_SIGHT_TILES, calendarAt,
   type FloodSize, type WonderId, type WonderRefusal, type WonderRequest,
 } from '@qh/contracts';
-import { callFlood, floodKey, landPieces, pieceAt, sendBack } from '../flood/level.js';
+import { callFlood, covered, floodKey, landPieces, pieceAt, sendBack } from '../flood/level.js';
+import { sightHourly, warn } from '../flood/warned.js';
 import { recordBurnedStructure, structureAt } from '../build/basic.js';
 import { emit } from '../core/events.js';
 import { invalidateNodeGrid } from '../core/nodesIndex.js';
@@ -364,6 +365,7 @@ export function wondersTick(state: WorldState): void {
 function wondersHourly(state: WorldState): void {
   const { hour, dayIndex } = calendarAt(state.tick);
   const people = state.humans.filter((h) => h.alive);
+  sightHourly(state, (x, y) => covered(state, x, y));
   const outside = (h: Human): boolean => h.action?.kind !== 'SLEEP' && ageOf(h, state.tick) >= 5;
   const today = weatherDay(state, dayIndex);
   if (today.override === 'miracle_storm') {
@@ -424,7 +426,10 @@ export function dreamed(state: WorldState, h: Human): void {
     const [x, y] = summitOf(state);
     h.forcedTarget = { kind: 'tile', x, y };
     takeAlong(state, h, h.forcedTarget);
-  } else if (picture === 'rising_water') h.needs.safety = Math.max(0, h.needs.safety - 20);
+  } else if (picture === 'rising_water') {
+    h.needs.safety = Math.max(0, h.needs.safety - 20);
+    warn(state, h, 'dream', null, 0.5 + 0.3 * h.belief.trustInVoice);
+  }
   else if (picture === 'ship') {
     const ideaText = 'build a ship';
     createMindRequest(

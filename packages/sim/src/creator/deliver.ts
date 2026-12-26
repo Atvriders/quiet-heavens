@@ -1,4 +1,4 @@
-import { clipText, contactState } from '@qh/contracts';
+import { clipText, contactState, speaksOfFlood } from '@qh/contracts';
 import type { StoryState, WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
@@ -9,6 +9,8 @@ import { canReach } from './reach.js';
 import { murmurOnCreatorMessage } from '../murmur/wake.js';
 import { recordCreatorPromises } from './promises.js';
 import { recordHistoricalEvent } from '../history/records.js';
+import { phaseAt } from '../flood/level.js';
+import { voiceSure, warn } from '../flood/warned.js';
 
 export interface CreatorMessageInput {
   threadId: number;
@@ -102,6 +104,14 @@ export function deliverCreatorMessage(
   originStory(state, m, recipients);
   recordCreatorPromises(state, m, recipients);
   for (const h of recipients) {
+    if (speaksOfFlood(m.text)) {
+      const f = state.flood;
+      if (f && (phaseAt(f, state.tick) === 'waiting' || phaseAt(f, state.tick) === 'rising')) {
+        warn(state, h, 'voice', null, voiceSure(h));
+      } else if (!f) {
+        (state.heardOfWater ??= {})[h.id] = state.tick;
+      }
+    }
     const priorContacts = priorContactsOf(state, h, m.messageId);
     h.belief.heardVoice = true;
     h.belief.firstHeardTick ??= state.tick;

@@ -1,0 +1,8 @@
+import type { PathFinder } from './path.js';
+
+/** Path finder cache per world; kept apart so structure code does not import the whole path graph. */
+export const finders = new WeakMap<object, PathFinder>();
+
+export function forgetPaths(state: object): void {
+  finders.delete(state);
+}

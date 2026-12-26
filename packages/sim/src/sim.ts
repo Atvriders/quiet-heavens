@@ -80,6 +80,7 @@ import { artifactDecayDaily, shipsDaily, structureView } from './build/basic.js'
 import { pressureView } from './views/pressure.js';
 import { floodHourly, floodView } from './flood/flood.js';
 import { waterStands } from './flood/level.js';
+import { pruneHeardOfWater } from './flood/warned.js';
 import { floodEstimate } from './flood/estimate.js';
 import { recitationDawn } from './writing/copy.js';
 import { checkClosedCanon } from './story/canon.js';
@@ -341,6 +342,7 @@ export class Sim {
    * at the end of the tick; callers never need to collect the result.
    */
   private daily(dayIndex: number): void {
+    pruneHeardOfWater(this.state);
     ensureWeatherThrough(this.state, dayIndex);
     const day = weatherDay(this.state, dayIndex);
     emit(this.state, 'day.started', { dayIndex });

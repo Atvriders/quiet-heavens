@@ -17,7 +17,7 @@ import { kinOf } from '../humans/life.js';
 import { regardBetween, regardsFrom, tieBetween } from '../social/relationships.js';
 import { lexOf } from '../lexicon/coin.js';
 import { intelligibility, sharedWords as sharedBetween } from '../lexicon/intelligibility.js';
-import { STRUCTURE_NAMES } from '../build/basic.js';
+import { STRUCTURE_NAMES } from '../build/names.js';
 import { weatherNow } from '../weather/now.js';
 import { forEachHumanWithin } from '../social/spatial.js';
 import { groupKnowledge } from '../tech/discoveries.js';

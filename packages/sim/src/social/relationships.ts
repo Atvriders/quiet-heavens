@@ -4,6 +4,7 @@ import type { WorldState, RegardState, TieState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { clamp100, round3 } from '../humans/model.js';
 import { emit } from '../core/events.js';
+import { tellOfWater } from '../flood/warned.js';
 
 const PAIR_STRIDE = 10_000_000;
 function pairKey(from: number, to: number): number {
@@ -392,6 +393,8 @@ export function keepCompany(state: WorldState, a: Human, b: Human): void {
       emit(state, 'relationship.reconciled', { a: a.id, b: b.id, affinity: Math.min(ra.affinity, rb.affinity) });
     }
   }
+  tellOfWater(state, a, b);
+  tellOfWater(state, b, a);
 }
 
 /** R5.5: is a rival of this person standing nearby? Cooperation is cooler when one is. */

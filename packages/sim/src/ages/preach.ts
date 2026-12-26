@@ -6,6 +6,7 @@ import { receiveStory } from '../story/stories.js';
 import { PREACH_RADIUS, followChance, rollEcoFollow, setFollowerStatus } from './follow.js';
 import { requestDenouncementsForPreach } from '../story/canon.js';
 import { maybeRequestHuntDecisions } from '../groups/kingdom.js';
+import { tellOfWater } from '../flood/warned.js';
 
 const DEFAULT_MESSAGE = 'The voice speaks through me.';
 
@@ -50,6 +51,7 @@ export function preach(state: WorldState, speaker: Human): void {
   const { message, story } = messengerMessage(state, speaker);
   for (const l of listeners) {
     receiveStory(state, story, l, message, { fromId: speaker.id, written: false, memory: true });
+    tellOfWater(state, speaker, l);
     setFollowerStatus(state, l, speaker.id, 'heard');
   }
   emit(state, 'preaching.heard', { messengerId: speaker.id, listenerIds: listeners.map((l) => l.id) });
