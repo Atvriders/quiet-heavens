@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // P8.4: generate docs/img screenshots from a fresh local production server using
-// seed 1 in Eco mode. Requires `npm run build` first. No secrets are shown in
+// seeds 1 and 6 in Eco mode. Requires `npm run build` first. No secrets are shown in
 // any screenshot: the setup code is read from the temp data dir via the API,
 // the passphrase is entered only after the login screenshot is taken, and no
 // provider keys are configured (Eco uses none). PNG metadata chunks are stripped
@@ -82,7 +82,7 @@ async function shot(page, name) {
   console.log(`wrote docs/img/${name}`);
 }
 
-// Run with --wonders for just the pictures of a grown island. Use an
+// Run with --wonders for just the four pictures of a grown island. Use an
 // ordinary game with a repeatable seed. All decisions and guests are its own.
 async function wonderShots(page, base) {
   const api = async (route, data, method = data ? 'POST' : 'GET') => {
@@ -110,6 +110,16 @@ async function wonderShots(page, base) {
   const control = (body) => api(world + '/control', body);
   await control({ fastForwardYears: 60 });
   const humanIds = (await api(world + '/humans')).filter((h) => h.alive).map((h) => h.id);
+  const start = (await api(world)).tick;
+  const advance = async (days) => {
+    const deadline = Date.now() + 240_000;
+    await control({ speed: 5 });
+    while ((await api(world)).tick < start + days * 144) {
+      if (Date.now() > deadline) throw new Error('The game did not reach day ' + days);
+      await page.waitForTimeout(200);
+    }
+    await control({ speed: 0 });
+  };
   const photograph = async (file) => {
     await page.waitForTimeout(1100);
     await shot(page, file);
@@ -133,6 +143,25 @@ async function wonderShots(page, base) {
   await page.waitForTimeout(2750);
   await photograph('14-counter.png');
   await ui('interventions-close').click();
+  const thread = await api(world + '/threads', { humanIds });
+  await api(world + '/threads/' + thread.id + '/messages', {
+    kind: 'speech', text: 'A great water is coming. Build a ship and carry food to high ground.',
+  });
+  await api(world + '/miracles', { kind: 'high_water', size: 'great', waitDays: 40 });
+  await advance(43.2);
+  await visit();
+  await ui('flood-bar').getByText(/Rising/).waitFor();
+  await page.keyboard.press('Home');
+  await photograph('15-rising.png');
+  await advance(49.2);
+  await ui('flood-bar').getByText(/aboard/).click();
+  await ui('open-peoples').click();
+  await ui('open-atlas').click();
+  const atlas = ui('atlas');
+  await atlas.getByRole('button', { name: 'Buildings' }).click();
+  await atlas.locator('button[data-testid^="site-"]').filter({ hasText: /great ship/i }).first().click();
+  await ui('site-refuge').waitFor();
+  await photograph('16-ship.png');
 }
 
 async function main() {

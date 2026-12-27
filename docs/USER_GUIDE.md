@@ -202,7 +202,8 @@ places they have in refuges. Choose 10, 40 or 120 days and confirm to start the 
 and tell one person or choose **Group**. Try “The sea will rise. Build a ship and take
 food to high ground.” People can pass the warning along. While you wait, **Tell them**
 opens a conversation with everyone still alive. If you vowed to speak only through a
-messenger, tell the messenger. Read the number who know in the strip over the map.
+messenger, tell the messenger. The strip above the map counts people who know.
+Children under six are too young to understand the warning.
 
 **Watch the preparations.** Someone who believes the warning may start work on a great
 ship or a high house, carry food uphill or stay home. Open a person's card to see what
@@ -211,7 +212,8 @@ they know and what they decided. Food and fresh water matter even on dry ground.
 ![The water climbing over the island](img/15-rising.png)
 
 **Find a refuge.** A great ship can take 30 people. A high house has room for 40.
-Open one on the map to see its owner, who is inside and who was turned away. The owner
+Tap the roof or hull on the map, or open **Peoples → Island atlas → Buildings**. The card
+shows the owner, who is inside and how many people were turned away. The owner
 chooses whom to admit. You can ask “Please open the door to everyone.” They can still
 refuse, and a full ship has no more places.
 
@@ -221,7 +223,9 @@ refuse, and a full ship has no more places.
 visit another. While the water is still to come you can **Call it off**. Once it rises
 you can **Send the water back**. It takes time to recede. Watch for ships coming to rest
 and people going ashore. The muddy edge on the land shows how high the water reached.
-Open **History** to read how it ended.
+Open **Chronicle → History** to read how it ended. **Lost** counts deaths from drowning,
+hunger, thirst and cold from the moment the water starts rising. Someone who died of
+illness during those days can be missing from the village without appearing in that count.
 
 ## The Creator panels
 
@@ -392,8 +396,7 @@ Switching presets keeps memories.
 
 ## Vows at a glance
 
-- **No wonders** — wonders are disabled for worlds created under this vow; the wonder buttons show
-  "You vowed: no wonders."
+- **No wonders** — wonders are disabled for worlds created under this vow. Open **Vows** to change it.
 - **Address mode** — set in Messenger: *Anyone may hear me* or *Speak only through a messenger*.
   Choosing a messenger locks that choice for the age and cannot be undone.
 - **Ledger** — records everything you do as Creator, including changes to your vows.

@@ -10,12 +10,12 @@ in the riverbed. The game asks one question: will they find you?
 
 ## What's new in 2.1.0
 
-- **Choose from 23 wonders.** Give a village a spring that never dries up, lead someone
-  home with a light or turn noon into night and let them see your sign among the stars.
+- **Choose from 23 wonders.** Give a village a spring that never dries up, draw people
+  towards a hill with a light or turn noon into night and let them see your sign among the stars.
 - **Call the great water.** Compare three maps, choose how much time people have and
   decide who to tell. Watch the sea climb past the fields and up to the doors.
 - **Find out who got in.** Open a great ship or a high house to meet the people inside
-  and see who was turned away. Ask the owner to open the door. The choice is theirs.
+  and see how many were turned away. Ask the owner to open the door. The choice is theirs.
 - **Look back at what you did.** Open **Interventions** and choose a wonder to read
   what came of it, even if years have passed.
 
