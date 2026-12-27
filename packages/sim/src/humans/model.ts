@@ -111,10 +111,27 @@ export interface Human {
   shieldUntilTick?: number;
   /** ext: r6 C-WONDERS — the picture they will dream at the end of the next sleep */
   dreamWaiting?: import('@qh/contracts').DreamPicture;
+  /** ext: r6 C-WONDERS — the tick at 10:00 of the next day when a dream is told if they have not slept */
+  dreamDueTick?: number;
+  /** ext: r6 C-WONDERS — the places a dream of the sign sends them to seek, and the last day assigned */
+  seeking?: { untilTick: number };
+  seekingDay?: number;
+  /** ext: r6 C-WONDERS — the summit is known as a refuge after a dream of the high ground */
+  knowsSummit?: boolean;
+  /** ext: r6 C-WONDERS — the tile of the guiding light they walked to, until they look there or midnight */
+  cameForLight?: { x: number; y: number };
   /** ext: r6 C-REFUGE — the great ship they are aboard or the high house they are inside */
   refugeId?: number | null;
+  /** ext: r6 C-REFUGE §5 — the ship or house they are walking to */
+  doorGoalId?: number | null;
+  /** ext: r6 C-REFUGE §5 — turned away from a door once, never twice */
+  doorTurnedAway?: boolean;
+  /** ext: r6 C-REFUGE §6 — the high house whose guest this person is, inside or out */
+  houseGuestId?: number | null;
   /** ext: r6 C-SUMMIT — the last day this person rolled for the sign at the summit */
   lastSummitRollDay?: number;
+  /** ext: r6 C-SUMMIT §5 — the person showing them a place of the sign, until midnight */
+  shownBy?: number;
   /** P6.1: tick a kin died (C-MURMUR perception strain) */
   kinDeathTick?: number;
   /** P6.3: proxy prophecy idea hint, consumed by the next PLAN or REACT */

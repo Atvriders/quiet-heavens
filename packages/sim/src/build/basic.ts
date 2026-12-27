@@ -1,4 +1,6 @@
-import { forgetPaths } from '../humans/path.js';
+import { forgetPaths } from '../humans/pathCache.js';
+import { STRUCTURE_NAMES } from './names.js';
+export { STRUCTURE_NAMES };
 import { BIOMES, HIGH_HOUSE_CAPACITY, type CropStageView, type Discovery, type DoorRule, type PenHerdView, type RefugeView, type StructureView } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 
@@ -130,10 +132,11 @@ export function recordBurnedStructure(
   state: WorldState,
   s: Pick<StructureState, 'id' | 'kind' | 'x' | 'y'>,
   targetId: number | null = null,
+  by?: 'water' | 'quake',
 ): void {
   const log = (state.burnedStructures ??= []);
   if (log.some((b) => b.structureId === s.id)) return;
-  log.push({ structureId: s.id, kind: s.kind, x: s.x, y: s.y, targetId, tick: state.tick });
+  log.push({ structureId: s.id, kind: s.kind, x: s.x, y: s.y, targetId, tick: state.tick, ...(by ? { by } : {}) });
   if (log.length > 60) state.burnedStructures = log.slice(-60);
 }
 
@@ -176,8 +179,13 @@ export function waterReachesTile(state: WorldState, x: number, y: number): boole
   const map = state.map;
   if (!map) return false;
   if (x < 0 || y < 0 || x >= map.size || y >= map.size) return false;
-  const biome = BIOMES[map.biome[y * map.size + x]!] ?? 'ocean';
-  return SHIP_WATER_BIOMES.has(biome);
+  const i = y * map.size + x;
+  const biome = BIOMES[map.biome[i]!] ?? 'ocean';
+  if (SHIP_WATER_BIOMES.has(biome)) return true;
+  const f = state.flood;
+  if (!f || f.level < 0) return false;
+  const elevation = Math.max(0, Math.min(255, Math.round((map.elevation[i] ?? 0) * 255)));
+  return elevation <= f.level;
 }
 
 /** ext: r3 C-STRUCTURES: a built ship floats once water reaches its tile. */
@@ -280,10 +288,3 @@ function refugeView(s: StructureState, state?: WorldState): RefugeView {
 }
 
 export const FIRE_TICKS = 6 * 6;
-
-export const STRUCTURE_NAMES: Partial<Record<StructureKind, string>> = {
-  fire_pit: 'Fire Pit', lean_to: 'Lean-to', hut: 'Hut', raft: 'Raft', ship: 'Ship', grave: 'Grave',
-  pile: 'Pile', cairn: 'Cairn', workbench: 'Workbench', loom: 'Loom', kiln: 'Kiln',
-  shrine: 'Shrine', tomb: 'Tomb', dock: 'Dock', field: 'Field', pen: 'Pen',
-  stockade: 'Stockade', tablet: 'Tablet', stele: 'Stele', canal: 'Canal', well: 'Well', high_house: 'High House',
-};

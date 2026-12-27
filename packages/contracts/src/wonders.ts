@@ -1,6 +1,10 @@
 // ext: r6 C-WONDERS. Every wonder stands in one table. The server checks requests against it, the page builds its
 // buttons from it, the counter takes its names from it, Eco mode knows the sentences from it, and the tests walk through it.
+import type { DeathCause } from './human.js';
 import type { Biome } from './world.js';
+
+/** ext: r6 C-FLOOD §10 — deaths from riseTick on that count as lost in the great water. */
+export const WATER_DEATHS: readonly DeathCause[] = ['drowning', 'starvation', 'dehydration', 'exposure'];
 
 export const WONDER_IDS = [
   'rain', 'calm', 'storm', 'dry_spell', 'dark_noon', 'guiding_light', 'rainbow',
@@ -218,7 +222,7 @@ export interface FloodView {
   way: Array<[number, number]>;
   /** how many of the living know of it */
   warned: number;
-  /** where the living are now, and how many the water has killed */
+  /** where the living are now, and how many the water has killed (from riseTick on: WATER_DEATHS) */
   counts: { aboard: number; inside: number; high: number; home: number; lost: number };
 }
 /** In DynamicSnapshot and `delta` for 60 days after the water: land up to `crest` was covered, and wild plants there grow twice as fast. */

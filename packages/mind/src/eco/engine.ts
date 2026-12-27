@@ -497,10 +497,10 @@ export class EcoEngine {
     const options = Array.isArray(req.payload.options)
       ? (req.payload.options as Array<{ id: string; label: string }>)
       : [{ id: 'yes', label: 'yes' }, { id: 'no', label: 'no' }];
-    const decision = String(req.payload.decision ?? '');
+    const decision = view.decision ?? String(req.payload.decision ?? '');
     let choice = options[0]!.id;
     // C-ECO-R6 §2: the simulation says how likely each choice is.
-    const { chances } = req.payload as { chances?: Record<string, number> };
+    const chances = view.chances;
     if (chances) choice = rng.weighted(options, options.map((o) => Math.max(0, chances[o.id] ?? 0))).id;
     else if (decision === 'bond') choice = rng.next() < 0.65 ? 'yes' : 'not_yet';
     else if (decision === 'keep_rule') choice = rng.next() < (view.faithBand === 'high' ? 0.8 : 0.5) ? 'keep' : 'break';

@@ -4,6 +4,7 @@ import { emit } from '../core/events.js';
 import { weatherNow } from '../weather/now.js';
 import { calendarAt } from '@qh/contracts';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
+import { shownMultiplier } from './showing.js';
 import { summitOf } from './summit.js';
 
 /** C-AWARE: where a sigil may be seen. */
@@ -16,8 +17,8 @@ const SIGIL_MEMORY: Record<SightWhere, string> = {
 };
 
 function chance(state: WorldState, h: Human, base: number): boolean {
-  const mult = state.discoveryChanceMultiplier ?? 1;
-  const p = base * mult;
+  const mult = (state.discoveryChanceMultiplier ?? 1) * shownMultiplier(state, h);
+  const p = Math.min(1, base * mult);
   const r = state.rng.discovery!;
   let x = r[0]! | 0;
   x ^= x << 13;

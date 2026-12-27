@@ -760,3 +760,98 @@ C-NLU-R4, C-ECO-R4, C-ASK, C-MURMUR-R4, C-SPEED, C-AUTOPAUSE, C-TEXT, C-TALK, C-
 - **It keeps running.** Top speed doesn't freeze the page, a crash doesn't break a world, and a missing AI key silences
   nobody.
 - **The picture gets data of its own** (C-VIEW-R4), so it can be redrawn without touching the simulation.
+
+---
+
+## 22. Round 6: the great water and the Creator's wonders (added 2026-12-26)
+
+Round 6 brings all the wonders into one book, counts what the Creator did by kind, and
+adds a great water that people can hear about, prepare for and survive, on ships and in
+high houses whose owners decide whom they let in. Contracts: C-SUMMIT, C-WONDERS,
+C-COUNTER, C-FLOOD, C-REFUGE, C-ECO-R6.
+
+- **One book of wonders.** The sky can be given rain, calm, a storm, a dry spell, a dark
+  noon, a guiding light or a rainbow. Water can spring from dry ground, open a dry way or
+  be sent back. The land can be blessed with harvest, plenty, a winter fruit tree, a herd
+  or a turning away of wolves, or shaken and struck by lightning. People can be healed,
+  given a child, shown what they were close to knowing, sent a dream or shielded. A
+  wonder is refused cleanly when the vow forbids it, the person or place is missing, or
+  it cannot happen then, and a refusal changes nothing.
+- **People notice when they can see it.** Rain is felt when it falls, dark noon at noon,
+  a dream after sleep. Those who see a wonder may think or speak of it, while everyone
+  else remembers it; the same wonder again within a month has half the effect, and half
+  again each further time. A wonder can answer a prayer or keep a promise, and what was
+  seen goes into the history and the Ledger.
+- **The counter.** An **Interventions** counter in the stats bar counts every wonder,
+  every moved sign, the making of the Herald and each idea the Herald carries. Messages
+  are not interventions. The list shows the newest acts first and, for each, whom or
+  where it was for, how many saw it, prayers answered, promises kept, and the world's
+  faith ten days later. Older worlds are counted once from their Ledger; an act that
+  cannot be found is shown as uncounted rather than guessed. A copy keeps the count and
+  then adds its own; a haven starts at zero.
+- **A sign seen from the top.** The third place of the sign is the highest ground that
+  can be reached on foot, on a clear day between late morning and mid-afternoon. Curious
+  people climb to look; someone who has already seen it in one place looks elsewhere,
+  and someone who knows how to show it can take up to three trusting adults with them,
+  where each has a better chance of seeing it for themselves. Being told about it does
+  not change what somebody notices.
+- **The great water.** You may call it over **the shores**, **the lowlands** or
+  **everything but the heights**, to begin rising in 10, 40 or 120 days. At the chosen
+  morning the sea climbs steadily and stays at its height before falling again; you may
+  also call it off while it still waits or send it back once it has come. Covered land
+  cannot be crossed except by shallow wading; wild food there is lost, fires go out,
+  fields lose their crop and buildings wear away. The water can be drunk and brings
+  fishing at its edge. Dry land breaks into pieces: people choose food, water, work and
+  company on their own piece. A household whose home will be covered moves together
+  ahead of the water, people caught in deep water swim for land and may drown, and deer,
+  goats and other animals walk uphill while herds lose some of their number. A dry way
+  can open from a person to the nearest larger piece of dry land. No trek, new village
+  or merging of villages happens while the water stands. Fast-forward is refused while a
+  flood runs, and the world can stop by itself when the water begins to rise and when it
+  has gone. Afterwards the covered land flowers again for two months, fields sown there
+  within a year give a quarter more, and survivors tell a story of what happened.
+- **Who is lost.** From the moment the water rises, deaths by drowning, hunger, thirst or
+  cold are counted as lost; death by old age is not. What the water or a quake destroys
+  is marked apart from what burned, so the page no longer calls it burned.
+- **Who knows, and what they do.** From six years old, people can learn that the water
+  is coming from your message (including one heard up to 120 days before), a dream, an
+  idea they accept, word from somebody they trust, or the sight of covered land. Knowing
+  it better replaces knowing it less. Those who are sure enough decide whether to build
+  a ship, build a high house on high ground, carry food up, or stay, according to what is
+  possible, how many days remain and what the village already knows. Only so many are
+  asked to decide each day; the rest make the same choice by chance.
+- **Ships and high houses.** A village builds one ship and one high house at a time.
+  The great ship needs 200 wood and 40 reeds; the high house needs 120 wood and 40 stone.
+  Without the right knowledge the work takes twice as long, and the builders learn
+  carving and rafting, or hut-building, when it is finished. Those who chose the work
+  give it at least half their waking hours; then they bring food until ten units lie
+  there for every person, in the ship or house or in piles on high ground. An ordinary
+  ship is not a refuge.
+- **The door.** Whoever did most of the work owns the finished refuge and decides who
+  is let in: everyone, their own people, people of the same belief, or those who helped.
+  A message asking them to open it can change their mind, especially toward everyone.
+  Children under twelve and the owner's family always come in, and helpers and family
+  have their places kept until two hours before the water arrives. A ship holds thirty
+  and a high house forty. Guests are entered once, and anyone kept out is turned away
+  once, remembers it, and loses trust and affection for the owner before heading to high
+  ground.
+- **Aboard and inside.** On a ship, people eat from its store, drink, fish, talk, tell
+  stories, pray and sleep dry and warm. The ship floats with the water, drifts on the
+  wind over covered land only, and lands when the water leaves its tile; a day later all
+  go ashore. A high house is home to its guests until the water is gone: they sleep and
+  eat there, and come and go for food and water.
+- **The Murmur and promises.** A heard whisper can shake someone's certainty that the
+  water is coming. A promise that the water will never come again is broken by the next
+  great water, and everyone who held it trusts the voice less. The Murmur works on those
+  who know with fear, grievance and promises of tangible help.
+- **What the player sees.** Before calling the water you can see how far it would climb
+  and how many people know it might come. While it runs you see its phase, edge, fish,
+  paths and how the living are divided between ship, high house, high ground and home,
+  with the lost counted beside them. A person's page shows what they know and chose, a
+  refuge shows its door rule and store, and the Ledger, history and page feed carry the
+  calling, the coming, the doors, the landing and the end.
+- **A measured result.** In ten grown worlds played with Eco minds, telling people about
+  the water raised the share who live through it from 69.5 to 96.6 out of 100 on
+  average, and no told world did worse than its untold twin. In a year with a wonder
+  every ten days, the measured average of every need was equal or better, faith moved,
+  and no kind of sentence took more than a tenth of all thoughts (`evidence/P14.18/notes.md`).

@@ -1,10 +1,12 @@
 import { workSites } from '../humans/work.js';
+import { reachable } from '../flood/level.js';
+import { activeGreatSiteFor, isGreatSite } from '../flood/works.js';
 import type { Discovery, ItemKind } from '@qh/contracts';
 import { TICKS_PER_DAY } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import type { Human, TargetRef } from '../humans/model.js';
 import { stageFor, ageOf } from '../humans/model.js';
-import { countItem, removeItem } from '../humans/items.js';
+import { carriedUnits, carryCapacity, countItem, removeItem } from '../humans/items.js';
 import { biomeNameOf } from '../humans/path.js';
 import { emit } from '../core/events.js';
 import {
@@ -343,10 +345,15 @@ export function ensureDesiredSite(state: WorldState, h: Human): StructureState |
 
 /** An unfinished site near this person's settlement, preferring one they can deliver to now. */
 export function activeSiteFor(state: WorldState, h: Human, radius = 34): StructureState | null {
+  if (state.flood) {
+    const great = activeGreatSiteFor(state, h);
+    if (great) return great;
+  }
   let best: StructureState | null = null;
   let bestScore = Infinity;
   for (const s of workSites(state,'pending')) {
     if (s.builtTick !== null || s.progress >= 100) continue;
+    if (!reachable(state, h, s.x, s.y)) continue;
     const d = Math.min(
       Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)),
       Math.max(Math.abs(s.x - h.homeX), Math.abs(s.y - h.homeY)),
@@ -370,7 +377,10 @@ export function siteShortfall(state: WorldState, h: Human, item: string): number
     if (s.builtTick !== null || s.progress >= 100) continue;
     if (Math.max(Math.abs(s.x - h.homeX), Math.abs(s.y - h.homeY)) > 34) continue;
     const m = siteMissing(s).find((x) => x.item === item);
-    if (m && m.qty > best) best = m.qty;
+    // A great work's outstanding need can exceed a basket; an oversized armful
+    // would be refused at the basket while still emptying the node.
+    const room = isGreatSite(s) ? Math.max(1, carryCapacity(h) - carriedUnits(h)) : Infinity;
+    if (m && m.qty > best) best = Math.min(m.qty, room);
   }
   return best;
 }
@@ -422,6 +432,7 @@ export function placeForMaterial(state: WorldState, h: Human, item: string, radi
   let bestD = radius;
   for (const n of state.nodes) {
     if (!kinds.includes(n.kind) || n.qty <= 0) continue;
+    if (!reachable(state, h, n.x, n.y)) continue;
     const d = Math.max(Math.abs(n.x - h.x), Math.abs(n.y - h.y));
     if (d < bestD) {
       bestD = d;
@@ -439,7 +450,7 @@ export function abandonStaleSites(state: WorldState, maxDays = 180): number {
     const planned = s.data.plannedTick;
     if (typeof planned !== 'number' || planned >= cutoff) return false;
     const last = Math.max(planned, s.data.lastDeliveredTick ?? planned);
-    return last < cutoff && s.progress === 0;
+    return last < cutoff && (s.progress === 0 || isGreatSite(s));
   });
   if (stale.length === 0) return 0;
   const ids = new Set(stale.map((s) => s.id));

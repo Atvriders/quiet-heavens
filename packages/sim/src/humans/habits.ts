@@ -21,6 +21,7 @@ import { hearthOf, minuteOfDay } from '../humans/days.js';
 import { anyHumanWithin, firstHumanWithin } from '../social/spatial.js';
 import { humanById } from '../core/humansIndex.js';
 import { nearestWork } from './work.js';
+import { takeAlong } from '../metrics/showing.js';
 import { summitOf } from '../metrics/summit.js';
 
 export interface ActionChoice {
@@ -336,9 +337,11 @@ registerHabit({
     return now + minutes >= 10.5 * 60 && now + minutes <= 14 * 60;
   },
   chance: (_state, h) => [0.01, 0.1, 0.35][signsSeen(h)]!,
-  act: (state) => {
+  act: (state, h) => {
     const [x, y] = summitOf(state);
-    return { kind: 'CLIMB', target: { kind: 'tile', x, y } };
+    const target = { kind: 'tile' as const, x, y };
+    takeAlong(state, h, target);
+    return { kind: 'CLIMB', target };
   },
 });
 

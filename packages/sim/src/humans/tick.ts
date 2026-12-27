@@ -1,6 +1,9 @@
 import { floodTick } from '../flood/flood.js';
+import { doorStep } from '../flood/door.js';
+import { aboardStep } from '../flood/aboard.js';
 import { tryRiverbedSighting, trySummitSighting } from '../metrics/awareness.js';
 import { TICKS_PER_DAY, calendarAt, type SimEvent } from '@qh/contracts';
+import { dreamed, inspectAfterLight } from '../creator/wonders.js';
 import type { WorldState } from '../core/state.js';
 import { emit } from '../core/events.js';
 import type { Human } from './model.js';
@@ -86,6 +89,8 @@ const EMPTY_EVENTS: SimEvent[] = [];
 
 export function humanTick(state: WorldState, h: Human): SimEvent[] {
   if (!h.alive) return EMPTY_EVENTS;
+  if (h.cameForLight && calendarAt(state.tick).minuteOfDay === 0) delete h.cameForLight;
+  if (h.shownBy !== undefined && calendarAt(state.tick).minuteOfDay === 0) delete h.shownBy;
   const day = dayOf(state);
   const tempC = tempAt(state, h.x, h.y);
   const night = isNightTick(state.tick);
@@ -104,15 +109,26 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
   tickNeeds(state, h, ctx);
   if (state.tick - h.birthTick < 6 * 120 * TICKS_PER_DAY) careTick(state, h);
 
+  // ext: r6 C-REFUGE §6: aboard a ship or inside a high house.
+  let aboardMode: 0 | 1 | 2 = 0;
+  if (state.flood || h.refugeId || h.houseGuestId) {
+    aboardMode = aboardStep(state, h);
+    if (aboardMode === 2) return EMPTY_EVENTS;
+  }
+  // ext: r6 C-REFUGE §5: the door is tried before floodTick sends them up.
+  let doorMode: 0 | 1 | 2 = 0;
+  if (state.flood && aboardMode !== 1) {
+    doorMode = doorStep(state, h);
+    if (doorMode === 2) return EMPTY_EVENTS;
+  }
   // ext: r6 C-FLOOD §6
-  if (state.flood && floodTick(state, h, (x, y) => {
+  if (state.flood && aboardMode !== 1 && doorMode !== 1 && floodTick(state, h, (x, y) => {
     h.action = null;
     h.path = null;
     h.pathIndex = 0;
     startAction(state, h, 'FLEE', { kind: 'tile', x, y });
   })) {
     if (state.config.kind !== 'haven' && h.needs.health <= 0) {
-      state.flood.lost += 1;
       kill(state, h, 'drowning');
     }
     return EMPTY_EVENTS;
@@ -121,7 +137,11 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
   if (h.action?.kind === 'SLEEP' && state.tick % 6 === 0) wakeInEmergency(state, h);
 
   if(!h.action) chooseAction(state,h);
-  if (h.action) tickAction(state, h, (hh, to) => walk(state, hh, to));
+  const sleepingSince = h.action?.kind === 'SLEEP' ? h.action.startedTick : null;
+  const outcome = h.action ? tickAction(state, h, (hh, to) => walk(state, hh, to)) : null;
+  if (outcome?.completed && outcome.kind === 'SLEEP' && sleepingSince !== null && state.tick - sleepingSince >= 12) dreamed(state, h);
+  if (outcome?.completed && outcome.kind === 'EXPLORE') inspectAfterLight(state, h);
+  if (outcome?.completed && outcome.kind === 'INSPECT') delete h.cameForLight;
   // C-AWARE: the two quiet chances — the dry riverbed and the peak.
   if (state.tick % 6 === 0) {
     trySummitSighting(state, h);

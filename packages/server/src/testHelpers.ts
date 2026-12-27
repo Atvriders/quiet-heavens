@@ -1,4 +1,4 @@
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
@@ -111,6 +111,7 @@ await registerWsHub(app);
   host.mind = mind;
   host.settings = () => app.qhStore.get();
   await app.ready();
+  let closed = false;
   return {
     app,
     db,
@@ -121,9 +122,12 @@ await registerWsHub(app);
     logLines,
     code,
     async close() {
+      if (closed) return;
+      closed = true;
       app.qhWorlds.closeAll();
       await app.close();
       db.close();
+      rmSync(dir, { recursive: true, force: true });
     },
   };
 }

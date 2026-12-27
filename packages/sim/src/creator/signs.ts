@@ -313,6 +313,7 @@ export function moveSign(
     invalidateNodeGrid(state);
   }
   emit(state, 'sign.moved', { objectId, fromX, fromY, toX: x, toY: y });
-  recordIntervention(state, 'sign', objectId);
+  const near = state.humans.filter((h) => h.alive && Math.max(Math.abs(h.x - x), Math.abs(h.y - y)) <= 10).length;
+  recordIntervention(state, 'sign', objectId, { place: { x, y }, witnesses: near });
   recognise(state, artifact ? 'artifact' : 'node', objectId, artifact, x, y);
 }

@@ -198,6 +198,16 @@ export function recordHistoryFromEvents(state: WorldState, events: readonly SimE
         });
         break;
       }
+      case 'ship.landed': {
+        const place = placeAt(state, ev.x, ev.y);
+        push({
+          type: 'ship.landed', tick: ev.tick, humanIds: [], place,
+          witnessIds: witnessesNear(state, ev.x, ev.y, []),
+          cause: 'the great water', consequences: [WATER_HISTORY.landed],
+          summary: WATER_HISTORY.landed,
+        });
+        break;
+      }
       case 'structure.built': {
         const structure = state.structures.find((s) => s.id === ev.structureId);
         const builder = structure?.builderId ?? null;
@@ -207,7 +217,7 @@ export function recordHistoryFromEvents(state: WorldState, events: readonly SimE
           type: 'structure.built', tick: ev.tick, humanIds: builder !== null ? [builder] : [],
           place, witnessIds: witnessesNear(state, ev.x, ev.y, builder !== null ? [builder] : []),
           cause: 'planned work', consequences: [`${building[0]!.toUpperCase() + building.slice(1)} stood${place?.label ? ' near ' + place.label : ' here'}.`],
-          summary: `${humanName(state, builder)} built ${building}.`,
+          summary: structure?.kind === 'high_house' ? WATER_HISTORY.house : `${humanName(state, builder)} built ${building}.`,
         });
         break;
       }
@@ -264,6 +274,19 @@ export function recordHistoryFromEvents(state: WorldState, events: readonly SimE
           consequences: ev.type === 'flood.phase' ? ['The low land went under.'] : [`${ev.aboard} aboard, ${ev.inside} in high houses, ${ev.high} on high ground.`],
           summary: ev.type === 'flood.phase' ? WATER_HISTORY.came : lost > 0 ? WATER_HISTORY.gone.replace('{count}', String(lost)) : WATER_HISTORY.spared,
         });
+        if (ev.type === 'flood.over') {
+          for (const s of state.structures) {
+            const away = s.refuge?.turnedAway.length ?? 0;
+            if (away === 0) continue;
+            const name = humanName(state, s.refuge?.ownerId);
+            push({
+              type: 'refuge.turned_away', tick: ev.tick, humanIds: s.refuge?.ownerId != null ? [s.refuge.ownerId] : [],
+              place: placeAt(state, s.x, s.y), cause: 'the great water',
+              consequences: [WATER_HISTORY.door.replace('{name}', name).replace('{count}', String(away))],
+              summary: WATER_HISTORY.door.replace('{name}', name).replace('{count}', String(away)),
+            });
+          }
+        }
         break;
       }
       case 'prayer.answered': {

@@ -1,4 +1,6 @@
 import { covered } from '../flood/level.js';
+import { arriveCarryUp, creditGreatWork, finishGreatWork, isGreatSite, isGreatSiteOpen } from '../flood/works.js';
+import { askDoor } from '../flood/door.js';
 import { fromHome } from '../core/places.js';
 import { exclusiveWork, occupied, reserveWork, WORK_REACH } from './work.js';
 import { FORD_FLOOD_LEVEL } from '@qh/contracts';
@@ -48,7 +50,7 @@ import { STRUCTURE_DEFS, createStructure, siteMissing, siteRequired, type Struct
 import { depositToSite, planSite, siteShortfall } from '../build/sites.js';
 import { craftBonusFor, craftTicksFor, dockNear } from '../build/effects.js';
 import { injure, makeIll } from './needs.js';
-import { tryDiscover, tryTeach } from '../tech/discoveries.js';
+import { grant, tryDiscover, tryTeach } from '../tech/discoveries.js';
 import { bumpRelationshipText, ensureTie, getRegardRaw, keepCompany, respectOf } from '../social/relationships.js';
 import { coinBondWord } from '../lexicon/coin.js';
 import { armful, openGround, sleepsOn, standClear } from './days.js';
@@ -711,6 +713,7 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
   markPlan(h, a, true);
   h.action = null;
   completeAction(state, h, a.kind, a.target, typeof a.data?.herdId === 'number' ? a.data.herdId : undefined);
+  if (a.kind === 'MOVE' && state.flood) arriveCarryUp(state, h);
   return { kind: a.kind, target: a.target, completed: true };
 }
 
@@ -769,6 +772,13 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
     h.action = null;
     return { kind: a.kind, target: a.target, completed: false };
   }
+  // C-REFUGE §3: once the water has reached it or the wonder was sent back,
+  // nobody works on the great work any more.
+  if (isGreatSite(s) && !isGreatSiteOpen(state, s)) {
+    markPlan(h, a, false);
+    h.action = null;
+    return { kind: a.kind, target: a.target, completed: false };
+  }
   const def = STRUCTURE_DEFS[s.kind];
   if (!def) {
     markPlan(h, a, false);
@@ -797,7 +807,8 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
   // A builder carrying some of what the site lacks drops it off; work waits
   // until every required unit is on site.
   if (siteMissing(s).length > 0) {
-    depositToSite(state, s, h);
+    const delivered = depositToSite(state, s, h);
+    if (delivered > 0 && state.flood) creditGreatWork(state, s, h, delivered);
   }
   if (siteMissing(s).length > 0) {
     markPlan(h, a, false);
@@ -811,6 +822,7 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
   s.data.workTicks = ticks;
   s.progress = Math.min(100, (ticks * 100) / work);
   h.skills.building = Math.min(100, h.skills.building + 0.8 / work);
+  if (state.flood) creditGreatWork(state, s, h, 1);
   if (ticks >= work) {
     s.progress = 100;
     s.builtTick = state.tick;
@@ -818,6 +830,15 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
     s.builderId = h.id;
     s.delivered = siteRequired(s).map((n) => ({ item: n.item, qty: n.qty }));
     emit(state, 'structure.built', { structureId: s.id, kind: s.kind, x: s.x, y: s.y });
+    if (state.flood && isGreatSite(s)) {
+      const { ids, knowledge } = finishGreatWork(state, s, h);
+      for (const id of ids) {
+        const p = state.humans.find((x) => x.id === id);
+        if (!p || !p.alive) continue;
+        for (const d of knowledge) grant(state, p, d);
+      }
+      if (!s.refuge) askDoor(state, s);
+    }
     if (s.kind === 'lean_to') tryDiscover(state, h, 'lean_to', {});
     markPlan(h, a, true);
     h.action = null;
@@ -1251,7 +1272,11 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
     case 'INSPECT': {
       h.emotionBias = Math.min(20, h.emotionBias + 1);
       h.skills.foraging = Math.min(100, h.skills.foraging + 0.1);
-      const node = state.nodes.find((n) => n.kind === 'stone' && n.x === h.x && n.y === h.y);
+      const targeted = target?.kind === 'node' && typeof target.id === 'number' ? nodeById(state, target.id) : undefined;
+      const node =
+        targeted && Math.max(Math.abs(targeted.x - h.x), Math.abs(targeted.y - h.y)) <= 1
+          ? targeted
+          : state.nodes.find((n) => n.kind === 'stone' && n.x === h.x && n.y === h.y);
       if (node) {
         revealFact(state, h, { kind: 'node', id: node.id });
         emit(state, 'human.inspected', { humanId: h.id, targetKind: 'node', targetId: node.id, x: h.x, y: h.y });
@@ -1508,8 +1533,9 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       // A quarrel hurts; it does not kill.
       let damage = 0;
       if (kind === 'FIGHT') {
-        damage = Math.min(5 + rnd() * 15, Math.max(0, other.needs.health - 10));
-        if ((other.shieldUntilTick ?? 0) <= state.tick) injure(other, damage);
+        const shielded = (other.shieldUntilTick ?? 0) > state.tick;
+        damage = shielded ? 0 : Math.min(5 + rnd() * 15, Math.max(0, other.needs.health - 10));
+        if (!shielded) injure(other, damage);
       }
       emit(state, kind === 'FIGHT' ? 'human.fought' : 'human.argued', {
         a: h.id,

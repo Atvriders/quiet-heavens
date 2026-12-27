@@ -1,5 +1,6 @@
 import { FOOD_NODE_KINDS } from '../core/nodesIndex.js';
 import { covered, floodKey, onPiece, pieceAt } from '../flood/level.js';
+import { carryUpIntent, greatWorkIntent } from '../flood/works.js';
 import { summitOf } from '../metrics/summit.js';
 import { requireBonus } from '../covenant/checker.js';
 import { nearestWork, workSites } from './work.js';
@@ -453,6 +454,19 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     if (startAction(state, h, 'MOVE', { kind: 'tile', x: h.homeX, y: h.homeY })) return true;
   }
   if (night && n.energy < 60 && startAction(state, h, 'SLEEP', bedFor(state, h))) return true;
+
+  // C-REFUGE §3: the village's great work goes before all other work in the day.
+  if (state.flood) {
+    if (!night && minute >= 6 * 60 && minute < 17 * 60) {
+      const great = greatWorkIntent(state, h);
+      if (great && startAction(state, h, great.action, great.target)) return true;
+    }
+    // Those who chose carry_up bring food up; the builders join them when done.
+    if (!night) {
+      const carry = carryUpIntent(state, h);
+      if (carry && startAction(state, h, carry.action, carry.target)) return true;
+    }
+  }
 
   if (followPlan(state, h, night)) return true;
 

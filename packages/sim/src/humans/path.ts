@@ -1,5 +1,9 @@
+import { calendarAt } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { coverOf } from '../flood/level.js';
+import { weatherDay } from '../weather/table.js';
+import { finders, walkFinders } from './pathCache.js';
+export { forgetPaths } from './pathCache.js';
 export interface PathResult {
   tiles: Array<[number, number]>;
   cost: number;
@@ -44,6 +48,8 @@ export class PathFinder {
     private dryRiver = false,
     /** ext: r6 C-FLOOD: 0 dry, 1 can be waded, 2 too deep, 3 a way through the water */
     cover: Uint8Array | null = null,
+    /** C-FLOOD: a flood world keeps both directions' routes computed, never reversed */
+    public readonly deterministic = false,
   ) {
     this.size = size;
     const n = size * size;
@@ -99,6 +105,17 @@ export class PathFinder {
   find(from: [number, number], to: [number, number]): PathResult | null {
     const key = this.cacheKey(from, to);
     if (this.cache.has(key)) return this.cache.get(key) ?? null;
+    if (this.deterministic) {
+      // Equal-cost A* ties depend on direction, and a reopened world starts with
+      // an empty cache: never return the opposite direction's route.
+      const route = this.compute(from, to);
+      if (this.cache.size >= 20000) {
+        const oldest = this.cache.keys().next().value as number | undefined;
+        if (oldest !== undefined) this.cache.delete(oldest);
+      }
+      this.cache.set(key, route);
+      return route;
+    }
     // Walking is reversible and costs are symmetric; reuse the opposite route.
     const reverseKey = this.cacheKey(to, from);
     if (this.cache.has(reverseKey)) {
@@ -294,28 +311,60 @@ export function biomeNameOf(index: number): import('@qh/contracts').Biome {
   return (BIOME_NAMES[index] ?? 'ocean') as import('@qh/contracts').Biome;
 }
 
-const finders = new WeakMap<object, PathFinder>();
+const todayRiver = new WeakMap<object, { day: number; level: number }>();
 
-export function forgetPaths(state: object): void {
-  finders.delete(state);
+/** Today's river level, read at most once a day; 0.3 when the world has no weather yet. */
+function riverToday(state: WorldState): number {
+  const day = calendarAt(state.tick).dayIndex;
+  const hit = todayRiver.get(state);
+  if (hit?.day === day) return hit.level;
+  const level = state.weatherTable.length > 0 ? weatherDay(state, day).riverLevel : 0.3;
+  todayRiver.set(state, { day, level });
+  return level;
 }
 
 /** One finder per world (and map layout), so path results stay warm between callers. */
-export function pathFinderFor(state: { map?: { size: number; seed: number; biome: number[] } | null; structures: Array<{ kind: string; x: number; y: number; builtTick: number | null }>; weatherCursor: { riverLevel: number } | null }): PathFinder {
+export function pathFinderFor(state: WorldState): PathFinder {
   const map = state.map!;
-  let f = finders.get(state as object);
+  const deterministic = state.flood !== undefined;
+  let f = finders.get(state);
+  if (f && f.deterministic !== deterministic) {
+    finders.delete(state);
+    f = undefined;
+  }
   if (!f) {
     f = new PathFinder(
       map.size,
       Uint8Array.from(map.biome),
-      () => state.weatherCursor?.riverLevel ?? 0.3,
+      () => riverToday(state),
       new Set(state.structures.filter((s) => s.kind === 'raft' && s.builtTick !== null).map((s) => `${s.x},${s.y}`)),
       // C-SURVIVAL §9: buildings are not walls. People live in them, and wild food can grow where one stands.
       new Set(),
-      (state as { dryRiverUntilTick?: number }).dryRiverUntilTick !== undefined,
-      coverOf(state as unknown as WorldState),
+      state.dryRiverUntilTick !== undefined,
+      coverOf(state),
+      deterministic,
     );
-    finders.set(state as object, f);
+    finders.set(state, f);
+  }
+  return f;
+}
+
+/** Door walkers may cross land the water has reached; old water still stops them. */
+export function doorPathFinderFor(state: WorldState): PathFinder {
+  const map = state.map!;
+  let f = walkFinders.get(state);
+  if (!f) {
+    f = new PathFinder(
+      map.size,
+      Uint8Array.from(map.biome),
+      () => riverToday(state),
+      new Set(state.structures.filter((s) => s.kind === 'raft' && s.builtTick !== null).map((s) => `${s.x},${s.y}`)),
+      new Set(),
+      state.dryRiverUntilTick !== undefined,
+      null,
+      true,
+    );
+    walkFinders.set(state, f);
   }
   return f;
 }

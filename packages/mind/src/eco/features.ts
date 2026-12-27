@@ -442,6 +442,19 @@ export function extractFeatures(
     situation: typeof req.payload.situation === 'string' && req.payload.situation ? req.payload.situation : undefined,
     water: person?.water ?? '',
     about: aboutWater(creatorMessage),
+    ...(eventText ? { eventText } : {}),
+    ...(typeof req.payload.decision === 'string' && req.payload.decision
+      ? { decision: req.payload.decision }
+      : {}),
+    ...(req.payload.chances && typeof req.payload.chances === 'object'
+      ? {
+          chances: Object.fromEntries(
+            Object.entries(req.payload.chances as Record<string, unknown>)
+              .filter(([, n]) => typeof n === 'number')
+              .map(([k, n]) => [k, n as number]),
+          ),
+        }
+      : {}),
     named,
     known: knownTo(person, named),
     carries: person ? carriesOf(person.inventoryText) : {},

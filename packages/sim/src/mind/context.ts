@@ -14,10 +14,10 @@ import type { WorldState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { ageOf, needsText, stageFor } from '../humans/model.js';
 import { kinOf } from '../humans/life.js';
-import { regardBetween, regardsFrom, relationshipTextVersion, tieBetween } from '../social/relationships.js';
+import { regardBetween, regardsFrom, tieBetween } from '../social/relationships.js';
 import { lexOf } from '../lexicon/coin.js';
 import { intelligibility, sharedWords as sharedBetween } from '../lexicon/intelligibility.js';
-import { STRUCTURE_NAMES } from '../build/basic.js';
+import { STRUCTURE_NAMES } from '../build/names.js';
 import { weatherNow } from '../weather/now.js';
 import { forEachHumanWithin } from '../social/spatial.js';
 import { groupKnowledge } from '../tech/discoveries.js';
@@ -81,16 +81,7 @@ function humansById(state: WorldState): Map<number, Human> {
   return hit.map;
 }
 
-const relTextCache = new WeakMap<WorldState, Map<number, { version: number; text: string }>>();
 export function relationshipsText(state: WorldState, h: Human): string {
-  const version = relationshipTextVersion(state, h.id);
-  let cache = relTextCache.get(state);
-  if (!cache) {
-    cache = new Map();
-    relTextCache.set(state, cache);
-  }
-  const hit = cache.get(h.id);
-  if (hit && hit.version === version) return hit.text;
   const byId = humansById(state);
   // P8.3: top-6 selection with flat lanes, skipping candidates that cannot
   // enter the list before any name comparison. Dense villages can have 100+
@@ -131,10 +122,7 @@ export function relationshipsText(state: WorldState, h: Human): string {
     const kin = other.id === h.partnerId ? 'partner' : h.parents.includes(other.id) ? 'parent' : 'child';
     offer(other, 100, 0, kin);
   }
-  if (top.length === 0) {
-    cache.set(h.id, { version, text: 'no one close yet' });
-    return 'no one close yet';
-  }
+  if (top.length === 0) return 'no one close yet';
   const parts: string[] = [];
   for (const e of top) {
     if (e.kin) {
@@ -148,9 +136,7 @@ export function relationshipsText(state: WorldState, h: Human): string {
     const label = bond === 'rival' ? bond : kin !== 'none' ? kin : bond !== 'none' ? bond : 'friend';
     parts.push(`${e.other.name} (${label}, ${trustWord(e.trust)})`);
   }
-  const text = parts.join('; ');
-  cache.set(h.id, { version, text });
-  return text;
+  return parts.join('; ');
 }
 
 function moodNumber(h: Human): number {

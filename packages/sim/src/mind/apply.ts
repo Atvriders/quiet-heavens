@@ -23,7 +23,7 @@ import type { Human, PlanStep, TargetRef } from '../humans/model.js';
 import { clamp01, clamp100, NAME_RE } from '../humans/model.js';
 import { bondPair } from '../humans/life.js';
 import { getRegard , invalidateRespect } from '../social/relationships.js';
-import { STRUCTURE_NAMES } from '../build/basic.js';
+import { STRUCTURE_NAMES } from '../build/names.js';
 import { emitViolation, knowsRule, recordTest, targetKey } from '../covenant/checker.js';
 import { applySignatureTag } from '../metrics/awareness.js';
 import { expiredAt } from './expire.js';
@@ -31,6 +31,9 @@ import { coinConcept, ECO_COIN_PRIORITY, hearWord, householdKey, lexOf } from '.
 import { renderNative } from '../lexicon/render.js';
 import { emitMemoryWrite, type MemoryWrite } from './memoryEvents.js';
 import { applyRetellText, bestStoryForListener, tellStoryDirect } from '../story/stories.js';
+import { ideaWarns, warn } from '../flood/warned.js';
+import { resolveGreatWater } from '../flood/decide.js';
+import { resolveDoor } from '../flood/door.js';
 import { createDeity, ecoDeityDomain } from '../religion/deities.js';
 import { resolveFollow, resolveLeave } from '../groups/split.js';
 import { namePeople, nameSettlement } from '../groups/peoples.js';
@@ -450,6 +453,15 @@ function applyReflect(state: WorldState, h: Human, out: ReflectOutput): void {
 
 function applyDecide(state: WorldState, h: Human, payload: Record<string, unknown>, out: DecideOutput): void {
   const decision = String(payload.decision ?? '');
+  if (decision === 'great_water') {
+    resolveGreatWater(state, h, out.choice);
+    return;
+  }
+  if (decision === 'door_rule') {
+    const s = state.structures.find((x) => x.id === Number(payload.structureId));
+    if (s) resolveDoor(state, s, out.choice);
+    return;
+  }
   // ext: r3 C-KINGDOM: king/priest decisions.
   if (decision === 'make_servants') {
     resolveMakeServants(state, h, Number(payload.targetPeopleId), out.choice);
@@ -487,6 +499,7 @@ function applyDecide(state: WorldState, h: Human, payload: Record<string, unknow
     const accepts = /act|yes|accept/.test(choice) && !/ignore|no|refuse/.test(choice);
     if (!accepts) return;
     const text = typeof payload.ideaText === 'string' ? payload.ideaText : '';
+    if (ideaWarns(text)) warn(state, h, 'idea', null, 0.4);
     const parsed = parseIdeaCommand(state, h, text);
     if (!parsed) return;
     h.planSteps = [

@@ -95,6 +95,7 @@ export function injure(h: Human, amount: number): void {
 }
 
 export function makeIll(state: WorldState, h: Human, days: number): void {
+  if ((h.shieldUntilTick ?? 0) > state.tick) return;
   h.illUntilTick = state.tick + Math.max(1, Math.round(days * 144));
   h.emotionBias -= 4;
 }
