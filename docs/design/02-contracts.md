@@ -1420,6 +1420,8 @@ export type SettingsInput = {
 
 `SettingsView` never contains a key. `SettingsInput.ai.key` is write-only, and `PUT /settings` returns the updated `SettingsView` (P0.4 deep-scan test).
 
+**Changed in P14.9:** `BurnedStructureView` gains optional `by?: 'water' | 'quake'`; when it is missing the building burned, as in older worlds.
+
 ## C-WS (WebSocket `/ws?world=<id>`, cookie auth, protocol 1)
 
 **Server → client:**
@@ -2549,7 +2551,7 @@ Replaces C-MIRACLES. `WONDERS` is the only list of wonders: the server's check, 
 7. **Animals** walk uphill from 12 hours ahead. Herds that the water reaches lose a fifth an hour, but never the last two of a kind on the island.
 8. **`dry_way`** in a flood: from the chosen person (or the largest group on a smaller piece) a path 3 tiles wide to the nearest larger piece of dry land. It can be walked for 24 hours. Whoever still stands on it then is in the water (§6). `not_possible` when there is only one piece.
 9. **While the water stands** (`waterStands(state)`) no trek leaves, no village is founded and no two merge. (A founding village was put down on covered land, and 119 people drowned at once.)
-10. **Afterwards** wild plants on land that was covered grow twice as fast for 60 days, and fields sown there within a year give a quarter more (`DynamicSnapshot.silt` for the 60 days). The history says nothing when the water is called, for nobody can see that; it tells of it when it comes and when it has gone (`WATER_HISTORY`). `flood.over` is news and a story (origin `event`, importance 10) that every survivor over 6 years holds and hands on.
+10. **Afterwards** wild plants on land that was covered grow twice as fast for 60 days, and fields sown there within a year give a quarter more (`DynamicSnapshot.silt` for the 60 days). The history says nothing when the water is called, for nobody can see that; it tells of it when it comes and when it has gone (`WATER_HISTORY`). `flood.over` is news and a story (origin `event`, importance 10) that every survivor over 6 years holds and hands on. **Changed in P14.9:** from `riseTick` on, deaths from `WATER_DEATHS = ['drowning', 'starvation', 'dehydration', 'exposure']` (`packages/contracts/src/wonders.ts`) count as `lost`; old age does not.
 11. **The numbers** (measured on ten worlds with Eco minds): with nobody warned, 55 to 90 of 100 people of a village of 100 to 170 live through `great`, 73 on average; 90 or more through `lowlands`; nearly everybody through `shores`, and of a village of up to 12 through all three. Hunger kills, not the water. **Food that lies on dry land decides everything:** with 5 units for each person 88 to 99 of 100 live, with 10 units 96 to 99. What people only carry on them does not help.
 
 ## C-REFUGE (those who know, and their doors)

@@ -458,3 +458,23 @@ These rules are the **floor** of the Eco engine (C-ECO). They decide intentions,
 - `script` is a list of `{ kind, subjectName?, contains?, output }` entries.
 - It returns the first entry matching kind, subject and text (`contains` is a substring of the rendered user prompt). Otherwise it falls back to P-TEMPLATES.
 - It records every rendered prompt, so tests can assert on prompt content. For example, S5 asserts that "A thought rises in you" appears for perceived whispers and is absent for dissolved ones.
+
+## Round 6 prompt additions (P14.8, P14.11–P14.13, changed in P14.16)
+
+- **REACT.** A wonder or water moment uses the exact contract sentence from `WONDERS[…].event` or
+  `WATER_MOMENTS[…].event` (`{name}` filled) as `eventText` and nothing else. At most twelve people
+  are asked per wonder or water moment a day; everyone else concerned gets the sentence as an
+  observation memory.
+- **DECIDE.** The `great_water` and `door_rule` rows in the P-DECIDE table are live: the prompt gets
+  the question and its possible options, never `payload.chances`. Eco alone receives `chances` and
+  draws by them, giving a reason from `when.decision` and `when.choice`.
+- **Who the water is.** `Situation.weatherText` ends with the water state for somebody who knows of
+  it (`before`), while land is covered (`during`), or for thirty days after (`after`). The same state
+  arrives as `PersonContext.water`, shapes their thoughts (`when.water`), makes `great_water` a topic
+  of talk, and lets the Murmur use fear, grievance and tangible help on those who know. A message to
+  the Creator about the water or a door is read through `when.about` (`great_water`, `no_flood`,
+  `open_door`).
+- **Eco fields (changed in P14.16).** `EcoWorldView` carries optional `eventText`, `decision` and
+  `chances`; `extractFeatures` reads them from the request, and the Eco engine uses the view's
+  `decision` and `chances` for the matching lines and weighted choice. The chronicle reads the
+  `WATER_HISTORY` sentences and "{name} was given {noun}."
