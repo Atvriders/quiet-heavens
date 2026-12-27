@@ -1,3 +1,5 @@
+import { carriedUnits, unloadCarryUp } from './works.js';
+import { refugeOf, villageOf } from './village.js';
 import { TICKS_PER_DAY, type Discovery } from '@qh/contracts';
 import { describe, expect, it } from 'vitest';
 import { play, reopened, village } from '../../test/village.js';
@@ -262,4 +264,18 @@ describe('r6 C-REFUGE §3: building and carrying', () => {
     expect(abandonStaleSites(sim.state)).toBeGreaterThanOrEqual(1);
     expect(shipOf(sim)).toBeUndefined();
   }, 120_000);
+});
+
+it('keeps food for the walk home once a refuge has ten units per carrier', () => {
+  const { state } = setup(12, ['CARVING', 'RAFT', 'HUT']);
+  const h = state.humans[0]!;
+  resolveGreatWater(state, h, 'carry_up');
+  const stop = refugeOf(state, villageOf(state, h)!.settlement)!;
+  h.x = stop.x;
+  h.y = stop.y;
+  h.inventory = [{ item: 'roots', qty: 15, acquiredTick: state.tick }];
+  expect(unloadCarryUp(state, h)).toBe(true);
+  expect(carriedUnits(h)).toBe(5);
+  expect(unloadCarryUp(state, h)).toBe(false);
+  expect(carriedUnits(h)).toBe(5);
 });

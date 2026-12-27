@@ -312,6 +312,11 @@ function refugeStored(state: WorldState, settlement: SettlementState, refuge: Re
   return total;
 }
 
+function foodStillNeeded(state: WorldState, village: NonNullable<ReturnType<typeof villageOf>>, refuge: RefugeInfo): number {
+  const carriers = carrierIds(state, village.settlement, village.people, refuge);
+  return 10 * carriers.length - refugeStored(state, village.settlement, refuge);
+}
+
 function freePileSpot(state: WorldState, refuge: RefugeInfo): { x: number; y: number } | null {
   const map = state.map;
   if (!map) return null;
@@ -416,10 +421,14 @@ export function unloadCarryUp(state: WorldState, h: Human): boolean {
     (s) => Math.max(Math.abs(h.x - s.x), Math.abs(h.y - s.y)) <= 2,
   );
   if (!atRefuge && storage.length === 0) return false;
+  // A MOVE can be an unrelated walk, or someone else can finish stocking
+  // while a carrier is on the way. Check the same target on arrival.
+  const remaining = foodStillNeeded(state, village, refuge);
+  if (remaining <= 0) return false;
   let total = 0;
   for (const slot of [...h.inventory]) {
     if (slot.qty <= 0 || !isFoodItem(slot.item)) continue;
-    let qty = slot.qty;
+    let qty = Math.min(slot.qty, remaining - total);
     while (qty > 0) {
       let target = storage.find((s) => storedTotal(s) < REFUGE_STORE);
       if (!target && atRefuge) {
@@ -467,9 +476,8 @@ export function carryUpIntent(state: WorldState, h: Human): CarryIntent | null {
   const refuge = refugeOf(state, village.settlement);
   if (!refuge) return null;
   if (!isCarrier(state, h)) return null;
-  const carriers = carrierIds(state, village.settlement, village.people, refuge);
-  const target = 10 * carriers.length;
-  if (refugeStored(state, village.settlement, refuge) >= target) return null;
+  const remaining = foodStillNeeded(state, village, refuge);
+  if (remaining <= 0) return null;
   const stop = refugeStop(state, village.settlement, refuge);
   const carried = carriedFoodQty(h);
   const atStop = nearStop(state, h, stop) || Math.max(Math.abs(h.x - refuge.x), Math.abs(h.y - refuge.y)) <= 2;
@@ -481,7 +489,6 @@ export function carryUpIntent(state: WorldState, h: Human): CarryIntent | null {
     const tile = { kind: 'tile' as const, x: stop.x, y: stop.y };
     return { action: 'MOVE', target: tile };
   }
-  const remaining = Math.max(0, target - refugeStored(state, village.settlement, refuge));
   // A village store has food: walk to it and take up to ten units.
   const store = villageStoreFor(state, village.settlement, h, 60);
   if (store) {
