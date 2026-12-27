@@ -108,8 +108,16 @@ describe('C-ECO-R6', () => {
   });
 
   it('a part without any line is open, a part with too few is a fault', () => {
-    const check = (...more: EcoFragment[]) => validateCorpus([...real.fragments, ...more], real.grammar, { phase: 'full' });
-    expect(check().problems).toEqual([]);
+    // Removing the entire round would put the fixture below the 17,000-line floor.
+    // Leave only this decision open so the full validator can check both boundaries.
+    const corpus = loadCorpus();
+    const rest = corpus.fragments.filter((f) =>
+      !(f.kind === 'DECIDE' && f.part === 'reason' && f.when.decision === 'door_rule' && f.when.choice === 'everyone'),
+    );
+    const check = (...more: EcoFragment[]) => validateCorpus([...rest, ...more], corpus.grammar, { phase: 'full' });
+    const open = check();
+    expect(open.problems).toEqual([]);
+    expect(open.counts.pending).toBe(1);
     const some = check(line('DECIDE', 'reason', { decision: 'door_rule', choice: 'everyone' }, 'Nobody should stand out there.'));
     expect(some.problems).toEqual(['coverage r6 reason door_rule everyone: 1 < 4']);
   });

@@ -1,3 +1,4 @@
+import { damageLabel, FloodLosses } from './flood.js';
 import { FloodBar } from './FloodBar.js';
 import { WondersPanel } from './WondersPanel.js';
 import type { FloodView } from '@qh/contracts';
@@ -68,7 +69,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const socket = useRef<WorldSocket | null>(null);
   const [world, setWorld] = useState<WorldSummary | null>(null);
   const [flood, setFlood] = useState<FloodView | null>(null);
-  const lost = useRef<Array<{ x: number; y: number }>>([]);
+  const [losses] = useState(() => new FloodLosses());
   const [allListeners, tellAll] = useState<number[]>();
   const [acts, actChanged] = useState(0);
   const [stats, setStats] = useState<StatsView | null>(null);
@@ -200,6 +201,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
           setAddressMode(hello.world.vows?.addressMode ?? 'anyone');
           if (hello.dyn.age) setAge(hello.dyn.age);
           setStats(hello.stats);
+          losses.sync(hello.dyn.flood ?? null);
           setFlood(hello.dyn.flood ?? null);
           setWeather(hello.dyn.weather);
           setSpeed(hello.world.speed);
@@ -232,7 +234,10 @@ export function WorldPage({ worldId }: { worldId: string }) {
             pressure?: PressureView;
           };
           s.setWater(delta);
-          if (delta.flood !== undefined) setFlood(delta.flood);
+          if (delta.flood !== undefined) {
+            losses.sync(delta.flood);
+            setFlood(delta.flood);
+          }
           if (delta.animals) s.setAnimals(delta.animals);
           if (delta.structures) s.setStructures(delta.structures);
           if (delta.pressure) setPressure(delta.pressure);
@@ -260,11 +265,8 @@ export function WorldPage({ worldId }: { worldId: string }) {
           setEraProgress({ fraction: e.fraction, year: e.year });
         } else if (msg.t === 'event') {
           const ev = (msg as unknown as { event: SimEvent }).event;
-          if (ev.type === 'flood.called') lost.current = [];
-          if (ev.type === 'human.died' && ev.cause === 'drowning') {
-            const p = humansRef.current.find((h) => h.id === ev.humanId);
-            if (p) lost.current.push({ x: p.x, y: p.y });
-          }
+          if (ev.type === 'flood.called') losses.sync(ev);
+          if (ev.type === 'human.died') losses.record(ev, humansRef.current);
           if (ev.type === 'miracle') sound.effect(ev.kind);
           if (ev.type === 'intervention.counted' || ev.type === 'miracle') actChanged((n) => n + 1);
           setEvents((prev) => [...prev.slice(-200), ev]);
@@ -529,7 +531,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
             worldId={worldId}
             now={stats?.tick ?? world?.tick ?? 0}
             stage={stage.current}
-            lost={lost.current}
+            lost={losses.places}
             report={setRefused}
             focus={() => {
               setFollowing(null);
@@ -663,6 +665,8 @@ export function WorldPage({ worldId }: { worldId: string }) {
             : null}
           {pressure && stage.current
             ? pressure.burnedStructures.map((b) => {
+                const label = damageLabel(b, stats?.tick ?? world?.tick ?? 0);
+                if (!label) return null;
                 const pos = stage.current?.screenFor(b.x + 0.5, b.y + 0.5);
                 if (!pos) return null;
                 return (
@@ -671,11 +675,11 @@ export function WorldPage({ worldId }: { worldId: string }) {
                     className="qh-map-burned"
                     data-testid="map-burned-structure"
                     style={{ left: pos.x, top: pos.y }}
-                    title={`Burned ${b.kind.replace(/_/g, ' ')}`}
-                    aria-label={`Burned ${b.kind.replace(/_/g, ' ')}`}
+                    title={label}
+                    aria-label={label}
                     role="img"
                   >
-                    Burned {b.kind.replace(/_/g, ' ')}
+                    {label}
                   </span>
                 );
               })

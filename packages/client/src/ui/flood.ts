@@ -1,3 +1,4 @@
+import { TICKS_PER_DAY, WATER_DEATHS, type BurnedStructureView, type DeathCause } from '@qh/contracts';
 import { calendarAt, type FloodPhase, type FloodView, type WarnedView } from '@qh/contracts';
 function until(tick: number, now: number) {
   const days = calendarAt(tick).dayIndex - calendarAt(now).dayIndex;
@@ -49,4 +50,30 @@ export function safety(kind: string | undefined, shielded = false) {
   ]
     .filter(Boolean)
     .join(' ');
+}
+
+
+export function damageLabel(site: Pick<BurnedStructureView, 'kind' | 'by' | 'tick'>, now: number) {
+  if (site.by === 'water' || now - site.tick >= 10 * TICKS_PER_DAY) return null;
+  return (site.by === 'quake' ? 'Fallen ' : 'Burned ') + site.kind.replace(/_/g, ' ');
+}
+
+/** Deaths have no position in the feed. Keep only places actually seen during this flood. */
+export class FloodLosses {
+  places: Array<{ x: number; y: number }> = [];
+  private riseTick: number | undefined;
+
+  sync(flood: Pick<FloodView, 'riseTick'> | null) {
+    if (this.riseTick !== flood?.riseTick) this.places = [];
+    this.riseTick = flood?.riseTick;
+  }
+
+  record(
+    death: { tick: number; cause: DeathCause; humanId: number },
+    people: Array<{ id: number; x: number; y: number }>,
+  ) {
+    if (this.riseTick === undefined || death.tick < this.riseTick || !WATER_DEATHS.includes(death.cause)) return;
+    const person = people.find((h) => h.id === death.humanId);
+    if (person) this.places.push({ x: person.x, y: person.y });
+  }
 }

@@ -80,7 +80,7 @@ export function pinsFor(state: WorldState): PinView[] {
       pins.push({
         id: s.id,
         kind: 'ship',
-        label: `ship${s.data.floating === 1 ? ' (afloat)' : ''} \u00b7 Year ${year}`,
+        label: `${s.data.great === 1 ? 'great ship' : 'ship'}${s.data.floating === 1 ? ' (afloat)' : ''} \u00b7 Year ${year}`,
         x: s.x,
         y: s.y,
         year,

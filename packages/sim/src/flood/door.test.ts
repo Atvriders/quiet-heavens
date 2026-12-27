@@ -336,3 +336,15 @@ describe('r6 C-REFUGE §4/§5: the door', () => {
     }
   });
 });
+
+it('distinguishes great ships from other ships even when afloat', () => {
+  const sim = base();
+  const owner = sim.state.humans[0]!;
+  const ship = refuge(sim, 'ship', 'everyone', owner, { [owner.id]: 100 });
+  const label = () => sim.views.pins().find((p) => p.structureId === ship.id)?.label;
+  expect(label()).toMatch(/^great ship · Year /);
+  ship.data.floating = 1;
+  expect(label()).toMatch(/^great ship \(afloat\) · Year /);
+  delete ship.data.great;
+  expect(label()).toMatch(/^ship \(afloat\) · Year /);
+});

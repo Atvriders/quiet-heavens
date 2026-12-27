@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { coming, phaseText, countText, knowledge, warning, safety } from './flood.js';
+import { damageLabel, FloodLosses, coming, phaseText, countText, knowledge, warning, safety } from './flood.js';
 
 it('counts days against midnight, including today and tomorrow', () => {
   expect(coming(107, 0)).toBe('The great water comes today.');
@@ -40,4 +40,32 @@ it('gives the source, certainty and response in the person card', () => {
   expect(safety('ship', true)).toBe('Aboard the great ship. Nothing can harm them for now.');
   expect(safety('high_house', false)).toBe('Inside the high house.');
   expect(safety(undefined, true)).toBe('Nothing can harm them for now.');
+});
+
+it('clears fire and quake labels after ten days and leaves flood damage to the silt', () => {
+  const site = { kind: 'fire_pit', tick: 50 };
+  expect(damageLabel(site, 50)).toBe('Burned fire pit');
+  expect(damageLabel({ ...site, by: 'water' }, 51)).toBeNull();
+  expect(damageLabel({ ...site, by: 'quake' }, 50 + 1440 - 1)).toBe('Fallen fire pit');
+  expect(damageLabel({ ...site, by: 'quake' }, 50 + 1440)).toBeNull();
+  expect(damageLabel(site, 1491)).toBeNull();
+});
+
+it('visits known losses for all four causes only from the first rising wave', () => {
+  const lost = new FloodLosses();
+  const person = { id: 6, x: 15, y: 22 };
+  const died = { type: 'human.died', humanId: 6, tick: 200, seq: 91, cause: 'starvation' } as const;
+  lost.record(died, [person]);
+  lost.sync({ riseTick: 200 });
+  lost.record({ ...died, tick: 199 }, [person]);
+  lost.record({ ...died, cause: 'old_age' }, [person]);
+  lost.record(died, []);
+  expect(lost.places).toEqual([]);
+  for (const cause of ['drowning', 'starvation', 'dehydration', 'exposure'] as const)
+    lost.record({ ...died, cause }, [person]);
+  lost.sync({ riseTick: 200 });
+  expect(lost.places).toEqual(Array(4).fill({ x: 15, y: 22 }));
+  lost.sync(null);
+  lost.record(died, [person]);
+  expect(lost.places).toEqual([]);
 });
