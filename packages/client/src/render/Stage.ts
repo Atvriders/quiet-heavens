@@ -1,3 +1,4 @@
+import { refugeAt } from './structures.js';
 import { nextShot, subject, type Shot } from './director.js';
 // Pixi's eval-free implementation is needed by the self-hosted CSP.
 import 'pixi.js/unsafe-eval';
@@ -91,11 +92,12 @@ export class Stage {
     ctx.fillStyle = ctx.strokeStyle;
     ctx.fill();
   }
-  private onTile?: (x: number, y: number) => void;
+  private onTile?: (x: number, y: number, siteId?: number) => void;
   private onHuman?: (id: number) => void;
   private waterTiles: XY[] = [];
   private watch = false;
   private scenes: (Shot & { event: SimEvent })[] = [];
+  onMapFrame?: (x: number, y: number, scale: number) => void;
   onShot?: (event: SimEvent) => void;
   private cuts: number[] = [];
   private lastCut = 0;
@@ -182,6 +184,7 @@ export class Stage {
           cam.y += (focusY - cam.scale * (p.y - (this.speakerFrame ? 21 : 12)) - cam.y) * a;
         }
         cam.update(dt, this.reduced);
+        this.onMapFrame?.(cam.x, cam.y, cam.scale);
         const system = this.app.renderer.canvasContext;
         const ctx = system.activeContext as unknown as CanvasRenderingContext2D;
         ctx.save();
@@ -287,7 +290,9 @@ export class Stage {
           return;
         }
         const tile = cam.tile(x, y);
-        if (tile) this.onTile?.(...tile);
+        const site = refugeAt(this.buildings, (x - cam.x) / cam.scale, (y - cam.y) / cam.scale);
+        if (tile) this.onTile?.(...tile, site?.id);
+        else if (site) this.onTile?.(site.x, site.y, site.id);
       },
       { signal },
     );
@@ -452,7 +457,7 @@ export class Stage {
     this.followed = id;
     if (this.island) this.island.followed = id;
   }
-  onTileClick(cb: (x: number, y: number) => void) {
+  onTileClick(cb: (x: number, y: number, siteId?: number) => void) {
     this.onTile = cb;
   }
   onHumanClick(cb: (id: number) => void) {

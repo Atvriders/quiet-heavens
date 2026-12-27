@@ -1,4 +1,5 @@
 import type { StructureView } from '@qh/contracts';
+import { foot } from './camera.js';
 
 // Dimensions in projected pixels. Small objects never hide someone behind them.
 const footprints = {
@@ -42,4 +43,29 @@ export function wearOf(condition: number): number {
 export function structureAlpha(s: Pick<StructureView, 'condition' | 'progress'>): number {
   const built = s.progress >= 100;
   return (built ? 1 : 0.55) * (1 - 0.65 * wearOf(s.condition));
+}
+
+/** Finished refuges extend well beyond their tile. The frontmost roof wins a tie. */
+export function refugeAt<T extends Pick<StructureView, 'kind' | 'great' | 'x' | 'y' | 'progress'>>(
+  sites: readonly T[],
+  x: number,
+  y: number,
+): T | undefined {
+  let picked: T | undefined;
+  let front = -Infinity;
+  for (const site of sites) {
+    if ((!site.great && site.kind !== 'high_house') || site.progress < 100) continue;
+    const [u, v] = foot(site.x, site.y);
+    const dx = x - u;
+    const up = v - y;
+    const hit = site.great
+      ? (up >= 0 && up <= 32 && Math.abs(dx) <= 64 && up >= dx * dx * 0.003) ||
+        (up > 32 && up <= 70 && dx >= -45 && dx <= 12)
+      : up >= -4 && up <= 70 && Math.abs(dx) <= 47;
+    if (hit && v > front) {
+      picked = site;
+      front = v;
+    }
+  }
+  return picked;
 }

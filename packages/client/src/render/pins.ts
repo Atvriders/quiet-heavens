@@ -1,4 +1,4 @@
-import type { PinKind, PinView } from '@qh/contracts';
+import type { PinKind, PinView, StructureView } from '@qh/contracts';
 
 /** P5.8 map pin styling: one glyph and colour per pin kind. */
 export const PIN_GLYPH: Record<PinKind, string> = {
@@ -23,6 +23,15 @@ export const PIN_COLOR: Record<PinKind, string> = {
 
 export function pinTitle(pin: PinView): string {
   return pin.label;
+}
+
+/** The pins list refreshes every two seconds. Ships can drift several tiles in between. */
+export function pinAnchor(
+  pin: PinView,
+  sites: ReadonlyArray<Pick<StructureView, 'id' | 'x' | 'y' | 'great'>>,
+) {
+  const ship = pin.kind === 'ship' ? sites.find((s) => s.id === (pin.structureId ?? pin.id)) : undefined;
+  return { x: ship?.x ?? pin.x, y: ship?.y ?? pin.y, great: !!ship?.great };
 }
 
 export function pinStyle(

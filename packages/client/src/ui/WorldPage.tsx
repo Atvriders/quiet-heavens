@@ -51,7 +51,7 @@ import { Voice } from './Voice.js';
 import { CovenantPanel, LedgerPanel, PrayersInbox } from './CreatorPanels.js';
 import { PeoplesPanel } from './PeoplesPanel.js';
 import { StoryViewer } from './StoryViewer.js';
-import { PIN_GLYPH, pinStyle, pinTitle } from '../render/pins.js';
+import { MapPins } from './MapPins.js';
 import { MurmurPanel } from './MurmurPanel.js';
 import { MessengerPanel } from './MessengerPanel.js';
 import { VowsPanel } from './VowsPanel.js';
@@ -317,11 +317,11 @@ export function WorldPage({ worldId }: { worldId: string }) {
       }
       inspect(id);
     });
-    s.onTileClick((x, y) => {
+    s.onTileClick((x, y, siteId) => {
       if (moveModeRef.current) setMoveDest([x, y]);
       else {
-        const site = s.buildings.find((b) => b.x === x && b.y === y);
-        if (s.covered(x, y) && !site?.floating) return;
+        const site = s.buildings.find((b) => (siteId === undefined ? b.x === x && b.y === y : b.id === siteId));
+        if (s.covered(site?.x ?? x, site?.y ?? y) && !site?.floating) return;
         if (!site) {
           setCreateAt([x, y]);
           return;
@@ -574,26 +574,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
             translate={translate}
             showThoughts={showThoughts}
           />
-          {pins.map((pin) => {
-            const pos = stage.current?.screenFor(pin.x + 0.5, pin.y + 0.5);
-            if (!pos) return null;
-            const great =
-              pin.kind === 'ship' &&
-              stage.current?.buildings.some((s) => s.id === (pin.structureId ?? pin.id) && s.great);
-            const style = pinStyle(pin, pos, stage.current?.zoom, great);
-            return (
-              <span
-                key={`${pin.kind}-${pin.id}`}
-                className="qh-map-pin"
-                data-testid="map-pin"
-                data-pin-kind={pin.kind}
-                style={{ left: style.left, top: style.top, color: style.color }}
-                title={pinTitle(pin)}
-              >
-                <span aria-hidden="true">{PIN_GLYPH[pin.kind]}</span> {pin.label}
-              </span>
-            );
-          })}
+          {stage.current && <MapPins stage={stage.current} pins={pins} />}
           {herald?.pending
             ? (() => {
                 const target = humans.find((h) => h.id === herald.pending!.targetId);
