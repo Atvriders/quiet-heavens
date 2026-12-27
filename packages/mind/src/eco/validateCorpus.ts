@@ -40,6 +40,7 @@ export interface ValidateOptions {
 }
 
 export interface ValidationResult {
+  /** Full validation also requires no pending parts and no shortfall. */
   ok: boolean;
   problems: string[];
   counts: Record<string, number>;
@@ -241,10 +242,15 @@ export function validateCorpus(
     counts.chronicleFrames = frames.length;
     counts.chronicle = chronicle.length;
     counts.biography = fragments.filter((f) => f.kind === 'BIOGRAPHY').length;
-    if (fragments.length < TOTAL_FRAGMENTS_MIN) {
+    // Open parts are reported in counts, separately from faulty lines. Keep
+    // tracking the exact shortfall while writing, and report it as a coverage
+    // fault once every part exists. Neither state passes full validation.
+    counts.shortfall = Math.max(0, TOTAL_FRAGMENTS_MIN - fragments.length);
+    if (counts.pending === 0 && counts.shortfall > 0) {
       problems.push(`coverage total fragments: ${fragments.length} < ${TOTAL_FRAGMENTS_MIN}`);
     }
   }
 
-  return { ok: problems.length === 0, problems, counts };
+  const complete = opts.phase !== 'full' || (counts.pending === 0 && counts.shortfall === 0);
+  return { ok: complete && problems.length === 0, problems, counts };
 }
