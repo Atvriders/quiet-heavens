@@ -74,12 +74,6 @@ test('warn the village and follow the shores from the first wave to the history 
 }) => {
   const { url, path } = await grove(request, context, true);
   const origin = new URL(path).origin;
-  // Seed 3. The three homes in the meadow stay dry. Bay lives just below the shore crest.
-  const fourth = await request.post(path + '/humans', {
-    headers: { origin },
-    data: { name: 'Bay', sex: 'F', x: 16, y: 29, surprise: true },
-  });
-  expect(fourth.ok()).toBeTruthy();
   await pauseForFlood(request, origin);
   const ui = (id: string) => page.getByTestId(id);
   const bar = ui('flood-bar');
@@ -97,18 +91,30 @@ test('warn the village and follow the shores from the first wave to the history 
   await ui('voice-send').click();
   await expect(ui('voice-text')).toHaveValue('');
   await ui('voice-close').click();
-  await expect(bar).toContainText('4 of 4 people know.');
+  await expect(bar).toContainText('3 of 3 people know.');
   await max.click();
   await expect(ui('autopause')).toContainText('The sea has begun to climb over the land.', {
     timeout: 40000,
   });
   await expect(bar).toContainText('Rising');
-  await max.click();
+  // Seed 3. The homes in the meadow stay dry. Bay comes only now, to the trees behind the beach: the first land to go
+  // under, and no time left to settle elsewhere. So in every run somebody is on high ground for at least eight days.
+  const fourth = await request.post(path + '/humans', {
+    headers: { origin },
+    data: { name: 'Bay', sex: 'F', x: 9, y: 29, surprise: true },
+  });
+  expect(fourth.ok()).toBeTruthy();
+  // At Max these days pass in a second or two, and the page can miss them.
+  await page.getByRole('button', { name: '100×', exact: true }).click();
   await expect(bar).toContainText(/[1-9]\d* (aboard|on high ground)/);
+  await max.click();
   await expect(bar).toHaveCount(0, { timeout: 40000 });
   await expect(ui('interventions')).toContainText('Interventions 1');
   await ui('open-chronicle').click();
   await ui('read-history').click();
   await expect(ui('island-history')).toContainText('The great water came over the land.');
-  await expect(ui('island-history')).toContainText('The great water went back, and nobody was lost.');
+  // Now and then somebody dies while the water stands, of thirst or cold. The history has a sentence for both.
+  await expect(ui('island-history')).toContainText(
+    /The great water went back, and (nobody was lost|it had taken [1-9]\d* of the people)\./,
+  );
 });

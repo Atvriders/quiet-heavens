@@ -12,7 +12,8 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   fullyParallel: false,
   workers: 1,
-  reporter: [['list']],
+  // On GitHub a failed test stands on the page of the run, readable without a login, and ci.yml keeps the report.
+  reporter: process.env.CI ? [['list'], ['github'], ['html', { open: 'never' }]] : [['list']],
   use: {
     baseURL: 'http://127.0.0.1:3160',
     trace: 'retain-on-failure',

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { village } from '../../test/village.js';
 import type { Human } from '../humans/model.js';
 import { humanTick } from '../humans/tick.js';
+import { floodCounts } from './flood.js';
 import { covered, heightsOf } from './level.js';
 import { waterMoment } from './moments.js';
 
@@ -122,6 +123,33 @@ describe('r6 C-FLOOD §6 and C-ECO-R6 §1: people and the water', () => {
     expect(homeWetTick! - leftTick!).toBeLessThanOrEqual(78);
     expect(backTick).not.toBeNull();
     expect(backTick!).toBeLessThan(f.endTick);
+  }, 60_000);
+
+  it('whoever of the household lives where it stays dry keeps that home', () => {
+    const sim = village({ adults: 2, children: 0, seed: 3, food: 80 });
+    const state = sim.state;
+    const [a, b] = state.humans as [Human, Human];
+    expect(b.householdId).toBe(a.householdId);
+    const { size } = state.map!;
+    const { bytes, land } = heightsOf(state);
+    sim.performWonder({ kind: 'high_water', size: 'shores', waitDays: 10 });
+    const f = state.flood!;
+    const dry: [number, number] = [a.homeX, a.homeY];
+    expect(bytes[dry[1] * size + dry[0]]!).toBeGreaterThan(f.crest);
+    // The first of the lowest tiles of land: the beach.
+    const beach = bytes.findIndex((h, i) => land[i] === 1 && h <= 9);
+    expect(beach).toBeGreaterThan(0);
+    state.tick = f.riseTick - 80;
+    [b.homeX, b.homeY] = [beach % size, Math.floor(beach / size)];
+    while (state.tick < f.highTick) {
+      for (const h of [a, b])
+        Object.assign(h.needs, { satiety: 100, hydration: 100, energy: 100, warmth: 100, health: 100 });
+      sim.step(1);
+      expect([a.homeX, a.homeY]).toEqual(dry);
+    }
+    expect(f.homes).toEqual({ [b.id]: [beach % size, Math.floor(beach / size)] });
+    expect(bytes[b.homeY * size + b.homeX]!).toBeGreaterThan(f.crest);
+    expect(floodCounts(state)).toMatchObject({ high: 1, home: 1, lost: 0 });
   }, 60_000);
 
   it('in deep water they swim uphill, lose 8 health a tick and can drown; the lost are counted', () => {

@@ -208,6 +208,8 @@ export function floodTick(state: WorldState, h: Human, flee: (x: number, y: numb
     const to = refugeFor(state, h.homeX, h.homeY, members.some((m) => m.knowsSummit === true));
     if (to) {
       for (const m of members) {
+        // The first people of a world are one household wherever they were set down. Whose home stays dry to the end stays there.
+        if (!low(m.homeX, m.homeY, f.crest)) continue;
         f.homes[m.id] ??= [m.homeX, m.homeY];
         [m.homeX, m.homeY] = to;
       }
