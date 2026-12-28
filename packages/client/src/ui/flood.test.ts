@@ -37,6 +37,12 @@ it('gives the source, certainty and response in the person card', () => {
   expect(warning({ ...v, by: 'sight', choice: 'stay' })).toBe(
     'Has seen the great water, doubts it and stays and does nothing.',
   );
+  expect(warning({ ...v, by: 'sight', sure: 1, choice: 'build_ship' }, undefined, true)).toBe(
+    'Has seen the great water, is sure of it and had decided to help with the ship.',
+  );
+  expect(warning({ ...v, by: 'sight', sure: 1, choice: 'stay' }, undefined, true)).toBe(
+    'Has seen the great water, is sure of it and had decided to stay.',
+  );
   expect(safety('ship', true)).toBe('Aboard the great ship. Nothing can harm them for now.');
   expect(safety('high_house', false)).toBe('Inside the high house.');
   expect(safety(undefined, true)).toBe('Nothing can harm them for now.');

@@ -7,7 +7,7 @@ import { forgetPaths } from '../humans/path.js';
 import type { Human } from '../humans/model.js';
 import { summitOf } from '../metrics/summit.js';
 import { rememberAfterFlood } from './after.js';
-import { covered, heightsOf, levelAt, phaseAt } from './level.js';
+import { covered, heightsOf, homesBack, levelAt, phaseAt } from './level.js';
 import { waterMoment } from './moments.js';
 
 const WILD = new Set(['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs', 'reeds', 'wonder_tree']);
@@ -31,6 +31,8 @@ export function floodHourly(state: WorldState): void {
   const phase = phaseAt(f, state.tick);
   if (phase !== f.phase) {
     f.phase = phase;
+    // Later the ships have landed and the first are at home again.
+    if (phase === 'falling') f.turn = floodCounts(state);
     emit(state, 'flood.phase', { phase });
   }
   const level = levelAt(state, f, state.tick);
@@ -132,11 +134,8 @@ function uphill(state: WorldState, herd: WorldState['herds'][number]): void {
 
 function finish(state: WorldState): void {
   const f = state.flood!;
-  for (const h of state.humans) {
-    const home = f.homes[h.id];
-    if (home && h.alive) [h.homeX, h.homeY] = home;
-  }
-  const { aboard, inside, high } = floodCounts(state);
+  homesBack(state);
+  const { aboard, inside, high } = f.turn ?? floodCounts(state);
   const days = Math.round((state.tick - f.riseTick) / TICKS_PER_DAY);
   const lost = f.lost;
   moved(state, { level: -1, way: [] });
@@ -144,7 +143,7 @@ function finish(state: WorldState): void {
   delete state.flood;
   state.silt = { crest: f.crest, untilTick: state.tick + SILT_DAYS * TICKS_PER_DAY };
   emit(state, 'flood.over', { days, lost, aboard, inside, high });
-  if (days > 0) rememberAfterFlood(state, lost, aboard, inside);
+  if (days > 0) rememberAfterFlood(state, { lost, aboard, inside, high });
 }
 /** ext: r6 C-FLOOD §9: twice the growth where the water stood. */
 export const siltGrowth = (state: WorldState, x: number, y: number): number =>

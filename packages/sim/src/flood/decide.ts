@@ -151,7 +151,7 @@ function askDecision(state: WorldState, h: Human): MindRequest {
     [h],
     {
       decision: 'great_water',
-      questionText: `${warningText(state, h)} The water comes in ${days} days. What will you do?`,
+      questionText: `${warningText(state, h)} ${days === 0 ? 'The water is coming now.' : days === 1 ? 'The water comes tomorrow.' : `The water comes in ${days} days.`} What will you do?`,
       options: choices.options.map((id) => ({ id, label: OPTION_LABELS[id] })),
       chances: choices.chances,
       days,
@@ -178,7 +178,12 @@ export function rollExpiredGreatWater(state: WorldState): void {
     const h = state.humans.find((o) => o.id === id && o.alive);
     delete f.decisionPending[id];
     const entry = f.warned?.[id];
-    if (!h || !entry || entry.choice !== null) continue;
+    if (!h || !entry) continue;
+    if (entry.choice !== null) {
+      // Asked again and no answer: what they decided stands, and they are not asked the same every day.
+      entry.decidedSure = entry.sure;
+      continue;
+    }
     const options = GREAT_WATER_CHOICES.filter((o) => pending.chances[o] !== undefined) as GreatWaterChoice[];
     setChoice(state, h, rollChoice(state, options.length > 0 ? options : ['stay'], pending.chances));
   }
@@ -195,7 +200,10 @@ export function expireGreatWaterRequest(state: WorldState, req: MindRequest): vo
   const pending = f.decisionPending?.[id];
   if (pending) {
     delete f.decisionPending![id];
-    if (entry.choice !== null) return;
+    if (entry.choice !== null) {
+      entry.decidedSure = entry.sure;
+      return;
+    }
     const options = GREAT_WATER_CHOICES.filter((o) => pending.chances[o] !== undefined) as GreatWaterChoice[];
     entry.choice = rollChoice(state, options.length > 0 ? options : ['stay'], pending.chances);
     entry.decidedSure = entry.sure;
@@ -232,7 +240,8 @@ export function greatWaterHourly(state: WorldState): void {
     const choices = choicesFor(state, h);
     const others = choices.options.filter((o) => o !== 'stay');
     if (others.length === 0) {
-      setChoice(state, h, 'stay');
+      // Nothing is left to decide. What they decided before stands: whoever built the ship has not done nothing.
+      setChoice(state, h, warned[h.id]!.choice ?? 'stay');
       continue;
     }
     if (f.decisionAsks.count < 12) {

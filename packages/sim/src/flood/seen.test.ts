@@ -121,7 +121,8 @@ describe('r6 C-REFUGE §7/§8: the Murmur, the history, and what the player sees
     const refugeViews = sim.views.dynamicSnapshot().structures.filter((s) => s.refuge);
     expect(refugeViews.reduce((n, s) => n + s.refuge!.capacity, 0)).toBe(estimate.places.ships + estimate.places.houses);
 
-    let last = first;
+    // What is told of it afterwards is where they were when it began to fall: at the end the ships have landed.
+    let turn = first;
     const events: SimEvent[] = [];
     const total = state.flood!.endTick - state.tick + 12;
     for (let i = 0; i < total && state.flood; i += 6) {
@@ -136,15 +137,17 @@ describe('r6 C-REFUGE §7/§8: the Murmur, the history, and what the player sees
       expect(c.inside).toBeGreaterThanOrEqual(0);
       expect(c.high).toBeGreaterThanOrEqual(0);
       expect(c.home).toBeGreaterThanOrEqual(0);
-      last = view;
+      if (view.phase !== 'falling' || turn.phase !== 'falling') turn = view;
     }
     expect(state.flood).toBeUndefined();
     const over = events.find((e) => e.type === 'flood.over') as
       | { aboard: number; inside: number; high: number }
       | undefined;
     expect(over).toBeDefined();
-    expect(over!.aboard).toBe(last.counts.aboard);
-    expect(over!.inside).toBe(last.counts.inside);
-    expect(over!.high).toBe(last.counts.high);
+    expect(turn.phase).toBe('falling');
+    expect(over!.aboard).toBe(turn.counts.aboard);
+    expect(over!.inside).toBe(turn.counts.inside);
+    expect(over!.high).toBe(turn.counts.high);
+    expect(over!.aboard + over!.inside).toBeGreaterThan(0);
   }, 60_000);
 });

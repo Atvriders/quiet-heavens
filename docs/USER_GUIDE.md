@@ -215,17 +215,19 @@ they know and what they decided. Food and fresh water matter even on dry ground.
 Tap the roof or hull on the map, or open **Peoples → Island atlas → Buildings**. The card
 shows the owner, who is inside and how many people were turned away. The owner
 chooses whom to admit. You can ask “Please open the door to everyone.” They can still
-refuse, and a full ship has no more places.
+refuse, and a full ship has no more places. Whoever is sent away looks for another door
+nearby.
 
 ![A great ship and the people aboard](img/16-ship.png)
 
 **Follow the water.** Select a count to visit the places it describes. Press again to
 visit another. While the water is still to come you can **Call it off**. Once it rises
 you can **Send the water back**. It takes time to recede. Watch for ships coming to rest
-and people going ashore. The muddy edge on the land shows how high the water reached.
-Open **Chronicle → History** to read how it ended. **Lost** counts deaths from drowning,
-hunger, thirst and cold from the moment the water starts rising. Someone who died of
-illness during those days can be missing from the village without appearing in that count.
+and people going ashore once their homes are dry. The muddy edge on the land shows how
+high the water reached. Open **Chronicle → History** to read how it ended. **Lost** counts
+deaths from drowning, hunger, thirst and cold from the moment the water starts rising.
+Someone who died of illness during those days can be missing from the village without
+appearing in that count.
 
 ## The Creator panels
 

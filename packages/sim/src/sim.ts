@@ -312,7 +312,7 @@ export class Sim {
       if (this.state.tick % 6 === 0) {
         floodHourly(this.state);
         doorTick(this.state);
-        if (this.state.flood || this.state.silt) aboardHourly(this.state);
+        aboardHourly(this.state); // also without a flood: it can be called off when the first are aboard
         greatWaterHourly(this.state);
         ecologyHourly(this.state);
         persecutionHourly(this.state);

@@ -31,6 +31,7 @@ export function Inspector({
   worldId,
   humanId,
   refugeKind,
+  risen,
   onClose,
   onFollow,
   following,
@@ -40,6 +41,7 @@ export function Inspector({
   worldId: string;
   humanId: number;
   refugeKind?: string;
+  risen?: boolean;
   onClose: () => void;
   onFollow: (id: number | null) => void;
   following: boolean;
@@ -193,6 +195,7 @@ export function Inspector({
             warning(
               detail.greatWater,
               detail.greatWater.fromId == null ? undefined : nameOf(detail.greatWater.fromId),
+              risen,
             )}{' '}
           {safety(refugeKind, detail.shielded)}
         </p>

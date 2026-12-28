@@ -91,6 +91,58 @@ describe('r6 C-REFUGE §2: what they decide', () => {
     expect(sim.drainMindRequests().filter((r) => r.kind === 'DECIDE' && r.payload.decision === 'great_water')).toHaveLength(0);
   });
 
+  it('when nothing is left to choose, what they decided before stands', () => {
+    const { sim, h: builder } = setup(10, ['HUT'], true);
+    const { state } = sim;
+    const silent = state.humans[1]!;
+    for (const h of [builder, silent]) warn(state, h, 'voice', null, 0.5);
+    state.tick = Math.ceil((state.flood!.riseTick - TICKS_PER_DAY) / 6) * 6 + 24; // ten in the morning of the last day
+    const known = state.flood!.warned!;
+    Object.assign(known[builder.id]!, { choice: 'build_house', decidedSure: 0.5, sure: 0.9 });
+    sim.drainMindRequests();
+    expect(choicesFor(state, builder).options).toEqual(['stay']);
+    greatWaterHourly(state);
+    expect(known[builder.id]).toMatchObject({ choice: 'build_house', decidedSure: 0.9 });
+    expect(known[silent.id]!.choice).toBe('stay');
+    expect(sim.drainMindRequests().filter((r) => r.payload.decision === 'great_water')).toHaveLength(0);
+  });
+
+  it('a second question that nobody answers is not asked again, and the first decision stands', () => {
+    const { sim, h } = setup(40, ['CARVING', 'RAFT', 'HUT'], true);
+    const { state } = sim;
+    warn(state, h, 'voice', null, 0.8);
+    const known = state.flood!.warned!;
+    Object.assign(known[h.id]!, { choice: 'build_ship', decidedSure: 0.5 });
+    state.tick = 24; // ten in the morning
+    const asked = () => sim.drainMindRequests().filter((r) => r.payload.decision === 'great_water').length;
+    asked();
+    greatWaterHourly(state);
+    expect(asked()).toBe(1);
+    for (let day = 0; day < 4; day++) {
+      state.tick += TICKS_PER_DAY + 6;
+      greatWaterHourly(state);
+      expect(asked(), `day ${day + 1}`).toBe(0);
+    }
+    expect(known[h.id]!.choice).toBe('build_ship');
+  });
+
+  it('the question says when it comes', () => {
+    const text = (days: number): string => {
+      const { sim, h } = setup(days, ['CARVING', 'RAFT', 'HUT'], true);
+      warn(sim.state, h, 'voice', null, 0.8);
+      const s = createStructure(sim.state, 'high_house', sim.state.settlements[0]!.x + 2, sim.state.settlements[0]!.y, null);
+      Object.assign(s, { builtTick: null, progress: 10, condition: 100 });
+      sim.state.tick = 24;
+      Object.assign(sim.state.flood!, { riseTick: sim.state.tick + days * TICKS_PER_DAY });
+      sim.drainMindRequests();
+      greatWaterHourly(sim.state);
+      return String(sim.drainMindRequests().find((r) => r.payload.decision === 'great_water')?.payload.questionText);
+    };
+    expect(text(12)).toContain('The water comes in 12 days.');
+    expect(text(1)).toContain('The water comes tomorrow.');
+    expect(text(0)).toContain('The water is coming now.');
+  });
+
   it('of 40 people who are sure, at least three choices are made, and about as often as the chances say', () => {
     const sim = village({ adults: 40, children: 0, seed: 3, food: 10, knows: ['CARVING', 'RAFT', 'HUT'] });
     sim.performWonder({ kind: 'high_water', size: 'great', waitDays: 40 });

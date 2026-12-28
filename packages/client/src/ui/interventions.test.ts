@@ -39,6 +39,9 @@ it('leaves unknown details out and distinguishes zero and pending', () => {
     'seen by 0 people',
     'after ten days: not yet',
   ]);
+  // Ten days and two more to write it down; after that the years were skipped and nobody will ever know.
+  expect(outcomes({ ...rain, faithBefore: 31 }, 144 * 12 - 1)).toEqual(['after ten days: not yet']);
+  expect(outcomes({ ...rain, faithBefore: 31 }, 144 * 12)).toEqual([]);
   expect(
     outcomes({
       ...rain,

@@ -6,6 +6,7 @@ import type { StructureState } from '../build/basic.js';
 import { emit } from '../core/events.js';
 import { addItemForce, bestFood, NUTRITION, removeItem } from '../humans/items.js';
 import { bestStoredFood, removeFromStorage } from '../farm/economy.js';
+import { DOOR_AHEAD, homeCoveredWithin } from './door.js';
 import { covered } from './level.js';
 import { weatherNow } from '../weather/now.js';
 import { isRefugeBuilding } from './works.js';
@@ -185,10 +186,11 @@ export function aboardStep(state: WorldState, h: Human): 0 | 1 | 2 {
   return 0;
 }
 
-function releaseOccupants(state: WorldState, s: StructureState): void {
+function releaseOccupants(state: WorldState, s: StructureState, who: (h: Human) => boolean = () => true): void {
   for (const h of state.humans) {
     if (!h.alive) continue;
     if (h.refugeId !== s.id && h.houseGuestId !== s.id) continue;
+    if (!who(h)) continue;
     if (h.refugeId === s.id) {
       emit(state, 'refuge.left', { structureId: s.id, humanId: h.id });
       h.x = s.x;
@@ -203,6 +205,9 @@ function releaseOccupants(state: WorldState, s: StructureState): void {
     delete h.forcedTarget;
   }
 }
+
+/** Whoever leaves before their home is dry finds nothing to eat out there and only comes back; whoever stays longer starves when the store is empty. */
+const canGoHome = (state: WorldState, h: Human): boolean => !homeCoveredWithin(state, h, DOOR_AHEAD);
 
 function landShip(state: WorldState, s: StructureState): void {
   s.data.landedTick = state.tick;
@@ -255,6 +260,7 @@ export function aboardHourly(state: WorldState): void {
     if (s.builtTick === null) continue;
     if (s.kind === 'high_house') {
       if (!state.flood) releaseOccupants(state, s);
+      else if (state.flood.phase === 'falling') releaseOccupants(state, s, (h) => canGoHome(state, h));
       continue;
     }
     if (s.kind !== 'ship' || s.data.great !== 1) continue;
@@ -282,7 +288,7 @@ export function aboardHourly(state: WorldState): void {
       s.data.floating = 0;
       if (s.data.afloat === 1) {
         if (s.data.landedTick === undefined) landShip(state, s);
-        if (s.data.landedTick !== undefined && state.tick >= s.data.landedTick + DAY) releaseOccupants(state, s);
+        if (s.data.landedTick !== undefined && state.tick >= s.data.landedTick + DAY) releaseOccupants(state, s, (h) => canGoHome(state, h));
       }
     }
   }

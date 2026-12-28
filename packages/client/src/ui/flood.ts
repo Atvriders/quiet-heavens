@@ -22,7 +22,8 @@ export const countText = (counts: FloodView['counts']) =>
   (Object.keys(labels) as Where[])
     .filter((key) => counts[key] || key === 'lost')
     .map((key) => [key, counts[key] + ' ' + labels[key]] as const);
-export function warning(w: WarnedView, from?: string) {
+/** `risen`: the water has come. What they had decided is past, and not always what they then did. */
+export function warning(w: WarnedView, from?: string, risen = false) {
   const origin = {
     voice: 'you',
     dream: 'a dream',
@@ -35,11 +36,11 @@ export function warning(w: WarnedView, from?: string) {
   const belief = w.sure < 0.35 ? 'doubts it' : w.sure < 0.7 ? 'thinks it may be true' : 'is sure of it';
   const decision = w.choice
     ? {
-        build_ship: 'helps to build the ship',
-        build_house: 'helps to build the high house',
-        carry_up: 'carries food up',
-        stay: 'stays and does nothing',
-      }[w.choice]
+        build_ship: ['helps to build the ship', 'had decided to help with the ship'],
+        build_house: ['helps to build the high house', 'had decided to help with the high house'],
+        carry_up: ['carries food up', 'had decided to carry food up'],
+        stay: ['stays and does nothing', 'had decided to stay'],
+      }[w.choice][risen ? 1 : 0]
     : 'has not decided';
   return source + ', ' + belief + ' and ' + decision + '.';
 }

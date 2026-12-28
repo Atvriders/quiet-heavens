@@ -1,5 +1,6 @@
 import {
   ACT_LABELS,
+  TICKS_PER_DAY,
   calendarAt,
   type InterventionAct,
   type InterventionsView,
@@ -33,19 +34,18 @@ export function marks(rows: InterventionRow[]) {
   }
   return days;
 }
-export function outcomes(r: InterventionRow) {
+/** The simulation writes the faith down ten to twelve days later. Whoever skipped the years over it will never know. */
+const STILL_COMES = 12 * TICKS_PER_DAY;
+export function outcomes(r: InterventionRow, now = r.tick) {
   const details: string[] = [];
   if (r.witnesses !== null)
     details.push('seen by ' + r.witnesses + (r.witnesses === 1 ? ' person' : ' people'));
   const { prayersAnswered: p, promisesKept: k } = r;
   if (p) details.push(p === 1 ? 'answered a prayer' : 'answered ' + p + ' prayers');
   if (k) details.push(k === 1 ? 'kept a promise' : 'kept ' + k + ' promises');
-  if (r.faithBefore !== null)
-    details.push(
-      r.faithAfter10d === null
-        ? 'after ten days: not yet'
-        : Math.round(r.faithBefore) + '% → ' + Math.round(r.faithAfter10d) + '% after ten days',
-    );
+  if (r.faithBefore !== null && r.faithAfter10d !== null)
+    details.push(Math.round(r.faithBefore) + '% → ' + Math.round(r.faithAfter10d) + '% after ten days');
+  else if (r.faithBefore !== null && now - r.tick < STILL_COMES) details.push('after ten days: not yet');
   return details;
 }
 

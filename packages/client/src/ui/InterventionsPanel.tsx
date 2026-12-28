@@ -68,7 +68,7 @@ export function InterventionsPanel({ worldId, revision, now, close, person, visi
               <li key={r.seq}>
                 <small>Day {calendarAt(r.tick).dayIndex + 1}</small>
                 <strong>{r.summary}</strong>
-                {outcomes(r).join(' · ')}
+                {outcomes(r, now).join(' · ')}
                 <div>
                   {r.target && <button onClick={() => person(r.target!.id)}>{r.target.name}</button>}
                   {r.place && <button onClick={() => visit(r.place!.x, r.place!.y)}>Show on map</button>}

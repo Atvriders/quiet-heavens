@@ -58,6 +58,15 @@ describe('r6 C-FLOOD §10 and C-REFUGE §8: after the water', () => {
     expect(story!.versions.some((v) => v.holderId === later.id)).toBe(true);
   }, 60_000);
 
+  it('it tells where they were when it began to fall, and says nothing of a high ground that nobody went to', () => {
+    expect(floodStoryText(3, 20, 9, 12)).toBe(
+      'The great water came over the land. It took 3 of us. Some of us lived on the great ship. Some of us lived in the high house. The rest went up to the high ground and waited until it went back.',
+    );
+    expect(floodStoryText(0, 20, 0, 0)).toBe('The great water came over the land. Nobody was lost. Some of us lived on the great ship. We waited there until it went back.');
+    expect(floodStoryText(0, 0, 0, 0)).toBe('The great water came over the land. Nobody was lost. It did not reach our homes, and then it went back.');
+    expect(floodStoryText(0, 0, 0, 5)).toBe(floodStoryText(0, 0, 0));
+  });
+
   it('with nobody lost it says so; called off while it waits there is no story', () => {
     const sim = village({ adults: 2, children: 0, seed: 3, food: 80 });
     sim.performWonder({ kind: 'high_water', size: 'great', waitDays: 10 });

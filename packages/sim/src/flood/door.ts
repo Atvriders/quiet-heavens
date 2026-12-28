@@ -14,14 +14,14 @@ import { emit } from '../core/events.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
 import { createMindRequest } from '../mind/triggers.js';
 import { getRegardRaw } from '../social/relationships.js';
-import { covered, heightsOf, levelAt } from './level.js';
+import { covered, heightsOf, levelAt, reachable } from './level.js';
 import { waterMoment } from './moments.js';
 import { isRefugeBuilding, worksContributors } from './works.js';
 import { doorPathFinderFor } from '../humans/path.js';
 
 /** One hour: the length of a door decision, and the last stretch before home is covered. */
 const HOUR = 6;
-const DOOR_AHEAD = 12 * HOUR;
+export const DOOR_AHEAD = 12 * HOUR;
 const RESERVE_UNTIL = 2 * HOUR;
 
 const PLACES: Record<string, number> = { ship: SHIP_CAPACITY, high_house: HIGH_HOUSE_CAPACITY };
@@ -80,12 +80,8 @@ export function refreshDoorOwner(state: WorldState, s: StructureState): Human | 
 }
 
 function insideCount(state: WorldState, s: StructureState): number {
-  if (!s.refuge) return 0;
   let n = 0;
-  for (const id of s.refuge.guests) {
-    const h = state.humans.find((x) => x.id === id);
-    if (h && h.alive && (h.refugeId === s.id || h.houseGuestId === s.id)) n++;
-  }
+  for (const h of state.humans) if (h.alive && (h.refugeId === s.id || h.houseGuestId === s.id)) n++;
   return n;
 }
 
@@ -166,8 +162,10 @@ function homeCoveredNow(state: WorldState, h: Human): boolean {
   return covered(state, Math.round(hx), Math.round(hy));
 }
 
+const far = (a: { x: number; y: number }, x: number, y: number): number => Math.max(Math.abs(a.x - x), Math.abs(a.y - y));
+
 /** Will this person's home be covered within `ticks`? */
-function homeCoveredWithin(state: WorldState, h: Human, ticks: number): boolean {
+export function homeCoveredWithin(state: WorldState, h: Human, ticks: number): boolean {
   const f = state.flood;
   if (!f) return false;
   if (homeCoveredNow(state, h)) return true;
@@ -196,30 +194,32 @@ function helpedBuild(state: WorldState, s: StructureState, h: Human): boolean {
   return (state.flood?.works?.[s.id]?.by[h.id] ?? 0) > 0;
 }
 
+/**
+ * C-REFUGE §5: the door they helped to build, else the nearest within 20 tiles of their home. Once their home is
+ * under water they only go where there is room and where they can walk on dry land. Whoever was sent away also looks
+ * around where they stand, and never goes to the same door again.
+ */
 function chooseRefuge(state: WorldState, h: Human): StructureState | null {
-  const list = finishedRefuges(state);
-  if (list.length === 0) return null;
   const [hx, hy] = originalHome(state, h);
+  const late = h.doorTurnedAway === true || homeCoveredNow(state, h);
+  const list = finishedRefuges(state).filter((s) => {
+    return !late || (!s.refuge?.turnedAway.includes(h.id) && insideCount(state, s) < placeCount(s) && reachable(state, h, s.x, s.y));
+  });
   const helped = list.filter((s) => helpedBuild(state, s, h));
-  if (helped.length > 0) {
-    return helped.slice().sort((a, b) =>
-      Math.max(Math.abs(a.x - hx), Math.abs(a.y - hy)) - Math.max(Math.abs(b.x - hx), Math.abs(b.y - hy)) ||
-      a.id - b.id,
-    )[0]!;
-  }
-  const near = list.filter((s) => Math.max(Math.abs(s.x - hx), Math.abs(s.y - hy)) <= 20);
-  if (near.length === 0) return null;
-  return near.slice().sort((a, b) =>
-    Math.max(Math.abs(a.x - hx), Math.abs(a.y - hy)) - Math.max(Math.abs(b.x - hx), Math.abs(b.y - hy)) ||
-    a.id - b.id,
-  )[0]!;
+  const near = helped.length > 0 ? helped : list.filter((s) => far(s, hx, hy) <= 20 || (h.doorTurnedAway && far(s, h.x, h.y) <= 20));
+  return near.sort((a, b) => far(a, hx, hy) - far(b, hx, hy) || a.id - b.id)[0] ?? null;
 }
 
-function isCoreGuest(state: WorldState, s: StructureState, h: Human, owner: Human | null): boolean {
-  if (owner && isFamily(owner, h)) return true;
-  if (ageOf(h, state.tick) >= 12) return false;
-  const [hx, hy] = originalHome(state, h);
-  return Math.max(Math.abs(hx - s.x), Math.abs(hy - s.y)) <= 20;
+/** The first places are for the owner's family and for every child, wherever they live. */
+function isCoreGuest(state: WorldState, h: Human, owner: Human | null): boolean {
+  return (owner !== null && isFamily(owner, h)) || ageOf(h, state.tick) < 12;
+}
+
+/** Outside still, with a home that the water will reach, and this door is the one they go to. */
+function stillComes(state: WorldState, s: StructureState, h: Human): boolean {
+  if (h.refugeId || h.houseGuestId) return false;
+  if (h.doorGoalId) return h.doorGoalId === s.id;
+  return homeCoveredWithin(state, h, Math.max(DOOR_AHEAD, state.flood!.highTick - state.tick)) && chooseRefuge(state, h)?.id === s.id;
 }
 
 /** Seats kept for those who have not arrived yet: children/family first, then helpers. */
@@ -228,13 +228,16 @@ function reservedPending(state: WorldState, s: StructureState, exclude: Human, w
   const r = s.refuge!;
   const places = placeCount(s);
   const inside = insideCount(state, s);
+  const helped = new Set(helperIds(state, s));
   let core = 0;
   let helpers = 0;
   for (const h of state.humans) {
     if (!h.alive || h.id === exclude.id) continue;
     if (r.guests.includes(h.id) || r.turnedAway.includes(h.id)) continue;
-    if (isCoreGuest(state, s, h, owner)) core++;
-    else if (isHelper(state, s, h)) helpers++;
+    const first = isCoreGuest(state, h, owner);
+    if ((!first && !helped.has(h.id)) || !stillComes(state, s, h)) continue;
+    if (first) core++;
+    else helpers++;
   }
   const room = Math.max(0, places - inside - core);
   return { core, helpers: withHelpers ? Math.min(helpers, room) : 0 };
@@ -246,7 +249,7 @@ function canEnter(state: WorldState, s: StructureState, h: Human): boolean {
   const places = placeCount(s);
   if (inside >= places) return false;
   const owner = refreshDoorOwner(state, s);
-  const core = isCoreGuest(state, s, h, owner);
+  const core = isCoreGuest(state, h, owner);
   const helper = isHelper(state, s, h);
   // Until two hours before the highest water, the owner's family and helpers
   // keep their places against the crowd; children under twelve and family
@@ -275,20 +278,20 @@ function enterRefuge(state: WorldState, s: StructureState, h: Human): void {
   if (s.kind === 'high_house') h.houseGuestId = s.id;
   else delete h.houseGuestId;
   if (!r.guests.includes(h.id)) r.guests.push(h.id);
+  // Let in after all, by a door that was opened later.
+  r.turnedAway = r.turnedAway.filter((id) => id !== h.id);
   emit(state, 'refuge.entered', { structureId: s.id, humanId: h.id });
   waterMoment(state, s.kind === 'ship' ? 'came_aboard' : 'let_in', h);
 }
 
 function turnAway(state: WorldState, s: StructureState, h: Human): void {
   const r = s.refuge!;
-  if (r.turnedAway.includes(h.id) || h.doorTurnedAway) {
-    h.doorGoalId = null;
-    return;
-  }
+  h.doorGoalId = null;
+  h.doorTurnedAway = true;
+  // Each door says it once, also when it was opened later and is full now.
+  if (r.turnedAway.includes(h.id)) return;
   const owner = refreshDoorOwner(state, s);
   r.turnedAway.push(h.id);
-  h.doorTurnedAway = true;
-  h.doorGoalId = null;
   h.action = null;
   h.path = null;
   h.pathIndex = 0;
@@ -334,10 +337,11 @@ export function doorStep(state: WorldState, h: Human): 0 | 1 | 2 {
     if (!goal) h.doorGoalId = null;
   }
   if (!goal) {
-    if (h.doorTurnedAway) return 0;
     if (state.tick < f.riseTick - DOOR_AHEAD) return 0;
     if (finishedRefuges(state).length === 0) return 0;
     if (!homeCoveredWithin(state, h, DOOR_AHEAD)) return 0;
+    // Whoever is outside by now looks for another door once an hour.
+    if (state.tick % HOUR !== 0 && (h.doorTurnedAway || homeCoveredNow(state, h))) return 0;
     const chosen = chooseRefuge(state, h);
     if (!chosen) return 0;
     h.doorGoalId = chosen.id;
@@ -411,7 +415,16 @@ export function resolveDoor(state: WorldState, s: StructureState, rule: string, 
     turnedAway: [...(existing?.turnedAway ?? [])],
   };
   emit(state, 'refuge.rule', { structureId: s.id, ownerId: owner?.id ?? existing?.ownerId ?? 0, rule: finalRule });
+  if (existing && existing.rule !== finalRule) callBack(state, s);
   return finalRule;
+}
+
+/** The rule has changed: whom it had kept out, and whom it lets in now, comes to the door once more. */
+function callBack(state: WorldState, s: StructureState): void {
+  for (const h of state.humans) {
+    if (!h.alive || h.refugeId || h.houseGuestId || !s.refuge!.turnedAway.includes(h.id)) continue;
+    if (mayComeIn(state, s, h) && reachable(state, h, s.x, s.y)) h.doorGoalId = s.id;
+  }
 }
 
 function doorQuestion(state: WorldState, s: StructureState, messageText?: string): string {

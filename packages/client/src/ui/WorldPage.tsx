@@ -694,6 +694,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
         {selected !== null ? (
           <Inspector
             key={selected}
+            risen={!!flood && flood.phase !== 'waiting'}
             refugeKind={
               stage.current?.buildings.find((s) => s.id === humans.find((h) => h.id === selected)?.refugeId)
                 ?.kind
