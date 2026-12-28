@@ -2,6 +2,15 @@
 
 All notable releases of Quiet Heavens are recorded here.
 
+## 2.1.1
+
+Back up before upgrading. Keep playing your worlds from 1.0.0 through 2.1.0.
+
+- When the great water comes to a new village, people whose homes stay dry now stay in them.
+  Before, if the home of just one person went under, the others moved to the shore as well,
+  and some died there.
+- When a browser test fails on GitHub, the page of the run now names it.
+
 ## 2.1.0
 
 Back up before upgrading. Keep playing your worlds from 1.0.0 through 2.0.0.

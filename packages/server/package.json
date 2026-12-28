@@ -1,6 +1,6 @@
 {
   "name": "@qh/server",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "type": "module",
   "exports": {
@@ -17,9 +17,9 @@
     "@fastify/cookie": "^11.1.5",
     "@fastify/static": "^11.0.0",
     "@fastify/websocket": "^11.3.8",
-    "@qh/contracts": "2.1.0",
-    "@qh/mind": "2.1.0",
-    "@qh/sim": "2.1.0",
+    "@qh/contracts": "2.1.1",
+    "@qh/mind": "2.1.1",
+    "@qh/sim": "2.1.1",
     "fastify": "^5.12.8"
   },
   "devDependencies": {

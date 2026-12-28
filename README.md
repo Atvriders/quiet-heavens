@@ -8,7 +8,7 @@ A tempter, the Murmur, lives in the world too and can only whisper. Over generat
 decay into stories, idols rise, and peoples split apart. You hid a signature in the night sky and
 in the riverbed. The game asks one question: will they find you?
 
-## What's new in 2.1.0
+## What's new in 2.1
 
 - **Choose from 23 wonders.** Give a village a spring that never dries up, draw people
   towards a hill with a light or turn noon into night and let them see your sign among the stars.
@@ -18,8 +18,10 @@ in the riverbed. The game asks one question: will they find you?
   and see how many were turned away. Ask the owner to open the door. The choice is theirs.
 - **Look back at what you did.** Open **Interventions** and choose a wonder to read
   what came of it, even if years have passed.
+- **Stay where it's dry.** Since 2.1.1, people in a new village no longer leave a dry home
+  because a neighbor's goes under.
 
-Back up before upgrading. You can carry on with worlds and exports from 1.0.0 through 2.0.0.
+Back up before upgrading. You can carry on with worlds and exports from 1.0.0 through 2.1.0.
 Read [the guide to wonders](docs/USER_GUIDE.md#wonders) for a first trip through the water.
 
 ## Quick start
