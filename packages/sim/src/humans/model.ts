@@ -226,6 +226,8 @@ export interface Human {
   peaceWith?: number;
   /** ext: r7 C-FORETOLD: what the voice announced, newest last */
   foretold?: import('../creator/foretold.js').ForetoldState[];
+  /** ext: r7 C-DEAL: the one deal with the voice that is still open */
+  deal?: import('../talk/deals.js').DealState;
 }
 
 export function freshTraits(partial?: Partial<Traits>): Traits {

@@ -3037,7 +3037,6 @@ shape advice
 # ---------------------------------------------------------------------------------------------------- bargains with the voice
 
 = deal: what we have agreed on
-todo P15.5
 words deal bargain agreement our_deal in_return in_exchange
 what/first 16 {do!} {thing!} | "If you build a hut, I will send rain.": they agree and do their part first. {do} is "build a hut"; {thing} is "the rain"
 what/after 16 {do!} {thing!} | they agree, but they want to see {thing} first

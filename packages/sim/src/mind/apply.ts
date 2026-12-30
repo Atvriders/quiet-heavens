@@ -35,6 +35,7 @@ import { renderNative } from '../lexicon/render.js';
 import { emitMemoryWrite, type MemoryWrite } from './memoryEvents.js';
 import { applyRetellText, bestStoryForListener, tellStoryDirect } from '../story/stories.js';
 import { ideaWarns, warn } from '../flood/warned.js';
+import { takeDeal } from '../talk/deals.js';
 import { takeErrand } from '../talk/errands.js';
 import { resolveGreatWater } from '../flood/decide.js';
 import { resolveDoor } from '../flood/door.js';
@@ -634,6 +635,7 @@ function applyReply(state: WorldState, h: Human, payload: Record<string, unknown
     h.talk = out.left.state;
     heardTone(h, out.left.tone);
     if (out.left.errand) takeErrand(state, h, out.left.errand, resolveTarget(state, h, out.left.errand.target), { threadId: Number(payload.threadId ?? 0), messageId: Number(payload.messageId ?? 0) });
+    if (out.left.deal) takeDeal(state, h, out.left.deal, resolveTarget(state, h, out.left.deal.target), { threadId: Number(payload.threadId ?? 0), messageId: Number(payload.messageId ?? 0) });
     if (out.left.foretold) {
       const newest = [...(h.foretold ?? [])].filter((f) => f.status === 'open').sort((a, b) => b.tick - a.tick)[0];
       if (newest) {

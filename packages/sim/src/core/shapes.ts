@@ -61,7 +61,7 @@ export function wholeHuman(h: Human): Whole<Human> {
     recentMoments: h.recentMoments, mind: h.mind, lexicon: h.lexicon, heardWords: h.heardWords, privateWords: h.privateWords,
     lexiconLearned: h.lexiconLearned, devotionInherited: h.devotionInherited, beliefsInherited: h.beliefsInherited,
     discoveryTeachers: h.discoveryTeachers, religiousAffiliation: h.religiousAffiliation, recentLines: h.recentLines, diary: h.diary, talk: h.talk,
-    errand: h.errand, quarrelTick: h.quarrelTick, grudge: h.grudge, peaceWith: h.peaceWith, foretold: h.foretold,
+    errand: h.errand, quarrelTick: h.quarrelTick, grudge: h.grudge, peaceWith: h.peaceWith, foretold: h.foretold, deal: h.deal,
   };
 }
 

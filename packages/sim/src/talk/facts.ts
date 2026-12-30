@@ -306,7 +306,7 @@ export function talkFacts(state: WorldState, h: Human, message: string): TalkFac
     skills: (Object.entries(h.skills) as Array<[Skill, number]>).filter(([, v]) => v >= 3).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([s, v]) => ({ skill: SKILL_WORD[s], level: Math.round(v) })),
     builder: builder ? named(builder) : null, standing: standingOf(state, h),
     errand: h.errand ? { act: h.errand.act, who: h.errand.target?.kind === 'human' && h.errand.target.id !== undefined ? humanById(state, h.errand.target.id)?.name ?? null : null, thing: buildKind, step: h.errand.step } : null,
-    lacks: lacksOf(state, h), deal: null, doubts: [],
+    lacks: lacksOf(state, h), deal: h.deal ? { act: h.deal.act, who: h.deal.who, wonder: h.deal.wonder, first: h.deal.first, done: h.deal.done, tick: h.deal.tick } : null, doubts: [],
     days: daysOf(state, h, life), night: { slept, dream: dream && state.tick - dream.tick < DREAM_FRESH ? dream.text : null },
     plans: h.planSteps.filter((s) => s.fate !== 'done' && s.fate !== 'dropped').slice(0, 3).map((s) => ({
       act: s.action, who: s.target?.kind === 'human' && s.target.id !== undefined ? humanById(state, s.target.id)?.name ?? null : null, why: null,

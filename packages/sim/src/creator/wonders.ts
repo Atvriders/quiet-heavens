@@ -30,6 +30,7 @@ import { heraldAcceptChance } from './herald.js';
 import { recordIntervention } from './interventions.js';
 import { answerMatchingPrayers } from './prayers.js';
 import { resolvePromisesForMiracle } from './promises.js';
+import { wonderFor } from '../talk/deals.js';
 import { wholeNode } from '../core/shapes.js';
 
 /** ext: r6 C-WONDERS: the reason a wonder is refused; `Sim` turns it into a SimError of the same name. */
@@ -314,6 +315,7 @@ export function performWonder(state: WorldState, req: WonderRequest): void {
   const seen = seers(state, notice);
   emit(state, 'miracle', { kind: req.kind, targetId, ...(place ?? {}), witnesses: seen.length, prayersAnswered, promisesKept });
   recordIntervention(state, req.kind, targetId ?? 0, { targetId, place, witnesses: seen.length, prayersAnswered, promisesKept, faithBefore });
+  wonderFor(state, req.kind, seen);
   // A dream is seen at the end of the next sleep (or its 10:00 fallback), not now.
   if (req.kind === 'dream') return;
   if (seenAt <= state.tick) react(state, notice);

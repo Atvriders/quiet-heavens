@@ -104,6 +104,7 @@ import { murmurPressure } from './murmur/pressure.js';
 import { expiredAt } from './mind/expire.js';
 import { deliverCreatorMessage, type CreatorMessageInput } from './creator/deliver.js';
 import { foretoldHourly } from './creator/foretold.js';
+import { dealsHourly } from './talk/deals.js';
 import { runEraYears } from './era/run.js';
 import { seasonChronicleDaily } from './chronicle/season.js';
 import { recordHistoryFromEvents } from './history/records.js';
@@ -333,6 +334,7 @@ export class Sim {
       if (this.state.tick % 6 === 0) {
         humansHourly(this.state);
         foretoldHourly(this.state);
+        dealsHourly(this.state);
       }
       mobTick(this.state);
       mindTick(this.state);

@@ -1,5 +1,5 @@
-import type { DealAsked, ErrandAsked, Facet, MindRequest, PersonFacts, TalkFacts, TalkLeft, TalkState } from '@qh/contracts';
-import { FORETOLD, Rng, TICKS_PER_DAY } from '@qh/contracts';
+import type { ActionKind, DealAsked, ErrandAsked, Facet, Lack, MindRequest, PersonFacts, PersonKnown, TalkFacts, TalkLeft, TalkState, VoiceWork } from '@qh/contracts';
+import { FORETOLD, LACKS, Rng, TICKS_PER_DAY, thingText } from '@qh/contracts';
 import type { EcoPartRecord, EcoWorldView } from '../types.js';
 import { answersTo, asksIn, type Ask, type EcoAnswer } from '../ask.js';
 import { understandIntent } from '../nlu/intent.js';
@@ -7,6 +7,10 @@ import { NAMESPACE, indexing, readSentence, sameDays, sentencesOf, tidied, whoIs
 import { canSay, fits, lineFor, sentencesIn, type Spoken } from './say.js';
 import { hurtAfter, stanceAfter, toneIn } from './attitude.js';
 import { think, type Knowing } from './think/index.js';
+import { belief } from './think/core.js';
+import { askedTarget, dealDeed, dealDo, willingForDeal, workOption } from './think/deal.js';
+import { dealIn, type Deal } from './deals.js';
+import { askedWonder, doText } from './words.js';
 import type { Answered, TalkData, Thought, Understood } from './types.js';
 
 /**
@@ -128,6 +132,103 @@ function errandFor(t: Thought, k: Knowing, rng: Rng): ErrandAsked | null {
   return done && failed ? { act, target, later, then, done, failed, lacking: lacking || failed } : null;
 }
 
+function dealLine(k: Knowing, rng: Rng, thought: Thought, fallback: string): string {
+  return lineFor(thought, k, rng)?.text.trim() || fallback;
+}
+
+interface DealTurn {
+  thought: Thought;
+  deal: DealAsked | null;
+}
+
+/** C-DEAL §2: one answer to a bargain, with its chosen words for what comes later. */
+function dealTurn(k: Knowing, d: Deal, rng: Rng, message: string): DealTurn | null {
+  if (k.talk.deal) {
+    const open = k.talk.deal;
+    return {
+      thought: {
+        matter: 'deal', facet: 'is', state: 'open',
+        slots: { do: dealDo(open.act, open.act === 'BUILD' ? null : open.who, open.who ? { name: open.who } : null), thing: askedWonder(open.wonder) },
+      },
+      deal: null,
+    };
+  }
+  const ask = d.ask;
+  const p: PersonKnown | null = d.who === null ? null : k.talk.people.find((x) => x.id === d.who) ?? null;
+  let actKind: ActionKind;
+  let skill: string | null = null;
+  let aimPerson = false;
+  let target: string | null = null;
+  let doWord = '';
+  let deedWord = '';
+  const cannot = (word: string): DealTurn => ({ thought: { matter: 'deal', facet: 'what', state: 'cannot', slots: { do: word } }, deal: null });
+  const lack = (word: string, why: Lack): DealTurn => ({ thought: { matter: 'ask.any', facet: 'what', state: 'lack', slots: { do: word, lack: LACKS[why] } }, deal: null });
+  const no = (): DealTurn => ({ thought: { matter: 'deal', facet: 'what', state: 'no', slots: { do: doWord, thing: askedWonder(d.wonder) } }, deal: null });
+  if (ask === 'ask.temple' || ask === 'ask.boat') {
+    const lower = message.toLowerCase();
+    const requested: VoiceWork = ask === 'ask.boat'
+      ? (/(?:^|\W)raft(?:\W|$)/.test(lower) ? 'raft' : 'ship')
+      : (/(?:^|\W)(?:shrine|altar|church|monument)(?:\W|$)/.test(lower) ? 'shrine' : 'temple');
+    actKind = 'BUILD';
+    if (k.me.stage !== 'adult' && k.me.stage !== 'elder') return lack(`build ${thingText(requested)}`, 'young');
+    const option = workOption(requested, k.talk.village.known);
+    if (!option) return cannot(`build ${thingText(requested)}`);
+    target = option.kind;
+    doWord = dealDo('BUILD', target, p);
+    deedWord = dealDeed('BUILD', target, p);
+  } else {
+    const def = k.data.matters.get(ask)?.act ?? null;
+    if (!def) return null;
+    actKind = def.kind;
+    skill = def.skill;
+    aimPerson = def.aim === 'person';
+    target = askedTarget(k, message, def, p);
+    doWord = dealDo(actKind, target, p);
+    deedWord = dealDeed(actKind, target, p);
+    const found = k.talk.lacks.find((l) => l.act === actKind)?.lack ?? null;
+    if (found === 'how') return cannot(doWord);
+    if (found) return lack(doWord, found);
+  }
+  const wstate = willingForDeal(k, actKind, skill, aimPerson && p !== null);
+  if (wstate === 'no_skill') return cannot(doWord);
+  if (wstate === 'no' || wstate === 'hurt') return no();
+  if (wstate !== 'yes' && wstate !== 'later') {
+    if (wstate === 'child') return lack(doWord, 'young');
+    if (Object.prototype.hasOwnProperty.call(LACKS, wstate)) return lack(doWord, wstate as Lack);
+    return no();
+  }
+  const doubtsVoice = belief(k) === 'doubting' && k.talk.voice.wonders.length === 0;
+  const first: 'they' | 'voice' = doubtsVoice ? 'voice' : d.first;
+  const stateName = doubtsVoice ? 'doubt' : first === 'voice' ? 'after' : 'first';
+  const thing = askedWonder(d.wonder);
+  const dealSlots = { do: doWord, thing, deed: deedWord };
+  const requestSlots = {
+    other: p?.name ?? '', do: doText(actKind, aimPerson ? p?.name ?? null : null), deed: deedWord,
+    thing: target ? thingText(target) : thingText('it'), got: '{got}', why: '{why}',
+  };
+  let done: string; let failed: string; let lacking: string; let late: string; let kept: string;
+  if (first === 'they') {
+    done = dealLine(k, rng, { matter: 'deal', facet: 'next', state: 'done', slots: dealSlots }, `I ${deedWord}.`);
+    failed = dealLine(k, rng, { matter: 'deal', facet: 'next', state: 'failed', slots: dealSlots }, 'I could not do my part.');
+    lacking = dealLine(k, rng, { matter: ask, facet: 'next', state: 'lacking', slots: requestSlots }, 'I could not do it. {why}.');
+    late = dealLine(k, rng, { matter: 'deal', facet: 'next', state: 'late', slots: dealSlots }, 'I am still waiting.');
+    kept = dealLine(k, rng, { matter: 'deal', facet: 'next', state: 'kept', slots: dealSlots }, 'You kept your word.');
+  } else {
+    done = dealLine(k, rng, { matter: ask, facet: 'next', state: 'done', slots: requestSlots }, 'It is done.');
+    failed = dealLine(k, rng, { matter: ask, facet: 'next', state: 'failed', slots: requestSlots }, 'I could not do it.');
+    lacking = dealLine(k, rng, { matter: ask, facet: 'next', state: 'lacking', slots: requestSlots }, 'I could not do it. {why}.');
+    late = '';
+    kept = '';
+  }
+  const later = first === 'they' && (wstate === 'later' || /\b(?:tomorrow|in the morning|later)\b/i.test(message));
+  const asked: DealAsked = {
+    act: actKind, target, later, then: ask === 'ask.makeup' ? 'peace' : null,
+    done, failed, lacking, wonder: d.wonder, first, late, kept,
+  };
+  const slots: Record<string, string> = stateName === 'doubt' ? { thing } : { do: doWord, thing };
+  return { thought: { matter: 'deal', facet: 'what', state: stateName, slots }, deal: asked };
+}
+
 const NOTHING = new Set(['none', 'no', 'never', 'cannot', 'unknown', 'nobody', 'alone', 'nothing']);
 const WHATS_UP = /^\W*(?:what(?:'s| is| has)? (?:going on|it|wrong|the matter|up|happened|is it)|tell me|are you (?:ok|okay|all ?right|well)|is something (?:wrong|the matter)|why(?: is that)?)(?: (?:with you|to you))?\W*$/i;
 const POLITE = new Set(['act.greet', 'act.bye', 'act.thanks', 'act.ok', 'act.laugh', 'act.yes', 'act.wow']);
@@ -155,6 +256,19 @@ export function talkTo({ req, view, data, lent }: Asked): Answered | null {
   const k: Knowing = { talk, me, facts, view, data, message };
   const rng = Rng.fromSeed(view.worldSeed >>> 0, `eco-talk|${req.id}`);
   const foretold = foretoldWords(k);
+  const bargain = dealIn(message, talk, { id: me.id, name: me.name }, data, index);
+  if (bargain) {
+    const turn = dealTurn(k, bargain, rng, message);
+    const spoken = turn ? lineFor(turn.thought, k, rng, '', false) : null;
+    if (turn && spoken) {
+      const piece: Piece = { spoken, matter: turn.thought.matter, facet: turn.thought.facet, state: turn.thought.state, who: turn.thought.who ?? [], thought: turn.thought, thing: null, polite: false };
+      const about = `deal/${piece.facet}/${piece.state}`;
+      const tone = toneIn(k, ['deal']);
+      const hurt = hurtAfter(k, ['deal'], tone);
+      const stance = stanceAfter(k, tone, hurt?.times ?? 0);
+      return { text: spoken.text, parts: spoken.parts, left: { state: { ...stateAfter(k, piece, null, null, about), hurt }, errand: null, deal: turn.deal, foretold, tone }, stance };
+    }
+  }
   const whole = me.stage === 'adult' || me.stage === 'elder';
   let errand: ErrandAsked | null = null;
 

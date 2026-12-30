@@ -68,7 +68,7 @@ const nextAt = (state: WorldState, hour: number, from = state.tick): number => {
 const dayEnd = (tick: number): number => (diaryDay(tick) + 1) * DAY - 36;
 
 /** C-FORETOLD §2: what is there already when the voice speaks does not count. */
-function fromTickFor(state: WorldState, h: Human, what: ForetoldKind): number {
+export function fromTickFor(state: WorldState, h: Human, what: ForetoldKind): number {
   const now = state.tick;
   const today = calendarAt(now).dayIndex;
   const nowWeather = weatherNow(state);

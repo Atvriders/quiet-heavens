@@ -132,9 +132,23 @@ const filled = (text: string, slot: '{got}' | '{why}', value: string): string =>
 
 function report(state: WorldState, h: Human, ok: boolean, got = 'it'): void {
   const e = h.errand!;
+  const deal = h.deal;
   const text = ok ? filled(e.done, '{got}', got) : e.lack ? filled(e.lacking, '{why}', LACKS[e.lack]) : e.failed;
   h.errand = undefined;
   noteMoment(state, h, state.tick, { kind: 'errand', part: 'did', who: e.target?.kind === 'human' && e.target.id !== undefined ? [e.target.id] : [], thing: e.act, qty: ok ? 1 : 0, w: 5 });
+  if (deal) {
+    if (deal.first === 'they') {
+      if (ok) {
+        deal.done = true;
+        deal.doneTick = state.tick;
+      } else {
+        h.deal = undefined;
+      }
+    } else {
+      // C-DEAL §3: when the voice began, their part is the end of the deal.
+      h.deal = undefined;
+    }
+  }
   tellTheVoice(state, h, text, e, true);
 }
 
