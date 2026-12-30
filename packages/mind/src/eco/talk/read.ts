@@ -480,6 +480,30 @@ export function readSentence(raw: string, named: Named, talk: TalkFacts, data: T
   const facet = facetOf(shaped);
   const more = { who: named.who, day, ...(named.place ? { place: named.place } : {}) };
   const answerable = (matter: string): boolean => { const m = data.matters.get(matter); return m !== undefined && !m.todo; };
+  // P15.8: a nod is no question, and what was talked about stays.
+  if (/^(?:hm+|hmm+|mm+|i see|i understand|really|is that so|ah+|oh+|ok|okay|alright|fine|got it|cool|nice|interesting|never mind|nevermind|forget it)[\s.!?]*$/i.test(raw.trim())) {
+    return understood('words', 'act.ok', 'what', 0.95, raw, more);
+  }
+  if (/^because\b/i.test(raw.trim())) return understood('words', 'act.reason', 'what', 0.85, raw, { ...more, said: turnedRound(raw) });
+  if (/^(?:i (?:have|had|got) no|i (?:do not|don't) have)\b/i.test(raw.trim()) && /\b(?:children|child|kids?|sons?|daughters?|friend)\b/i.test(raw)) {
+    const kin = KIN.find(([re]) => re.test(raw));
+    if (kin) return understood('words', 'person.none', 'what', 0.9, raw, { ...more, word: kin[1] });
+  }
+  if (/\b(?:do|would|can|could) you (?:trust|believe) (?:you|yourself)\b/i.test(named.text)) {
+    return understood('words', 'self.trust', 'what', 0.9, raw, more);
+  }
+  if ((named.none === 'child' || talk.state?.matter === 'person.none') && /\bproud\b/i.test(named.text)) {
+    return understood('words', 'self.proud', 'what', 0.9, raw, more);
+  }
+  if (/^what do you talk about\??$/i.test(line) && named.who.length === 0) return understood('words', 'person.talk', 'what', 0.9, raw, more);
+  if (/^(?:and\s+)?if i (?:do not|don't|did not|didn't)\b/i.test(named.text.trim())) return understood('words', 'deal', 'what', 0.9, raw, more);
+  const plain = raw.trim().toLowerCase().replace(/[.!?…]+$/, '');
+  if (plain === 'alone' || plain === 'all alone' || plain === 'were you alone') {
+    const m = state?.matter;
+    if (m === 'self.gone' || m === 'ask.leave') return understood('follow', 'self.gone', 'who', 0.9, raw, { ...more, day: null });
+    if (m === 'event.errand' || m === 'event.explored' || m === 'event.moved') return understood('follow', 'day.today', 'who', 0.9, raw, { ...more, day: 0 });
+    if (m?.startsWith('day.')) return understood('follow', m, 'who', 0.9, raw, { ...more, day: state?.day ?? null });
+  }
   const heavy = tokens.filter((t) => !LIGHT.has(t));
   const recent = state !== null && talk.tick - state.tick < 3 * TICKS_PER_DAY;
   const speaks = shaped.form === 'tells';
@@ -493,7 +517,7 @@ export function readSentence(raw: string, named: Named, talk: TalkFacts, data: T
       const ns = NAMESPACE(way.matter);
       if (!answerable(way.matter) || ns === 'any' || ns === 'lost' || ns === 'turn') return false;
       if (way.matter === 'play.choice') return offers !== null || state?.matter === 'play.choice';
-      if (ns === 'person') return named.who.length > 0 || none !== null;
+      if (ns === 'person') return named.who.length > 0 || none !== null || way.matter === 'person.talk';
       // A request, a claim and news about the voice are statements; "Can we be friends?" is a question about it all the same.
       if (ns === 'ask' && !asks) return order;
       return !['ask', 'deal', 'claim', 'you'].includes(ns) || asks === shaped.asks;
@@ -501,7 +525,7 @@ export function readSentence(raw: string, named: Named, talk: TalkFacts, data: T
     matter: (id) => {
       const ns = NAMESPACE(id);
       if (!answerable(id) || ns === 'any' || ns === 'lost' || ns === 'turn') return false;
-      return ns === 'person' ? named.who.length > 0 || none !== null : ns === 'ask' || ns === 'deal' ? order : ns === 'claim' || ns === 'you' ? speaks && !order : true;
+      return ns === 'person' ? named.who.length > 0 || none !== null || id === 'person.talk' : ns === 'ask' || ns === 'deal' ? order : ns === 'claim' || ns === 'you' ? speaks && !order : true;
     },
   };
   // Greetings and thanks are nothing that a "Why?" could be about.
@@ -537,7 +561,7 @@ export function readSentence(raw: string, named: Named, talk: TalkFacts, data: T
   if (looks && moodIn(looks)) return understood('words', 'self.mood', 'why', 0.85, raw, more);
 
   // 1. An answer to a question of their own.
-  if (recent && state.waits && !shaped.asks && talk.tick - state.waits.tick < TICKS_PER_DAY) {
+  if (recent && state.waits && !shaped.asks && !/^because\b/i.test(line) && talk.tick - state.waits.tick < TICKS_PER_DAY) {
     // "I am tired" answers "Do you ever sleep?"; "My name is Luma" is something else, whatever they asked.
     const own = top !== undefined && !NODS.has(top.matter) && top.near >= ({ you: 0.85, act: 0.5, claim: 0.55 }[NAMESPACE(top.matter)] ?? 0.62);
     const plain = wordsOf(named.text).words.join(' ');

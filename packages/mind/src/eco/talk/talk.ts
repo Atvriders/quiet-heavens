@@ -226,7 +226,7 @@ function dealTurn(k: Knowing, d: Deal, rng: Rng, message: string): DealTurn | nu
     done, failed, lacking, wonder: d.wonder, first, late, kept,
   };
   const slots: Record<string, string> = stateName === 'doubt' ? { thing } : { do: doWord, thing };
-  return { thought: { matter: 'deal', facet: 'what', state: stateName, slots }, deal: asked };
+  return { thought: { matter: 'deal', facet: 'what', state: stateName, slots, thing: d.wonder }, deal: asked };
 }
 
 const NOTHING = new Set(['none', 'no', 'never', 'cannot', 'unknown', 'nobody', 'alone', 'nothing']);
@@ -237,6 +237,7 @@ const ANOTHER_THING = new Set(['world.any', 'world.place', 'village.best', 'pers
 /** Nobody chats on after these. */
 const CLOSED = new Set(['act', 'ask', 'lost', 'any', 'play', 'claim', 'turn', 'you']);
 const NO_QUESTION_AFTER = new Set(['act.bye', 'act.threat', 'act.insult', 'act.hurry', 'claim.danger', 'claim.wolf', 'event.death', 'person.died', 'ask.quiet', 'ask.stop']);
+const NOD_ONLY = /^(?:hm+|hmm+|mm+|i see|i understand|really|is that so|ah+|oh+|ok|okay|alright|fine|got it|cool|nice|interesting|never mind|nevermind|forget it)[\s.!?]*$/i;
 
 export interface Asked {
   req: MindRequest;
@@ -261,7 +262,7 @@ export function talkTo({ req, view, data, lent }: Asked): Answered | null {
     const turn = dealTurn(k, bargain, rng, message);
     const spoken = turn ? lineFor(turn.thought, k, rng, '', false) : null;
     if (turn && spoken) {
-      const piece: Piece = { spoken, matter: turn.thought.matter, facet: turn.thought.facet, state: turn.thought.state, who: turn.thought.who ?? [], thought: turn.thought, thing: null, polite: false };
+      const piece: Piece = { spoken, matter: turn.thought.matter, facet: turn.thought.facet, state: turn.thought.state, who: turn.thought.who ?? [], thought: turn.thought, thing: turn.thought.thing ?? null, polite: false };
       const about = `deal/${piece.facet}/${piece.state}`;
       const tone = toneIn(k, ['deal']);
       const hurt = hurtAfter(k, ['deal'], tone);
@@ -320,7 +321,7 @@ export function talkTo({ req, view, data, lent }: Asked): Answered | null {
     // "I don't know of any" is no better than the older answer, which knows something.
     const newer = (a: EcoAnswer): boolean => (NEW_FIRST.has(a.ask) || (a.ask === 'need' && a.state === 'nothing') || (a.ask === 'rivals' && a.state === 'none' && u.matter === 'village.cold') || (EITHER.has(a.ask) && rng.next() < 0.5)) && usable(u, k, NOTHING.has(a.state));
     // "Could you please make a fire?" is no question whether they can.
-    const old = u.by === 'order' ? [] : all.filter((a) => !(agrees(a, u, k) && (newer(a) || (other(a) && usable(u, k)))));
+    const old = u.by === 'order' || (u.by === 'follow' && /\balone\b/i.test(sentence)) ? [] : all.filter((a) => !(agrees(a, u, k) && (newer(a) || (other(a) && usable(u, k)))));
     heard.push({ at, u, old, rank: old.length > 0 ? 5 : u.rank });
   });
   heard.sort((a, b) => b.rank - a.rank || a.at - b.at);
@@ -367,7 +368,8 @@ export function talkTo({ req, view, data, lent }: Asked): Answered | null {
     const more = think({ ...main.u, matter: first.matter, facet: 'more', who: first.who }, { ...k, talk: { ...talk, state: stateAfter(k, first, null, null, about) } }).find((t) => t.matter === first.matter && t.facet === 'more');
     if (more) extra(more, 90);
   }
-  if (whole && !errand && !NO_QUESTION_AFTER.has(first.matter) && talk.voice.times > 0 && !message.trim().endsWith('?') ? rng.next() < 0.3 : whole && !errand && rng.next() < 0.07) turn = ownQuestion(k, rng);
+  const askOwn = whole && !errand && !NO_QUESTION_AFTER.has(first.matter) && !NOD_ONLY.test(message.trim()) && (talk.voice.times > 0 && !message.trim().endsWith('?') ? rng.next() < 0.3 : rng.next() < 0.07);
+  if (askOwn) turn = ownQuestion(k, rng);
   if (turn && !extra({ matter: turn.turn, facet: 'what', state: 'any', slots: { who: turn.name ?? '', thing: turn.thing ? craftDoing(turn.thing) : '' } }, 99)) turn = null;
 
   const text = line();

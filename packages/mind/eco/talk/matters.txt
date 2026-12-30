@@ -367,6 +367,7 @@ more 5
 = self.gone: leaving the island
 words leave_the_island leaving leave_here escape other_island go_away somewhere_else sail_away
 what 10
+who/alone 8 | nobody goes with them
 feel/stay 14 | they do not want to
 feel/go 14 | they think of it
 why/stay 10
@@ -374,6 +375,13 @@ why/go 10
 how 10 | how one would do it
 if 8 | if they could
 more 8
+
+= self.trust: whether I trust myself
+words trust_myself trust_yourself believe_in_yourself
+what 12 | they know their own worth
+is/yes 6 | they do trust themselves
+is/no 6 | they do not
+more 5
 
 = fav.food: what I like to eat
 words favourite_food best_food like_to_eat tasty delicious taste
@@ -763,6 +771,7 @@ more 5
 = person.talk: what we talk about
 words talk_about talk_to speak_with conversation chat
 what 20 {other} | what they talk about
+what/none 10 | there is nobody to talk with just now
 when 5 {other}
 feel 6 {other}
 why 5 {other}
@@ -1657,6 +1666,8 @@ why/promise 10 {promise!} | they do not, because the voice did not keep its word
 why/devoted 12
 why/unsure 12
 why/doubting 14
+why/still 10 | they still pray
+why/stopped 12 | they really prayed and stopped
 next 10 | what would make them believe
 more 8
 
@@ -1720,6 +1731,10 @@ more 6
 = voice.wonders: what you did
 words did_you_see_the like_the_rain my_wonder the_wonder i_sent wonders miracles
 what/seen 14 {thing!} {when}
+what/promise 10 {promise!}
+what/deal 10 {thing!}
+what/foretold 10 {thing!}
+what/prayer 10 {prayer!}
 what/none 10
 feel/seen 12 {thing}
 feel/none 5
@@ -1813,6 +1828,8 @@ more 5
 
 = voice.help: why you should help us
 words help_us care_about_us why_should_i
+what/some 12 {deed!} | what the voice has done for them
+what/none 10 | nothing yet, honestly
 why 16 | "Why should I help you?"
 feel 8 | whether they need the voice at all
 more 6
@@ -3040,6 +3057,7 @@ next/failed 10 {do} | they could not do their part
 next/late 14 {thing!} | they did their part days ago and are still waiting
 next/kept 14 {thing!} | the voice has given what it had promised
 is/open 10 {do} {thing} | "Do we have a deal?", "What did we agree on?"
+what/not 12 {do!} {thing!} | what happens if the voice does not do its part
 is/none 6 | there is none
 why/no 8 | why they do not want to
 more 5
