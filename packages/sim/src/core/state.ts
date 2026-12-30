@@ -261,6 +261,10 @@ export interface WorldState {
   offeringLog?: Array<{ deityId: number; humanId: number; tick: number }>;
   /** witnesses of marking/burning (C-PERSECUTION fear rule) */
   persecutionWitnesses?: Array<{ humanId: number; tick: number; kind: 'marking' | 'burning'; targetId?: number }>;
+  /** ext: r7 C-DIARY: the news of each people, by people id, newest last */
+  tidings?: Record<number, import('../talk/diary.js').DiaryMoment[]>;
+  /** ext: r7 C-TELL: who came to the voice unasked today */
+  toldVoice?: { day: number; who: number[] };
   /** first follower of the current age (C-PERSECUTION violence) */
   ageFirstFollowerId?: number | null;
   /** public preaching/follower records for target knowledge */
@@ -465,7 +469,10 @@ export interface TieState {
   a: number;
   b: number;
   familiarity: number;
-  bond: 'none' | 'friend' | 'partner' | 'rival';
+  /** only `setBond` (social/relationships.ts) changes it, so that `rivalsOf` never misses one */
+  readonly bond: 'none' | 'friend' | 'partner' | 'rival';
+  /** ext: r7 C-LIKING: when one of a couple was last jealous */
+  pangTick?: number;
 }
 
 export interface StoryState {

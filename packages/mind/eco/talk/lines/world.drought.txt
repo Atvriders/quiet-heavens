@@ -1,0 +1,37 @@
+## what
+When the sky forgets us.
+The ground opens its mouth, and nothing goes in.
+
+## feel/like
+Like it? Nobody likes it. The lizards, perhaps.
+
+## feel/plain
+You drink less, you walk further, you wait.
+
+## feel/fear
+I'm afraid of it. It's so slow, and it's in no hurry.
+
+## why/like
+You find things on the bottom of the river. That's the only good thing.
+
+## why/plain
+It has always rained again so far.
+
+## why/fear
+Because you can't run away from something that isn't there.
+
+## how
+The clouds go by and look the other way. Nobody knows what we've done.
+
+## is
+You see it by the river first. It gets shy and stays in the middle.
+
+## next
+Dig where the reeds were. There's always a bit left underneath.
+
+## more
+You can hear it. Everything rustles that ought to be soft.
+
+## why/because
+Because {event}, {when}. I still drink too fast.
+{event}. That was {when}. I count the days without rain now.

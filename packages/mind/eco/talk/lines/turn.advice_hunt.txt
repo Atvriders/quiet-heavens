@@ -1,0 +1,22 @@
+## what
+Should I go hunting, or is that asking for trouble?
+There are animals about. Would you go after them?
+
+## more/yes
+Good. I'll go when the wind's right.
+Then keep an eye on me out there.
+
+## more/no
+Then it's berries again.
+Good. My feet are pleased.
+
+## more/other
+I'll ask the animals, then.
+
+## next/done
+I went, as you said. We'll eat well.
+You were right about the hunt. I'm carrying more than I can hold.
+
+## next/failed
+I went hunting, as you said. They'd heard me coming.
+Nothing. You said go, and there was nothing out there.

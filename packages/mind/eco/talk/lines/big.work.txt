@@ -1,0 +1,29 @@
+## what/hopeful
+Making something that doesn't need you afterwards.
+
+## what/dark
+You fill the hole, and in the morning it's there again.
+
+## what/plain
+What there is between breakfast and supper.
+
+## is/hopeful
+Yes, it does you good. You know in the evening that you were there.
+
+## is/dark
+It's killing us, and there's no way round it.
+
+## is/plain
+It doesn't ask if you like it.
+
+## why/hopeful
+Because I can see at night what my day was for.
+
+## why/dark
+Because the one who does the most always gets asked first.
+
+## why/plain
+If you don't dig, you don't eat. That isn't wisdom, it's just how it is.
+
+## more
+The one who talks about it most is usually sitting down.

@@ -1,0 +1,20 @@
+## what/some
+You said, {told}. That was {when}. I've been chewing on it ever since.
+{told}. Your very words, {when}. I've got a good memory for that sort of thing.
+
+## what/none
+You haven't told me anything yet that I could have forgotten.
+Nothing that I remember. Was it important?
+
+## when
+{when}. I know because of what I was carrying.
+That was {when}.
+
+## why
+Because you said it to me. You don't say all that much.
+
+## feel
+Some of it helped. Some of it I'm still turning over.
+
+## more
+I told somebody else about it. They'd understood it quite differently.

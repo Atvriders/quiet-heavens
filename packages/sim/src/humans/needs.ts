@@ -31,7 +31,7 @@ export function tickNeeds(state: WorldState, h: Human, ctx: NeedContext): void {
   const tEff = effectiveTemp(ctx);
   n.satiety -= (ctx.asleep ? 0.8 : 1.5) * k;
   let thirst = 1;
-  const exodus = state.exoduses?.find((e) => e.arrivedTick === null && e.memberIds.includes(h.id));
+  const exodus = state.exoduses?.length ? state.exoduses.find((e) => e.arrivedTick === null && e.memberIds.includes(h.id)) : undefined;
   if (exodus && !ctx.isNight && state.map && calendarAt(state.tick).season === 'summer') {
     const biome = biomeNameOf(state.map.biome[h.y * state.map.size + h.x]!);
     if (biome === 'desert' || biome === 'scrub') thirst = 1.5;
@@ -215,7 +215,8 @@ export function tileEnvAt(state: WorldState, x: number, y: number): TileEnv {
 }
 
 export function hasCloak(h: Human): boolean {
-  return h.inventory.some((i) => i.item === 'cloak' && i.qty > 0);
+  for (const i of h.inventory) if (i.item === 'cloak' && i.qty > 0) return true; // asked by everybody at every tick
+  return false;
 }
 
 /** A lightning strike can start a fire on a summer storm day (C-WEATHER §7). */

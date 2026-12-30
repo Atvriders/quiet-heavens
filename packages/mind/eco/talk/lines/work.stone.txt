@@ -1,0 +1,66 @@
+## much/some
+{thing}. I put them down four times.
+I came back with {thing}.
+
+## much/nothing
+None. The good ones were gone.
+Nothing I could use.
+
+## what
+Heavy, sharp and patient. The stone, I mean. I'm only heavy.
+You turn over a hundred to find one.
+
+## is/can
+Yes. I can tell by the sound which one is good.
+I can carry them. You'd be surprised how few people can.
+
+## is/cannot
+No. They all look the same to me, and then they say that one was wrong.
+I haven't learned to see the difference.
+
+## feel/like
+I like stones. They don't change their minds.
+Yes. Every now and then there's one that sparkles, and that one's mine.
+
+## feel/plain
+It ruins your back and your toes.
+It's carrying. You put one foot in front of the other and curse.
+
+## why
+Because wood rots and stone doesn't.
+You need something hard when you want to change something.
+
+## how/can
+Look where the water has washed the bank away. There they lie, already clean.
+Knock two together and listen.
+
+## how/cannot
+I pick up the ones that fit my hand.
+I don't know what to look for.
+
+## when/did
+{when}. My toes remember it.
+
+## when/never
+Not lately.
+We have enough lying about to trip over.
+
+## where/did
+{where}. It's all stones there, once you look.
+I went {where} for them.
+
+## where/never
+Nowhere, lately.
+I haven't been out for any.
+
+## who/did
+{names} lent a hand. We rolled the big one together.
+With {names}, and with a lot of breaks.
+
+## who/alone
+Alone, one at a time.
+Nobody wanted to come. I wonder why.
+
+## more
+I have one at home that's good for nothing. It's beautiful.
+Sometimes there's a shell inside, high up in the hills. Nobody can tell me why.

@@ -1,0 +1,11 @@
+## what
+Do you ever get angry?
+
+## more/yes
+At us? I'd like to know beforehand, if that's possible.
+
+## more/no
+Not even about the noise? You're better than me.
+
+## more/other
+I count to ten. Well, to as many as I can.

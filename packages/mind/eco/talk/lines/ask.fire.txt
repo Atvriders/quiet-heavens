@@ -1,0 +1,17 @@
+## what/yes
+Good idea. Stand back. I mean, wherever you are.
+I'll make one. You'll see the smoke.
+
+## what/no
+Not in this wind. It'd run off with it.
+
+## next/done
+It's burning. Come closer, if you've got hands to warm.
+You wanted a fire, there's a fire. Everybody's already sitting round it.
+
+## next/failed
+It only smoked. Now I'm black, and it's still cold.
+
+## what/no_skill
+I'd love to. I rub and rub, and only my hands get hot.
+None of us has shown me how. Do you know?

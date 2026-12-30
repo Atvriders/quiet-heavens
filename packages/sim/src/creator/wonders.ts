@@ -6,7 +6,7 @@ import { callFlood, covered, floodKey, landPieces, pieceAt, sendBack } from '../
 import { sightHourly, warn } from '../flood/warned.js';
 import { recordBurnedStructure, structureAt } from '../build/basic.js';
 import { emit } from '../core/events.js';
-import { invalidateNodeGrid } from '../core/nodesIndex.js';
+import { invalidateNodeGrid, nodesGrew } from '../core/nodesIndex.js';
 import type { WonderNotice, WorldState } from '../core/state.js';
 import { tryIgnite } from '../ecology/nodes.js';
 import { WATER_FACT_TEXT } from '../facts/water.js';
@@ -20,6 +20,7 @@ import { worldFaith } from '../metrics/faith.js';
 import { takeAlong } from '../metrics/showing.js';
 import { summitOf } from '../metrics/summit.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
+import { noteDream } from '../talk/diary.js';
 import { createMindRequest } from '../mind/triggers.js';
 import { getRegardRaw } from '../social/relationships.js';
 import { DISCOVERY_DEFS, grant, meetsPrerequisites } from '../tech/discoveries.js';
@@ -29,6 +30,7 @@ import { heraldAcceptChance } from './herald.js';
 import { recordIntervention } from './interventions.js';
 import { answerMatchingPrayers } from './prayers.js';
 import { resolvePromisesForMiracle } from './promises.js';
+import { wholeNode } from '../core/shapes.js';
 
 /** ext: r6 C-WONDERS: the reason a wonder is refused; `Sim` turns it into a SimError of the same name. */
 export class WonderError extends Error {
@@ -66,7 +68,7 @@ type Doing = (state: WorldState, act: Act) => void | number;
 
 const free = (state: WorldState, x: number, y: number): boolean => !structureAt(state, x, y) && !state.nodes.some((n) => n.x === x && n.y === y);
 function addNode(state: WorldState, kind: string, x: number, y: number, qty: number): void {
-  state.nodes.push({ id: Math.max(0, ...state.nodes.map((n) => n.id)) + 1, kind, x, y, qty, max: qty });
+  state.nodes.push(wholeNode({ id: Math.max(0, ...state.nodes.map((n) => n.id)) + 1, kind, x, y, qty, max: qty }));
   invalidateNodeGrid(state);
 }
 const homesOf = (state: WorldState): Array<{ x: number; y: number }> => [...new Map(state.humans.filter((h) => h.alive).map((h) => [`${h.homeX}:${h.homeY}`, { x: h.homeX, y: h.homeY }])).values()];
@@ -135,8 +137,9 @@ const DO: Partial<Record<WonderId, Doing>> = {
     for (const n of state.nodes) {
       if (!wild.has(n.kind) || far(n, { x, y }) > 8) continue;
       n.qty = n.max;
-      delete n.burnedUntilDay;
+      n.burnedUntilDay = undefined;
     }
+    nodesGrew(state);
   },
   wonder_tree(state, { x, y }) {
     if (!free(state, x, y)) refuse('place_taken');
@@ -409,12 +412,14 @@ function wondersHourly(state: WorldState): void {
 export function dreamed(state: WorldState, h: Human): void {
   const picture = h.dreamWaiting;
   if (!picture) return;
-  delete h.dreamWaiting;
-  delete h.dreamDueTick;
+  h.dreamWaiting = undefined;
+  h.dreamDueTick = undefined;
   const lost = picture === 'lost_one' ? lostOne(state, h) : null;
+  const told = DREAMS[picture].text.replace('{name}', lost?.name ?? 'Somebody');
+  noteDream(state, h, told);
   emitMemoryWrite(state, h.id, {
     kind: 'dream',
-    text: DREAMS[picture].text.replace('{name}', lost?.name ?? 'Somebody'),
+    text: told,
     importance: 8,
     core: true,
     tags: ['wonder', 'dream', picture],
@@ -450,7 +455,7 @@ export function dreamed(state: WorldState, h: Human): void {
     );
   } else if (picture === 'sign_place') {
     h.seeking = { untilTick: state.tick + 5 * DAY };
-    delete h.seekingDay;
+    h.seekingDay = undefined;
   } else if (picture === 'lost_one') h.emotionBias = Math.min(20, h.emotionBias + 20);
   else if (picture === 'peace') {
     h.needs.safety = 100;
@@ -467,7 +472,7 @@ function seekSignHourly(state: WorldState, h: Human): void {
     const seen = h.belief.sightings;
     if (seen.sky === null && seen.riverbed === null && seen.summit === null) seeking.untilTick = state.tick + DAY;
     else {
-      delete h.seeking;
+      h.seeking = undefined;
       return;
     }
   }

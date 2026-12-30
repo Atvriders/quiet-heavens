@@ -1,0 +1,37 @@
+## what
+Something quick and silver that's just gone.
+They've got no eyelids. Think about that when you can't sleep.
+
+## feel/like
+Yes, in the water and over the fire. In that order.
+
+## feel/plain
+Too many bones for what you get.
+
+## feel/fear
+I don't like it when they touch my legs.
+
+## why/like
+They stand quite still against the current. Nobody has ever pushed them over.
+
+## why/plain
+It's food that wriggles.
+
+## why/fear
+You never know how big the next one is.
+
+## how
+They breathe water. I tried it once, it's not for us.
+
+## is
+There are some there. You see the rings on the water in the evening.
+
+## next
+They go up the river when it gets colder. If you know that, you just have to stand there.
+
+## more
+The big old one under the bank has been there longer than I have. Nobody really wants to catch it.
+
+## why/because
+Because {event}, {when}. I'd never felt such a tug.
+{event}. That was {when}. I've had respect for them since.

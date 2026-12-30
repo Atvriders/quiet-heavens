@@ -1,0 +1,27 @@
+## much/some
+There are {count}. It sounds like three times that many.
+{count}, if they're all home. They never all are.
+
+## much/none
+None. It's too quiet here in the mornings.
+There aren't any just now. You notice it by the berries, they last longer.
+
+## what
+Always wet, always hungry, and they know everything that isn't their business.
+They find a frog, and nobody gets any work done.
+
+## feel
+They ask me things I've wondered about, too. I tell them to go and play.
+I like them best when they're asleep. All right, awake as well.
+
+## who/newest
+The smallest is {who}, born {when}. All that shouting is {who}.
+{who}, {when}. We've all been to look. It's got fingers and everything.
+
+## next
+They'll do it better than us, or they'll do it all again. We'll see.
+They'll grow, and then they'll tell us how it's done.
+
+## more
+They play us. I've watched it. I seem to shake my head a lot.
+You can't lie to them. They just look at you.

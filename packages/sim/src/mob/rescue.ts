@@ -141,8 +141,8 @@ export function pullTargetAway(state: WorldState, mob: MobState, target: Human):
       const ny = Math.max(0, Math.min(size - 1, Math.round(oy + Math.sin(angle) * dist)));
       if (Math.max(Math.abs(nx - ox), Math.abs(ny - oy)) < 5) continue;
       if (isLand(state, nx, ny)) {
-        target.x = nx;
-        target.y = ny;
+        target.x = nx | 0;
+        target.y = ny | 0;
         target.action = null;
         target.path = null;
         target.pathIndex = 0;
@@ -151,8 +151,8 @@ export function pullTargetAway(state: WorldState, mob: MobState, target: Human):
     }
   }
   // No land ring found: move as far as the clamped map allows.
-  target.x = Math.max(0, Math.min(size - 1, Math.round(ox + vx * RESCUE_PULL_DISTANCE)));
-  target.y = Math.max(0, Math.min(size - 1, Math.round(oy + vy * RESCUE_PULL_DISTANCE)));
+  target.x = Math.max(0, Math.min(size - 1, Math.round(ox + vx * RESCUE_PULL_DISTANCE))) | 0;
+  target.y = Math.max(0, Math.min(size - 1, Math.round(oy + vy * RESCUE_PULL_DISTANCE))) | 0;
   target.action = null;
   target.path = null;
   target.pathIndex = 0;

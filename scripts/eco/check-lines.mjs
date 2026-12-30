@@ -22,6 +22,9 @@
 //   5. Round 4 (repeats, C-ECO-R4 §5): over a dump of 500 or more spoken lines, at most 1% were already said by anyone in
 //      the last 3 days (F1), and at most 1% by the same person in the last 30 days (F2). In v1.2.0 it was 16% and 9%.
 //
+//   6. Round 7 (C-MATTERS): what is said to the voice stands in packages/mind/eco/talk/lines. The provenance of 1 and the
+//      hygiene of 2 hold for these lines as well. What the lines themselves must be like is the work of talk-lines.mjs.
+//
 // CLI:   node scripts/eco/check-lines.mjs --corpus packages/mind/eco/corpus [--lines <dump.jsonl>] [--require K1,K2]
 // Dump:  one JSON object per displayed unit, written by `node scripts/eco/quality.mjs --dump-lines <file>`:
 //        {"kind":"CONVERSE_SCENE","speakerId":3,"tick":6,"text":"<what the player reads>",
@@ -29,7 +32,7 @@
 //                   "slots":{"other":"Dune"}}]}
 //        `slots` holds the value used for every {slot} in that fragment (P5 fails a missing one).
 //        `text` must equal the parts' texts joined with single spaces (the composer may only join whole fragments).
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
@@ -70,7 +73,28 @@ export function loadCorpus(dir) {
       fragments.set(f.id, { ...f, file });
     }
   }
-  return { fragments, grammar, problems };
+  return { fragments, grammar, problems, talk: loadTalk(path.join(dir, '../talk/lines')) };
+}
+
+/** eco/talk/lines/<matter>.txt: "## facet/state", then one line a row, with its tags before a bar and an answer behind "=>".
+ * A line's id is made of its cell and its words, in the same way as in packages/mind/src/eco/talk/data.ts. */
+export function loadTalk(dir) {
+  const talk = new Map();
+  for (const file of existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.txt')).sort() : []) {
+    let cell = null;
+    for (const row of readFileSync(path.join(dir, file), 'utf8').split('\n').map((r) => r.trim())) {
+      if (row.startsWith('## ')) {
+        const [facet, state = 'any'] = row.slice(3).trim().split('/');
+        cell = `${file.slice(0, -4)}/${facet}/${state}`;
+      } else if (cell && row && !row.startsWith('#')) {
+        const text = row.slice(row.indexOf('|') + 1).split('=>')[0].trim();
+        let h = 2166136261;
+        for (const c of `${cell}|${text}`) h = Math.imul(h ^ c.codePointAt(0), 16777619);
+        talk.set(`t:${cell}:${(h >>> 0).toString(36)}`, { id: `t:${cell}:${(h >>> 0).toString(36)}`, kind: 'REPLY', part: 'talk', text, file });
+      }
+    }
+  }
+  return talk;
 }
 
 /** Sentence-level hygiene on text a player reads. Returns rule names that fail. */
@@ -267,7 +291,7 @@ export function checkRecords(records, corpus) {
       out.push({ rule: 'P2 text is not the whole parts joined by single spaces', ...where, joined });
     }
     for (const p of r.parts) {
-      const f = corpus.fragments.get(p.fragmentId);
+      const f = corpus.fragments.get(p.fragmentId) ?? corpus.talk?.get(p.fragmentId);
       if (!f) {
         out.push({ rule: 'P3 unknown fragmentId', ...where, fragmentId: p.fragmentId });
         continue;

@@ -6,12 +6,13 @@ import { emit } from '../core/events.js';
 import type { Human } from './model.js';
 import { clamp01, clamp100, freshBelief, freshSkills, freshTraits, round3, stageFor, ageOf, round3 as r3 } from './model.js';
 import { buildHuman } from './utility.js';
-import { getRegard, ensureTie, respectOf, regardBetween, bumpRelationshipText } from '../social/relationships.js';
+import { getRegard, ensureTie, respectOf, regardBetween, bumpRelationshipText, setBond } from '../social/relationships.js';
 import { humanById, invalidateLivingCount } from '../core/humansIndex.js';
 import { spoilDaily } from './items.js';
 import { coinBondWord } from '../lexicon/coin.js';
 import { learnLexiconAtTwelve, proceduralNameFor } from '../lexicon/names.js';
 import { inheritFamilyStories, registerBirthBonds } from '../family/family.js';
+import { wholeHuman } from '../core/shapes.js';
 
 /** P3.6: names come from the people's own phonology (replaces the P2.6 stub). */
 export function proceduralName(state: WorldState, surnameOf: Human | null): string {
@@ -58,7 +59,7 @@ export function bondPair(state: WorldState, a: Human, b: Human): void {
   a.partnerId = b.id;
   b.partnerId = a.id;
   const tie = ensureTie(state, a.id, b.id);
-  tie.bond = 'partner';
+  setBond(state, tie, 'partner');
   bumpRelationshipText(state, a.id);
   bumpRelationshipText(state, b.id);
   emit(state, 'human.bonded', { a: a.id, b: b.id });
@@ -110,7 +111,7 @@ export function giveBirth(state: WorldState, mother: Human): void {
     appearance.clothingHue = Math.floor(rng.next() * 360);
     state.rng.life = rng.s;
     const id = ++state.counters.human!;
-    const child: Human = {
+    const child = wholeHuman({
       ...buildHuman(state, { name: proceduralName(state, mother), sex, x: mother.x, y: mother.y, ageYears: 16 }),
       id,
       birthTick: state.tick,
@@ -133,7 +134,7 @@ export function giveBirth(state: WorldState, mother: Human): void {
         ? { refugeId: mother.refugeId, x: mother.x, y: mother.y }
         : {}),
       ...(mother.houseGuestId ? { houseGuestId: mother.houseGuestId } : {}),
-    };
+    });
     // buildHuman created its own id; put the human back with the intended id.
     state.humans.push(child);
     mother.children.push(child.id);

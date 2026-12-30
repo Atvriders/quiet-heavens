@@ -1,0 +1,11 @@
+## what
+Are you happy, up there?
+
+## more/yes
+That's good. Nobody ever asks you, I suppose.
+
+## more/no
+Then come here more often. It isn't always fun, but there's always somebody.
+
+## more/other
+You can tell me about it. I've got all evening.

@@ -1,0 +1,13 @@
+## what/yes
+I'll go to the fire. Somebody will have to move over.
+Good. I couldn't feel my nose any more.
+
+## what/no
+I'm warm enough. It's the good blanket.
+
+## next/done
+I'm warm again, right down to the toes.
+I sat by the fire until my knees were hot.
+
+## next/failed
+The fire was out. I blew on my hands.

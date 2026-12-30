@@ -1,0 +1,11 @@
+## what
+Why do you talk to me, of all people?
+
+## more/yes
+That wasn't an answer, but it sounded friendly.
+
+## more/no
+You don't have to tell me. I'll make something up.
+
+## more/other
+Me? You must have very odd taste.

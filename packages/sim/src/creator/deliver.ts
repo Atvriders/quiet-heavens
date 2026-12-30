@@ -5,6 +5,7 @@ import { emitMemoryWrite } from '../mind/memoryEvents.js';
 import { createMindRequest } from '../mind/triggers.js';
 import type { Human } from '../humans/model.js';
 import { factsFor, namedIn } from './facts.js';
+import { talkFacts } from '../talk/facts.js';
 import { canReach } from './reach.js';
 import { murmurOnCreatorMessage } from '../murmur/wake.js';
 import { recordCreatorPromises } from './promises.js';
@@ -183,6 +184,8 @@ export function deliverCreatorMessage(
         entityPlaces,
         entityDeities,
         facts: factsFor(state, h, m.text),
+        // r7 C-MATTERS: for the Eco engine; no prompt shows it.
+        talk: talkFacts(state, h, m.text),
       },
       { priority: 0 },
     );

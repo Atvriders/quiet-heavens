@@ -1,0 +1,11 @@
+## what
+Are you very old?
+
+## more/yes
+Do your knees hurt, too, when the weather's changing?
+
+## more/no
+You sound older. Don't take it badly.
+
+## more/other
+That's all right. The old ones here don't say either.

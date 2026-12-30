@@ -1,0 +1,37 @@
+## what
+Sweet things that hang too high.
+The bush's way of asking you to carry its children about.
+
+## feel/like
+Yes, with juice up to the elbows.
+
+## feel/plain
+I'd rather have something with a bit of fat on it.
+
+## feel/fear
+I look at every one twice. There's a red kind that nobody eats a second time.
+
+## why/like
+Because nobody has to cook it.
+
+## why/plain
+You eat and eat, and you're still hungry.
+
+## why/fear
+My belly remembers a certain bush.
+
+## how
+First a flower, then something green and sour, then you wait, and then the birds have had it.
+
+## is
+If you know where. And I'm not saying where.
+
+## next
+A few warm days, and they're ready. I check every morning.
+
+## more
+The best ones are always inside the thorns. I think that's on purpose.
+
+## why/because
+Because {event}, {when}. It has tasted different ever since.
+{event}. That was {when}. I eat it more slowly now.

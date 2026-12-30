@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
-import type { SpeedIndex, WorldConfig } from '@qh/contracts';
+import { WORLD_SIZE_TILES, type SpeedIndex, type WorldConfig } from '@qh/contracts';
 import { requireSession } from '../security.js';
 
 function notFound(reply: FastifyReply) {
@@ -14,6 +14,9 @@ export async function registerWorldRoutes(app: FastifyInstance): Promise<void> {
 
   app.post('/api/worlds', { preHandler: requireSession(deps) }, async (req, reply) => {
     const body = (req.body ?? {}) as { config?: Partial<WorldConfig> };
+    if (body.config?.size !== undefined && !Object.hasOwn(WORLD_SIZE_TILES, body.config.size)) {
+      return reply.status(400).send({ error: 'invalid_input', message: 'The size of a world is S, M or L.' });
+    }
     const runner = registry.create(body.config ?? {});
     return reply.status(201).send(runner.summary());
   });

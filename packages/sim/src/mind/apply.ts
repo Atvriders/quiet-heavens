@@ -1,6 +1,7 @@
 import {
   clipText,
   CONCEPTS,
+  CRUEL,
   DEITY_DOMAINS,
   Rng,
   type ActionKind,
@@ -8,6 +9,7 @@ import {
   type DeityDomain,
   type MindResult,
   type SimEvent,
+  type TalkLeft,
 } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { placeWhispers, queueMurmurPlan, type MurmurPlanInput } from '../murmur/state.js';
@@ -23,6 +25,7 @@ import type { Human, PlanStep, TargetRef } from '../humans/model.js';
 import { clamp01, clamp100, NAME_RE } from '../humans/model.js';
 import { bondPair } from '../humans/life.js';
 import { getRegard , invalidateRespect } from '../social/relationships.js';
+import { natureChanged, warmed } from '../social/liking.js';
 import { STRUCTURE_NAMES } from '../build/names.js';
 import { emitViolation, knowsRule, recordTest, targetKey } from '../covenant/checker.js';
 import { applySignatureTag } from '../metrics/awareness.js';
@@ -32,6 +35,7 @@ import { renderNative } from '../lexicon/render.js';
 import { emitMemoryWrite, type MemoryWrite } from './memoryEvents.js';
 import { applyRetellText, bestStoryForListener, tellStoryDirect } from '../story/stories.js';
 import { ideaWarns, warn } from '../flood/warned.js';
+import { takeErrand } from '../talk/errands.js';
 import { resolveGreatWater } from '../flood/decide.js';
 import { resolveDoor } from '../flood/door.js';
 import { createDeity, ecoDeityDomain } from '../religion/deities.js';
@@ -141,6 +145,8 @@ interface ReplyOutput {
   tellOthers: boolean;
   coin: string[];
   tags: TagsOut;
+  /** ext: r7 */
+  left?: TalkLeft;
 }
 interface NameOutput {
   name: string;
@@ -248,7 +254,9 @@ function applyRelationships(state: WorldState, from: Human, changes: readonly Re
     const other = livingByName(state, c.name);
     if (!other) continue;
     const r = getRegard(state, from.id, other.id);
-    r.affinity = clamp100(r.affinity + Math.max(-15, Math.min(15, c.affinity)));
+    const change = Math.max(-15, Math.min(15, c.affinity));
+    // r7 C-LIKING: up to 2.1.1 this ended at 0, so one friendly word wiped out every dislike.
+    r.affinity = change > 0 ? warmed(state, from, other, r.affinity, change) : Math.max(-100, r.affinity + change);
     r.trust = clamp100(r.trust + Math.max(-15, Math.min(15, c.trust)));
     r.respect = clamp100(r.respect + Math.max(-10, Math.min(10, c.respect)));
     invalidateRespect(state);
@@ -447,6 +455,7 @@ function applyReflect(state: WorldState, h: Human, out: ReflectOutput): void {
   if (out.traitShift) {
     const key = out.traitShift.trait;
     h.traits[key] = clamp01(h.traits[key] + Math.max(-0.05, Math.min(0.05, out.traitShift.delta)));
+    natureChanged(state);
   }
   applyTags(state, h, out.tags);
 }
@@ -595,6 +604,15 @@ function applyDecide(state: WorldState, h: Human, payload: Record<string, unknow
   applyTags(state, h, out.tags);
 }
 
+/** C-ATTITUDE: every message brings a little trust (deliver.ts), but cruel words cost more than that, and they are a reason to doubt until they are made good. */
+const CRUEL_DOUBT = 'Cruel words came from the sky.';
+function heardTone(h: Human, tone: number): void {
+  if (tone <= CRUEL) h.belief.trustInVoice = Math.max(0, h.belief.trustInVoice - 0.15);
+  const others = h.belief.doubts.filter((d) => d !== CRUEL_DOUBT);
+  if (h.talk?.hurt) h.belief.doubts = [...others, CRUEL_DOUBT].slice(-8);
+  else if (others.length < h.belief.doubts.length) h.belief.doubts = others;
+}
+
 function applyReply(state: WorldState, h: Human, payload: Record<string, unknown>, out: ReplyOutput): void {
   h.recentLines = [...h.recentLines, out.reply].slice(-600);
   emit(state, 'creator.reply', {
@@ -611,6 +629,12 @@ function applyReply(state: WorldState, h: Human, payload: Record<string, unknown
   if (out.conception.trim()) h.belief.conception = clipText(out.conception, 200);
   h.belief.heardVoice = true;
   h.belief.firstHeardTick ??= state.tick;
+  // r7 C-MATTERS: only an Eco answer has this; an AI model says what they do in willDo.
+  if (out.left) {
+    h.talk = out.left.state;
+    heardTone(h, out.left.tone);
+    if (out.left.errand) takeErrand(state, h, out.left.errand, resolveTarget(state, h, out.left.errand.target), { threadId: Number(payload.threadId ?? 0), messageId: Number(payload.messageId ?? 0) });
+  }
   resolveTo(state, h, out.willDo);
   applyCoins(state, h, out.coin);
   applyTags(state, h, out.tags);

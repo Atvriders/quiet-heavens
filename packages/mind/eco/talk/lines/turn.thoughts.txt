@@ -1,0 +1,11 @@
+## what
+Can you hear what I'm thinking, too?
+
+## more/yes
+All of it? Then I'm sorry about this morning.
+
+## more/no
+That's a relief, you know.
+
+## more/other
+I'll think more quietly, just to be safe.

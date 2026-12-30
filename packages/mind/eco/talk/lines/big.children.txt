@@ -1,0 +1,29 @@
+## what/hopeful
+They're the only thing you make that afterwards makes you.
+
+## what/dark
+You're afraid for the rest of your life.
+
+## what/plain
+Loud, sticky, and one day they carry your basket.
+
+## is/hopeful
+Yes, I think it's worth it. Ask me again at night.
+
+## is/dark
+I wouldn't dare to. Not in this world.
+
+## is/plain
+Some have them, some don't. Both are tired.
+
+## why/hopeful
+Because they look at a beetle as if nobody had ever seen one.
+
+## why/dark
+Because you can't stand in front of them for ever.
+
+## why/plain
+It happens. Nobody sits down and works it out first.
+
+## more
+They never do what you say, and always what you do.

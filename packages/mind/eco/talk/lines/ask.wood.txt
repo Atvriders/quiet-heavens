@@ -1,0 +1,13 @@
+## what/yes
+I'll go. There's a dead one leaning on its neighbour that I've had my eye on.
+Wood it is. My shoulder's already complaining.
+
+## what/no
+It's always me. Ask somebody else for a change.
+
+## next/done
+There's your wood. I brought {got}, and I've got a splinter that's all your fault.
+I fetched {got}. It'll do for tonight.
+
+## next/failed
+Everything was wet. You can't burn that, you can only talk to it.

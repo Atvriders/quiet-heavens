@@ -1,0 +1,623 @@
+# How players ask people about themselves. One way to ask per line; <x> stands for somebody by name.
+## self.name/who
+Who gave you your name?
+Who named you?
+Who chose your name?
+Did your mother give you that name?
+Where does your name come from?
+Who came up with your name?
+## self.name/why
+Why are you called that?
+What does your name mean?
+Does your name have a meaning?
+Why did they give you that name?
+Is there a story behind your name?
+## self.name/feel
+Do you like your name?
+That is a nice name.
+What a beautiful name you have.
+Are you happy with your name?
+Would you like a different name?
+## self.name/is
+Is that your real name?
+Do you have another name?
+Do you have a nickname?
+## self.age/when
+When were you born?
+When is your birthday?
+What day were you born?
+How long have you been here?
+## self.age/feel
+Do you feel old?
+How does it feel to be old?
+What is it like to be your age?
+Do you feel young?
+Are you afraid of getting old?
+## self.age/next
+How long will you live?
+Do you think you will grow old?
+Will you live long?
+## self.nature/what
+What are your weaknesses?
+What is your best quality?
+What are you like?
+What kind of person are you?
+Describe yourself.
+How would you describe yourself?
+Tell me about your character.
+What is your personality like?
+What sort of person are you?
+How do you see yourself?
+What makes you special?
+What are your strengths and weaknesses?
+## self.nature/why
+Why are you like that?
+Why are you so shy?
+Why are you so quiet?
+Why are you so stubborn?
+What made you the way you are?
+Were you always like this?
+## self.nature/feel
+Do you like yourself?
+Do you like who you are?
+Are you happy with who you are?
+## self.nature/who
+Who do you take after?
+Are you more like your mother or your father?
+Who are you most like?
+## self.looks/what
+Are you handsome?
+What do you look like?
+How do you look?
+Describe your face.
+What colour is your hair?
+What colour are your eyes?
+How tall are you?
+What are you wearing?
+Have you ever seen your own face?
+## self.looks/feel
+Do you like how you look?
+Do you think you are beautiful?
+Are you pretty?
+You are beautiful.
+You look good today.
+## self.mood/why
+What is on your mind?
+What are you thinking about?
+Why the long face?
+Why do you look so sad?
+Why are you smiling?
+What makes you so happy?
+Why are you upset?
+What makes you angry?
+Why are you sad?
+Why are you so sad?
+Why are you happy?
+Why are you angry?
+Why are you crying?
+Why are you in such a good mood?
+What makes you sad?
+What is making you unhappy?
+What is wrong?
+What is the matter?
+What is bothering you?
+You look sad.
+You seem sad today.
+You look unhappy.
+You seem happy today.
+What is going on with you?
+What happened to you?
+## self.mood/next
+What would make it better?
+What would make you happy again?
+What can I do to make you happy?
+Will you feel better soon?
+What helps you when you are down?
+What would make you feel better?
+What would cheer you up?
+How can I cheer you up?
+What do you do when you are sad?
+Will you be alright?
+## self.mood/much
+How long have you been feeling like this?
+Have you been sad for long?
+## self.happy/what
+How is life?
+How is life treating you?
+How is your life going?
+Is life hard for you?
+Do you have a good life?
+What is it like to live here?
+What is your life like?
+What is life like here?
+How is life on the island?
+How is your life?
+Tell me about your life.
+What is it like to be you?
+How do you like it here?
+Is life hard here?
+## self.happy/is
+Are you satisfied?
+Are you content here?
+Are you happy?
+Are you happy with your life?
+Are you happy here?
+Do you like your life?
+Do you enjoy your life?
+Do you like living here?
+Is your life good?
+Have you had a good life?
+Are you content?
+Do you like it here?
+## self.happy/why
+What brings you joy?
+What gives you joy?
+Why are you happy here?
+Why are you not happy here?
+Why do you like your life?
+What do you like about your life?
+What makes your life good?
+What makes you happy?
+What makes life worth living?
+## self.happy/next
+What would make your life better?
+What would make you happy?
+What is missing in your life?
+What do you need to be happy?
+## self.skill/much
+What can you do?
+What are you able to do?
+What are your talents?
+What do you know how to do?
+What do you do better than the others?
+Is there anything you are good at?
+What are you good at?
+What can you do best?
+What is your talent?
+Do you have any talents?
+What is your best skill?
+What are you best at?
+## self.skill/how
+How did you learn that?
+How did you get so good at it?
+How did you learn to do it?
+## self.skill/who
+Who taught you?
+Who taught you that?
+Who showed you how to do it?
+Who was your teacher?
+## self.skill/feel
+Are you proud of your skills?
+Are you proud of what you can do?
+## self.work/feel
+Do you like what you do all day?
+Is your job difficult?
+Are you tired of working?
+Do you like your work?
+Do you enjoy working?
+Do you like what you do?
+Is your work hard?
+Do you work a lot?
+Is it hard work?
+## self.work/why
+Why do you work so hard?
+Why do you do this work?
+Why do you have to work?
+What do you work for?
+## self.work/how
+How did you come to this work?
+How did you start doing this?
+## self.work/much
+How long do you work every day?
+How many hours do you work?
+## self.things/what
+Do you own anything?
+What do you have?
+What do you own?
+What are you carrying?
+What do you carry with you?
+What is in your bag?
+Show me your things.
+What possessions do you have?
+What do you have with you?
+## self.things/is
+Do you have an axe?
+Do you have a knife?
+Do you own a spear?
+Do you have any tools?
+Do you have a pot?
+Do you have a basket?
+## self.things/feel
+What is your most precious thing?
+What thing do you love most?
+What would you never give away?
+What is your favourite thing?
+## self.home/who
+Who built it?
+Who lives with you?
+Did you build it?
+Who built your house?
+Who built your hut?
+Did you build your house yourself?
+Who made your home?
+## self.home/feel
+Is it warm in your hut?
+Is it nice in there?
+Is it dry inside when it rains?
+Do you like living there?
+Is your home comfortable?
+Do you like your home?
+Do you like where you live?
+Is your house warm?
+Are you happy with your home?
+## self.home/why
+Why do you live here?
+Why do you live there?
+Why do you live here and not somewhere else?
+Why did you settle here?
+Why did you choose this place?
+Why do you not have a house?
+Why do you sleep outside?
+## self.home/how
+What is your house made of?
+How is your house built?
+What does your home look like?
+## self.home/next
+Will you build a better house?
+Do you want to move somewhere else?
+Would you like to live somewhere else?
+Do you want a bigger house?
+## self.family/who
+Who is in your family?
+Tell me about your family.
+Who belongs to your family?
+## self.family/feel
+Do you love your family?
+Do you miss your family?
+What does your family mean to you?
+Do you get along with your family?
+## self.family/why
+Why do you have no family?
+Why are you alone?
+Why do you live alone?
+## self.wish/what
+What do you want most?
+What do you want more than anything?
+What do you want from life?
+What do you hope for?
+Is there something you want?
+What would you like to have?
+Do you have any wishes?
+What do you wish for?
+What is your biggest dream?
+What do you dream of?
+What do you want most in life?
+What do you want out of life?
+What are you hoping for?
+Do you have a dream?
+What is your greatest wish?
+What would you like most of all?
+What do you long for?
+What are your goals?
+What do you want to be one day?
+## self.wish/why
+What would it change for you?
+Why do you want that?
+Why do you wish for that?
+Why is that important to you?
+## self.wish/next
+Will it come true?
+Will your dream come true?
+What would you do if you had it?
+How will you get it?
+Do you think you will ever get it?
+What will you do when you have it?
+What are you doing to get there?
+Will your wish come true?
+Do you think it will come true?
+## self.fear/what
+What frightens you?
+What scares you the most?
+Is there anything you are afraid of?
+What keeps you awake at night?
+What are you afraid of?
+What scares you?
+What scares you most?
+What is your biggest fear?
+What do you fear most?
+What gives you nightmares?
+What worries you?
+What are you worried about?
+## self.fear/why
+Why are you afraid?
+Why are you scared?
+Why does that scare you?
+Why do you fear that?
+## self.fear/next
+What do you do when you get scared?
+How can I take away your fear?
+What do you do when you are afraid?
+How do you deal with fear?
+## self.proud/what
+What was the best thing you ever did?
+What are you most proud of?
+What are you proud of?
+What is the best thing you ever did?
+What is your greatest achievement?
+What have you achieved?
+What is the most important thing you have done?
+What have you done with your life?
+Have you ever done something great?
+## self.regret/what
+Do you feel bad about anything?
+Did you ever do something wrong?
+Did you ever hurt somebody?
+What do you regret?
+Do you regret anything?
+Do you have any regrets?
+What is the worst thing you ever did?
+Have you ever done something bad?
+Have you ever hurt someone?
+What are you ashamed of?
+What was your biggest mistake?
+Is there anything you would do differently?
+## self.best_day/what
+What was the happiest moment in your life?
+What was the best moment of your life?
+When were you the happiest?
+What was the most beautiful day of your life?
+Tell me about a good day.
+What was the best day of your life?
+What was your happiest day?
+What is your best memory?
+What is your favourite memory?
+What was the happiest moment of your life?
+When were you happiest?
+What is the best thing that ever happened to you?
+Tell me about a happy memory.
+## self.best_day/why
+Why was that the best day?
+What made it so special?
+What made that day so good?
+## self.worst_day/what
+What was the saddest moment of your life?
+What was the hardest moment in your life?
+What was the worst moment of your life?
+What is the hardest thing you have been through?
+What is the worst thing you have ever seen?
+Tell me about a sad day.
+What hurt you the most?
+What was the worst day of your life?
+What is your worst memory?
+What was the saddest day of your life?
+What is the worst thing that ever happened to you?
+What was the hardest time of your life?
+When were you saddest?
+Have you ever lost someone?
+## self.childhood/what
+What was it like to be a child?
+What was it like being a kid?
+What did you play when you were small?
+What did you do when you were a child?
+Tell me about your childhood.
+What was your childhood like?
+What were you like as a child?
+How did you grow up?
+What do you remember from your childhood?
+Where did you grow up?
+What was it like when you were little?
+## self.childhood/feel
+Would you like to be young again?
+Do you wish you were a child again?
+Was it nice to be little?
+Did you have a happy childhood?
+Do you miss being a child?
+Were you happy as a child?
+## self.childhood/who
+Who raised you?
+Who brought you up?
+Who took care of you when you were small?
+## self.begin/what
+What is the first thing you remember?
+What is your first memory?
+What is your earliest memory?
+Where do you come from?
+Where did you come from?
+How did you get here?
+How did you come to this island?
+Do you remember being made?
+## self.begin/how
+How were you made?
+How did you come to be?
+How did you begin?
+How were you created?
+## self.begin/why
+Why do you exist?
+Why do you think you were made?
+Why did I make you?
+Why do you think I created you?
+Why are you here?
+## self.begin/feel
+How does it feel to be created?
+How does it feel to be alive?
+What is it like to exist?
+## self.secret/what
+Is there something nobody knows about you?
+Do you have a secret?
+Tell me a secret.
+What is your secret?
+Tell me something nobody knows.
+Tell me something about you that nobody knows.
+What are you hiding?
+Do you keep secrets?
+## self.habit/what
+What do you do all day?
+What does a normal day look like for you?
+What do you do most of the time?
+How do you spend your days?
+What do you do when there is no work?
+What do you do in the evenings?
+What is your favourite thing to do?
+What is a typical day like?
+What do you do for fun?
+What do you do in your free time?
+Do you have any hobbies?
+What do you like to do?
+What do you enjoy doing?
+What do you do when you are bored?
+What do you do when nobody is watching?
+How do you relax?
+Do you have a habit?
+What do you do every day?
+What do you usually do in the evening?
+## self.dream/what
+What do you dream of at night?
+Do you have bad dreams?
+What did you dream?
+What did you dream last night?
+What did you dream about last night?
+Did you dream last night?
+Did you have a dream last night?
+What do you dream about at night?
+Do you dream when you sleep?
+Do you ever have nightmares?
+Tell me about your dream.
+## self.dream/why
+What does your dream mean?
+What do you think the dream means?
+Why do you think you dreamed that?
+## self.others_think/what
+What do people say about you?
+What do people think of you?
+What do the others think of you?
+What do they say about you?
+Do people like you?
+Are you popular?
+Do the others like you?
+Does everyone like you?
+## self.others_think/feel
+Do you care what others think of you?
+Does it bother you what they say?
+## self.change/what
+Have you changed?
+Have you changed over the years?
+Are you still the same person as before?
+What would you do differently?
+What would you change about yourself?
+What would you change about your life?
+What would you change if you could?
+If you could change one thing, what would it be?
+Is there anything you want to change?
+## self.future/what
+Where do you see yourself when you are old?
+What will your life be like?
+What do you want to become?
+Where do you see yourself in ten years?
+What will your future be like?
+What does your future look like?
+What will become of you?
+How do you imagine your future?
+What do you want to do with your life?
+What are your plans for the future?
+## self.future/feel
+Are you worried about the future?
+Do you look forward to the future?
+Are you afraid of the future?
+## self.gone/feel
+Do you want to leave this place?
+Would you like to go there?
+Do you ever think of going away?
+Would you leave the island if you could?
+Do you ever think about leaving the island?
+Do you want to leave the island?
+Do you want to leave?
+Would you like to leave this place?
+Have you ever wanted to go away?
+Do you want to see other places?
+Would you like to travel?
+Do you ever want to go somewhere else?
+## self.gone/why
+Why do you not leave the island?
+Why do you stay here?
+Why do you want to leave?
+## self.gone/how
+How would you leave the island?
+Could you build a boat and leave?
+Is there a way off this island?
+## self.gone/if
+What would you do if you could leave the island?
+If you could go anywhere, where would you go?
+Where would you go if you could go anywhere?
+## fav.food/what
+What is your favourite food?
+What do you like to eat?
+What do you like to eat most?
+What food do you like?
+What tastes best to you?
+What is the best thing you ever ate?
+## fav.food/why
+Why do you like that food?
+## fav.place/what
+What is your favourite place?
+Where do you like to be?
+What is the most beautiful place here?
+What is the best place on the island?
+Where do you go when you want to be alone?
+Where is your favourite spot?
+## fav.season/what
+What is your favourite season?
+Which season do you like best?
+What time of year do you like?
+## fav.animal/what
+What is your favourite animal?
+Which animal do you like best?
+What animal do you like most?
+If you were an animal, what would you be?
+## fav.colour/what
+What is your favourite colour?
+Which colour do you like?
+What colour do you like best?
+## fav.person/what
+Who do you like most?
+Who is your best friend?
+Who do you trust the most?
+Who do you love?
+Who is your favourite person?
+Who do you love most?
+Who do you like best?
+Who is the most important person in your life?
+Who matters most to you?
+Who would you save first?
+## self.work/what
+What is your job?
+What do you do for a living?
+What do you do here?
+What are you responsible for in the village?
+What kind of work do you do?
+## self.mood/feel
+Hi, how are you?
+How are you?
+How are you doing?
+How are you feeling?
+How do you feel today?
+Are you okay?
+Are you alright?
+How is everything with you?
+Is everything okay?
+How have you been?
+## self.age/what
+How old are you?
+What is your age?
+How many years have you lived?
+## self.home/where
+Where do you live?
+Where is your house?
+Where is your home?
+Which house is yours?
+Do you have a house?
+Do you have a home?
+## self.worst_day/next
+How did you get over it?
+How did you get through that?
+What helped you after that?
+How long did it take you to get over it?

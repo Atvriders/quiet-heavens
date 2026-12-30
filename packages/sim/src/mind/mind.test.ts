@@ -148,6 +148,7 @@ describe('P3.5 triggers: conversation', () => {
     sim.step(6);
     const scene = sim.drainMindRequests().find((r) => r.kind === 'CONVERSE_SCENE')!;
     const before = getRegard(sim.state, a, b).affinity;
+    const back = getRegard(sim.state, b, a).affinity;
     const events = sim.applyMindResult({
       requestId: scene.id,
       worldId: scene.worldId,
@@ -186,8 +187,8 @@ describe('P3.5 triggers: conversation', () => {
     expect((speech[0] as { english: string }).english).toBe('The reeds are wet.');
     expect((speech[1] as { english: string }).english).toBe('We wait.');
     expect(getRegard(sim.state, a, b).affinity).toBe(before + 15);
-    // affinity floors at 0 (C-SOCIAL): a -20 change leaves Cedar at 0
-    expect(getRegard(sim.state, b, a).affinity).toBe(0);
+    // r7 C-LIKING: a change is at most 15, and dislike is possible (up to 2.1.1 it ended at 0)
+    expect(getRegard(sim.state, b, a).affinity).toBe(back - 15);
     expect(eventsOfType(events, 'memory.write')).toHaveLength(2);
   });
 });

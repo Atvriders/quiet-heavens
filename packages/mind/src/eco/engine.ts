@@ -1,4 +1,4 @@
-import { Rng, fitsAsName, type MemoryItem, type MindRequest, type PersonContext, type Role } from '@qh/contracts';
+import { CRUEL, Rng, fitsAsName, type MemoryItem, type MindRequest, type PersonContext, type Role } from '@qh/contracts';
 import { loadCorpus } from './corpus.js';
 import { eraOf, faithBandOf, moodBandOf, needOf, ownSlots, relationshipOf } from './features.js';
 import { canSpeakOf, knownTo, needsOf } from './known.js';
@@ -16,8 +16,18 @@ import { compileCommandment } from './compile.js';
 import { retellText, type RetellSwap } from './retell.js';
 import { ecoMurmurChat, ecoMurmurPlan, type EcoMurmurPlanInput, type EcoMurmurChatOut } from '../templates/murmur.js';
 import type { EcoCorpus, EcoFragment, EcoPart, EcoPartRecord, EcoWorldView } from './types.js';
+import { loadTalk } from './talk/data.js';
+import { prepare, talkTo } from './talk/talk.js';
+import type { TalkData } from './talk/types.js';
 
 type FeatureRecord = Record<string, string | number | boolean>;
+
+/** `n` of a longer list, evenly spread over all of it from a chance start. A list that is short enough stays as it is. */
+function draw<T>(list: readonly T[], n: number, rng: Rng): readonly T[] {
+  if (list.length <= n) return list;
+  const start = rng.next();
+  return Array.from({ length: n }, (_, i) => list[Math.floor(((i + start) * list.length) / n)]!);
+}
 
 interface Chosen {
   fragment: EcoFragment;
@@ -38,8 +48,14 @@ const OPTIONAL = new Set([
 ]);
 /** C-ECO-R4 §1: the longest single line. A longer one is not chosen; nothing is cut. */
 const MAX_LINE = 160;
-/** r5: how many moments the engine remembers the fitting lines of */
+/** r5: how many moments the engine remembers the fitting lines of, and r7: how many lines in all of them together */
 const MOMENTS_KEPT = 4000;
+const LINES_KEPT = 2_000_000;
+/**
+ * r7: a choice looks at so many of the lines that fit, drawn anew each time. In 2.1.1 at most 250 fitted any moment; with
+ * many times the text there are thousands, and choosing must not take longer for that.
+ */
+const ENOUGH = 500;
 const wordCount = (text: string): number => text.trim().split(/\s+/).filter(Boolean).length;
 
 const STANCE_BAND = (stance: number): string => (stance < -0.2 ? 'cold' : stance > 0.2 ? 'warm' : 'neutral');
@@ -82,8 +98,11 @@ export class EcoEngine {
   private readonly byPart = new Map<string, EcoFragment[]>();
   /** r5: the names of the conditions that the lines of a part use, and the lines that fitted each moment so far */
   private readonly conditions = new Map<string, string[]>();
+  /** r7: each different set of conditions in a part once, and which of them each line has: they are few, however many lines there are */
+  private readonly moments = new Map<string, { sets: ReadonlyArray<EcoFragment['when']>; of: Uint32Array }>();
   private readonly shapes = new Map<EcoFragment, { slots: readonly string[]; afterArticle: readonly string[]; words: number }>();
   private readonly fitting = new Map<string, readonly EcoFragment[]>();
+  private kept = 0;
   /** r5: the answers written for one line of a talk, by the id of that line */
   private readonly answers = new Map<string, EcoFragment[]>();
   /** r5: what the corpus has something to say about */
@@ -91,7 +110,10 @@ export class EcoEngine {
   /** C-ECO-R4 §7: the discoveries a line depends on; only lines that depend on any are here */
   private readonly needs = new Map<EcoFragment, ReturnType<typeof needsOf>>();
 
-  constructor(private corpus: EcoCorpus = loadCorpus()) {
+  /** r7 C-MATTERS: what people can talk about, read when somebody first speaks to them */
+  private talkData: TalkData | null = null;
+
+  constructor(private corpus: EcoCorpus = loadCorpus(), private readonly loadTalkData: () => TalkData = loadTalk) {
     for (const f of corpus.fragments) {
       const own = f.part === 'response' && f.when.to !== undefined;
       const [lines, key] = own ? [this.answers, String(f.when.to)] : [this.byPart, `${f.kind}/${f.part}`];
@@ -102,7 +124,25 @@ export class EcoEngine {
       const needs = needsOf(f.text);
       if (needs.length > 0) this.needs.set(f, needs);
     }
-    for (const [key, lines] of this.byPart) this.conditions.set(key, [...new Set(lines.flatMap((f) => Object.keys(f.when)))]);
+    for (const [key, lines] of this.byPart) {
+      const sets: Array<EcoFragment['when']> = [];
+      const known = new Map<string, number>();
+      const of = Uint32Array.from(lines, (f) => {
+        const id = JSON.stringify(f.when);
+        const at = known.get(id) ?? sets.push(f.when) - 1;
+        known.set(id, at);
+        return at;
+      });
+      this.moments.set(key, { sets, of });
+      this.conditions.set(key, [...new Set(sets.flatMap((when) => Object.keys(when)))]);
+    }
+  }
+
+  /** r7: gets ready for the first message in small steps, so that nobody has to wait: not for that answer, and not for the world now */
+  *warmUp(): Generator<void> {
+    this.talkData ??= this.loadTalkData();
+    yield;
+    yield* prepare(this.talkData);
   }
 
   complete(req: MindRequest, memories: readonly MemoryItem[], view: EcoWorldView): unknown {
@@ -131,17 +171,17 @@ export class EcoEngine {
         return compileCommandment(payload.text ?? '', payload.landmarks ?? []);
       }
       case 'MURMUR_PLAN':
-        return ecoMurmurPlan(req.payload as Partial<EcoMurmurPlanInput>, rng, this.corpus.fragments);
+        return ecoMurmurPlan(req.payload as Partial<EcoMurmurPlanInput>, rng, this.byPart.get('MURMUR_PLAN/whisper') ?? []);
       case 'MURMUR_CHAT':
         return ecoMurmurChat(
           req.payload as { creatorMessage?: string; mood?: string; heraldKnown?: boolean; recentReplies?: string[] },
           rng,
-          this.corpus.fragments,
+          this.byPart.get('MURMUR_CHAT/line') ?? [],
         ) as EcoMurmurChatOut;
       case 'CHRONICLE':
-        return ecoChronicle(req.payload as ChronicleTemplatePayload, rng, this.corpus.fragments);
+        return ecoChronicle(req.payload as ChronicleTemplatePayload, rng, this.byPart.get('CHRONICLE/sentence') ?? []);
       case 'BIOGRAPHY':
-        return ecoBiography(req.payload as BiographyTemplatePayload, rng, this.corpus.fragments);
+        return ecoBiography(req.payload as BiographyTemplatePayload, rng, ['opener', 'line', 'memory', 'conception'].flatMap((part) => this.byPart.get(`BIOGRAPHY/${part}`) ?? []));
       default:
         return ecoFallback(req.kind);
     }
@@ -154,11 +194,25 @@ export class EcoEngine {
     const moment = [key, ...(this.conditions.get(key) ?? []).map((name) => String(feat[name]))].join('|');
     let lines = this.fitting.get(moment);
     if (!lines) {
-      lines = (this.byPart.get(key) ?? []).filter((f) => matches(f.when, feat));
-      if (this.fitting.size >= MOMENTS_KEPT) this.fitting.clear();
+      const { sets, of } = this.moments.get(key) ?? { sets: [], of: [] };
+      const fits = sets.map((when) => matches(when, feat));
+      lines = (this.byPart.get(key) ?? []).filter((_, i) => fits[of[i]!]);
+      if (this.fitting.size >= MOMENTS_KEPT || this.kept > LINES_KEPT) {
+        this.fitting.clear();
+        this.kept = 0;
+      }
+      this.kept += lines.length;
       this.fitting.set(moment, lines);
     }
     return lines;
+  }
+
+  /** r7: enough of the lines to choose among. Each kind that would go before the others is drawn from the whole list, too, so that none gets lost. */
+  private enough(lines: readonly EcoFragment[], first: ReadonlyArray<(f: EcoFragment) => boolean>, rng: Rng): readonly EcoFragment[] {
+    if (lines.length <= ENOUGH) return lines;
+    const theirs = first.map((goes) => lines.filter(goes)).filter((l) => l.length > 0);
+    const each = Math.floor(ENOUGH / (theirs.length + 1));
+    return [...new Set([...theirs, lines].flatMap((l) => draw(l, each, rng)))];
   }
 
   /**
@@ -178,7 +232,12 @@ export class EcoEngine {
     const { preferred, own } = how;
     const feat = featuresOf(view, extra);
     const key = `${kind}/${part}`;
-    let pool = (own?.filter((f) => matches(f.when, feat)) ?? this.linesFor(key, feat)).filter((f) => this.slotsFor(f, view) !== null);
+    const young = view.stage === 'infant' || view.stage === 'child';
+    const ofTheirAge = (f: EcoFragment): boolean => f.when.stage === view.stage;
+    const ofTheDecision = (f: EcoFragment): boolean => String(f.when.decision ?? '') === extra.decision;
+    const fitting = own?.filter((f) => matches(f.when, feat)) ?? this.linesFor(key, feat);
+    let pool = this.enough(fitting, [...(extra.decision ? [ofTheDecision] : []), ...(young ? [ofTheirAge] : []), ...(preferred ? [preferred] : [])], rng)
+      .filter((f) => this.slotsFor(f, view) !== null);
     const optional = how.optional ?? (own !== undefined || OPTIONAL.has(key));
     // C-ECO-R4 §7: nobody talks about a thing that their people have not worked out yet.
     const { known } = view;
@@ -188,12 +247,12 @@ export class EcoEngine {
     }
     // Round-2 decisions have decision-specific reasons; prefer them when present.
     if (extra.decision) {
-      const specific = pool.filter((f) => String(f.when.decision ?? '') === extra.decision);
+      const specific = pool.filter(ofTheDecision);
       if (specific.length > 0) pool = specific;
     }
     // C-ECO-R4 §2: babies and children say the lines written for their age, where there are any.
-    if (view.stage === 'infant' || view.stage === 'child') {
-      const theirs = pool.filter((f) => f.when.stage === view.stage);
+    if (young) {
+      const theirs = pool.filter(ofTheirAge);
       if (theirs.length > 0) pool = theirs;
     }
     const limit = SPOKEN.has(key) ? stageLimit(view.stage) : Infinity;
@@ -600,7 +659,7 @@ export class EcoEngine {
    * C-ASK §3: plain questions get their true answers instead of a core; what
    * else the message says gets its core after them.
    */
-  private reply(_req: MindRequest, view: EcoWorldView, rng: Rng): unknown {
+  private reply(req: MindRequest, view: EcoWorldView, rng: Rng): unknown {
     const normalize = (s: string): string => s.toLowerCase().replace(/\s+/g, ' ').trim();
     const recent = new Set(view.recentLines.map(normalize));
     const slots = { ...view.slots };
@@ -615,7 +674,10 @@ export class EcoEngine {
     let replyParts: EcoPartRecord[] = [];
     // C-ECO-R4 §2: children and adolescents answer with the core alone.
     const whole = stageLimit(view.stage) === Infinity;
-    for (let attempt = 0; attempt < 10 && view.answers.length > 0; attempt++) {
+    // r7 C-MATTERS: the simulation says what they know, so they can talk about it. Older requests have no such facts.
+    const talked = req.payload.talk ? talkTo({ req, view, data: (this.talkData ??= this.loadTalkData()), lent: this.lent(baseView, rng) }) : null;
+    if (talked?.text) [replyText, replyParts] = [talked.text, talked.parts];
+    for (let attempt = 0; attempt < 10 && !replyText && view.answers.length > 0; attempt++) {
       const spoken: Chosen[] = [];
       /** Says one more line if it fits; a line with room for the answers to come is taken first. */
       const add = (part: EcoPart, seen: EcoWorldView, extra: Record<string, string> = {}, more = 0): void => {
@@ -681,9 +743,12 @@ export class EcoEngine {
     // C-ECO-R3 §3 removed the REPLY memory/thought/insight corpus parts. The
     // reply's own hand-written words are the core memory of the answer.
     const memoryText = replyText || 'The voice spoke to me.';
-    const warm = view.stance > 0.2;
-    const cold = view.stance < -0.2;
-    const emotions = cold ? ['doubt'] : warm ? ['awe'] : ['hope'];
+    // r7 C-ATTITUDE: what was said and done decides it. Requests without what they know keep the older way, by faith alone.
+    const stance = talked?.stance ?? Math.max(-1, Math.min(1, faithStanceOf(view) * 0.92 + view.stance * 0.05 + (rng.next() - 0.5) * 0.04));
+    const warm = stance > 0.2;
+    const cold = stance < -0.2;
+    const tone = talked?.left.tone ?? 0;
+    const emotions = tone <= CRUEL ? [view.profile.includes('anxious') || view.profile === 'gentle' ? 'fear' : 'anger'] : cold ? ['doubt'] : warm ? [tone > 0.3 ? 'joy' : 'awe'] : ['hope'];
     return {
       reply: replyText,
       parts: replyParts,
@@ -692,24 +757,19 @@ export class EcoEngine {
       memory: { text: memoryText.slice(0, 280), importance: 7, parts: [] },
       conception: this.belief(view, 'conception'),
       willDo: null,
+      ...(talked ? { left: talked.left } : {}),
       tellOthers: warm ? true : rng.next() < 0.5,
       coin: [],
-      tags: {
-        mentionsCreator: true,
-        stanceToCreator: Math.max(
-          -1,
-          Math.min(
-            1,
-            faithStanceOf(view) * 0.92 +
-              view.stance * 0.05 +
-              (warm ? 0.02 : 0) +
-              (rng.next() - 0.5) * 0.04,
-          ),
-        ),
-        thinksOfCreator: true,
-        signature: 'none',
-        emotions,
-      },
+      tags: { mentionsCreator: true, stanceToCreator: stance, thinksOfCreator: true, signature: 'none', emotions },
+    };
+  }
+
+  /** r7 C-MATTERS: the older lines for the set questions of C-ASK, and the first surprise. */
+  private lent(view: EcoWorldView, rng: Rng): Parameters<typeof talkTo>[0]['lent'] {
+    const said = (c: Chosen | null): { text: string; parts: EcoPartRecord[] } | null => (c ? { text: c.text, parts: c.parts } : null);
+    return {
+      answer: ({ ask, state, slots }) => said(this.choose('REPLY', 'answer', { ...view, slots: { ...view.slots, ...slots } }, rng, { ask, state })),
+      surprise: () => said(this.choose('REPLY', 'surprise', view, rng)),
     };
   }
 
@@ -722,8 +782,8 @@ export class EcoEngine {
 
   private retellSwaps(): RetellSwap[] {
     if (this.swaps === undefined) {
-      this.swaps = this.corpus.fragments
-        .filter((f) => f.kind === 'RETELL' && f.part === 'line' && typeof f.when.from === 'string' && typeof f.when.to === 'string')
+      this.swaps = (this.byPart.get('RETELL/line') ?? [])
+        .filter((f) => typeof f.when.from === 'string' && typeof f.when.to === 'string')
         .map((f) => ({ from: String(f.when.from), to: String(f.when.to) }));
     }
     return this.swaps;

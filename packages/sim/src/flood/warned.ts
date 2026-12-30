@@ -2,6 +2,7 @@ import { TICKS_PER_DAY, speaksOfFlood, type WarnedBy } from '@qh/contracts';
 import { emit } from '../core/events.js';
 import type { WorldState } from '../core/state.js';
 import { ageOf, type Human } from '../humans/model.js';
+import { regardBetween } from '../social/relationships.js';
 import { waterMoment } from './moments.js';
 
 export const HEARD_OF_WATER_DAYS = 120;
@@ -51,7 +52,7 @@ export function tellOfWater(state: WorldState, from: Human, to: Human): boolean 
   if (!state.flood || !from.alive || !to.alive || from.id === to.id) return false;
   const source = state.flood.warned?.[from.id];
   if (!source || ageOf(to, state.tick) < 6) return false;
-  const trust = state.regards.find((r) => r.from === to.id && r.to === from.id)?.trust ?? 50;
+  const trust = regardBetween(state, to.id, from.id)?.trust ?? 50;
   const sure = personSure(source.sure, trust);
   const knew = state.flood.warned?.[to.id] !== undefined;
   const changed = warn(state, to, 'person', from.id, sure);

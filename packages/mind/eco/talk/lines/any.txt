@@ -1,0 +1,49 @@
+## what
+{subject}? I don't have many words for that. It's there, and I live with it.
+About {subject} you ought to ask somebody who's quieter than me. They notice more.
+You're asking me about {subject}? I'd have to think first. I don't do that often enough.
+
+## who
+Who? With {subject} I couldn't tell you a name.
+I don't know who. I only half listened when they talked about {subject}.
+
+## where
+Where? I'd only send you the wrong way.
+I'd point, but I'd be pointing in the wrong direction.
+
+## when
+I couldn't tell you when. My days all have the same colour.
+When? With {subject} I've never kept count.
+
+## why
+Why? I've asked myself that about {subject}, and then I had to go and get wood.
+I don't know the reason. There may not be one.
+You always want the reason. With {subject} I only know that it's so.
+
+## how
+How? If I knew that about {subject}, they'd all come and ask me.
+I couldn't explain it. I'd show you, if I knew.
+
+## much
+I've never counted it. More than one, fewer than ants.
+Hard to say. Enough, or not enough, depending on the day.
+
+## feel
+{subject}? I've never been asked how I like that. It's all right, I think.
+With {subject} it depends on the day, and on my feet.
+
+## next
+What comes next? If you don't know, how should I?
+We'll see. With {subject} I've given up guessing.
+
+## is
+Could be. I wouldn't put my hand in the fire for it.
+About {subject}? I couldn't say yes, and I couldn't say no.
+
+## more
+That's all I've got about {subject}. The rest I'd have to make up.
+More? You've already had the best of it.
+
+## if
+If? I don't do much with if. I'd see when it happens.
+Then I'd sit down first. That's what I always do with {subject} and the like.

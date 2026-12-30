@@ -1,4 +1,4 @@
-import { FOOD_NODE_KINDS } from '../core/nodesIndex.js';
+import { FOOD_NODE_KINDS, nearestNodeIn, nodesRevision } from '../core/nodesIndex.js';
 import { covered, floodKey, onPiece, pieceAt } from '../flood/level.js';
 import { carryUpIntent, greatWorkIntent } from '../flood/works.js';
 import { summitOf } from '../metrics/summit.js';
@@ -14,7 +14,7 @@ import { activeSiteFor, ensureDesiredSite, gatheringActionFor, placeForMaterial 
 import { siteMissing } from '../build/basic.js';
 import { canEat, hasSeed, nearestFoodStore } from '../farm/economy.js';
 import {
-  aFewSteps, ANOTHER_WALK, doneToday, eveningPlace, GATHERING, hearthOf, HOME_BY, isNightTick, isUpEarly, LOOKED_AROUND, minuteOfDay, nearestTo, SAME_AGAIN, someoneToVisit,
+  aFewSteps, ANOTHER_WALK, doneToday, eveningPlace, fondestOf, GATHERING, hearthOf, HOME_BY, isNightTick, isUpEarly, LOOKED_AROUND, minuteOfDay, nearestTo, SAME_AGAIN, someoneToVisit,
   somewhereNew, somewhereToPlay, TOO_COLD_C, wantsMore, workPlace,
 } from './days.js';
 import { Rng } from '@qh/contracts';
@@ -22,46 +22,41 @@ import { addItem } from './items.js';
 import { bestFood, foodUnits } from './items.js';
 import { countItem } from './items.js';
 import { anyHumanWithin } from '../social/spatial.js';
-import { getRegardRaw, hasRivalNear, tieBetween, tieNeighbors } from '../social/relationships.js';
+import { getRegardRaw, hasRivalNear, rivalsOf, tieBetween } from '../social/relationships.js';
 import { ritualSiteFor } from '../religion/worship.js';
 import { humanById, livingCount } from '../core/humansIndex.js';
 import { waterRevision } from '../facts/water.js';
 import { tileTempC } from '../weather/now.js';
+import { wholeHuman } from '../core/shapes.js';
 
 export { isNightTick, minuteOfDay };
 
-interface Derived {
-  water: Array<[number, number]>;
-  waterSorted?: boolean;
+interface Waters {
+  revision: number;
+  flood: string;
+  tiles: Array<[number, number]>;
+  /** by the tile somebody asked from */
+  nearest: Map<number, [number, number] | null>;
 }
+const waters = new WeakMap<WorldState, Waters>();
+const placeKey = (x: number, y: number): number => (x + 512) * 4096 + (y + 512);
 
-const derivedCache = new Map<string, Derived>();
-
-function derived(state: WorldState): Derived {
-  const key = `${state.map!.size}:${state.map!.seed}:${waterRevision(state)}:${floodKey(state)}`;
-  const hit = derivedCache.get(key);
-  if (hit) return hit;
-  if (derivedCache.size > 200) derivedCache.clear();
-  const d: Derived = { water: waterAccessTiles(state) };
-  derivedCache.set(key, d);
-  return d;
-}
-
-const waterCaches = new WeakMap<WorldState, Map<string, [number, number] | null>>();
+/** The nearest place to drink. What was found holds until there is another well or spring, or a flood moves. */
 export function nearestWater(state: WorldState, x: number, y: number): [number, number] | null {
-  let cache = waterCaches.get(state);
-  if (!cache) {
-    cache = new Map();
-    waterCaches.set(state, cache);
+  const revision = waterRevision(state);
+  const flood = floodKey(state);
+  let now = waters.get(state);
+  if (now === undefined || now.revision !== revision || now.flood !== flood) {
+    waters.set(state, (now = { revision, flood, tiles: waterAccessTiles(state), nearest: new Map() }));
   }
-  const key = `${x}:${y}:${waterRevision(state)}:${floodKey(state)}`;
-  if (cache.has(key)) return cache.get(key) ?? null;
+  const key = placeKey(x, y);
+  const known = now.nearest.get(key);
+  if (known !== undefined) return known;
   let best: [number, number] | null = null;
   let bestD = Infinity;
-  const water = derived(state).water;
   const piece = pieceAt(state, x, y);
-  for (let i = 0; i < water.length; i++) {
-    const w = water[i]!;
+  for (let i = 0; i < now.tiles.length; i++) {
+    const w = now.tiles[i]!;
     if (piece !== -1 && pieceAt(state, w[0], w[1]) !== piece) continue;
     const dx = w[0] - x;
     const dy = w[1] - y;
@@ -71,82 +66,58 @@ export function nearestWater(state: WorldState, x: number, y: number): [number, 
       best = w;
     }
   }
-  if (cache.size > 20000) cache.clear();
-  cache.set(key, best);
+  now.nearest.set(key, best);
   return best;
 }
 
-const nodeLists = new WeakMap<WorldState, { arr: WorldState['nodes']; len: number; lists: Map<string, WorldState['nodes']> }>();
+type Node = WorldState['nodes'][number];
+interface Nearest {
+  nodes: WorldState['nodes'];
+  len: number;
+  revision: number;
+  flood: string;
+  /** by the kinds, how far they may be, and the tile somebody asked from */
+  found: Map<string, Map<number, Map<number, Node | null>>>;
+}
+const nearests = new WeakMap<WorldState, Nearest>();
 const kindsKeys = new WeakMap<object, string>();
 function kindsKeyOf(kinds: readonly string[]): string {
+  if (kinds.length === 1) return kinds[0]!;
   let k = kindsKeys.get(kinds as object);
-  if (k === undefined) {
-    k = kinds.length === 1 ? kinds[0]! : kinds.join('|');
-    kindsKeys.set(kinds as object, k);
-  }
+  if (k === undefined) kindsKeys.set(kinds as object, (k = kinds.join('|')));
   return k;
 }
-function nodesOfKinds(state: WorldState, kinds: readonly string[]): WorldState['nodes'] {
-  let hit = nodeLists.get(state);
-  if (!hit || hit.arr !== state.nodes || hit.len !== state.nodes.length) {
-    hit = { arr: state.nodes, len: state.nodes.length, lists: new Map() };
-    nodeLists.set(state, hit);
-  }
-  const key = kindsKeyOf(kinds);
-  let list = hit.lists.get(key);
-  if (!list) {
-    list = state.nodes.filter((n) => kinds.includes(n.kind));
-    hit.lists.set(key, list);
-  }
-  return list;
-}
-interface NearestHit { tick: number; node: { id: number; x: number; y: number; qty: number } | null }
-const nearestCache = new WeakMap<WorldState, { arr: WorldState['nodes']; map: Map<string, Map<number, NearestHit>> }>();
 export { FOOD_NODE_KINDS };
 const FISH_NODE_KINDS: readonly string[] = ['fish'];
 const TIMBER_NODE_KINDS: readonly string[] = ['timber'];
 const STONE_NODE_KINDS: readonly string[] = ['stone', 'flint'];
 const REED_NODE_KINDS: readonly string[] = ['reeds'];
 const CLAY_NODE_KINDS: readonly string[] = ['clay'];
-export function nearestNode(state: WorldState, kinds: readonly string[], x: number, y: number, maxDist = Infinity): { id: number; x: number; y: number; qty: number } | null {
-  let cache = nearestCache.get(state);
-  if (!cache || cache.arr !== state.nodes) {
-    cache = { arr: state.nodes, map: new Map() };
-    nearestCache.set(state, cache);
+/**
+ * The nearest one that bears something and is closer than `maxDist`. What was found holds until it is empty, and only as
+ * long as nothing has grown again, come or moved (r7: up to 2.1.1 for two days, so that a world that was opened again saw
+ * the bush next door and one that ran on did not).
+ */
+export function nearestNode(state: WorldState, kinds: readonly string[], x: number, y: number, maxDist = Infinity): Node | null {
+  const revision = nodesRevision(state);
+  const flood = floodKey(state);
+  let now = nearests.get(state);
+  if (now === undefined || now.nodes !== state.nodes || now.len !== state.nodes.length || now.revision !== revision || now.flood !== flood) {
+    nearests.set(state, (now = { nodes: state.nodes, len: state.nodes.length, revision, flood, found: new Map() }));
   }
   const kindsKey = kindsKeyOf(kinds);
-  const groupKey = kindsKey + '|' + maxDist + '|' + floodKey(state);
-  let group = cache.map.get(groupKey);
-  if (!group) {
-    group = new Map();
-    cache.map.set(groupKey, group);
-  }
+  let byReach = now.found.get(kindsKey);
+  if (byReach === undefined) now.found.set(kindsKey, (byReach = new Map()));
+  let byPlace = byReach.get(maxDist);
+  if (byPlace === undefined) byReach.set(maxDist, (byPlace = new Map()));
   const xi = Math.round(x);
   const yi = Math.round(y);
-  const key = (xi + 512) * 1024 + (yi + 512);
-  const hit = group.get(key);
-  if (hit) {
-    const age = state.tick - hit.tick;
-    if (hit.node && hit.node.qty > 0 && age <= 288) return hit.node;
-    if (hit.node === null && age <= 12) return null;
-  }
-  const list = nodesOfKinds(state, kinds);
-  let best: { id: number; x: number; y: number; qty: number } | null = null;
-  let bestD = maxDist;
+  const key = placeKey(xi, yi);
+  const known = byPlace.get(key);
+  if (known === null || (known !== undefined && known.qty > 0)) return known;
   const piece = pieceAt(state, xi, yi);
-  for (let i = 0; i < list.length; i++) {
-    const n = list[i]!;
-    if (n.qty <= 0 || (piece !== -1 && ((n.kind !== 'fish' && covered(state, n.x, n.y)) || !onPiece(state, piece, n.x, n.y)))) continue;
-    const dx = n.x - xi;
-    const dy = n.y - yi;
-    const d = dx < 0 ? (dy < 0 ? (-dx > -dy ? -dx : -dy) : (-dx > dy ? -dx : dy)) : (dy < 0 ? (dx > -dy ? dx : -dy) : (dx > dy ? dx : dy));
-    if (d < bestD) {
-      bestD = d;
-      best = n;
-    }
-  }
-  if (group.size > 8000) group.clear();
-  group.set(key, { tick: state.tick, node: best });
+  const best = nearestNodeIn(state, kinds, xi, yi, maxDist, piece === -1 ? null : (n) => (n.kind === 'fish' || !covered(state, n.x, n.y)) && onPiece(state, piece, n.x, n.y));
+  byPlace.set(key, best);
   return best;
 }
 
@@ -296,7 +267,7 @@ function aimOf(state: WorldState, h: Human, action: PlanStep['action'], named: T
 }
 
 /** Nobody walks more than ten tiles from home in the cold because a plan says so. */
-function tooFarInTheCold(state: WorldState, h: Human, target: TargetRef | null): boolean {
+export function tooFarInTheCold(state: WorldState, h: Human, target: TargetRef | null): boolean {
   const at = target ? targetTile(state, target, h) : null;
   if (!at || Math.max(Math.abs(at[0] - h.homeX), Math.abs(at[1] - h.homeY)) <= 10) return false;
   return h.needs.warmth < 60 || tileTempC(state, h.homeX, h.homeY, state.tick) < TOO_COLD_C;
@@ -382,7 +353,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     const kind = h.forcedAction;
     const target = aimOf(state, h, kind, h.forcedTarget ?? null);
     h.forcedAction = null;
-    delete h.forcedTarget;
+    h.forcedTarget = undefined;
     if (!tooFarInTheCold(state, h, target) && startAction(state, h, kind, target)) return true;
   }
 
@@ -493,7 +464,8 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
 
   const weightOf = (kind: string, extra = 0): number => {
     let score = extra;
-    for (const [need, w] of NEEDS_OF.get(kind) ?? []) score += w * urg(n[need]);
+    const eases = NEEDS_OF.get(kind);
+    if (eases !== undefined) for (let i = 0; i < eases.length; i++) score += eases[i]![1] * urg(n[eases[i]![0]]);
     return score;
   };
 
@@ -547,8 +519,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     if (h.traits.empathy > 0.3) {
       let rival: Human | null = null;
       let bestDistance = Infinity;
-      for (const tie of tieNeighbors(state, h.id)) {
-        if (tie.bond !== 'rival') continue;
+      for (const tie of rivalsOf(state, h.id)) {
         const otherId = tie.a === h.id ? tie.b : tie.a;
         const o = humanById(state, otherId);
         if (!o || !o.alive || o.id === h.id) continue;
@@ -567,10 +538,7 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     }
     // R5.4/R5.5: single adults court eligible neighbours and bond when trust allows.
     if (stage === 'adult' && h.partnerId === null && minute < 18 * 60) {
-      const match = nearestTo(state,h,16,o=>
-          o.partnerId === null && o.sex !== h.sex && stageFor(ageOf(o,state.tick))==='adult' &&
-          !o.parents.includes(h.id) && !h.parents.includes(o.id) && !h.parents.some(p=>p!==null && o.parents.includes(p)));
-      const eligible = match?.kind==='human' && match.id!==undefined ? humanById(state,match.id) : null;
+      const eligible = fondestOf(state, h, 16);
       if (eligible) {
         const tie = tieBetween(state, h.id, eligible.id);
         const affinity = getRegardRaw(state, h.id, eligible.id).affinity;
@@ -585,7 +553,8 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     }
     // R5.4: migration is a rare response to crowding or a restless nature.
     if (stage === 'adult' && h.traits.curiosity > 0.55 && minute < 12 * 60 && (h.actionCounts.MIGRATE ?? 0) === 0) {
-      const crowd = state.humans.filter((o) => o.alive && Math.max(Math.abs(o.homeX - h.homeX), Math.abs(o.homeY - h.homeY)) <= 10).length;
+      let crowd = 0;
+      for (const o of state.humans) if (o.alive && Math.abs(o.homeX - h.homeX) <= 10 && Math.abs(o.homeY - h.homeY) <= 10) crowd += 1;
       if (crowd >= 12 && h.traits.curiosity > 0.55) {
         push('MIGRATE', () => somewhereNew(state, h), h.traits.curiosity * 6);
       }
@@ -905,15 +874,16 @@ export function careTargetFor(state: WorldState, h: Human): Human | null {
     if (o.id === h.id) return false;
     const low = Math.min(o.needs.hydration, o.needs.satiety);
     const own = h.children.includes(o.id) || (h.householdId !== null && o.householdId === h.householdId);
+    if (own) return low < 70;
     const d = Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y));
-    const kinOrFriend =
+    if (low < 40 && d <= 8) return true;
+    // A little farther away and a little less badly off it is only the child of kin or of a friend.
+    return low < 55 && d <= 12 && (
       h.parents.includes(o.id) ||
       o.parents.includes(h.id) ||
       h.parents.some((p) => p !== null && o.parents.includes(p)) ||
-      state.ties.some((t) => ((t.a === h.id && t.b === o.id) || (t.a === o.id && t.b === h.id)) && t.bond === 'friend');
-    if (own) return low < 70;
-    if (kinOrFriend) return low < 55 && d <= 12;
-    return low < 40 && d <= 8;
+      tieBetween(state, h.id, o.id)?.bond === 'friend'
+    );
   });
   if (needy.length === 0) return null;
   needy.sort((a, b) => a.needs.hydration + a.needs.satiety - (b.needs.hydration + b.needs.satiety));
@@ -947,7 +917,7 @@ export function buildHuman(state: WorldState, opts: CreateHumanOptions): Human {
   const hairStyle = Math.floor(rng.next() * 6);
   const clothingHue = Math.floor(rng.next() * 360);
   state.rng.humans = rng.s;
-  const h: Human = {
+  return wholeHuman({
     id,
     name: opts.name,
     sex: opts.sex,
@@ -1004,8 +974,7 @@ export function buildHuman(state: WorldState, opts: CreateHumanOptions): Human {
     privateWords: {},
     lexiconLearned: false,
     recentLines: [],
-  };
-  return h;
+  });
 }
 
 export { addItem, emit };

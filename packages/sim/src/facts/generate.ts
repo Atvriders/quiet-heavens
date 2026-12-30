@@ -1,6 +1,7 @@
 import type { WorldState } from '../core/state.js';
 import { biomeNameOf } from '../humans/path.js';
 import { WATER_FACT_TEXT } from './water.js';
+import { wholeNode } from '../core/shapes.js';
 
 /** C-REVELATION: a stone cracks or hides something more often than not. */
 export const STONE_FLAW_CHANCE = 0.6;
@@ -152,7 +153,7 @@ function generateWaterFacts(state: WorldState, map: NonNullable<WorldState['map'
         if (northName === 'ocean' || northName === 'shallows' || northName === 'lake' || northName === 'river') continue;
         if (usedTiles.has((y - 1) * size + x)) continue;
         const id = state.nodes.reduce((m, n) => Math.max(m, n.id), 0) + 1;
-        rock = { id, kind: 'stone', x, y, qty: 1e9, max: 1e9 };
+        rock = wholeNode({ id, kind: 'stone', x, y, qty: 1e9, max: 1e9 });
         state.nodes.push(rock);
         state.counters.node = Math.max(state.counters.node ?? 0, id);
         break;

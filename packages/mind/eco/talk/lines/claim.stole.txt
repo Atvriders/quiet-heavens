@@ -1,0 +1,21 @@
+## what/friend
+{other}? Never. {other} brings things back that I'd forgotten I'd lent.
+You must be mistaken. I've known {other} too long for that.
+
+## what/rival
+{other}. Why am I not surprised?
+I thought so. I'll have a look what's lying about at {other}'s place.
+
+## what/known
+{other}? I couldn't say. I'll keep my eyes open.
+Did you see it yourself, or did somebody tell you?
+
+## what/nobody
+Who was it? You can't say A and then stop.
+Somebody's always taking something. What's missing this time?
+
+## next
+I'll ask quite harmlessly where my things are. And I'll look at the hands.
+
+## why
+Perhaps they were hungry. Then they could have asked.

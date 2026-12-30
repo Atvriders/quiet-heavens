@@ -1,0 +1,22 @@
+## what
+Should I build something of my own, with a roof?
+What do you say, is it time that I built a house?
+
+## more/yes
+Then I'll look for poles tomorrow.
+Good. If it falls down, you said so.
+
+## more/no
+Then I'll go on sleeping where I sleep.
+You've saved me a lot of carrying.
+
+## more/other
+Poles, or no poles? Never mind.
+
+## next/done
+It stands. You said build, and I built.
+I've got a roof now. It leaks a little, but it's my leak.
+
+## next/failed
+I began to build, as you said. It didn't stay up.
+Nothing came of the house. There was never enough of anything.

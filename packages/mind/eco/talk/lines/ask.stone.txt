@@ -1,0 +1,13 @@
+## what/yes
+Stones, then. They're not going to run away, that's something.
+I'll look by the river. That's where the good ones lie.
+
+## what/no
+Do you know what stones weigh? No, I don't think you do.
+
+## next/done
+I've got {got}. Put them where you want them. No, I'll do it.
+There. {got}. My toes have seen them, too.
+
+## next/failed
+Nothing but crumbs. I'll look somewhere else next time.

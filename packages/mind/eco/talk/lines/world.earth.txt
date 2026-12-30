@@ -1,0 +1,37 @@
+## what
+What everything stands on, and what everything ends up in.
+Under the grass it's black, and further down it's red. After that it's only cold.
+
+## feel/like
+I like it under my nails. It smells of beginning.
+
+## feel/plain
+It's dirt. You're standing on it, or no, you aren't.
+
+## feel/fear
+When it moves, yes. It's the one thing that ought to keep still.
+
+## why/like
+You put in one and get back a handful. Who else does that?
+
+## why/plain
+I walk on it. We don't talk.
+
+## why/fear
+Because in the end it gets all of us.
+
+## how
+Leaves fall down and get tired and turn into it. I've watched it, it takes ages.
+
+## is
+Dig, and there's more. Nobody has got through yet.
+
+## next
+It'll be here longer than anyone who digs in it.
+
+## more
+Lie down with your ear on it. Something's humming, or it's you.
+
+## why/because
+Because {event}, {when}. I tread more softly since then.
+{event}. That was {when}. I've never quite trusted it since.

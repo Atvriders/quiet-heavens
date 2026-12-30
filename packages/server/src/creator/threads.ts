@@ -78,6 +78,9 @@ export class ThreadService {
         "SELECT COUNT(*) AS n FROM messages WHERE world_id = ? AND thread_id = ? AND status = 'pending'",
       )
       .get(worldId, row.id) as { n: number } | undefined;
+    const reply = this.db
+      .prepare("SELECT id, tick, author, text FROM messages WHERE world_id = ? AND thread_id = ? AND author <> 'creator' ORDER BY id DESC LIMIT 1")
+      .get(worldId, row.id) as Pick<MessageRow, 'id' | 'tick' | 'author' | 'text'> | undefined;
     return {
       id: row.id,
       kind: row.kind === 'murmur' ? 'murmur' : 'humans',
@@ -85,7 +88,18 @@ export class ThreadService {
       participants,
       lastMessageTick: last?.tick ?? null,
       pending: pending?.n ?? 0,
+      lastReply: reply ? { id: reply.id, tick: reply.tick, humanId: Number(AUTHOR_RE.exec(reply.author)?.[1]) || null, text: reply.text } : null,
     };
+  }
+
+  /** r7 C-TALK-PAGE: the newest message between the player and this one person. */
+  lastWith(worldId: string, humanId: number): { id: number; tick: number; mine: boolean; text: string } | null {
+    const row = this.db
+      .prepare(
+        "SELECT m.id, m.tick, m.author, m.text FROM messages m JOIN threads t ON t.world_id = m.world_id AND t.id = m.thread_id WHERE m.world_id = ? AND t.kind = 'humans' AND t.participants_json = ? ORDER BY m.id DESC LIMIT 1",
+      )
+      .get(worldId, JSON.stringify([humanId])) as Pick<MessageRow, 'id' | 'tick' | 'author' | 'text'> | undefined;
+    return row ? { id: row.id, tick: row.tick, mine: row.author === 'creator', text: row.text } : null;
   }
 
   /** Whole-number ids, no duplicates, at least one. */

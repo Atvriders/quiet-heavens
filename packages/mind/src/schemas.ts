@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ACTION_KINDS, DISCOVERIES, TRAITS } from '@qh/contracts';
+import { ACTION_KINDS, DISCOVERIES, FACETS, MOMENT_KINDS, TRAITS } from '@qh/contracts';
 
 export const Emotion = z.enum(['joy', 'gratitude', 'awe', 'love', 'grief', 'fear', 'anger', 'shame', 'doubt', 'loneliness', 'hope']);
 export const Tags = z.object({
@@ -99,6 +99,21 @@ export const ReplyOut = z.object({
   coin: Coin,
   tags: Tags,
 });
+/** r7 C-MATTERS: what an Eco answer leaves behind besides its words. No AI model is asked for it (see ECO_SCHEMAS). */
+const ShortText = z.string().max(200);
+const TalkStateOut = z.object({
+  tick: z.number().int(), matter: z.string().min(1).max(60), facet: z.enum(FACETS), state: z.string().max(40),
+  who: z.array(z.number().int()).max(3), moment: z.object({ kind: z.enum(MOMENT_KINDS), tick: z.number().int() }).nullable(), day: z.number().int().nullable(), thing: z.string().max(80).nullable(),
+  waits: z.object({ turn: z.string().max(60), tick: z.number().int(), who: z.number().int().nullable() }).nullable(), asked: z.array(z.object({ about: z.string().max(100), tick: z.number().int() })).max(12),
+  name: z.string().max(24).nullable(), you: z.array(ShortText).max(6), words: z.array(z.object({ word: z.string().max(40), means: ShortText })).max(12),
+  hurt: z.object({ times: z.number().int().min(1).max(5), tick: z.number().int() }).nullable(),
+});
+const ErrandOut = z.object({ act: z.enum(ACTION_KINDS), target: z.string().max(60).nullable(), later: z.boolean(), then: z.enum(['peace', 'gift']).nullable(), done: ShortText.min(1), failed: ShortText.min(1), lacking: ShortText.min(1) });
+export const TalkLeftOut = z.object({
+  state: TalkStateOut, errand: ErrandOut.nullable(),
+  deal: ErrandOut.extend({ wonder: z.string().min(1).max(30), first: z.enum(['they', 'voice']), late: ShortText.min(1), kept: ShortText.min(1) }).nullable(),
+  foretold: z.object({ came: ShortText.min(1), not: ShortText.min(1) }).nullable(), tone: z.number().min(-1).max(1),
+});
 export const NameOut = z.object({
   name: z.string().min(1).max(24),
   gloss: z.string().max(60),
@@ -156,3 +171,10 @@ export const SCHEMAS = {
 } as const;
 
 export type SchemaName = keyof typeof SCHEMAS;
+/** r7: how an answer of the Eco engine is checked. What an AI model is asked for stays exactly as it was. */
+export const ECO_SCHEMAS = {
+  ...SCHEMAS,
+  REPLY: ReplyOut.extend({ left: TalkLeftOut.optional() }),
+  /** C-GOSSIP: the news of `payload.news` was told */
+  CONVERSE_SCENE: SceneOut.extend({ told: z.boolean().optional() }),
+} as const;

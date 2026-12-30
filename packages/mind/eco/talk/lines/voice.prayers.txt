@@ -1,0 +1,30 @@
+## what/open
+I asked for something. {prayer}. Those were my words, and I meant them.
+{prayer}. You must have heard it. I said it three times.
+
+## what/none
+I haven't asked for anything. You looked busy.
+Nothing yet. I'm saving it for when I really need it.
+
+## why
+Because I couldn't do it alone. Otherwise I'd never have asked.
+You ask for the things that nobody can carry to your door.
+
+## feel/open
+I'm still waiting. I look every morning.
+A bit silly, to be honest. As if I'd talked to a tree.
+
+## feel/answered
+You heard me. I was so surprised that I forgot to say thank you. So, thank you.
+Very light. I walked about all day telling nobody.
+
+## when
+{when}, just before I fell asleep.
+That was {when}. I was kneeling, and the ground was wet.
+
+## next
+I'll ask again. I'm stubborn that way.
+Now I'm waiting. I'm better at it than I look.
+
+## more
+Do you keep them somewhere, all the things that people ask for?

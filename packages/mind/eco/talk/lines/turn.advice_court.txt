@@ -1,0 +1,22 @@
+## what
+I like {who}. Should I say it?
+Would you tell {who} something like that, or would you keep quiet?
+
+## more/yes
+Then I'll go to {who}. My knees are soft already.
+You make it sound easy.
+
+## more/no
+Then I'll keep it to myself.
+You're right. {who} might laugh.
+
+## more/other
+That doesn't help me at all.
+
+## next/done
+I went to {who}. We sat together the whole evening.
+You were right about {who}. I'm so light I could float.
+
+## next/failed
+I went to {who}, and I couldn't get a word out.
+{who} didn't want to know about it. Well. You tried to help.

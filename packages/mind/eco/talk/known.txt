@@ -1,0 +1,48 @@
+# Real words that look like a slip of another one ("plane", "plan"): they are never taken for a typing error.
+action adapt adapted adopt adopted ageing aging ample angel angels angle ankle apple apply assemble assembly auction audible audibly automatic
+automattic bailing bands bared barely barley barred barrow based batter battle beard bearded beast beats became become began begin begun behavior
+behaviour bells benches bending bends berth berths better biased bills binding birth births bites bitter black blacked blank blend blind blink block
+blocked blood bloom board boarded boast boats boiling bonding boost boots bored boring borrow bottle bough bread breath breathe breathes breaths bring
+broad brood broom brown bunches burrow butter bytes cabin called calls camel cares carve carved cases casts cellar cells center centre certain chase
+chases cheese chess chest chipped choose choosy chopped chores chose cites cities claims clamped clams clapped claps click clipped clips clock closest
+closets clothes cloths clown clumped coals coast coasts coats coiled coils collar color colors colour colours comfortable comfortably comparable
+comparably compete competes competing compiled complaint compliant complied compute computes computing concession concussion confirm confirms conform
+conforms considerable considerably conveys convoys cooled cools cores costs cough could course crack crash crashing crate crates create creates crest
+crick crock crown crows crush crushing crust culled curse curtain curve curved dairy damped damping decade decades decide decided decides deciding
+decode decoded decodes decoding dependence dependency derive derives deriving desert dessert dials diary distract district doing dough draft drafted
+drags drank draught drawn dregs drift drifted drink dripping drips drive drives driving dropping drops drought drove drown drunk duals dumped dumping
+dying eagle eight eighth either empire ether excise excuse expanded expended failed failing falling falls fared farming farther farthest father
+fathers favor favorite favour favourite feared feather feathers felled fellow fiddle fiddly field filed files filing filled filling fills finding
+finds firearm fired fires firms fisherman fishermen fixed fixing flagged flapped flash flatter flaying fleck flesh flick flies flipped flock flogged
+floor flour flush flutter flying follow fooled forearm forgave forget forgive forgot forming forms forth forums fouled founded founding fourth foxed
+foxing fraction framing freight friction fries fright froth frown funded funding funds further furthest gentle gently getting ghost ghoul glass gloom
+gloss grand grant granted granting grants grass grease greasy great greet grind groom gross grown grunt grunted grunting grunts guilt gutting hailed
+harbor harbour haste hated hauled heals heart hearth heated heels hills hoarse honor honour hoping hopping horse horses hosts hulls indices induces
+inevitable inevitably install instill juice juicy knack knitted knock knotted lading lamps lanes lasted lasts laying leaded leader leading leads
+league leaves legged levers license licensee licensees licenses licked lifts limps linear liner lines lions listed lists lived livers lives living
+loaded loader loading loads loaves local locale locked lofts logged logger loses losses louder loved loves loving lugger lumps lying macro maple
+master mastered mattered measurable measurably medal mended mending metal meters metres micro middle miles minded minding misses missus model moles
+monopole monopoly moral moths mould mouths muddle multiple multiples multiplies multiply mumble mumbly mural muster mustered muttered nation
+negligible negligibly neighbor neighbors neighbour neighbours noise noises noisy noses noticeable noticeably notion packed packet packets packing
+paint painted painting parity parse parts party paste pasture patch patched patent patents patient patients pearl pecked picked picking piles pilots
+pints pitch pitched plague planes planet plans plant plausible plausibly plots pocket pockets point pointed pointing points polar poles police policy
+ports posture prawn predictable predictably premise pride pried prince princess probable probably promise purity purse quiet quilt quite quote racket
+racks radios radius ragged rained raining rains raises raisin raising ranging raven reader readier reads recant recent redaction reduction reeds
+regexp regexpp relaying reliable reliably relying remarkable remarkably resets resting rests rider rigged ringing rings rises rising roads roast robin
+rocket rocks roles roost roots rouge rough ruder rugged ruined ruining ruins rules rumor rumour rungs rusting sacking sacks sacred sample scare scared
+scares scarf scars scary schema schemas scheme schemes scored scores scoured scrap scrape scurf seams seems setting sewing shacks shade shady shaft
+shall share shares shell shift shine shines shingle shins shiny shipped shirt shone shoot shoots shopped shore shores short shout shouts shrank shrink
+shuts signing signs silver simple simply singing single sings sited sitting skill skull slack slapped slapping slashes slick sling slipped slipping
+slippy slits sliver sloppy sloshes slots slung small smell snares snores sodden soldier songs space spanning spare sparing spawn speed spell spelled
+spice spied spikes spill spilled spine spinning spire spitting splatter splitter spokes spoon spore spotting spring sprung stable stably stack
+stacking stacks staff staffed stairs stalled stamp stare stared stares staring starred stars state states stats statue statues stature status steal
+steel stenciled stencilled stepped stepping steps stick sticking sticks stiff stilled sting stirred stirs stock stocking stole stone stony stopped
+stopping stops store stored stores stories storing story strake stranger strangest strike strikes string stripes strips stroke strokes strong stronger
+strongest strung stuck stuff stuffed stump stung style sucking sudden suited super supper sweat sweet swing sword swung tackle taken tales taller
+tamed tanks tapped tapping taste tasted tasting teller tender tenths tents tested testing thank thanking thanks there these think thinking thinks
+thorough those though thread threads threat threats three threes threw throat through throw ticked ticking tickle tiger tiles tiller tilted timed
+timid tinder tipped tipping tired titled toast token tones topped tough track tracks trading trail trapped traps traveled travelled tread treading
+treads treat treats trees trial trick tricks tried tries tripped trips trough truck tucked tucking tunes unavoidable unavoidably uncle uncomfortable
+uncomfortably unmistakable unmistakably vague visible visibly waist waits walled wander wandered wandering wanders warms washed washes washing waste
+waver waves waving weaver weaving welled whale while whirl whole whose wished wishes wishing witch wives wobble wobbly woman women wonder wondered
+wondering wonders words world worms would wrack wreck wring write wrong wrote zebra

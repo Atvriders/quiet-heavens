@@ -31,13 +31,14 @@ function nodeGridOf(state: WorldState): NodeGrid {
   return hit;
 }
 
-/** Chebyshev-nearest live node of the given kinds; original node order breaks ties. */
+/** Chebyshev-nearest live node of the given kinds, closer than `maxDist`; original node order breaks ties. */
 export function nearestNodeIn(
   state: WorldState,
   kinds: readonly string[],
   x: number,
   y: number,
   maxDist = Infinity,
+  fits: ((n: NodeRec) => boolean) | null = null,
 ): NodeRec | null {
   const grid = nodeGridOf(state);
   let best: NodeRec | null = null;
@@ -54,16 +55,18 @@ export function nearestNodeIn(
     const y0 = cy - ring;
     const y1 = cy + ring;
     for (let gx = x0; gx <= x1; gx++) {
-      for (let gy = y0; gy <= y1; gy++) {
-        if (ring > 0 && gx !== x0 && gx !== x1 && gy !== y0 && gy !== y1) continue;
+      // only the squares of the ring itself: whole columns at its two ends, else the top and the bottom one
+      const step = ring === 0 || gx === x0 || gx === x1 ? 1 : 2 * ring;
+      for (let gy = y0; gy <= y1; gy += step) {
         const arr = grid.cells.get(cellKey(gx, gy));
         if (!arr) continue;
-        for (const ref of arr) {
+        for (let i = 0; i < arr.length; i++) {
+          const ref = arr[i]!;
           const n = ref.n;
           if (n.qty <= 0 || !kinds.includes(n.kind)) continue;
           const d = Math.max(Math.abs(n.x - x), Math.abs(n.y - y));
           if (d < bestD || (best !== null && d === bestD && ref.order < bestOrder)) {
-            if (best === null && d >= maxDist) continue;
+            if (fits !== null && !fits(n)) continue;
             best = n;
             bestD = d;
             bestOrder = ref.order;
@@ -107,7 +110,14 @@ export function nodesWithinRadius(
 /** ext: r3 C-SIGNS: a node moved; rebuild the spatial grid on next use. */
 export function invalidateNodeGrid(state: WorldState): void {
   grids.delete(state);
+  nodesGrew(state);
 }
+
+const revisions = new WeakMap<WorldState, number>();
+/** Goes up whenever there may be something nearer to somebody than there was before. */
+export const nodesRevision = (state: WorldState): number => revisions.get(state) ?? 0;
+/** To be called by whatever makes a node bear again that was empty. */
+export const nodesGrew = (state: WorldState): void => void revisions.set(state, nodesRevision(state) + 1);
 
 /** What people forage from. */
 export const FOOD_NODE_KINDS: string[] = ['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs', 'wonder_tree'];

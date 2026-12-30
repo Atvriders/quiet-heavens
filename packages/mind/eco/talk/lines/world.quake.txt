@@ -1,0 +1,37 @@
+## what
+The ground turning over in its sleep.
+When the one thing that never moves moves.
+
+## feel/like
+I'd be lying. Nobody likes it.
+
+## feel/plain
+It shook, some pots broke, and then it was quiet again.
+
+## feel/fear
+There's nothing to hold on to. What you'd hold on to is shaking, too.
+
+## why/like
+For one moment everybody holds everybody. That bit was nice.
+
+## why/plain
+It's over before you've understood it.
+
+## why/fear
+Because there's nowhere to run to. It's everywhere.
+
+## how
+Something down there is too big for its bed.
+
+## is
+You feel it in your teeth first.
+
+## next
+A small one often comes after the big one. Stay outside.
+
+## more
+The animals knew. The birds were gone before the first stone fell.
+
+## why/because
+Because {event}, {when}. I still put my hand on the ground sometimes.
+{event}. That was {when}. I sleep lightly since then.

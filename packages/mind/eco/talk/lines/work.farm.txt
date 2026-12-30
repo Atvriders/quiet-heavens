@@ -1,0 +1,59 @@
+## what
+You put food into the ground, and then you wait half a year to be allowed to eat it.
+It's digging, and then worrying, and then cutting.
+
+## is/can
+Yes. I know when the ground is ready. You pick some up and squeeze it.
+I can. The birds know it, too. They follow me.
+
+## is/cannot
+No. Why would you bury something you could eat?
+Nobody here has shown me. I'd be afraid to waste the seed.
+
+## feel/like
+I like the first green. You look every morning, and one morning it's there.
+Yes. It grows even while you're asleep. What else does that?
+
+## feel/plain
+It's a long way from the seed to the bowl, and I walk all of it.
+You need it. You don't have to love it.
+
+## why
+So that there's something in the basket when the snow lies on everything else.
+Because the berries only come once, and we're hungry all year.
+
+## how/can
+Loosen the ground, put the seed in, cover it, and keep the birds away. Then hope.
+Always keep back the best grain for the next spring, even when you're hungry. That's the hard part.
+
+## how/cannot
+I've only watched. They throw good food on the ground and look pleased.
+I don't know. Something with holes.
+
+## when/did
+{when}. I still have it under my nails.
+The last time I was in the field was {when}.
+
+## when/never
+Not these days. The field is doing its part without me.
+It's been a while. You can tell from my hands, they're clean.
+
+## where/did
+{where}. That's where the ground is soft.
+We have it {where}, near enough to carry water to.
+
+## where/never
+I haven't been out there lately.
+Nowhere, these last days.
+
+## who/did
+With {names}. They dig, I lean.
+{names} worked beside me. We each had a row, and it was a race.
+
+## who/alone
+Nobody helped. I noticed.
+I was alone with a great many birds.
+
+## more
+The birds have never planted anything, and they're always first at the harvest.
+Rain is too early or too late. I've never met the right rain.

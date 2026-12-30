@@ -169,25 +169,26 @@ describe('r6 C-REFUGE §3: building and carrying', () => {
     const adults = sim.state.humans.filter((h) => h.alive && h.birthTick < sim.state.flood!.calledTick);
     for (const h of adults) resolveGreatWater(sim.state, h, 'carry_up');
     expect(adults.every((h) => sim.state.flood!.warned![h.id]!.choice === 'carry_up')).toBe(true);
-    play(sim, 20 * TICKS_PER_DAY);
     const size = sim.state.map!.size;
     const { bytes, land } = heightsOf(sim.state);
-    let high = 0;
     let refugeStore: (typeof sim.state.structures)[number] | null = null;
-    for (const s of sim.state.structures) {
-      if (s.builtTick === null) continue;
-      const i = s.y * size + s.x;
-      const isDry = land[i] === 1 && bytes[i]! > sim.state.flood!.crest;
-      if (!isDry) continue;
-      if (s.kind === 'pile' || s.kind === 'ship' || s.kind === 'high_house') {
-        const qty = storedTotal(s);
-        if (qty > 0) {
-          high += qty;
-          refugeStore = s;
+    const high = (): number => {
+      let units = 0;
+      for (const s of sim.state.structures) {
+        if (s.builtTick === null || !dryAtCrest(sim, s.x, s.y)) continue;
+        if (s.kind === 'pile' || s.kind === 'ship' || s.kind === 'high_house') {
+          const qty = storedTotal(s);
+          if (qty > 0) {
+            units += qty;
+            refugeStore = s;
+          }
         }
       }
-    }
-    expect(high).toBeGreaterThanOrEqual(10 * adults.length);
+      return units;
+    };
+    play(sim, 20 * TICKS_PER_DAY);
+    // r7: somebody hungry may just have eaten from it, then it is filled up again the next day.
+    playUntil(sim, () => high() >= 10 * adults.length, 3);
     expect(refugeStore).not.toBeNull();
     const before = storedTotal(refugeStore!);
     const lowBefore = sim.state.structures

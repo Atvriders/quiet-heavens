@@ -1,0 +1,27 @@
+## what
+I run all day and never leave my bed. What am I? => a river, a stream, a brook, water
+The more you take away from me, the bigger I get. What am I? => a hole, a pit
+I follow you all day, and at night I leave you. What am I? => your shadow, shadow
+Everybody can open me, but nobody can shut me again. What am I? => an egg
+I've got teeth and I never bite. You drag me through your hair. What am I? => a comb
+What goes up the hill and down the hill and never moves? => the path, a way, a track, the road
+I fall all day and I never hurt myself. What am I? => rain, the rain, snow
+
+## is/right
+{answer}! You've got it. Did somebody tell you?
+Yes, {answer}. The others needed until supper.
+Right. Now I'll have to find a harder one.
+
+## is/wrong
+No. But it's a nice thought.
+Not that. You're too high up, think smaller.
+No, and you only get two more goes.
+
+## next
+All right. It's {answer}. Now you'll hear it everywhere.
+{answer}. You'd nearly got it, I could hear it.
+It's {answer}. Don't tell the others, I want to try it on them, too.
+
+## more
+What belongs to you, and others use it more than you do? => your name, my name, a name, name
+I walk through the water, and I don't get wet. What am I? => a shadow, shadow, the light, light

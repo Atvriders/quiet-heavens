@@ -2,7 +2,7 @@ import { BIOMES, FLOOD_WATER_BIOMES, Rng, TICKS_PER_DAY, calendarAt, type Action
 import type { WorldState } from '../core/state.js';
 import type { Human, TargetRef } from '../humans/model.js';
 import { clamp100 } from '../humans/model.js';
-import type { StructureState } from '../build/basic.js';
+import { structureMoved, type StructureState } from '../build/basic.js';
 import { emit } from '../core/events.js';
 import { addItemForce, bestFood, NUTRITION, removeItem } from '../humans/items.js';
 import { bestStoredFood, removeFromStorage } from '../farm/economy.js';
@@ -10,6 +10,7 @@ import { DOOR_AHEAD, homeCoveredWithin } from './door.js';
 import { covered } from './level.js';
 import { weatherNow } from '../weather/now.js';
 import { isRefugeBuilding } from './works.js';
+import { wholeAction } from '../core/shapes.js';
 
 const STATIC_WATER = new Set<string>([...FLOOD_WATER_BIOMES, 'marsh']);
 const HOUR = 6;
@@ -17,7 +18,7 @@ const DAY = TICKS_PER_DAY;
 
 function setAction(state: WorldState, h: Human, kind: ActionKind, target: TargetRef | null): void {
   if (h.action?.kind === kind) return;
-  h.action = { kind, target, startedTick: state.tick, durationTicks: 1 };
+  h.action = wholeAction({ kind, target, startedTick: state.tick, durationTicks: 1, data: {} });
 }
 
 function eatFromStore(state: WorldState, s: StructureState, h: Human): boolean {
@@ -56,7 +57,7 @@ function shipStep(state: WorldState, h: Human, s: StructureState): 2 {
   h.path = null;
   h.pathIndex = 0;
   h.forcedAction = null;
-  delete h.forcedTarget;
+  h.forcedTarget = undefined;
   h.planSteps = [];
   stayWarmAndDry(h);
   let kind: ActionKind | null = null;
@@ -112,7 +113,7 @@ function highHouseStep(state: WorldState, h: Human, s: StructureState): 0 | 1 | 
         h.action = null;
         h.path = null;
         h.forcedAction = null;
-        delete h.forcedTarget;
+        h.forcedTarget = undefined;
         stayWarmAndDry(h);
         if (h.needs.satiety < 65) {
           if (!eatOwn(state, h)) eatFromStore(state, s, h);
@@ -138,7 +139,7 @@ function highHouseStep(state: WorldState, h: Human, s: StructureState): 0 | 1 | 
     h.y = s.y;
     h.path = null;
     h.forcedAction = null;
-    delete h.forcedTarget;
+    h.forcedTarget = undefined;
     stayWarmAndDry(h);
     if (h.needs.satiety < 65) {
       if (!eatOwn(state, h)) eatFromStore(state, s, h);
@@ -202,7 +203,7 @@ function releaseOccupants(state: WorldState, s: StructureState, who: (h: Human) 
     h.path = null;
     h.pathIndex = 0;
     h.forcedAction = null;
-    delete h.forcedTarget;
+    h.forcedTarget = undefined;
   }
 }
 
@@ -242,12 +243,13 @@ function drift(state: WorldState, s: StructureState, dx: number, dy: number): vo
   const nx = s.x + dx;
   const ny = s.y + dy;
   if (!coveredLand(state, nx, ny)) return;
-  s.x = nx;
-  s.y = ny;
+  s.x = nx | 0;
+  s.y = ny | 0;
+  structureMoved(state);
   for (const h of state.humans) {
     if (!h.alive || h.refugeId !== s.id) continue;
-    h.x = nx;
-    h.y = ny;
+    h.x = s.x;
+    h.y = s.y;
     h.action = null;
     h.path = null;
     h.pathIndex = 0;

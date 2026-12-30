@@ -1,0 +1,72 @@
+## what/did
+We did, {when}. {other} started it, or I did. We don't agree on that either.
+{when}. {other} and I were so loud that the birds left.
+Yes, {when}. It began small. It always begins small.
+
+## what/none
+{other} and I? No. We don't have enough to say to each other for a quarrel.
+Not that I remember. Has {other} said something?
+
+## why
+About a basket. It wasn't about the basket.
+{other} said I never listen. At least I think that's what it was.
+Who had left the fire. It was me, but by then it was too late to say so.
+Something I'd said days before. {other} had been carrying it round the whole time.
+
+## feel
+Bad. I keep thinking of what I should have said to {other}.
+I was right, and it doesn't feel like anything.
+
+## next
+I'll go over to {other}. Tomorrow. Or when it rains.
+We'll walk past each other for a few days, and then one of us will need help with something.
+If {other} says something first I won't make it hard.
+
+## when
+{when}. I still have a sore throat from it.
+That was {when}. It feels like this morning.
+
+## who
+{other} did. Well, I'd looked at {him} first.
+We both did. It takes two, and we're both good at it.
+
+## more
+The children did us afterwards, with voices. It was quite like us.
+{other} has told everybody. I've told nobody, only you and two others.
+
+## why/food
+{other} had eaten and I hadn't. That's how it began.
+{other} had enough to eat and never offered me a bite.
+I was hungry. {other} had food, and said nothing about it.
+You don't keep a meal to yourself when somebody beside you has an empty belly. {other} did.
+
+## why/love
+We both like the same somebody. You can't share that.
+{other} looked at somebody a bit too long for my taste.
+We like the same person. Neither of us wants to step back.
+{other} smiles at the same person I smile at. You can guess the rest.
+It was about somebody we're both fond of. I won't say a name.
+
+## why/work
+I'd carried all day, and {other} had sat all day.
+It was about who works here and who only talks about it.
+I'd been working on the building. {other} sat and watched me do it.
+Everybody helps when something has to be built. {other} doesn't, and I said so.
+I said that building goes faster with four hands than with two. {other} took it badly.
+
+## why/voice
+It was about you. {other} says one thing about you and I say another.
+About you, if you want to know. We don't see you the same way.
+It was about you. We don't see it the same way, {other} and I.
+{other} and I don't agree about you. It got loud.
+You, if you want to know. One of us listens to you, and one of us doesn't.
+
+## why/food_got
+{other} was hungry, and I still had something. I should've shared it.
+I had food, and {other} had none. I only noticed when it got loud.
+{other} wanted some of my food. I was saving it, and I said that badly.
+
+## why/work_got
+{other} had been building, and I hadn't lifted a thing. That was said out loud.
+I'd been resting while {other} worked. It's true, but I didn't like hearing it.
+{other} called me lazy. I'd be less angry if it weren't a little true.

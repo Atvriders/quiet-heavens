@@ -1,0 +1,135 @@
+import { LACKS, TICKS_PER_DAY, thingText, type ActionKind, type ErrandAsked, type Lack } from '@qh/contracts';
+import type { WorldState } from '../core/state.js';
+import type { ActionOutcome } from '../humans/actions.js';
+import type { Human, TargetRef } from '../humans/model.js';
+import { noteMoment } from './diary.js';
+import { nextStep } from './means.js';
+import { tellTheVoice } from './tell.js';
+
+/**
+ * C-ERRAND (round 7): the voice asked for something and this person agreed. They do it with the same acts as everybody else,
+ * and when it is done, or could not be done, they tell the voice in the words that were chosen when they agreed.
+ */
+export interface Errand {
+  act: ActionKind;
+  target: TargetRef | null;
+  askedTick: number;
+  /** they do not start before this */
+  fromTick: number;
+  dueTick: number;
+  /** what they are about to do for it: the act, or what has to come first; null when nothing can be done at the moment, and why */
+  step: ActionKind | null;
+  lack: Lack | null;
+  /** when they look at it again, if something else came between */
+  againTick: number;
+  /** how often they have set out for a step */
+  steps: number;
+  /** ... in a row without getting to it */
+  tries: number;
+  /** how often the act came to its end with nothing to show for it */
+  empty: number;
+  /** the building they work on, once they have carried something there or put their hands to it */
+  siteId: number | null;
+  threadId: number;
+  messageId: number;
+  done: string;
+  failed: string;
+  lacking: string;
+}
+export interface Gained {
+  thing: string | null;
+  qty: number;
+}
+
+/** After this many days they give up, and say so. */
+const PATIENCE: Partial<Record<ActionKind, number>> = { BUILD: 4 };
+const TRIES = 4;
+const AN_HOUR = 6;
+/** Hunters and fishers know that it takes more than one go. */
+const GOES: Partial<Record<ActionKind, number>> = { HUNT: 4, FISH: 4 };
+/** Nobody goes to and fro for one thing for ever. */
+const STEPS = 30;
+/** These bring something home, or they were for nothing. */
+const FOR_SOMETHING = new Set<ActionKind>(['FORAGE', 'HUNT', 'FISH', 'HARVEST', 'GATHER_WOOD', 'GATHER_STONE', 'GATHER_REEDS', 'GATHER_CLAY', 'CRAFT', 'COOK']);
+/** Nobody is torn out of these. */
+const LEFT_ALONE = new Set<ActionKind>(['SLEEP', 'FLEE', 'BURY', 'CARE', 'DEFEND', 'DRINK', 'EAT']);
+/** the next time that it is six in the morning, which is where a day of ticks begins */
+const nextMorning = (tick: number): number => (Math.floor(tick / TICKS_PER_DAY) + 1) * TICKS_PER_DAY;
+
+export function takeErrand(state: WorldState, h: Human, asked: ErrandAsked, target: TargetRef | null, thread: { threadId: number; messageId: number }): void {
+  const fromTick = asked.later ? nextMorning(state.tick) : state.tick;
+  h.errand = {
+    act: asked.act, target, askedTick: state.tick, fromTick, dueTick: fromTick + (PATIENCE[asked.act] ?? 1) * TICKS_PER_DAY,
+    step: null, lack: null, againTick: fromTick, steps: 0, tries: 0, empty: 0, siteId: null, ...thread, done: asked.done, failed: asked.failed, lacking: asked.lacking,
+  };
+  if (!asked.later) setOut(state, h);
+}
+
+/** The next thing to do for it: the act itself, or what has to come first. */
+function setOut(state: WorldState, h: Human): void {
+  const e = h.errand!;
+  const next = nextStep(state, h, e.act, e.target);
+  e.tries += 1;
+  e.steps += 1;
+  e.againTick = state.tick + AN_HOUR;
+  e.lack = typeof next === 'string' ? next : null;
+  if (typeof next === 'string') {
+    e.step = null;
+    // Too late to get there and back today: at first light.
+    if (next === 'late') [e.fromTick, e.dueTick, e.tries] = [nextMorning(state.tick), Math.max(e.dueTick, nextMorning(state.tick) + TICKS_PER_DAY), 0];
+    return;
+  }
+  e.step = next.act;
+  h.forcedAction = next.act;
+  h.forcedTarget = next.target;
+  if (h.action && !LEFT_ALONE.has(h.action.kind) && e.steps === 1) {
+    h.action = null;
+    h.path = null;
+    h.pathIndex = 0;
+  }
+}
+
+/** "{got}. My arms are shaking." -> "Three fish. My arms are shaking." */
+const filled = (text: string, slot: '{got}' | '{why}', value: string): string => text.replaceAll(slot, value).replace(/(^|[.!?…]\s+)([a-z])/g, (_all, before: string, letter: string) => `${before}${letter.toUpperCase()}`);
+
+function report(state: WorldState, h: Human, ok: boolean, got = 'it'): void {
+  const e = h.errand!;
+  const text = ok ? filled(e.done, '{got}', got) : e.lack ? filled(e.lacking, '{why}', LACKS[e.lack]) : e.failed;
+  h.errand = undefined;
+  noteMoment(state, h, state.tick, { kind: 'errand', part: 'did', who: e.target?.kind === 'human' && e.target.id !== undefined ? [e.target.id] : [], thing: e.act, qty: ok ? 1 : 0, w: 5 });
+  tellTheVoice(state, h, text, e, true);
+}
+
+/** Once a tick, after the tick's own act, for everybody who has an errand. */
+export function errandStep(state: WorldState, h: Human, outcome: ActionOutcome | null, gained: Gained | null): void {
+  const e = h.errand;
+  if (!e || state.tick < e.fromTick) return;
+  const ended = outcome?.completed === true ? outcome.kind : null;
+  if (e.act === 'BUILD') {
+    // Asked for a building, they come back to it until it stands, whoever lays the last stone.
+    const at = outcome?.kind !== 'BUILD' ? null : outcome.target?.kind === 'structure' ? outcome.target.id : h.action?.data?.sid;
+    const here = typeof at === 'number' ? state.structures.find((s) => s.id === at) : undefined;
+    if (here && Math.max(Math.abs(here.x - h.x), Math.abs(here.y - h.y)) <= 2) e.siteId = here.id;
+    const site = e.siteId === null ? undefined : state.structures.find((s) => s.id === e.siteId);
+    if (site && site.builtTick !== null) return report(state, h, true);
+    if (ended === 'BUILD' && site) return setOut(state, h);
+  }
+  if (ended === e.act) {
+    if (!FOR_SOMETHING.has(e.act) || (gained?.qty ?? 0) > 0) return report(state, h, true, gained?.thing ? thingText(gained.thing, gained.qty) : 'it');
+    if (++e.empty >= (GOES[e.act] ?? 2)) return report(state, h, false);
+    return setOut(state, h);
+  }
+  if (h.action && (h.action.kind === e.act || h.action.kind === e.step)) {
+    e.tries = 0;
+    return;
+  }
+  if (ended !== null && ended === e.step) return setOut(state, h);
+  // Neither under way nor about to be: hunger, a wolf or a wall came between.
+  if (e.step === null || h.forcedAction !== e.step) {
+    if (e.steps === 0 || (!h.action && state.tick >= e.againTick)) {
+      if (e.tries >= TRIES || e.steps >= STEPS) return report(state, h, false);
+      setOut(state, h);
+    }
+  }
+  if (state.tick >= e.dueTick) report(state, h, false);
+}

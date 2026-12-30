@@ -16,6 +16,7 @@ import {
   type EraAggregate,
   type EraModelState,
 } from './model.js';
+import { wholeHuman, wholeSlot } from '../core/shapes.js';
 
 const WATER = new Set(['ocean', 'shallows', 'lake', 'river']);
 
@@ -470,7 +471,7 @@ export function rematerialize(state: WorldState, model: EraModelState): Remateri
       h.traits = traitRoll(rng);
       // knowledge: the people's known discoveries
       h.knowledge = [...agg.knowledge];
-      for (const [item, qty] of belongings(d.ageYears, h.knowledge)) h.inventory.push({ item, qty, acquiredTick: state.tick });
+      for (const [item, qty] of belongings(d.ageYears, h.knowledge)) h.inventory.push(wholeSlot({ item, qty, acquiredTick: state.tick }));
       // lexicon from the people's words, kept inside its phonology
       const lex: Record<string, string> = {};
       for (const concept of Object.keys(people.lexicon).sort()) {
@@ -514,7 +515,7 @@ export function rematerialize(state: WorldState, model: EraModelState): Remateri
       for (let i = 0; i < entry.count; i++) {
         const d = members[slotIndex % members.length]!;
         const id = ++state.counters.relic!;
-        d.human.inventory.push({
+        d.human.inventory.push(wholeSlot({
           item: 'stone',
           qty: 1,
           acquiredTick: state.tick,
@@ -526,7 +527,7 @@ export function rematerialize(state: WorldState, model: EraModelState): Remateri
             giverId: null,
             holders: [d.human.id],
           },
-        });
+        }));
         slotIndex += 1;
       }
     }
@@ -612,7 +613,7 @@ function makeDraft(
   const sx = settlement?.x ?? Math.round(agg.cx);
   const sy = settlement?.y ?? Math.round(agg.cy);
   const [px, py] = nearestLand(state, sx, sy);
-  const h: Human = {
+  const h = wholeHuman({
     id,
     name,
     sex: opts.sex,
@@ -674,7 +675,7 @@ function makeDraft(
     privateWords: {},
     lexiconLearned: true,
     recentLines: [],
-  };
+  });
   state.humans.push(h);
   return { human: h, ageYears: opts.ageYears, band: opts.band, ...(opts.messenger ? { isMessenger: true } : {}) };
 }
@@ -904,10 +905,10 @@ function layoutStructures(state: WorldState, agg: EraAggregate, members: Draft[]
       const h = state.humans.find((x) => x.id === id);
       if (!h) continue;
       const [hx, hy] = nearestLand(state, placed[0], placed[1]);
-      h.x = hx;
-      h.y = hy;
-      h.homeX = hx;
-      h.homeY = hy;
+      h.x = hx | 0;
+      h.y = hy | 0;
+      h.homeX = h.x;
+      h.homeY = h.y;
     }
   }
   if (agg.hasTemple) {

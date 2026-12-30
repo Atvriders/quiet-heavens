@@ -220,7 +220,7 @@ function expireSeasonalServants(state: WorldState): void {
     if (!h.alive) continue;
     if (h.status === 'servant' && h.servantUntilTick !== undefined && state.tick >= h.servantUntilTick) {
       h.status = 'free';
-      delete h.servantUntilTick;
+      h.servantUntilTick = undefined;
     }
   }
 }
@@ -327,7 +327,7 @@ export function makeServants(state: WorldState, king: Human, servantPeopleId: nu
   for (const subject of subjects) {
     subject.status = 'servant';
     subject.statusSinceTick = state.tick;
-    delete subject.servantUntilTick;
+    subject.servantUntilTick = undefined;
     for (const member of kingdomPeople) {
       const r = getRegard(state, subject.id, member.id);
       r.affinity = Math.max(-100, r.affinity - SERVANT_AFFINITY_DROP);
@@ -471,7 +471,7 @@ export function takeTribute(state: WorldState, priest: Human): Human | null {
   const oldY = person.y;
   person.status = 'temple_servant';
   person.statusSinceTick = state.tick;
-  delete person.servantUntilTick;
+  person.servantUntilTick = undefined;
   const temples = state.structures.filter((s) => s.kind === 'temple' && s.builtTick !== null);
   const temple = temples.sort(
     (a, b) => maxDist(a.x, a.y, oldX, oldY) - maxDist(b.x, b.y, oldX, oldY) || a.id - b.id,
@@ -653,8 +653,8 @@ export function sendMissionary(
     .sort((a, b) => (maxDevotion(b)?.devotion ?? 0) - (maxDevotion(a)?.devotion ?? 0) || a.id - b.id);
   const missionary = candidates[0];
   if (!missionary) return false;
-  missionary.x = settlement.x;
-  missionary.y = settlement.y;
+  missionary.x = settlement.x | 0;
+  missionary.y = settlement.y | 0;
   missionary.action = null;
   missionary.path = null;
   missionary.pathIndex = 0;
@@ -985,7 +985,7 @@ export function huntDaily(state: WorldState, _dayIndex: number): void {
       if (found) {
         target.status = 'servant';
         target.statusSinceTick = state.tick;
-        delete target.servantUntilTick;
+        target.servantUntilTick = undefined;
         const settlement = mainSettlementFor(state, hunt.kingdomPeopleId);
         if (settlement) moveIn(target, settlement.x, settlement.y);
         target.action = null;

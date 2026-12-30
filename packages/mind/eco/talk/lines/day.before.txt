@@ -1,0 +1,118 @@
+## what/did
+I {did}. I remember it because my arms still do.
+Let me think. I {did}, and in the evening I fell asleep in the middle of a word.
+I {did}. It was a day like many, but I was in it.
+We don't write our days down, but I'm fairly sure that I {did}.
+
+## what/event
+That was when {event}. The rest of the day I've forgotten.
+You're asking about that day? {event}. I still think about it.
+{event}. Nobody talked about anything else.
+
+## what/none
+Nothing I would tell anybody. The sun went up, and then it went down.
+I've got nothing in my head about it. It must have been a quiet one.
+
+## what/unknown
+That's too long ago. My days don't keep that well.
+I don't know any more. Ask me about yesterday, I'm good at yesterday.
+
+## who/some
+I had {names} with me. Ask them, they'll tell it differently.
+I was with {names}. We hardly noticed it getting dark.
+
+## who/alone
+Nobody. I talked to myself, and I was very good company.
+I was on my own. That suits me now and then.
+
+## where
+{where}. I still have the mud from there under my nails.
+That was {where}. It's a good place if you don't mind the flies.
+
+## why/hunger
+Because there was nothing left to eat. That's a very good reason.
+We were hungry. You do a lot of things when you're hungry.
+
+## why/thirst
+I was so thirsty I could have drunk a puddle. I think I did.
+For the water. Everything else came after that.
+
+## why/tired
+I couldn't do any more. My eyes closed while I was standing.
+Because I was worn out. Even talking was too heavy.
+
+## why/cold
+It was so cold that sitting still would have been stupid.
+To get warm. I don't remember thinking anything else that day.
+
+## why/plan
+I'd planned it the evening before. For once I stuck to it.
+Because I had promised it to myself, and I'm hard to lie to.
+
+## why/voice
+You know why. You were the one who put it into my head.
+Because of you. I wanted to see if it was a good idea, and whether it was mine.
+
+## why/love
+Because of somebody. I'd have carried stones to be near them.
+For love, I suppose. It looks a bit silly in daylight.
+
+## why/grief
+I had to do something with my hands. Otherwise they'd only have hung there.
+My head was full of somebody who isn't here any more.
+
+## why/play
+For fun. We're allowed to, aren't we?
+There was no use in it at all. That was the good thing about it.
+
+## why/other
+I felt like it. I'm afraid that's the whole story.
+It had to be done, and it was my turn. It's often my turn.
+Everybody else had an excuse ready.
+
+## why/none
+I don't know. Some days leave nothing behind.
+One day looks a lot like the next here. They run together.
+Because I didn't know you'd ask.
+
+## why/event
+There's no why to it. It came, and I happened to be standing there.
+I've gone over it all night. I still don't know.
+It just did. I'd like it better if there were a reason.
+
+## feel/good
+Good. I went to sleep before I could spoil it.
+I would take that day again, as it was.
+We laughed a lot. I don't remember about what, only that my belly hurt.
+
+## feel/plain
+It was all right. I didn't sing, and I didn't swear.
+Like most days. You're glad when it's over, and then you miss it a little.
+
+## feel/hard
+Hard. I don't want it back.
+Not good. I was glad when it got dark and nobody could see my face.
+
+## how
+Slowly, then all at once, and then it was evening.
+Not the way I had planned it. But it did get finished.
+
+## much/some
+{thing}. I'd hoped for more, and I'd feared less.
+We came home with {thing}. Somebody ate the best of it on the way.
+
+## much/nothing
+Nothing. I said the basket was heavy anyway.
+Not a thing. You go home the long way on days like that.
+
+## next
+I went home and lay down. That's how most of my stories end.
+After that it got dark. Then came another day just like it.
+
+## more/did
+And I {did}. I'd forgotten that until you asked.
+There was something else, right. I {did}.
+
+## more/none
+Nothing more. I'm not that interesting.
+That was all of it. The rest was walking there and back.

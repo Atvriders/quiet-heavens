@@ -1,0 +1,32 @@
+## what/some
+I have {things}. Not much, but I know where all of it is.
+{things}. If you count the hole in my shoe, that too.
+Let me see. {things}, and that's all of it.
+
+## what/none
+Nothing. It makes moving about very easy.
+Only what I'm wearing, and that was somebody else's before.
+
+## is/yes
+Yes, I have {thing}. I don't lend it out.
+I do. Good to have {thing} when you need it.
+
+## is/no
+{thing}? No. Do you know somebody who has one?
+No, I don't have {thing}. I'd remember that.
+
+## feel
+I'd miss {thing} more than I'd miss some of my neighbours.
+You get used to a thing. My hand knows {thing} in the dark.
+
+## where
+Found some of it, made some of it, and some of it was left at my door.
+Here and there. You keep your eyes on the ground and the ground gives you things.
+
+## why
+You throw something away, and the next morning you need it.
+It's useful. And it's mine, which is rare enough.
+
+## more
+I once lost everything I had in the river. It fitted in one hand.
+Somebody keeps borrowing my things. I know who it is.

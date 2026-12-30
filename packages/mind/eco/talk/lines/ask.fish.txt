@@ -1,0 +1,24 @@
+## what/yes
+All right, I'll go down to the water. But don't talk, you'll scare them.
+Fish? I'll see who's at home.
+
+## what/no
+No. They've got it cold enough in there without me.
+
+## next/done
+You wanted me to fish. I've got {got}. Do you want to see?
+{got}! You must have told them I was coming.
+
+## next/failed
+Nothing. I stood in the water until I couldn't feel my feet, and they just laughed.
+I was at the river for you. The fish weren't.
+
+## what/no_skill
+I'd have to know how. I've only ever got wet.
+Nobody has shown me. I'd be standing in the river waving my arms.
+
+## what/fish
+Where? There isn't any water near here with fish in it.
+There's nothing to catch around here. Not even a small one.
+I'd go at once if there were anything swimming near here.
+The fish have all gone somewhere else. I'd only be washing my feet.

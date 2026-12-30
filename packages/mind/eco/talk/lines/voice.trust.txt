@@ -1,0 +1,54 @@
+## feel/devoted
+Yes. I'd walk through the fog with only your voice to go by.
+I trust you. I still look where I'm putting my feet, though.
+
+## feel/unsure
+Half. The other half is standing at the door with a stick.
+I'd like to. Say something that turns out to be true, and we'll go on from there.
+
+## feel/doubting
+No. Trust is something you carry home a piece at a time.
+I trust the ones who carry water with me.
+
+## why/prayer
+{prayer}. That's what I asked for, {when}. I'm still listening.
+I said please, {when}, and nothing came. {prayer}. Do you remember?
+
+## why/promise
+{promise}. That's what you said. I've stopped looking out for it.
+You gave your word, and it's still out there somewhere. {promise}.
+
+## why/devoted
+Because what you said happened. Not always at once, but it did.
+You've never made fun of me. You could have.
+
+## why/unsure
+I've been wrong about people before, and I could see those.
+Because you know everything about me, and I know nothing about you.
+
+## why/doubting
+You've got nothing to lose if it goes wrong. We have.
+Words are light. I look at what people carry.
+
+## next
+Do what you say. Once would do for a start.
+Tell me something that I don't want to hear and that's true.
+
+## more
+Trust breaks like a pot. You can mend it, but you'll always know where.
+
+## feel/hurt
+I did. Then you said those things to me.
+No. What you said to me {when} is still in my ears.
+You were cruel to me. Trust doesn't live long after that.
+I'd like to. But every time I try, I hear those words again.
+Less than before. You hurt me, and you didn't have to.
+Somebody who talks to me like that has to start again from the beginning.
+
+## why/hurt
+You said cruel things to me {when}. I haven't forgotten.
+You threw words at me like stones. That's why.
+Somebody who means well doesn't talk like that.
+You hurt me {when}. I can't just put that down.
+I listened to you, and you were cruel. What would you do?
+Nobody here talks to me the way you did.

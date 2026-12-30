@@ -1,0 +1,102 @@
+## what/yes
+All right, I'll {do}. Don't look too closely.
+I'll {do}. I was looking for a reason to get up anyway.
+If you like. I'll {do}, and then I'll sit down again.
+You ask nicely, so I'll {do}.
+
+## what/later
+Tomorrow I'll {do}. Now I can't see my own hands.
+Not in the dark. In the morning, first thing.
+Let me sleep first. Then I'll {do}.
+
+## what/need
+I'd do it, but I'm no use to anybody the way I feel now.
+First I've got to look after myself, or I'll fall over on the way.
+Not now. Look at me. Ask me when I can stand up straight.
+
+## what/no
+No. I've thought about it, for a moment, and no.
+I don't feel like it. That's all there is to it.
+Why should I? You've got a voice, but I've got the back.
+
+## what/busy
+Again? I did that only just now.
+I've done that already today. Once is enough for my knees.
+
+## what/no_skill
+I can't. Nobody has ever shown me how one does that.
+I'd {do} if I knew how. I'd only make a mess of it.
+You'd have to find me somebody who can teach me first.
+
+## what/child
+I'm too small for that, they say. I say not.
+They don't let me yet. Ask again when I'm bigger.
+
+## is
+All right. I'll leave it.
+If you don't want it, I won't. I'd have liked to know why.
+
+## next/done
+I {deed}, as you wanted. Did you see?
+You asked me for something. It's done, I {deed}.
+So. I {deed}, and now I'm tired and quite pleased.
+
+## next/failed
+I wanted to {do}, and it came to nothing. I'm sorry.
+It didn't work out. I did try to {do}, I want you to know that.
+You asked me to {do}. Something got in the way, and then it was dark.
+
+## why/no
+Because I only do things when I understand what for.
+It didn't feel right. I can't say it any better.
+I've got enough on my hands without yours.
+
+## what/lack
+I'd like to, but {lack}.
+{lack}. Ask me again when that has changed.
+That won't work today. {lack}.
+How? {lack}.
+You can't see it from up there, but {lack}.
+Not yet. {lack}, and wishing doesn't help.
+{lack}. I can't do anything about that. Can you?
+I would, gladly. Only {lack}.
+There's one thing in the way. {lack}.
+{lack}. Otherwise I'd be on my way already.
+
+## why/lack
+Because {lack}. It's no more than that.
+It isn't that I don't want to. {lack}.
+{lack}. What would you do in my place?
+Look around you. {lack}.
+There's no bad will in it. {lack}.
+Because {lack}. I wish I had a better reason.
+
+## next/lacking
+I wanted to {do}, as you asked. But {why}.
+It came to nothing, and here's the reason. {why}.
+{why}. I turned round and came back. I'm sorry.
+You asked me for something, and I've got to disappoint you. {why}.
+I got as far as I could. Then I saw how it is. {why}.
+I'd have done it, I'd really have done it. Only {why}.
+I tried to {do}. {why}, so there wasn't much to try.
+Don't be cross with me. {why}, and I can't change that.
+
+## what/hurt
+After what you said to me? Ask somebody else.
+You were cruel to me, and now you want something. No.
+I still hear what you said. My hands won't move for you.
+Not for you. Not after that.
+First you hurt me, and then I should {do}? No.
+Say you're sorry first. Then we'll see.
+I'd have done it before you said those things.
+Words like yours don't get any work done.
+You'll have to wait until it stops hurting.
+Ask me again when you've found some kinder words.
+
+## why/hurt
+Because of what you said to me. You know what it was.
+You were cruel. That's the whole reason.
+Would you help somebody who talks to you like that?
+It still hurts. I'm not made of stone.
+I've got my pride, and you stepped on it.
+Say you're sorry, and I'll think about it.

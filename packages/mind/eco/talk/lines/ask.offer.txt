@@ -1,0 +1,24 @@
+## what/yes
+I'll leave you something good. Not the best, I'm being honest.
+What do you like? I'll guess. I'll take berries.
+
+## what/no
+I've hardly got enough for us. You'd understand that, wouldn't you?
+
+## next/done
+I put something down for you. A bird's been at it. Was that you?
+It's lying there. I didn't look back to see if you took it.
+
+## next/failed
+I had nothing left that was good enough. I didn't want to give you the rest.
+
+## what/holy
+Where should I put it? There's no place for gifts here.
+A gift needs a place, and we've got none. An idol would do.
+We've got no shrine and no stone for it. The birds would have it by noon.
+There's no holy place here yet. I could hold it up, but my arm gets tired.
+
+## what/gift
+With what? I've got nothing to eat myself.
+I've got nothing that I could give. My hands are empty, look.
+I'd have to find something first, and there's nothing to find.

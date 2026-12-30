@@ -1,0 +1,17 @@
+## what/friend
+{other}? No. {other} grumbles, but there's soup at the end of it.
+That'd hurt. I don't believe it, though.
+
+## what/rival
+That's mutual, then. {other} and I have got that much in common.
+You're telling me nothing new. {other} does it quite openly.
+
+## what/known
+{other}? We've hardly ever spoken. What have I done?
+I didn't know that. Now I'll be looking over there all day.
+
+## what/nobody
+Who? If you start, you have to finish.
+
+## next
+I'll go over and ask. Or I'll do nothing. Probably nothing.

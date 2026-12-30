@@ -1,0 +1,39 @@
+## who/met
+There are the {names}. They're like us, only they do everything a bit wrong.
+We know the {names}. We trade, we stare, we go home.
+
+## who/heard
+There are said to be others, the {names}. I've only seen smoke.
+The {names}, people say. Nobody I know has ever talked to them.
+
+## who/none
+Nobody but us, as far as I know. It's a big quiet island.
+We haven't met anybody. Sometimes I look at the smoke on the hills, and it's only fog.
+
+## feel/met
+The {names}? They laugh in the wrong places. Otherwise they're all right.
+I count my things after they've been here. They do the same after us, I think.
+
+## feel/heard
+I'd like to see them. From a distance first.
+I don't like people who live where I can't see them.
+
+## feel/none
+I'd be glad if there were some. We all know each other's stories here.
+It's peaceful without them. We quarrel enough by ourselves.
+
+## why
+Because they came down on the other side of the hill, and we came down on this one.
+There's room for both, as long as nobody wants the same spring.
+
+## where
+Over there, past where I like to walk.
+A long day off, if you don't get lost.
+
+## next
+We'll meet, sooner or later. I hope somebody brings food.
+Somebody will marry over there, and then we'll be related to them.
+
+## more
+They have another word for water. You wouldn't believe how strange that sounds.
+Somebody from here went to look once and came back very quiet.

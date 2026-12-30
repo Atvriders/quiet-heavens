@@ -1,0 +1,25 @@
+## what/yes
+I'll take the spear. Tell the deer to stand still.
+All right. If I'm not back by dark, leave a fire on.
+
+## what/no
+Not today. I looked one in the eye the last time.
+
+## next/done
+I've been hunting, like you said. {got}. My arms are shaking.
+{got}. There'll be meat for everybody. You can take some of the praise.
+
+## next/failed
+I found tracks, and then I found more tracks. No deer.
+It heard me. I sneezed, to be honest.
+
+## what/child
+I'm not allowed to. Not yet, they say.
+child| Me? Really? They'll never let me.
+
+## what/game
+Hunt what? There isn't a deer to be seen anywhere.
+There's no game near. I'd only be going for a walk.
+The herd's gone wherever herds go. Call them back and I'm ready.
+No tracks, no herd, no supper. When they come by, I'll go.
+With pleasure, as soon as there's something with four legs around here.

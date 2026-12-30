@@ -1,0 +1,30 @@
+## what/hopeful
+Somebody's rich when others are glad they've come.
+
+## what/dark
+Some have much, and some carry it for them.
+
+## what/plain
+What would I do with more than I can carry?
+I've got a knife and a blanket. After that it's only dusting.
+
+## is/hopeful
+I'm rich in berries, twice a year.
+
+## is/dark
+No, and I notice it.
+
+## is/plain
+I don't need much. I need it regularly, though.
+
+## why/hopeful
+Because nobody has ever asked for their pots when they were dying.
+
+## why/dark
+Whoever has a lot sits with their back to the wall.
+
+## why/plain
+You can only eat with one mouth.
+
+## more
+We swap. A fish for a rope. If you've got no rope, you just say thank you.

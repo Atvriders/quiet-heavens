@@ -1,0 +1,17 @@
+## what/easy
+{count}. I used my fingers and one of somebody else's.
+That makes {count}. I worked it out with stones, in my head.
+{count}. Do I get anything for it?
+
+## what/hard
+That's more than I've got fingers. Many, I'd say. A great many.
+I'd need all the stones from the river for that.
+
+## how
+I put stones in a row, and then I lose count, and then I start again.
+
+## feel
+It tickles behind my forehead.
+
+## more
+Ask me with fish. I'm better with fish.

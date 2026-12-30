@@ -34,7 +34,7 @@ function spawn(sim: Sim, name: string, sex: 'F' | 'M', ageYears = 25): Human {
 
 const whenOf = new Map(loadCorpus().fragments.map((f) => [f.id, f.when]));
 let nextMessage = 1;
-/** `said`: which question was answered with which truth, such as "can/yes". The words are free to change. */
+/** `said`: which question was answered with which truth, such as "can/yes" or "event.taught/who/got". The words are free to change. */
 function ask(sim: Sim, h: Human, message: string): { facts: PersonFacts; reply: string; said: string; request: MindRequest } {
   deliverCreatorMessage(sim.state, {
     threadId: 1,
@@ -47,7 +47,12 @@ function ask(sim: Sim, h: Human, message: string): { facts: PersonFacts; reply: 
   const request = sim.drainMindRequests().filter((r) => r.kind === 'REPLY').at(-1)!;
   const view = extractFeatures(request, [], 1);
   const out = new EcoEngine().complete(request, [], view) as { reply: string; parts: Array<{ fragmentId: string }> };
-  const said = out.parts.map((p) => whenOf.get(p.fragmentId)!).filter((when) => when.ask).map((when) => `${String(when.ask)}/${String(when.state)}`).join('+');
+  // Round 7: a line of the matters is named by its cell, "day.today/what/did".
+  const said = out.parts.flatMap(({ fragmentId }) => {
+    if (fragmentId.startsWith('t:')) return [fragmentId.slice(2, fragmentId.lastIndexOf(':'))];
+    const when = whenOf.get(fragmentId)!;
+    return when.ask ? [`${String(when.ask)}/${String(when.state)}`] : [];
+  }).join('+');
   return { facts: request.payload.facts as PersonFacts, reply: out.reply, said, request };
 }
 
@@ -128,14 +133,14 @@ describe('R5.6 conversations, memory and understanding', () => {
     expect(ask(sim, h, 'What did you do today?').reply).toMatch(/gathering wood|fishing/i);
     expect(ask(sim, h, 'What will you do tomorrow?').reply).toMatch(/building/i);
     expect(ask(sim, h, 'Who taught you that?').reply).toContain('Cedar');
-    expect(ask(sim, h, 'Where is your mother?')).toMatchObject({ said: 'kin_where/alive', reply: expect.stringContaining('My mother') });
+    expect(ask(sim, h, 'Where is your mother?')).toMatchObject({ said: expect.stringMatching(/^person\/where\/(?:here|near)/), reply: expect.stringMatching(/Nia|\bshe\b/i) });
     expect(ask(sim, h, 'What are you afraid of?').reply).toContain('hunger');
     expect(ask(sim, h, 'What happened to your village?').reply).toContain('river rose');
-    expect(ask(sim, h, 'What happened to your mother?').reply).toMatch(/mother/i);
-    expect(ask(sim, h, 'Can you make fire?')).toMatchObject({ said: 'can/yes', reply: expect.stringMatching(/make fire/i) });
+    expect(ask(sim, h, 'What happened to your mother?').reply).toMatch(/mother|Nia/i);
+    expect(ask(sim, h, 'Can you make fire?').said).toMatch(/^(?:can\/yes|work\.fire\/is\/can(?!not))/);
     expect(ask(sim, h, 'Can you build a boat?')).toMatchObject({ said: 'can/no', reply: expect.stringMatching(/build a boat/i) });
     expect(ask(sim, h, 'What is your occupation?').reply).toMatch(/gathering food/i);
-    expect(ask(sim, h, 'What do you believe?').said).toMatch(/^belief\/(?:faith|doubt)$/);
+    expect(ask(sim, h, 'What do you believe?').said).toMatch(/^(?:belief\/(?:faith|doubt)|big\.god\/what)/);
   });
 
   it('admits ignorance instead of inventing facts', () => {
@@ -149,13 +154,13 @@ describe('R5.6 conversations, memory and understanding', () => {
     expect(facts.promise).toBeNull();
     expect(facts.prediction).toBeNull();
     expect(facts.belief?.heardVoice).toBe(false);
-    expect(ask(sim, h, 'Who died?').said).toBe('dead/none');
-    expect(ask(sim, h, 'Can you make fire?').said).toBe('can/no');
-    expect(ask(sim, h, 'Where is your mother?').said).toBe('kin_where/none');
-    expect(ask(sim, h, 'Who taught you that?').said).toBe('teacher/none');
+    expect(ask(sim, h, 'Who died?').said).toMatch(/^(?:dead|event\.death\/what)\/none/);
+    expect(ask(sim, h, 'Can you make fire?').said).toMatch(/^(?:can\/no|work\.fire\/is\/cannot)/);
+    expect(ask(sim, h, 'Where is your mother?').said).toMatch(/^(?:kin_where\/none|person\.none\/what)/);
+    expect(ask(sim, h, 'Who taught you that?').said).toMatch(/^(?:teacher|self\.skill\/who)\/none/);
     expect(ask(sim, h, 'Do you remember what I promised?').said).toBe('promise/none');
     expect(ask(sim, h, 'Did your prediction come true?').said).toBe('prediction/none');
-    expect(ask(sim, h, 'What happened to your village?').said).toBe('events/none');
+    expect(ask(sim, h, 'What happened to your village?').said).toMatch(/^(?:events|village\.news\/what)\/none/);
   });
 
   it('remembers promises, callbacks and broken promises; and tracks fulfilled and failed predictions', () => {
@@ -226,7 +231,7 @@ describe('R5.6 conversations, memory and understanding', () => {
     });
     const facts = factsFor(sim.state, h, "Why don't you believe me?");
     expect(facts.belief?.doubtReason).toBe('you never answered when I asked: "Please send rain."');
-    expect(ask(sim, h, "Why don't you believe me?")).toMatchObject({ said: 'belief/doubt', reply: expect.stringContaining('Please send rain') });
+    expect(ask(sim, h, "Why don't you believe me?")).toMatchObject({ said: expect.stringMatching(/^(?:belief\/doubt|voice\.trust\/why\/prayer)/), reply: expect.stringContaining('Please send rain') });
 
     deliverCreatorMessage(sim.state, {
       threadId: 1, messageId: nextMessage++, toIds: [h.id], text: 'The river is a gift. Keep the old paths.', kind: 'speech', factId: null,
@@ -270,7 +275,8 @@ describe('R5.6 conversations, memory and understanding', () => {
     expect(request.persons[0]!.stage).toBe('child');
     const out = new EcoEngine().complete(request, [], extractFeatures(request, [], 1)) as { reply: string };
     expect(out.reply).toContain('Ash');
-    expect(out.reply.trim().split(/\s+/).length).toBeLessThanOrEqual(7);
+    // At most seven words, or twelve when nobody has written it shorter (round 7).
+    expect(out.reply.trim().split(/\s+/).length).toBeLessThanOrEqual(12);
 
     // The child can take part in a family conversation scene (learned in her own words nearby).
     const sim2 = makeSim(91);

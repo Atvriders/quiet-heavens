@@ -3,6 +3,8 @@ import { canonicalStringify, decodeUtf8, encodeUtf8 } from './canonical.js';
 import type { WorldState } from './state.js';
 import { emptyMurmurState } from '../murmur/state.js';
 import { emptyAgeMeta } from '../ages/ages.js';
+import { loadedDiaries } from '../talk/diary.js';
+import { wholeHuman, wholeNode, wholeRegard, wholeStructure, wholeTie } from './shapes.js';
 
 export const SNAPSHOT_SCHEMA = 1;
 
@@ -65,6 +67,11 @@ function normalizeState(s: WorldState): WorldState {
   s.faithDailyWorld ??= {};
   s.householdLexicons ??= {};
   for (const p of s.people) p.lexicon ??= {};
+  s.humans = s.humans.map(wholeHuman);
+  s.structures = s.structures.map(wholeStructure);
+  s.nodes = s.nodes.map(wholeNode);
+  s.ties = s.ties.map(wholeTie);
+  s.regards = s.regards.map(wholeRegard);
   for (const h of s.humans) {
     h.lifeSummary ??= '';
     h.recentMoments = (h.recentMoments ?? []).map((text) => legacyPlaceMemory(text, h.homeX, h.homeY));
@@ -75,5 +82,6 @@ function normalizeState(s: WorldState): WorldState {
     h.lexiconLearned ??= false;
     h.recentLines ??= [];
   }
+  loadedDiaries(s);
   return s;
 }

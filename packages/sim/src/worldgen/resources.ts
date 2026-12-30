@@ -1,6 +1,7 @@
 import { BIOMES, Rng } from '@qh/contracts';
 import type { Terrain } from './terrain.js';
 import type { ResourceNodeState } from '../core/state.js';
+import { wholeNode } from '../core/shapes.js';
 
 interface Species {
   kind: string;
@@ -54,7 +55,7 @@ export function placeResources(
         }
         if (density <= 0) continue;
         if (!rng.chance(density)) continue;
-        nodes.push({ id: nextId++, kind: sp.kind, x, y, qty: sp.max, max: sp.max });
+        nodes.push(wholeNode({ id: nextId++, kind: sp.kind, x, y, qty: sp.max, max: sp.max }));
       }
     }
   }
@@ -67,6 +68,6 @@ export function placeResources(
       fishStations.push([i % size, Math.floor(i / size)]);
     }
   }
-  for (const [x, y] of fishStations) nodes.push({ id: nextId++, kind: 'fish', x, y, qty: 40, max: 40 });
+  for (const [x, y] of fishStations) nodes.push(wholeNode({ id: nextId++, kind: 'fish', x, y, qty: 40, max: 40 }));
   return { nodes };
 }

@@ -2,6 +2,7 @@ import { emit } from '../core/events.js';
 import type { WorldState } from '../core/state.js';
 import { createStructure, type StructureState } from '../build/basic.js';
 import type { Human } from '../humans/model.js';
+import { workSites } from '../humans/work.js';
 
 /** C-EXODUS/C-REVELATION: the written water-fact text. */
 export const WATER_FACT_TEXT = 'water lies under the rock; dig at the foot of its noon shadow';
@@ -51,11 +52,18 @@ export function isWaterSource(state: WorldState, x: number, y: number): boolean 
   return waterSourceTiles(state).some(([sx, sy]) => sx === x && sy === y);
 }
 
-/** Cheap cache version for water access / nearest-water caches. */
+const hidden = new WeakMap<WorldState, { facts: WorldState['facts']; len: number; water: WorldState['facts'] }>();
+/** Another number for every other set of wells and revealed springs: the caches of water access and nearest water hold as long as it stays. */
 export function waterRevision(state: WorldState): number {
+  // Asked at every step of everybody, so only the few facts about water are looked at.
+  let known = hidden.get(state);
+  if (known === undefined || known.facts !== state.facts || known.len !== state.facts.length) {
+    hidden.set(state, (known = { facts: state.facts, len: state.facts.length, water: state.facts.filter((f) => f.kind === 'water') }));
+  }
   let n = 0;
-  for (const f of state.facts) if (f.kind === 'water' && f.revealed) n += 1;
-  for (const s of state.structures) if (s.kind === 'well' && s.builtTick !== null) n += 1;
+  for (let i = 0; i < known.water.length; i++) if (known.water[i]!.revealed) n = (n * 31 + 2 * known.water[i]!.id + 1) | 0;
+  const wells = workSites(state, 'well');
+  for (let i = 0; i < wells.length; i++) if (wells[i]!.builtTick !== null) n = (n * 31 + 2 * wells[i]!.id) | 0;
   return n;
 }
 

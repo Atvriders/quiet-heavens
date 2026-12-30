@@ -1,0 +1,37 @@
+## what
+The day with its eyes shut.
+Everything's still there, you just have to believe it.
+
+## feel/like
+Yes. People tell the truth more easily when they can't see your face.
+
+## feel/plain
+It's dark, I sleep, it's light. I miss most of it.
+
+## feel/fear
+I'm brave until the fire's down. After that I'm just quiet.
+
+## why/like
+Nobody wants anything from you.
+
+## why/plain
+I lie down, and it's gone. We hardly know each other.
+
+## why/fear
+A bush by day is a bush. At night it's thinking.
+
+## how
+The sun has to sleep some time. I would, too, if I'd done all that.
+
+## is
+It comes a little earlier each evening, or a little later. You only notice when you look for your shoes.
+
+## next
+Somebody will snore, something will rustle, and then it'll be morning.
+
+## more
+Things smell stronger at night. Put your nose out and try.
+
+## why/because
+Because {event}, {when}. That was a night, too.
+{event}. That was {when}. I don't sleep on that side any more.

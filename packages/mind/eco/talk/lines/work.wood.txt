@@ -1,0 +1,66 @@
+## what
+You go out for one load, and you come back with one load and a bad back.
+Dry on the outside, dry on the inside. Anything else only smokes.
+
+## is/can
+Anybody can carry wood. That's why they always ask me.
+Yes. I know which trees let go easily.
+
+## is/cannot
+My arms aren't made for it. I bring the small stuff.
+Not much. Ask somebody with shoulders.
+
+## feel/like
+The forest is quiet, and nobody sends children along. Yes, I like it.
+I like the smell. I still have it in my hair in the evening.
+
+## feel/plain
+It's heavy, and the next day it's gone.
+You carry it home, and they burn it in front of your eyes.
+
+## why
+Because the fire eats more than all of us.
+If you wait until you need it, it's raining.
+
+## how/can
+Take what's lying down before you go for what's standing.
+Break it over your knee. If it bends, leave it there.
+
+## how/cannot
+I just drag the biggest one until somebody feels sorry for me.
+I don't know. Mine is always wet.
+
+## when/did
+{when}. I still have splinters.
+
+## when/never
+Not lately. There's still a pile.
+Not these days.
+
+## where/did
+{where}. There's plenty lying about there.
+I got it {where}.
+
+## where/never
+Nowhere, lately.
+I've walked past plenty and left them lying.
+
+## who/did
+With {names}. They took the light end.
+{names} came along and talked the whole way.
+
+## who/alone
+Alone. The trees don't talk back.
+Nobody. I made three trips.
+
+## more
+There's a beetle in every piece, and it always looks surprised.
+A good pile makes you feel rich.
+
+## much/some
+{thing}. My shoulder counted every piece.
+I brought {thing}. By morning it was ash.
+
+## much/nothing
+None that would burn.
+Hardly anything. It was all wet.

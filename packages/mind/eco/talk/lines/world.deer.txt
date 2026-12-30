@@ -1,0 +1,37 @@
+## what
+Legs and ears, and gone.
+The only animal that looks sorry for you.
+
+## feel/like
+Yes. When one stands in the fog, nobody breathes.
+
+## feel/plain
+There's a lot of meat on it, and it's a long way to carry.
+
+## feel/fear
+The old stag in autumn. You leave him alone.
+
+## why/like
+They step so carefully, as if the ground were asleep.
+
+## why/plain
+I see them when I'm hungry. That isn't the best way to get to know somebody.
+
+## why/fear
+Because of the antlers. You only laugh once.
+
+## how
+They always have one who watches while the others eat. We should do that, too.
+
+## is
+Early, at the edge of the forest, when it's still wet.
+
+## next
+If we leave the young ones alone there'll be more next year.
+
+## more
+They shed their antlers. I found one once and scared everybody with it.
+
+## why/because
+Because {event}, {when}. I think of its eyes when I see them.
+{event}. That was {when}. Since then I've wished them luck.

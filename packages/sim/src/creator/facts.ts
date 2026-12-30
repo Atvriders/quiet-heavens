@@ -22,7 +22,7 @@ const IN_SIGHT = 6;
 
 const far = (a: { x: number; y: number }, x: number, y: number): number => Math.max(Math.abs(a.x - x), Math.abs(a.y - y));
 
-const AT_TEXT: Record<string, string> = {
+export const AT_TEXT: Record<string, string> = {
   ocean: 'by the sea', shallows: 'by the sea', beach: 'on the beach', grass: 'in the open grass', forest: 'in the forest',
   dense_forest: 'deep in the forest', scrub: 'in the scrub', desert: 'in the dry land', hills: 'in the hills',
   mountain: 'on the mountain', peak: 'on the mountain top', river: 'by the river', ford: 'at the ford', lake: 'by the lake',
@@ -45,7 +45,7 @@ const ACTION_PHRASE: Partial<Record<ActionKind, string>> = {
   MARK_DOOR: 'marking a door', BURN: 'burning something', COPY: 'copying old words', CHECK_COPY: 'checking a copy',
 };
 
-const SKILL_WORD: Record<Skill, string> = {
+export const SKILL_WORD: Record<Skill, string> = {
   foraging: 'gathering food', hunting: 'hunting', fishing: 'fishing', building: 'building', crafting: 'crafting',
   farming: 'growing grain', carving: 'carving', healing: 'healing the sick', speaking: 'speaking for my people',
 };
@@ -98,10 +98,12 @@ function beliefFacts(state: WorldState, h: Human): NonNullable<PersonFacts['beli
   const latest = [...unanswered].sort((a, b) => a.tick - b.tick).at(-1);
   const prayerReason = latest ? `you never answered when I asked: "${clipText(latest.text, 50)}"` : null;
   const doubt = h.belief.doubts.at(-1);
+  // r7: "You have been silent when I called" only from somebody who has called. The others have simply not known the voice for long.
+  const called = state.prayers.some((p) => p.humanId === h.id && p.status !== 'answered');
   const doubtReason =
     prayerReason ??
     (doubt ? afterBecause(state, doubt) : null) ??
-    (h.belief.heardVoice && h.belief.trustInVoice < 0.35 ? 'you have been silent when I called' : null);
+    (h.belief.heardVoice && h.belief.trustInVoice < 0.35 ? (called ? 'you have been silent when I called' : 'I hardly know you yet') : null);
   return {
     heardVoice: h.belief.heardVoice,
     faith: Math.round(h.belief.faith * 10) / 10,
@@ -130,7 +132,7 @@ export function tieTo(state: WorldState, h: Human, o: Human): FactTie {
 /** " are you fond of briar " */
 const plain = (text: string): string => ` ${text.toLowerCase().replace(/\u2019/g, "'").replace(/'s\b/g, '').replace(/[^a-z0-9'-]+/g, ' ').trim()} `;
 
-const NEAREST: readonly FactTie[] = ['self', 'partner', 'child', 'parent', 'sibling', 'friend', 'rival', 'known', 'stranger'];
+export const NEAREST: readonly FactTie[] = ['self', 'partner', 'child', 'parent', 'sibling', 'friend', 'rival', 'known', 'stranger'];
 
 const LESSONS: readonly [RegExp, string][] = [
   [/\b(?:fire|flame)\b/, 'FIRE'], [/\bshelters?\b/, 'SHELTER'], [/\bcook/, 'COOKING'],

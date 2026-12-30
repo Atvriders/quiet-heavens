@@ -61,12 +61,15 @@ describe('world API', () => {
     }
   }, 30_000);
 
-  it('rejects an unknown world and a bad speed', async () => {
+  it('rejects an unknown world, an unknown size and a bad speed', async () => {
     const t = await makeTestApp();
     try {
       const cookie = await doSetup(t);
       const missing = await t.app.inject({ method: 'GET', url: '/api/worlds/w_aaaaaaaaaaaa', headers: { cookie } });
       expect(missing.statusCode).toBe(404);
+      const huge = await t.app.inject({ method: 'POST', url: '/api/worlds', headers: { cookie, origin: TEST_ORIGIN }, payload: { config: { size: 'XXL' } } });
+      expect([huge.statusCode, huge.json()]).toEqual([400, { error: 'invalid_input', message: 'The size of a world is S, M or L.' }]);
+      expect((await t.app.inject({ method: 'GET', url: '/api/worlds', headers: { cookie } })).json()).toEqual([]);
       const created = await t.app.inject({
         method: 'POST',
         url: '/api/worlds',

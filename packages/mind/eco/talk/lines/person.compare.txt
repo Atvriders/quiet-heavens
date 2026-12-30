@@ -1,0 +1,33 @@
+## who/one
+{who} is {braver} than {other}. That one's easy.
+If you want a name from me, {who}. {braver}, and not by a little.
+{who}, no question. I've seen enough to know who's {braver}.
+
+## who/self
+I'm {braver} than {other}. Don't tell anybody I said so.
+Me. I'm {braver}, and {other} knows it.
+funny| I'm {braver}. Ask {other}, but ask nicely.
+
+## who/same
+I couldn't tell you who's {braver}. It's too close.
+{braver}? On one day it's this one, on the next day it's the other.
+Nobody's {braver} there. I'd call it even.
+
+## feel/one
+{who}. But I wouldn't want to be without {other}.
+If you make me choose, {who}. Keep that to yourself.
+{who}, a little. Now I feel bad about {other}.
+
+## feel/same
+I won't choose between {who} and {other}.
+You can't weigh people like fish.
+{who} and {other}? Don't ask me that. I have to live here.
+
+## why
+You see a thing like that when you live side by side.
+Nobody told me. I've got eyes.
+Wait for a bad day. Then you know everything about people.
+
+## more
+I don't like to put two people on one scale.
+Ask me again next winter. People change.

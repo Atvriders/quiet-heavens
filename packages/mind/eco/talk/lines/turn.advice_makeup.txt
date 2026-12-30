@@ -1,0 +1,22 @@
+## what
+{who} and I don't talk any more. Should I go over there?
+Should I make it up with {who}? What do you think?
+
+## more/yes
+All right. I'll go to {who} before I lose my nerve.
+You're right. I'll swallow it and go.
+
+## more/no
+Good. Then {who} can come to me.
+I'd hoped you'd say that.
+
+## more/other
+That's no yes and no no.
+
+## next/done
+I went to {who}, as you said. We're talking again.
+{who} and I made up. It took three words. Three!
+
+## next/failed
+I went to {who}, because you said so. It got worse.
+You said go, so I went. {who} didn't even look up.

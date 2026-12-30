@@ -1,0 +1,611 @@
+# What players say besides asking: greetings, thanks, threats, things about themselves, claims.
+## act.greet/what
+Hello.
+Hi.
+Hello there!
+Hey.
+Good morning.
+Good evening.
+Good day to you.
+Greetings, my child.
+Greetings, mortal.
+Hello again.
+I am back.
+Nice to meet you.
+Good to see you.
+## act.bye/what
+Goodbye.
+Bye.
+Farewell.
+See you later.
+See you tomorrow.
+Good night.
+Sleep well.
+I have to go now.
+Take care.
+I will leave you now.
+Until next time.
+Talk to you later.
+## act.thanks/what
+Thank you so much.
+Thank you very much.
+Thanks for telling me.
+Thank you for your help.
+Thank you.
+Thanks.
+Thanks a lot.
+Thank you for telling me.
+I appreciate it.
+I am grateful to you.
+## act.sorry/what
+I am sorry.
+I am so sorry.
+Sorry.
+Forgive me.
+Please forgive me.
+I apologise.
+I am sorry for what happened.
+I am sorry for what I did.
+I am sorry about your family.
+Can you forgive me?
+Will you forgive me?
+Do you forgive me?
+I did not mean to hurt you.
+I am sorry I was gone.
+## act.sorry/why
+Why will you not forgive me?
+Why can you not forgive me?
+## act.praise/what
+You are so funny.
+You are funny.
+That was funny.
+Well done.
+Good job.
+I am proud of you.
+You did well.
+You are wonderful.
+You are great.
+You are amazing.
+You are a good person.
+You are very clever.
+You are so brave.
+You are kind.
+You are strong.
+Good boy.
+Good girl.
+I admire you.
+You make me proud.
+You are my favourite.
+You are special.
+## act.insult/what
+You are stupid.
+You are an idiot.
+I hate you.
+You are ugly.
+You are useless.
+Shut up.
+You are worthless.
+You are weak.
+You are a coward.
+You are boring.
+You suck.
+You are pathetic.
+You are nothing.
+You are bad.
+You are lazy.
+You are a liar.
+## act.threat/what
+Obey me or I will send a flood.
+Do what I say or I will punish you.
+Do as I say or else.
+If you do not obey, you will all die.
+Do not make me angry.
+You will pay for this.
+I will kill you.
+I will destroy you.
+I will punish you.
+I will burn your village.
+Fear me.
+You will suffer.
+I could kill you.
+I will send a flood.
+I will drown you all.
+Obey me or die.
+Do it or I will punish you.
+I will end you.
+You will regret this.
+I will make you suffer.
+## act.love/what
+I love you.
+I love you all.
+I love you, you know that?
+I like you.
+I like you a lot.
+I care about you.
+You mean a lot to me.
+You are important to me.
+I love my people.
+I adore you.
+## act.ok/what
+Forget it.
+Never mind.
+It does not matter.
+Whatever.
+Got it.
+Glad to hear that.
+I am glad to hear that.
+Good for you.
+Ok.
+Okay.
+I see.
+Alright.
+Fine.
+Good.
+Cool.
+Nice.
+Interesting.
+Understood.
+That is good to hear.
+That is nice.
+Good to know.
+That makes sense.
+Great.
+That is interesting.
+## act.yes/what
+Yes.
+Yeah.
+Of course.
+Sure.
+Yes, I do.
+Yes, I am.
+## act.no/what
+No.
+Nope.
+Not really.
+No, I am not.
+No, I do not.
+Never.
+## act.laugh/what
+Haha.
+Lol.
+That is funny.
+You make me laugh.
+That made me laugh.
+## act.wow/what
+Wow.
+Amazing.
+Oh my god.
+Incredible.
+Unbelievable.
+Really?
+Is that so?
+Are you serious?
+Seriously?
+## act.joking/what
+I was joking.
+I was only joking.
+Just kidding.
+It was a joke.
+I am kidding.
+I did not mean it.
+No, I was joking.
+That was not true.
+I made that up.
+I lied to you.
+## act.repeat/what
+Can you repeat that?
+Say that again.
+What did you say?
+Pardon?
+Come again?
+What was that?
+Could you say that again?
+## act.meaning/what
+What do you mean?
+What do you mean by that?
+I do not understand.
+I do not understand you.
+What does that mean?
+That makes no sense.
+Can you explain that?
+Explain.
+Huh?
+What?
+## act.comfort/what
+Do not be sad.
+Do not be afraid.
+Do not worry.
+Do not cry.
+Everything will be alright.
+It will be okay.
+You are not alone.
+I am with you.
+I am here for you.
+You are safe.
+Be strong.
+Cheer up.
+I will always be with you.
+I am watching over you.
+Things will get better.
+## act.bless/what
+Bless you.
+I bless you.
+I bless you and your family.
+May you live long.
+Peace be with you.
+Good luck.
+I wish you well.
+I wish you all the best.
+May your fields be full.
+## act.promise/what
+I will not tell anybody.
+I will not tell anyone.
+I can keep a secret.
+Your secret is safe with me.
+You can count on me.
+You can trust me.
+I will not hurt you.
+I promise.
+I promise you.
+I will help you.
+I will protect you.
+I will send rain.
+I will send you food.
+I will heal you.
+I will never leave you.
+I will come back.
+I will keep you safe.
+I swear.
+I give you my word.
+I will make it better.
+I will take care of you.
+## act.agree/what
+I hope so too.
+So do I.
+You are right.
+I agree.
+I agree with you.
+I think so too.
+That is true.
+Well said.
+Me too.
+Same here.
+## act.disagree/what
+I do not think so.
+I do not believe that.
+That can not be right.
+You are wrong.
+I do not agree.
+That is not true.
+That is wrong.
+You are lying.
+I do not believe you.
+No, that is not right.
+I think you are wrong.
+## act.test/what
+Prove it.
+Prove it to me.
+Show me.
+Test.
+This is a test.
+Testing.
+Is anybody there?
+Is anyone there?
+Hello, is this working?
+Are you there?
+Can you read this?
+## act.question/what
+Can I ask you something?
+Can I ask you something personal?
+May I ask you a question?
+Is there something you want to know?
+Is there anything you want to tell me?
+Do you have questions?
+Do you have a question for me?
+Do you want to ask me something?
+Is there anything you want to ask me?
+Ask me something.
+Ask me anything.
+What would you like to know about me?
+What do you want to know?
+What would you ask me?
+Do you have any questions?
+If you could ask me one question, what would it be?
+## act.gift/what
+I have a gift for you.
+I brought you something.
+This is for you.
+I give you a gift.
+Here is something for you.
+## act.hurry/what
+Hurry up.
+Be quick.
+I have no time.
+I am busy.
+Not now.
+## act.wake/what
+Get up.
+Wake up, sleepyhead.
+Wake up.
+Did I wake you?
+Are you asleep?
+## you.name/what
+My name is <x>.
+I am called <x>.
+Call me <x>.
+You can call me <x>.
+## you.name/is
+Do you know my name?
+Do you remember my name?
+What is my name?
+What do you call me?
+## you.sad/what
+I am sad.
+I am lonely.
+I feel sad today.
+I feel alone.
+I feel bad.
+I am not happy.
+I had a bad day.
+I am unhappy.
+I am depressed.
+I am crying.
+I miss somebody.
+I am afraid.
+I lost somebody.
+I am worried.
+I have no friends.
+## you.tired/what
+I am tired.
+I am sleepy.
+I need to sleep.
+I did not sleep well.
+I am exhausted.
+I am going to bed.
+## you.glad/what
+I am happy.
+I feel good.
+I had a good day.
+I am excited.
+I am glad.
+I am in a good mood.
+I am doing well.
+I am fine.
+## you.ill/what
+I am ill.
+I am sick.
+I have a cold.
+I am in pain.
+My head hurts.
+I do not feel well.
+I am hurt.
+## you.hungry/what
+I am hungry.
+I am thirsty.
+I am eating.
+I just ate.
+I am drinking.
+## you.made/what
+I made you.
+I created you.
+I am your creator.
+I made this world.
+I created the world.
+I made the island.
+I made the sea.
+I gave you life.
+I am your maker.
+I made you from nothing.
+I built this place.
+## you.god/what
+I send the rain.
+I make the rain.
+I am the one who makes the sun rise.
+I rule over the wind and the sea.
+Everything here is my work.
+I can do anything.
+I am God.
+I am a god.
+I am your god.
+I am the one who made everything.
+I am the lord.
+I am the voice from the sky.
+I am almighty.
+I rule this world.
+I am your king.
+I am a goddess.
+I am the devil.
+## you.friend/what
+I am your friend.
+I want to be your friend.
+Can we be friends?
+I am not a god.
+I am just a person.
+I am only human.
+I am a human like you.
+I am nobody special.
+I am just a man.
+I am only a visitor.
+Let us be friends.
+## you.watch/what
+I am watching you.
+I see you.
+I can see you.
+I see everything.
+I saw what you did.
+I have been watching you.
+I am always watching.
+I saw you yesterday.
+## you.away/what
+I was away.
+I was busy.
+I was gone for a while.
+I had things to do.
+I forgot about you.
+I am sorry I was away so long.
+I was asleep.
+## you.home/what
+I live in the sky.
+I live far away.
+I live in a big city.
+I live in a house.
+I come from another world.
+I am from another place.
+I live beyond the sea.
+## you.have/what
+I have a dog.
+I have a cat.
+I have two children.
+I have a wife.
+I have a husband.
+My mother is ill.
+My father died.
+I have a sister.
+I have a job.
+My dog died.
+## you.like/what
+I like the sea.
+I love music.
+I like to read.
+I like stories.
+I hate the rain.
+I like your island.
+My favourite colour is green.
+## you.know/what
+I know everything.
+I know you.
+I know what you did.
+I know what you are thinking.
+I know your thoughts.
+I know the future.
+I know you are there.
+## you.help/what
+I want to help you.
+I am here to help.
+Let me help you.
+I would like to help you.
+I can help you.
+## you.mistake/what
+I made a mistake.
+I was wrong.
+It was my fault.
+I failed you.
+I should have helped you.
+I should have been there.
+It was me who sent the storm.
+## claim.wolf/what
+There is a wolf behind you!
+A wolf is coming.
+There are wolves near you.
+Watch out, a wolf!
+Wolves are coming to your village.
+## claim.danger/what
+Be careful with the wolves.
+Do not go into the forest.
+Stay away from the river.
+Do not go near the water.
+Do not go out at night.
+Take care out there.
+There is something behind you.
+It is dangerous there.
+You are in danger.
+Look behind you!
+Watch out!
+Be careful.
+Run away!
+Something is behind you.
+Danger is coming.
+## claim.rain/what
+It will rain tomorrow.
+Rain is coming.
+It is going to rain soon.
+Tomorrow it will rain.
+## claim.storm/what
+A storm is coming.
+There will be a storm.
+A big storm will come tonight.
+## claim.stole/what
+<x> stole your food.
+<x> stole from you.
+<x> took your things.
+Somebody stole your food last night.
+<x> is a thief.
+Someone took your food.
+## claim.hates/what
+<x> hates you.
+<x> does not like you.
+<x> talks badly about you.
+<x> lied to you.
+<x> lies about you.
+<x> wants to hurt you.
+<x> says bad things about you.
+They all hate you.
+Nobody likes you.
+## claim.loves/what
+<x> loves you.
+<x> likes you.
+<x> is in love with you.
+<x> thinks you are nice.
+Everyone likes you.
+## claim.dead/what
+<x> is dead.
+<x> has died.
+<x> died last night.
+## claim.ill/what
+<x> is ill.
+<x> is sick.
+<x> needs your help.
+<x> is in trouble.
+<x> is hungry.
+<x> is hurt.
+## claim.child/what
+You will have a child.
+You are going to have a baby.
+A child will be born in your village before winter.
+A child will be born.
+You will be a mother.
+You will be a father.
+Your child will be a great leader.
+## claim.die/what
+You will die.
+You are going to die.
+You will die tomorrow.
+You will all die.
+You will die soon.
+Your days are numbered.
+## claim.live/what
+You will live a long life.
+You will be fine.
+Good times are coming.
+Your people will be great.
+You will be happy.
+You will survive.
+Your village will grow.
+## claim.war/what
+Enemies are coming.
+There will be a war.
+Strangers are coming to your island.
+They will attack you.
+Other people will come and fight you.
+## claim.good/what
+What a beautiful day!
+What a nice place.
+What a lovely evening.
+How beautiful it is here.
+What a view!
+It is beautiful here.
+You have a nice village.
+I like your village.
+You have a beautiful island.
+You live in a beautiful place.
+You have a nice house.
+## claim.world/what
+The world is round.
+The earth is round.
+The sun is a ball of fire.
+The stars are other suns.
+The moon goes round the earth.
+There are other lands beyond the sea.
+The world is very big.
+There are many other islands.
+The sea is endless.

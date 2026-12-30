@@ -1,0 +1,214 @@
+# How players ask about somebody's days.
+## day.now/why
+Why are you doing that?
+Why are you doing this?
+Why are you working now?
+Why are you awake?
+Why are you sitting there?
+Why are you just standing there?
+Why are you not working?
+What are you doing that for?
+## day.now/who
+Who are you with?
+Who are you with right now?
+Who is with you?
+Is anyone with you?
+Are you alone right now?
+Who is next to you?
+Who are you working with?
+## day.now/feel
+Do you enjoy that?
+Is it hard?
+How is it going?
+How is the work going?
+Is it going well?
+Do you enjoy what you are doing?
+Are you having fun?
+Is it fun?
+## day.now/much
+How long have you been doing that?
+How long will it take?
+Are you almost done?
+When will you be finished?
+## day.now/next
+What will you do next?
+What are you going to do now?
+What are you going to do next?
+What do you do after that?
+What will you do now?
+Where are you going?
+Where are you off to?
+What are your plans?
+What is your plan?
+What are you going to do tonight?
+## day.now/more
+What do you see right now?
+What do you see around you?
+What can you hear?
+Describe what is around you.
+## day.today/what
+What else did you do today?
+And after that?
+What did you do this afternoon?
+Did you do anything fun today?
+What did you get done today?
+What did you do today?
+What have you done today?
+How was your day?
+What have you been doing today?
+Tell me about your day.
+Did you do anything today?
+What happened today?
+Did anything happen today?
+How did your day go?
+What did you do this morning?
+## day.today/feel
+How is your day going?
+Was it a hard day?
+What was the best part of your day?
+What was the hardest part of today?
+Did you have a good day?
+Was it a good day?
+Was today a good day?
+Are you having a good day?
+How was your day so far?
+## day.today/next
+What will you do for the rest of the day?
+What else will you do today?
+## day.before/what
+What did you do yesterday?
+What happened yesterday?
+What did you do last night?
+What did you do two days ago?
+Tell me about yesterday.
+What were you doing yesterday?
+Did anything happen yesterday?
+Do you remember yesterday?
+What did you do the day before yesterday?
+What did you do three days ago?
+## day.before/who
+Who were you with yesterday?
+Who was with you?
+Who did you meet yesterday?
+Who did you see yesterday?
+Were you alone?
+Who helped you?
+## day.before/where
+Where were you yesterday?
+Where did you go yesterday?
+Where was that?
+Where have you been?
+Where were you last night?
+## day.before/feel
+Did it work out?
+Did it go well in the end?
+Did you enjoy it?
+Was it fun?
+How was it?
+How was yesterday?
+Did you like it?
+Was it a good day yesterday?
+Did you have fun?
+Was it hard?
+## day.before/why
+Why did you do that?
+Why did you do it?
+What did you do that for?
+## day.before/more
+What else did you do?
+What else happened?
+Anything else?
+Did you do anything else?
+And then?
+What happened then?
+What happened next?
+## day.before/much
+How much did you get?
+How many did you catch?
+Did you find anything?
+Was it worth it?
+## day.before/how
+How did it go?
+How did that go?
+How did it turn out?
+## day.tomorrow/what
+What will you do tomorrow?
+What are you doing tomorrow?
+What are your plans for tomorrow?
+What do you plan to do tomorrow?
+## day.tomorrow/why
+Why do you want to do that tomorrow?
+## day.tomorrow/feel
+Are you looking forward to tomorrow?
+Are you worried about tomorrow?
+## day.lately/what
+Has anything exciting happened lately?
+What have you been doing these days?
+Did anything interesting happen?
+What is new?
+What is new with you?
+Anything new?
+What have you been up to lately?
+What have you been doing lately?
+What has happened since we last talked?
+What happened while I was away?
+What happened while I was gone?
+How have things been?
+What have I missed?
+Did I miss anything?
+Did anything happen while I was gone?
+What is going on in your life?
+## day.lately/feel
+How have you been lately?
+Has it been a hard time?
+## day.night/what
+Did you get enough sleep?
+How did you sleep?
+Did you sleep well?
+Did you sleep last night?
+How was your night?
+Was the night quiet?
+## day.night/why
+Why did you not sleep?
+Why can you not sleep?
+Why are you still awake?
+## day.meal/what
+What was for dinner?
+What are you eating?
+Have you eaten?
+What do you eat here?
+What do you all eat?
+What do you people eat?
+What did you eat today?
+What did you have to eat?
+What did you eat yesterday?
+What do you eat?
+Did you eat today?
+What did you have for breakfast?
+What is for dinner?
+What are you having for dinner?
+## day.meal/feel
+Was it tasty?
+Was it good?
+Did it taste good?
+Was the food good?
+## day.night/where
+Where did you sleep last night?
+Where did you sleep?
+Where do you sleep?
+## day.now/what
+What are you up to?
+What is going on?
+What is happening there?
+What are you doing at the moment?
+## event.foretold/is
+Was I right about the storm?
+Did it rain as I said?
+Did it happen as I told you?
+Did it come true?
+Do you believe me now?
+Was I right?
+Did what I announced come?
+## event.foretold/feel
+Are you surprised that I was right?
+How did you feel when it came true?

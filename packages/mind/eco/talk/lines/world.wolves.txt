@@ -1,0 +1,47 @@
+## what
+Somebody who'd like to come in to the fire, and knows better.
+They're patient, and they work together. I wish we did.
+
+## feel/like
+I respect them. That's the closest I get to liking.
+When they howl I feel less alone. I can't say that to anybody here.
+
+## feel/plain
+They keep to their side, and I keep to mine.
+
+## feel/fear
+You don't hear them. That's how you know that they're there.
+
+## why/like
+They never leave a weak one behind.
+
+## why/plain
+I've only ever seen their tracks.
+
+## why/fear
+Because they look at you and count.
+
+## how
+They follow the deer, and the deer follow the grass. So look at the grass.
+
+## next
+When the winter's long they come down. Then we sleep in turns.
+
+## more
+I once stood opposite one. We both took a step back.
+
+## is/near
+Yes, and close. We don't let the children out of sight.
+They're near. I wouldn't go for wood alone tonight.
+
+## is/far
+There are some, but not here. I heard them from very far off.
+Somewhere out there. As long as the deer are fat they've no business with us.
+
+## is/none
+I haven't seen any. No tracks either.
+Not here. And I'm not going to go and look for them.
+
+## why/because
+Because {event}, {when}. That's something you don't forget.
+{event}. That was {when}. I've thought about them differently since.

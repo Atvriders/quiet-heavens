@@ -308,8 +308,8 @@ export function moveSign(
     artifact.x = x;
     artifact.y = y;
   } else {
-    node!.x = x;
-    node!.y = y;
+    node!.x = x | 0;
+    node!.y = y | 0;
     invalidateNodeGrid(state);
   }
   emit(state, 'sign.moved', { objectId, fromX, fromY, toX: x, toY: y });

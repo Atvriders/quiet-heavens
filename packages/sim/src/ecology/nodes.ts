@@ -1,5 +1,6 @@
 import { siltGrowth } from '../flood/flood.js';
 import { covered } from '../flood/level.js';
+import { nodesGrew } from '../core/nodesIndex.js';
 import { SEASONS, calendarAt, type WeatherDay } from '@qh/contracts';
 import type { HerdState, WorldState } from '../core/state.js';
 
@@ -26,6 +27,7 @@ const REGIME_MULT: Record<string, number> = { wet: 1.2, normal: 1, dry: 0.6, dro
 export function regrowNodes(state: WorldState, day: WeatherDay): void {
   const seasonIdx = REGROW_SEASON_INDEX(day.dayIndex);
   const mult = REGIME_MULT[day.regime] ?? 1;
+  let again = false;
   for (const node of state.nodes) {
     const base = REGROW[node.kind];
     if (!base) continue;
@@ -34,8 +36,11 @@ export function regrowNodes(state: WorldState, day: WeatherDay): void {
     let rate = base[seasonIdx]! * (node.kind === 'wonder_tree' ? 1 : mult) * siltGrowth(state, node.x, node.y);
     if (node.kind === 'fish') rate *= Math.max(0.1, day.riverLevel);
     if (node.qty >= node.max) continue;
+    const before = node.qty;
     node.qty = Math.min(node.max, Math.round((node.qty + rate) * 1000) / 1000);
+    if (before <= 0 && node.qty > 0) again = true;
   }
+  if (again) nodesGrew(state);
 }
 
 export const FIRE_DURATION_TICKS = 6 * 6; // six game hours

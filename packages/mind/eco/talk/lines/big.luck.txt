@@ -1,0 +1,29 @@
+## what/hopeful
+It walks past every day. You have to be outside.
+
+## what/dark
+What other people have.
+
+## what/plain
+You throw a stone, and it lands somewhere.
+
+## is/hopeful
+Yes. I carry a certain stone with me, just to be safe.
+
+## is/dark
+Bad luck, yes. It knows where I live.
+
+## is/plain
+Some people say it's all been decided. Then I don't have to hurry.
+
+## why/hopeful
+Because I've found things I hadn't even been looking for.
+
+## why/dark
+I do everything right, and the pot breaks all the same.
+
+## why/plain
+You can't eat it, so I don't count on it.
+
+## more
+Is that you, with the luck? I've always wanted to ask.

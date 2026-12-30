@@ -1,0 +1,29 @@
+## what/hopeful
+Putting the stone down that you'd kept for somebody.
+
+## what/dark
+Some things you can't. You only stop talking about them.
+
+## what/plain
+Somebody says sorry, you say all right, and you still count the spoons.
+
+## is/hopeful
+Yes. You do it for yourself, not for them.
+
+## is/dark
+Not everything. Don't ask me what.
+
+## is/plain
+It depends on how long ago it is, and if I've eaten.
+
+## why/hopeful
+Because one day I'll need it myself.
+
+## why/dark
+Because they'd do it again.
+
+## why/plain
+Being angry makes me tired.
+
+## more
+It isn't the same as forgetting. I've forgiven somebody, and I still don't lend them my knife.

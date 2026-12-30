@@ -1,0 +1,394 @@
+# How players ask the big questions, and how they ask for a bit of fun.
+## big.meaning/what
+What matters most in life?
+What is important in life?
+What is the meaning of life?
+What is life about?
+What is the purpose of life?
+What do you live for?
+What do you think life is for?
+Why are we here?
+Why do people exist?
+What is the point of it all?
+What is your purpose?
+## big.death/what
+What do you think about death?
+What happens when you die?
+What do you think happens when you die?
+What comes after death?
+Is there life after death?
+Where do you go when you die?
+Do you believe in an afterlife?
+Where do the dead go?
+What do you think happens after death?
+Is death the end?
+## big.death/why
+Why do people die?
+Why do we have to die?
+Why does everybody die?
+## big.death/is
+Are you afraid of death?
+Are you afraid to die?
+Do you fear death?
+Are you ready to die?
+Do you think about death?
+## big.soul/what
+What is a soul?
+Do you have a soul?
+Do you think you have a soul?
+Do animals have souls?
+## big.love/what
+What is love?
+What do you think love is?
+What does love mean to you?
+Do you believe in love?
+Have you ever been in love?
+How do you know when you love somebody?
+What does love feel like?
+## big.war/what
+What is war?
+What do you think about war?
+Have you ever been in a war?
+Would you fight in a war?
+## big.war/why
+Why do people fight?
+Why do people fight each other?
+Why is there war?
+Why do people hurt each other?
+Why do people kill each other?
+## big.peace/what
+What does peace mean to you?
+Do you want peace?
+Do you think there will ever be peace?
+## big.truth/what
+What is truth?
+Is it ever right to lie?
+Do you ever lie?
+Do you always tell the truth?
+Have you ever lied?
+Have you lied to me?
+Would you lie to me?
+Are you lying?
+Are you telling me the truth?
+Do you think lying is wrong?
+Is it okay to lie?
+## big.time/what
+What is time?
+Does time go fast?
+What do you think about time?
+## big.beginning/what
+How did the world begin?
+Who made the world?
+Who created the world?
+Where does everything come from?
+How was the world made?
+Who made you?
+Who created you?
+Who made the island?
+What was before the world?
+What was there in the beginning?
+## big.end/what
+Will the world end?
+How will the world end?
+Do you think the world will end?
+What happens at the end of the world?
+Will there be an end?
+## big.evil/what
+What is evil?
+What is good and what is bad?
+What is the difference between good and evil?
+Are people good or bad?
+Do you think people are good?
+Is there evil in the world?
+How do you know what is right?
+## big.evil/why
+Why is there evil in the world?
+Why do bad things happen?
+Why do bad things happen to good people?
+Why is there suffering?
+Why is the world so cruel?
+## big.freedom/what
+Are you free?
+Do you feel free?
+Do you have a free will?
+Do you believe in free will?
+What does freedom mean to you?
+Do you decide for yourself?
+Do you make your own decisions?
+Am I controlling you?
+## big.justice/what
+What is fair?
+Is life fair?
+Is the world fair?
+What is justice?
+What should happen to someone who kills?
+Do you believe in revenge?
+## big.luck/what
+Do you believe in luck?
+Do you believe in fate?
+Is everything planned?
+Do you think everything happens for a reason?
+Is there such a thing as destiny?
+## big.happiness/what
+What is happiness?
+What makes people happy?
+How do you become happy?
+What is the secret of happiness?
+## big.money/what
+What would you do if you were rich?
+Do you have money?
+Do you want to be rich?
+What is money?
+Are you rich or poor?
+## big.power/what
+Would you like to have power?
+What would you do with power?
+Do you want to rule?
+## big.beauty/what
+What is beauty?
+What is beautiful to you?
+What is the most beautiful thing you have ever seen?
+What do you find beautiful?
+## big.god/what
+Do you believe in God?
+Does God exist?
+Is there a god?
+What is a god?
+Are there many gods?
+Do you think gods exist?
+What do you believe?
+What do you believe in?
+What do you think a god is?
+Do you need a god?
+## big.memory/what
+What do you want to be remembered for?
+Will anyone remember you?
+How do you want to be remembered?
+Do you want to be remembered?
+Are you afraid of being forgotten?
+## big.children/what
+Do you want to have kids?
+What is it like to have children?
+What do you want to teach your children?
+What do you hope for your children?
+Is it good to have children?
+## big.ageing/what
+What happens when you get old?
+What is it like to grow old?
+What do you think about growing old?
+Are old people wise?
+## big.change/what
+Do people change?
+Can people change?
+Was everything better in the old days?
+Was it better before?
+## big.courage/what
+What is courage?
+What does it mean to be brave?
+Who is your hero?
+## big.alone/what
+Is it bad to be alone?
+What is loneliness?
+Do you like being alone?
+Do you like to be alone?
+## big.friendship/what
+What makes a good friend?
+What is a friend?
+What is friendship?
+## big.marriage/what
+What makes a good partner?
+What do you think about marriage?
+What is the secret of a good marriage?
+## big.forgive/what
+Is it good to forgive?
+Can everything be forgiven?
+Is it hard to forgive?
+Do you find it easy to forgive?
+## big.knowledge/what
+What is the most important thing you know?
+What have you learned about life?
+What is wisdom?
+What would you tell your younger self?
+What advice would you give me?
+Do you have any advice for me?
+Give me some advice.
+What is the most important thing in life?
+What is important to you?
+## big.people/what
+What do you think of people?
+What is a human?
+What makes us human?
+What is the difference between people and animals?
+## big.men_women/what
+Are men and women equal?
+What is the difference between men and women?
+Do women work here?
+## big.dreams/what
+What are dreams?
+Where do dreams come from?
+Do dreams mean something?
+## big.work/what
+Is work good for you?
+Why do people work?
+## play.joke/what
+I am bored.
+Can you cheer me up?
+Cheer me up.
+Entertain me.
+Make me smile.
+I am so bored.
+Do something funny.
+Say something to make me laugh.
+Tell me a joke.
+Do you know a joke?
+Do you know any jokes?
+Say something funny.
+Make me laugh.
+Can you tell me a joke?
+Tell me something funny.
+What makes you laugh?
+What is the funniest thing you ever saw?
+## play.joke/more
+Another joke.
+Tell me another one.
+Another one, please.
+One more.
+## play.joke/why
+Why is that funny?
+I do not get it.
+Explain the joke.
+## play.song/what
+Sing me something.
+Sing me a song.
+Sing for me.
+Can you sing?
+Do you know a song?
+Do you know any songs?
+Sing something.
+Can you sing a song for me?
+What songs do you sing?
+## play.riddle/what
+Tell me a riddle.
+Do you know a riddle?
+Give me a riddle.
+Ask me a riddle.
+Do you like riddles?
+## play.riddle/next
+What is the answer?
+What is the answer to the riddle?
+I give up.
+Tell me the answer.
+## play.story/what
+Tell me a story.
+Do you know a story?
+Tell me a story about the island.
+Do you know any stories?
+Tell me an old story.
+What stories do you tell?
+Can you tell me a story?
+Tell me something interesting.
+## play.sum/what
+What is two times three?
+How much is five and four?
+What is seven minus two?
+What is 2 + 2?
+What is 2 plus 2?
+How much is 3 times 4?
+What is 10 minus 7?
+How much is two and two?
+Can you do sums?
+What is 5 x 5?
+Can you count?
+Can you do math?
+## play.count/what
+How far can you count?
+Count to ten.
+Can you count to ten?
+What is the biggest number?
+What is your favourite number?
+## play.fly/if
+What would you do if you could fly?
+If you could fly, where would you go?
+What if you could fly?
+Would you like to fly?
+Do you want to fly?
+Would you like to be a bird?
+## play.king/if
+What would you do if you were chief?
+What would you do if you were king?
+What would you do if you were a god?
+What would you do if you were me?
+What would you do in my place?
+If you were a god, what would you do?
+If you were king, what would you change?
+What if you were in charge?
+## play.wish/if
+What would you do with three wishes?
+If you had three wishes, what would you wish for?
+If you could have anything, what would it be?
+What would you ask for if you could have anything?
+What if I gave you one wish?
+I give you three wishes.
+You have one wish.
+What do you want me to give you?
+If I could give you anything, what would you want?
+## play.language/what
+What language do you speak?
+How do you say water in your language?
+What is your word for fire?
+What is your word for the sea?
+Say something in your language.
+Do you have your own language?
+Teach me a word.
+Teach me your language.
+## play.compliment/what
+Say something nice.
+Say something nice to me.
+Give me a compliment.
+Tell me something nice.
+## play.never/what
+What have you never done?
+What have you always wanted to do?
+What is the craziest thing you have ever done?
+Tell me something you have never told anyone.
+What is something you would never do?
+## play.game/next
+Do you want to play a game?
+Will you play with me?
+Shall we play a game?
+Let us play a game.
+Play with me.
+Guess what I am thinking.
+Guess who I am.
+## play.game/what
+What games do you play?
+What do children play here?
+Do you know any games?
+## big.evil/is
+Is it wrong to steal?
+Is it wrong to lie?
+Is it bad to kill?
+Is it ever right to hurt somebody?
+Are people good?
+## play.language/how
+How did you learn to talk?
+How did you learn to speak?
+Who taught you to speak?
+Where do your words come from?
+## play.choice/what
+What do you like more, the sun or the moon?
+Do you prefer summer or winter?
+Do you prefer fishing or hunting?
+Which is better, the sea or the mountains?
+Would you rather be a bird or a fish?
+Would you rather fly or swim?
+Would you rather eat fish or berries?
+Day or night?
+Sun or rain?
+If you could choose, the forest or the sea?
+Which one would you take?
+Pick one, wolf or deer.
+## play.choice/why
+Why that one?
+Why did you choose that one?
+Why not the other one?

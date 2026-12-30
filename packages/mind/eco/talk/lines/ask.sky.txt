@@ -1,0 +1,13 @@
+## what/yes
+I'm looking. What am I supposed to see?
+I'll lie down on my back. Tell me when it starts.
+
+## what/no
+I've got a stiff neck. Tell me what's up there.
+
+## next/done
+I've looked. It's still up there. It did me good, if that's what you wanted.
+I lay there until I got cold. It moves, did you know that?
+
+## next/failed
+Clouds. Nothing but clouds, from one end to the other.

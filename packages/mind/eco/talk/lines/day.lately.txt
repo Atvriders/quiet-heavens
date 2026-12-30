@@ -1,0 +1,32 @@
+## what/event
+Well, {event}. That was {when}, and it's still going round in my head.
+{event}, {when}. The rest was just weather.
+You haven't heard? {event}. That was {when}.
+
+## what/did
+I {did}. Otherwise it's been quiet, and I like it quiet.
+Nothing big. I {did}, I ate, I slept.
+
+## what/none
+Nothing. If you want something to happen, you'll have to do it yourself.
+The days have been so alike that I've mixed up two of them.
+
+## feel/good
+Good. I keep looking round to see who's going to spoil it.
+Better than I'd expected at the start of the season.
+
+## feel/hard
+It's been hard. I sleep, and I wake up just as tired.
+Too much at once. I'd like one day with nothing in it.
+
+## feel/plain
+As always. You get up and do the next thing.
+Not much to complain about. I do it anyway, to stay in practice.
+
+## why
+I've stopped asking that. It comes in lumps, good and bad.
+Things pile up. It's never just one.
+
+## more
+I'd tell you more if there were more. Come back in a few days.
+That's all that's fit to be told.

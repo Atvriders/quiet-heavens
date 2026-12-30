@@ -1,0 +1,51 @@
+## what/plenty
+It'll last for {days}. I've looked at it twice today, just because it's nice.
+We've enough for {days}. Everybody's friendly at the moment.
+
+## what/thin
+It'll do for {days}, if nobody's greedy. I'm looking at nobody.
+{days}, I'd say. You can already see the bottom.
+
+## what/none
+Nothing laid by. We eat what we find on the day we find it.
+The stores are empty. You can hear yourself in there.
+
+## why/plenty
+We've had luck, and for once we didn't eat the luck at once.
+Because everybody carried, even the ones with the bad backs.
+
+## why/thin
+Too many mouths, not enough hands, and the birds.
+We always think there'll be more tomorrow.
+
+## feel
+I count it when I can't sleep. That helps, or it doesn't.
+I'm calmer when I've seen it with my own eyes.
+
+## who
+Whoever isn't hungry just now. It's safer.
+The old ones share it out. Nobody argues with them, they've all been hungry once.
+
+## next/plenty
+We'll put some of it by. That's what I say, but nobody's listening, they're eating.
+Keep it dry, and keep the mice out. That's all there is to do.
+
+## next/thin
+Go out earlier, walk further, and give the children theirs first.
+Everybody goes out tomorrow. Even the ones with excuses.
+
+## much/plenty
+Enough for {days}. I'm proud of us.
+{days} and a bit. We had to stack it.
+
+## much/thin
+{days}. I'd rather you didn't tell the others so loudly.
+It'll last for {days}. After that it gets interesting.
+
+## much/none
+None. There's a basket, and in the basket there's a hole.
+Nothing we could count.
+
+## more
+Somebody takes some at night. A little. We know who, and we let it be.
+You can smell a full store. It smells like nobody's going to shout tonight.

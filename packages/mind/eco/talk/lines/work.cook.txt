@@ -1,0 +1,59 @@
+## what
+You make something soft out of something hard, and it has to be done before they get loud.
+A fire, a stone, and not looking away at the wrong moment.
+
+## is/can
+I can. Nobody has died of it.
+Yes. The trick is to leave it alone and I can't.
+
+## is/cannot
+No. I can make things warm and I can make them black.
+I've never learned it. We eat it the way it comes.
+
+## feel/like
+Yes. Everybody comes when it starts to smell, and for once nobody quarrels.
+I like it. I get the first bite, and nobody counts it.
+
+## feel/plain
+Somebody has to stand in the smoke.
+It takes half the day, and they eat it in no time.
+
+## why
+Raw roots lie in your belly like stones.
+Warm food makes people kinder. I've watched it.
+
+## how/can
+Let the fire go down first. You cook on what's left of it, not on the flames.
+Wrap it in wet leaves and push it into the ash. Then go away and think of something else.
+
+## how/cannot
+I hold it over the fire until my hand hurts. That can't be right.
+I don't know. Mine is always black outside and cold inside.
+
+## when/did
+{when}. You could smell it as far as the river.
+The last time was {when}. There was nothing left.
+
+## when/never
+Not for a while. There's been nothing worth the wood.
+Not lately. Somebody complained, so now they do it.
+
+## where/did
+{where}, at the fire.
+I did it {where}. The wind was blowing right in my face.
+
+## where/never
+Nowhere, lately. We've been eating it cold.
+I haven't cooked in days.
+
+## who/did
+{names} helped. So they said.
+With {names}. Everybody stirred, and everybody knew better.
+
+## who/alone
+I did it alone. Afterwards everybody was there.
+Nobody helped, but everybody had advice.
+
+## more
+The burnt bit at the bottom is the best. I don't tell them.
+If I say it's an old way of doing it, nobody dares to complain.

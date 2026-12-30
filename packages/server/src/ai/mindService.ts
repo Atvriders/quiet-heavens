@@ -1,6 +1,7 @@
-import type { AiStatus, Lod, MindRequest, MindResult, Settings, Tier } from '@qh/contracts';
+import type { AiStatus, Lod, MindRequest, MindResult, NamedId, Settings, TalkFacts, Tier } from '@qh/contracts';
 import {
   Governor,
+  ECO_SCHEMAS,
   SCHEMAS,
   ecoCompletion,
   makeAdapters,
@@ -18,7 +19,7 @@ import {
   type PostCheckContext,
   type ProviderAdapter,
 } from '@qh/mind';
-import { EcoEngine, RecentUse, extractFeatures } from '@qh/mind';
+import { EcoEngine, RecentUse, extractFeatures, isPrepared, loadTalk, prepareTalk, suggestionsFor } from '@qh/mind';
 import type { Db } from '../db/db.js';
 import { CallLedger } from './ledger.js';
 import { SqliteMemoryStore } from './memoryRepo.js';
@@ -51,6 +52,20 @@ export interface MindServiceDeps {
 }
 
 type Memories = ReturnType<typeof retrieve>;
+
+/** r7: does a longer piece of work in slices of 10 ms, so that the server goes on answering meanwhile. */
+export function inSlices(work: Iterator<unknown>): void {
+  const turn = (): void => {
+    const until = performance.now() + 10;
+    try {
+      while (performance.now() < until) if (work.next().done) return;
+    } catch {
+      return; // whoever needs it finds the same trouble, and says so
+    }
+    setTimeout(turn, 5).unref();
+  };
+  setTimeout(turn, 5).unref();
+}
 
 interface Pending {
   worldId: string;
@@ -176,15 +191,29 @@ export class MindService {
     return r;
   }
 
+  private preparing = false;
+  /** r7 C-TALK-PAGE: a few things worth saying to this person now, in every mode. None yet while the ways to ask are still being read. */
+  suggest(talk: TalkFacts, me: NamedId, seed: number): string[] {
+    const data = loadTalk();
+    if (isPrepared(data)) return suggestionsFor(talk, me, data, seed);
+    if (!this.preparing) inSlices(prepareTalk(data));
+    this.preparing = true;
+    return [];
+  }
+
   /** The full Eco engine (C-ECO), falling back to the P-TEMPLATES stub: schema-valid output with no model call. */
   private pushEco(worldId: string, req: MindRequest, memories: Memories): void {
     try {
-      if (this.engine === undefined) this.engine = new EcoEngine();
+      if (this.engine === undefined) {
+        this.engine = new EcoEngine();
+        // The first message must not find it unprepared; until then there is time.
+        inSlices(this.engine.warmUp());
+      }
       if (this.engine === null) throw new Error('no corpus');
       const recent = this.recentUse(worldId);
       const view = extractFeatures(req, memories, this.seeds.get(worldId) ?? 1, recent.view(req));
       const output = this.engine.complete(req, memories, view);
-      const checked = SCHEMAS[req.kind].safeParse(output);
+      const checked = ECO_SCHEMAS[req.kind].safeParse(output);
       if (checked.success) {
         // C-ECO-R4 §5: from the engine's own answer; the schema drops `parts`, so checked.data names no lines.
         recent.record(req, output);

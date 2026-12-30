@@ -3,6 +3,7 @@ import type { Discovery } from './culture.js';
 import type { WeatherDay, MemoryKind } from './world.js';
 import type { MindKind } from './mind.js';
 import type { DoorRule, FloodPhase, FloodSize, InterventionAct, WarnedBy, WonderId } from './wonders.js';
+import type { ForetoldKind, QuarrelCause } from './talk.js';
 
 export type SimEvent =
   | E<'day.started', { dayIndex: number }>
@@ -97,8 +98,11 @@ export type SimEvent =
   | E<'human.fished', { humanId: number; nodeId: number; qty: number; x: number; y: number }>
   | E<'human.fish_failed', { humanId: number }>
   | E<'human.cooked', { humanId: number; item: string; x: number; y: number }>
-  | E<'human.fought', { a: number; b: number; humanId: number; otherId: number; damage: number }>
-  | E<'human.argued', { a: number; b: number; humanId: number; otherId: number; damage: number }>
+  // ext: r7 C-QUARREL: `cause`
+  | E<'human.fought', { a: number; b: number; humanId: number; otherId: number; damage: number; cause?: QuarrelCause }>
+  | E<'human.argued', { a: number; b: number; humanId: number; otherId: number; damage: number; cause?: QuarrelCause }>
+  // ext: r7 C-FORETOLD: what the voice announced to this person has come, or its time is over
+  | E<'foretold.resolved', { humanId: number; what: ForetoldKind; whoId: number | null; came: boolean }>
   | E<'mob.joined', { humanId: number; pending?: boolean; mobId?: number | null }>
   | E<'structure.planned', { structureId: number; kind: string; x: number; y: number; required: Array<{ item: string; qty: number }> }>
   | E<'structure.delivered', { structureId: number; kind: string; builderId: number; qty: number; legacy?: boolean }>

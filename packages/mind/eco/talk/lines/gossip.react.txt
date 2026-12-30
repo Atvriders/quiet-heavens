@@ -1,0 +1,23 @@
+## what/glad
+Good for {who}. It was about time.
+I'm glad. I'll go over and say so.
+
+## what/sorry
+Poor {who}. I'll bring something round later.
+Oh no. How is {who} now?
+
+## what/spite
+{who}? Serves {him} right.
+Don't talk to me about {who}. I've just eaten.
+
+## what/envy
+Always {who}. When's it my turn?
+Some people have all the luck.
+
+## what/plain
+Is that so. Hold this for me, will you?
+And that's all that happened? I thought somebody was hurt.
+
+## what/knew
+I know. I had it from somebody at the river.
+You're late with that. The whole village knows.

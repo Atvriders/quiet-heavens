@@ -9,6 +9,7 @@ import { summitOf } from '../metrics/summit.js';
 import { rememberAfterFlood } from './after.js';
 import { covered, heightsOf, homesBack, levelAt, phaseAt } from './level.js';
 import { waterMoment } from './moments.js';
+import { wholeNode } from '../core/shapes.js';
 
 const WILD = new Set(['berry_bush', 'fruit_tree', 'wild_grain', 'roots', 'eggs', 'reeds', 'wonder_tree']);
 const STAYS = new Set(['grave', 'stele', 'field', 'ship', 'raft', 'well', 'canal']);
@@ -78,7 +79,7 @@ function moveFish(state: WorldState): void {
     for (let y = 1; y < size - 1; y++)
       for (let x = 1; x < size - 1; x++) {
         if (!wet(state, x, y) || (wet(state, x + 1, y) && wet(state, x - 1, y) && wet(state, x, y + 1) && wet(state, x, y - 1)) || edge++ % 5 !== 0) continue;
-        state.nodes.push({ id: ++id, kind: 'fish', x, y, qty: 8, max: 8 });
+        state.nodes.push(wholeNode({ id: ++id, kind: 'fish', x, y, qty: 8, max: 8 }));
         f.fishIds.push(id);
       }
   invalidateNodeGrid(state);
@@ -231,8 +232,8 @@ function swim(state: WorldState, h: Human): void {
   let best = h.y * size + h.x;
   for (let ny = Math.max(0, h.y - 1); ny <= Math.min(size - 1, h.y + 1); ny++)
     for (let nx = Math.max(0, h.x - 1); nx <= Math.min(size - 1, h.x + 1); nx++) if (bytes[ny * size + nx]! > bytes[best]!) best = ny * size + nx;
-  h.x = best % size;
-  h.y = Math.floor(best / size);
+  h.x = (best % size) | 0;
+  h.y = (best / size) | 0;
   h.action = null;
   h.path = null;
   h.pathIndex = 0;

@@ -1,0 +1,14 @@
+## what/afraid
+Please don't. Tell me what you want, and I'll do it.
+I haven't done anything. Have I done something?
+
+## what/defiant
+Do it, then. I'll be standing right here.
+You need to threaten somebody who carries water? You must be bored.
+
+## what/calm
+You could. I know that. I just don't think you will.
+Everything here can kill me. The weather doesn't announce it first.
+
+## why
+Why would you do that? We were getting on so well.

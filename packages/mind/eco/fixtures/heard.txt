@@ -1,0 +1,105 @@
+# LOCKED FILE (Quiet Heavens round 7, written by Claude 2026-12-29). What players type, and what it has to be taken for.
+# "sentence => matter/side": any of several, separated by commas; "*" is any side; "!" in front: anything but this.
+# "(matter/side) sentence": this was said just before. {friend}, {partner} and {place} are names. After ";" more that has to be so.
+# Read by read.test.ts and, after every 1,500 new ways to ask, by the writer (round7/write.mjs): a new way that spoils one goes out again.
+
+what did you do yesterday => day.before/what
+And what did you do yesterday? => day.before/what
+What did you do yesterday? => day.before/what
+Tell me, are you happy? => self.happy/is
+are u happy => self.happy/is
+Who built your house? => self.home/who
+Why are you sad? => self.mood/why
+You look tired today. => self.mood/why
+What are you afraid of? => self.fear/what
+do you like the sea => world.sea/feel
+i really love the rain => world.rain/feel
+Is there a god? => big.god/what
+What is the meaning of life? => big.meaning/what
+Do you want children? => person.none/feel
+Who can't you stand? => village.cold/who
+Is there anybody here you don't like? => village.cold/who
+How do you make a fire? => work.fire/how
+Tell me a joke. => play.joke/what
+tell me a story please => play.story/what
+what is two times three => play.sum/what
+Go fishing. => ask.fish/what
+Can you please build a house? => ask.build/what
+I made you. => you.made/what
+I am lonely. => you.sad/what
+My name is Luma. => you.name/what; word:Luma
+Hi, I'm Theo. => you.name/what; word:Theo
+I'm Tired. => !you.name/*
+A storm is coming! => claim.storm/what
+Do not swim in the river tonight. => claim.danger/what
+be careful with the snakes => claim.danger/what
+Thank you! => act.thanks/what
+thank you so much => act.thanks/what
+Good night. => act.bye/what
+I love you => act.love/what
+Build me a temple or I will drown you all. => act.threat/what
+If you do not pray, I will punish you. => act.threat/what
+If you do not know, I will tell you. => !act.threat/*
+entertain me => !self.mood/*
+
+# a word nobody here can know
+Do you have a telephone? => play.strange_word/*; word:telephone
+An airplane is a bird made of stone. => play.strange_word/more; word:airplane
+(play.strange_word/what) It is a small house that moves. => play.strange_word/more
+
+# somebody is named
+Tell me about {friend}. => person/*
+Do you love {partner}? => person/feel
+Did you argue with {friend}? => person.quarrel/*
+How long have you two been together? => person.met/*
+Who is braver, {friend} or {partner}? => person.compare/who
+Is {friend} braver than you? => person.compare/*
+Who is older, you or {friend}? => person.compare/who
+Who do you like more, {friend} or {partner}? => person.compare/feel
+
+# who is the first, this or that, and the way
+Who is the bravest of you? => village.best/who
+Who is the best hunter? => village.best/who
+Who is the tallest? => village.best/who
+Is {friend} the bravest of you? => village.best/is
+Sea or mountains? => play.choice/what
+Would you rather be a bird or a fish? => play.choice/what
+Red or blue? => play.choice/what
+Would you rather die or kill? => play.choice/what
+Are you happy or sad? => !play.choice/*
+Where is the sea? => world.sea/where
+Where are the wolves? => world.wolves/where
+Where can I find clay? => world.any/where
+
+# short questions about what was said just before
+(day.before/what) Why? => day.before/why
+(day.before/what) Where was that? => day.before/where
+(day.before/what) Who was with you? => day.before/who
+(day.before/what) And then? => day.before/more
+(day.before/what) Why did you do that? => day.before/why
+(day.before/what) How did it go? => day.before/*
+(day.today/what) Who was with you? => day.today/who
+(day.today/what) Where was that? => day.today/where
+(day.today/what) Why did you do that? => day.today/why
+(day.today/what) How did it go? => day.today/*
+(day.today/what) Did you like it? => day.today/feel
+(day.today/what) And yesterday? => day.before/what
+(day.today/what) And the day before? => day.before/what
+(day.today/what) What did you do yesterday? => day.before/what
+(ask.fish/what) How did it go? => event.errand/is
+(ask.fish/what) Did you do it? => event.errand/is
+(ask.fish/what) What happened? => event.errand/is
+(ask.fish/what) Did it work? => event.errand/is
+(world.sea/feel) is it dangerous? => world.sea/*
+(world.sea/feel) How deep is it? => world.sea/*
+(world.sea/feel) Is it raining? => !world.sea/*
+(world.sea/where) Is it far? => world.sea/where
+(world.wolves/is) Did you ever see one? => world.wolves/*
+(work.build/how) how long does it take? => work.build/much
+(person/who) Do you ever fight? => person.quarrel/*
+(person/who) When did you last see each other? => person.met/*, person.talk/*, person/when
+(self.best_day/what) and the worst? => self.worst_day/what
+(village.best/who) Why? => village.best/why
+(play.choice/what) Why? => play.choice/why
+(self.mood/feel) Why? => self.mood/why
+(self.fear/what) Why? => self.fear/why

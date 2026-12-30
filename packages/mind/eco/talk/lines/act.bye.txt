@@ -1,0 +1,13 @@
+## what
+Go carefully. Or whatever it is you do.
+All right. I'll still be here, I'm not going anywhere.
+Come back when you like. The door's open, there isn't one.
+Until next time. I'll save up something to tell you.
+child| Bye! Bye! Are you gone now?
+
+## what/night
+Sleep well, if you do that.
+Good night. I'll put a bit of wood on, and then I'm off, too.
+
+## next
+Same place tomorrow? I'll be here.

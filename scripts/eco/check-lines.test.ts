@@ -5,13 +5,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { loadTalk } from '../../packages/mind/src/eco/talk/data.js';
 import { checkCorpus, checkRecords, checkRound3, derives, hygiene, loadCorpus, TIC_STARTS, TICS } from './check-lines.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CORPUS_DIR = path.join(ROOT, 'packages/mind/eco/corpus');
 
 type Fragment = { id: string; kind: string; part: string; text: string };
-type Corpus = { fragments: Map<string, Fragment>; grammar: Record<string, string[]>; problems: unknown[] };
+type Corpus = { fragments: Map<string, Fragment>; grammar: Record<string, string[]>; problems: unknown[]; talk: Map<string, Fragment> };
 type Violation = { rule: string };
 
 const corpus = loadCorpus(CORPUS_DIR) as Corpus;
@@ -279,6 +280,30 @@ describe('check-lines round 4: what v1.2.0 shipped fails', () => {
     expect(rulesFor(lines.flatMap((f, i) => [at(f, i * 2, 1), at(f, i * 2 + 600, 1)]))).toEqual([F2]);
     // Under 500 spoken lines there is too little to judge.
     expect(rulesFor(lines.slice(0, 200).flatMap((f, i) => [at(f, i, 1), at(f, i + 1, 1)]))).toEqual([]);
+  });
+});
+
+describe('check-lines round 7: what is said to the voice stands in eco/talk/lines', () => {
+  const talk = [...corpus.talk.values()];
+  const rulesFor = (f: Fragment, id: string, text: string): string[] =>
+    (checkRecords([{ kind: 'REPLY', text, parts: [{ fragmentId: id, text, slots: {} }] }], corpus) as { violations: Violation[] })
+      .violations.map((v) => v.rule);
+
+  test('it knows the same lines under the same ids as the engine', () => {
+    const engine = loadTalk();
+    const ids = [...engine.cells.keys()].flatMap((cell) => engine.lines(cell).map((l) => l.id));
+    expect(ids.length).toBeGreaterThan(5000);
+    expect(new Set(talk.map((f) => f.id))).toEqual(new Set(ids));
+  });
+
+  test('a whole line passes, a line cut short and a line nobody wrote fail', () => {
+    const plain = talk.filter((f) => !f.text.includes('{') && f.text.split(' ').length >= 6 && hygiene(f.text).length === 0);
+    expect(plain.length).toBeGreaterThan(1000);
+    for (const f of plain.slice(0, 200)) {
+      expect(rulesFor(f, f.id, f.text), f.text).toEqual([]);
+      expect(rulesFor(f, f.id, `${f.text.split(' ').slice(0, 4).join(' ').replace(/[.,!?]+$/, '')}.`), f.text).toContain('P4 part is not its whole fragment');
+      expect(rulesFor(f, `${f.id}x`, f.text)).toContain('P3 unknown fragmentId');
+    }
   });
 });
 

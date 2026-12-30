@@ -1,0 +1,11 @@
+## what
+Are you alone where you are?
+
+## more/yes
+Then talk to me when it gets too quiet. I mean it.
+
+## more/no
+Good. I'd have worried about you.
+
+## more/other
+So that's how it is. I'd wondered, on quiet evenings.

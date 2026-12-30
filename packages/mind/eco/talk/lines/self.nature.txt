@@ -1,0 +1,44 @@
+## what
+They say I am {nature}. I would have said tired.
+{nature}, if you ask the others. Ask them when I'm not there.
+I am {nature}. It gets me into trouble about once a day.
+I think I'm {nature}. It is hard to see your own back.
+child| Everybody says I'm {nature}. I didn't do anything.
+
+## why
+Nobody sat me down and taught me to be {nature}. It grew by itself, like my ears.
+You learn to be {nature} when nobody else will do it for you.
+The river makes one stone round and leaves the next one sharp. I came out {nature}.
+
+## is/yes
+Yes, I think I am {trait}. The others would tell you the same.
+{trait}? Yes. It isn't always a good thing.
+I have been called {trait} often enough. I don't argue any more.
+proud| Of course I'm {trait}. Look around, who else would it be?
+
+## is/no
+{trait}? No. I would like to be, on some days.
+Not me. If you want somebody {trait}, ask at the next fire.
+No. I tried being {trait} once. It lasted until midday.
+
+## is/middle
+Some days {trait}, some days the opposite. Ask me before I've eaten and it's the opposite.
+{trait}? When I have to be.
+A little {trait}, perhaps. Not enough for a story.
+
+## feel
+I have got used to myself. It took a while.
+Mostly. There are mornings when I'd trade with somebody else.
+
+## who
+I have it from {who}, or so I'm told whenever I do something wrong.
+{who} was just the same, they say. I take that as I please.
+
+## who/none
+I had nobody to take after. I had to make it up as I went.
+Nobody. I'm the first of my kind, good or bad.
+
+## more
+I hum when I work. I only stop when somebody points it out.
+I can't leave a stone alone if there might be something under it.
+I say sorry late, but I do say it.

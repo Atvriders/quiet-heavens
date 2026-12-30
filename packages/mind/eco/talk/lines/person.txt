@@ -1,0 +1,184 @@
+## who/kin
+{other} is {tie}. You can tell by the ears.
+That's {tie}. Has {other} done something?
+{tie}. I'd know {other} by the footsteps.
+
+## who/friend
+{other}? A friend of mine. I'd lend {other} my knife, and I don't lend my knife.
+A friend. {other} is the one I go to when I don't know what to do.
+
+## who/known
+{other} is one of us. We nod to each other, and now and then we carry something together.
+You mean {other}? Lives here, eats here, talks a bit too much.
+
+## who/stranger
+{other}? I've heard the name. That's all I have.
+I couldn't point {other} out to you, to be honest.
+
+## who/dead
+{other} was one of us. There's a place at the fire nobody sits in.
+{other} is dead. But go on, ask. It's nice to hear the name.
+
+## what/kin
+{nature}, I'd say, and I've had time to look.
+{other} is {nature}. When {he} laughs you can hear it across the river.
+{he} is {nature}. We're alike in the bad things.
+{nature}. {he} hums while working and denies it.
+
+## what/friend
+{nature}. {other} notices when you're quiet, and leaves you alone in the right way.
+{other} is {nature}. You could leave {his} whole basket with {him} and it would still be full.
+{nature}, and always hungry. We get on.
+
+## what/known
+{nature}, as far as I can see from here.
+I think {other} is {nature}. We've never had to find out more.
+{other} works, eats, and says good morning. {nature}, people say.
+
+## what/rival
+{nature}, if you want it kindly. I don't want to say it kindly.
+{other}? {nature}, and always right. Ask {him}.
+
+## what/stranger
+I don't know {other} well enough to say anything, good or bad.
+We've never sat at the same fire. What have you heard?
+
+## what/dead
+{other} was {nature}. The older it gets, the better {he} becomes in the stories.
+{nature}. {he} could whistle through two fingers, and nobody else can do it.
+{other} was {nature}. I still set out things for {him} without thinking.
+
+## feel/love
+If {other} is well, I'm well. It's as simple as that and as tiring.
+I love {him}. I tell {him} by bringing wood.
+I'd give {him} the warm side. I do, every night.
+
+## feel/like
+I like {him}. We don't have to say much to each other.
+I'm always glad when it's {other} who comes round the corner.
+We get on well. I couldn't even tell you why.
+
+## feel/plain
+{other} is all right. We don't get in each other's way.
+I've nothing against {him}. I've nothing for {him} either.
+
+## feel/dislike
+We get on best when there's a river between us.
+I don't like {him}. There, that's off my chest.
+{other} says good morning as if it belonged to {him}.
+
+## feel/stranger
+How should I know? We've never said a word to each other.
+Ask me again when I've shared a meal with {other}.
+
+## feel/dead
+I miss {him}. Mostly in the evening, when the bowls are handed round.
+I think of {him} more often than I say. People go quiet when I say it.
+We weren't always kind to each other. I'd like to have that back, even the quarrels.
+
+## why/because
+Because {because}. I don't forget a thing like that.
+It's simple, {because}.
+There's a reason. {because}, and that settled it for me.
+
+## why/kin
+You don't pick them. You wake up and there they are, and they're yours.
+{other} is family. You don't ask why, you move over.
+
+## why/like
+It's how {he} listens. {he} puts everything down first.
+{he} once laughed at the same moment as I did, about the same silly thing. That was enough.
+I couldn't tell you. With {other} the work is shorter.
+
+## why/dislike
+It's a hundred small things. The way {he} chews is one of them.
+{he} always knows better, and then it turns out to be true.
+
+## why/plain
+We've never needed each other for anything. That's how it stays plain.
+There just isn't more to it. Not everything is a story.
+
+## where/here
+{other} is over there, {doing}. Shall I wave?
+Right there, {doing}. You must be able to see that better than I can.
+
+## where/near
+{other} is {where}, last I saw.
+Somewhere {where}, I think. That's where {he} usually ends up.
+
+## where/unknown
+I don't know. I'm not {his} shadow.
+I haven't seen {other} today. Should I be worried?
+
+## where/dead
+{other} is dead. You'd know better than I do where that is.
+We put {other} in the ground. Where the rest went I hoped to hear from you.
+
+## when/latest
+The last thing was that {event}. That was {when}.
+{when}. That was when {event}.
+
+## when/none
+Nothing lately. We've been walking past each other.
+I couldn't say. It's been quiet between {other} and me.
+
+## how/well
+{other} is well. {he} complains, so {he} must be.
+Fine, as far as I can see. {he} was complaining, that's a good sign.
+
+## how/ill
+{other} is ill. We take turns sitting there.
+Not good. {he} is ill, and {he} pretends not to be. Can you do something?
+
+## how/unknown
+I haven't seen {other} for a while. I hope it's good news.
+I couldn't say. Ask somebody who lives nearer.
+
+## how/dead
+{other} is dead. I'm sorry you have to hear it from me.
+{he} died. I thought you'd know that.
+
+## much/age
+{count} winters, or near enough.
+{he} has seen {count} winters. Some days it looks like more.
+
+## much/unknown
+I've never asked {other}. We've never talked that long.
+I don't know. Older than some, younger than others.
+
+## is/yes
+Yes, {he} is {trait}. Everybody here would say so.
+{trait}? {other}? Yes, whatever else you hear.
+I'd say so. I've seen {him} be {trait} when it cost something.
+
+## is/no
+{trait}? Then you must mean another {other}.
+No. {he} is a lot of things, but not {trait}.
+
+## is/middle
+Sometimes {trait}, sometimes not. {other} is just a person.
+{trait}? When somebody's looking.
+
+## is/unknown
+I don't know {other} well enough for that.
+You'd have to ask somebody who's quarrelled with {him}.
+
+## next
+We'll get old and complain about each other. I'm looking forward to it.
+I don't know what will become of {other}. I'd like to be there when it does.
+
+## if
+Then I'd have nobody to be angry with. No, that's not it. I don't want to think about it.
+Without {other}? The place would be tidier, and I'd hate it.
+
+## more/work
+You mostly see {other} {work}. {he} talks about it, too, if you let {him}.
+{other} is always {work}. I think {he} does it even in {his} sleep.
+
+## more/family
+{other} has {names} to look after. That keeps you busy.
+There's {names}, too. They all have the same walk.
+
+## more/plain
+{other} never finishes the last bite. {he} leaves it for somebody, and never says for whom.
+{he} is afraid of moths. I've promised not to tell anybody.

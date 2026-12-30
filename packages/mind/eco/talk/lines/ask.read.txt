@@ -1,0 +1,21 @@
+## what/yes
+I'll have a look at the old marks. If I squint they tell me something.
+Good. Aloud, or just for me?
+
+## what/no
+I know what's in it. It's always the same people who die.
+
+## next/done
+I read it. I'd forgotten that they were so funny.
+I've read the old words. Somebody was cold back then, too.
+
+## next/failed
+There was nothing there to read. Somebody has put a pot on it.
+
+## what/no_skill
+They're only scratches to me. Pretty ones.
+
+## what/written
+There's nothing here to read. Somebody would have to write it first.
+Read what? Nobody's scratched anything into a stone around here.
+Not one mark far and wide. I'd have to read the clouds.

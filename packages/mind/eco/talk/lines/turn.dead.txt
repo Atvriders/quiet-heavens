@@ -1,0 +1,11 @@
+## what
+Do you ever see the ones who've died?
+
+## more/yes
+Tell them that we've kept the place by the fire free.
+
+## more/no
+Oh. I'd hoped somebody was seeing them.
+
+## more/other
+I'll tell the others, but gently.

@@ -1,0 +1,29 @@
+## what/hopeful
+Somebody who still knows your name when everybody has forgotten it.
+
+## what/dark
+Somebody you ask why, and who doesn't answer.
+
+## what/plain
+Bigger than us and hard of hearing. That's what I've understood.
+
+## is/hopeful
+Yes. I'm talking to one, or it's a very clever bird.
+
+## is/dark
+If there's one, they've got a strange way of showing it.
+
+## is/plain
+Something talks to me. What you call it is up to you.
+
+## why/hopeful
+Because I say thank you, and then I look round for whom I meant.
+
+## why/dark
+I've called, and only the echo came.
+
+## why/plain
+The old ones say yes, the young ones say hm. I'm in between.
+
+## more
+If I were one, I'd come round to eat now and then.

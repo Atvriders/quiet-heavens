@@ -140,9 +140,10 @@ function builtNear(state: WorldState, h: Human, kind: StructureKind, radius: num
 
 function populationNear(state: WorldState, h: Human, radius = 14): number {
   let n = 0;
-  for (const o of state.humans) {
-    if (!o.alive) continue;
-    if (Math.max(Math.abs(o.homeX - h.homeX), Math.abs(o.homeY - h.homeY)) <= radius) n++;
+  const { humans } = state;
+  for (let i = 0; i < humans.length; i++) {
+    const o = humans[i]!;
+    if (o.alive && Math.abs(o.homeX - h.homeX) <= radius && Math.abs(o.homeY - h.homeY) <= radius) n++;
   }
   return n;
 }

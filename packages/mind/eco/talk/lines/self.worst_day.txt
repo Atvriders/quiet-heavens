@@ -1,0 +1,51 @@
+## what/death
+The day {who} died. That was {when}. I remember the weather and nothing else.
+{when}, when we lost {who}. Somebody gave me food, and I held it until it was cold.
+
+## what/mob
+{when}, when the crowd came for me. I knew every single face.
+The day they came with stones, {when}. The worst was who didn't look at me.
+
+## what/lost_home
+The day my home was gone, {when}. I stood where the door had been.
+{when}. I went out in the morning, and in the evening there was no in.
+
+## what/fought
+The fight with {who}, {when}. We both lost.
+{when}, when {who} and I hit each other. I still don't know what I was trying to say.
+
+## what/hunger
+The days when there was nothing. That was {when}. You start looking at bark.
+{when}, when we were hungry. Everybody got very polite.
+
+## what/ill
+When I was so ill, {when}. I heard them talking about me as if I were gone.
+The sickness, {when}. I made peace with everything, and then I got well and felt silly.
+
+## what/broken
+The day I knew you wouldn't keep your word, {when}. I'd told everybody you would.
+{when}. I waited for you. You know the rest.
+
+## what/none
+There were some. I've put a stone on them, and I'd like it to stay there.
+I haven't had it yet, I think. Don't take that as an offer.
+
+## why
+Because there was nothing for my hands to do.
+You think somebody will come and stop it. Nobody comes.
+
+## who
+{who}. I can't talk about it much.
+It was {who}. I don't think I have to say more.
+
+## who/none
+Nobody. I was alone with it.
+There wasn't anybody. That's part of why.
+
+## next
+Somebody put a bowl in my hand the next morning. I ate it. That's how.
+The fire still had to be fed. So I fed it.
+
+## more
+People told me it would get better. It didn't get better, it got further away.
+I don't go to that place any more, even when it's the shorter way.

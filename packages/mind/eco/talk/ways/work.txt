@@ -1,0 +1,155 @@
+# How players ask about what people do.
+## work.fish/is
+Can you fish?
+Do you know how to fish?
+Do you fish?
+Are you a good fisher?
+## work.fish/feel
+Do you like fishing?
+Do you like to fish?
+## work.fish/how
+How do you fish?
+How do you catch a fish?
+## work.fish/when
+When did you last go fishing?
+## work.fish/much
+Did you catch anything?
+Did you catch any fish?
+How many fish did you catch?
+## work.hunt/is
+Can you hunt?
+Do you hunt?
+Do you know how to hunt?
+Are you a good hunter?
+## work.hunt/feel
+Do you feel bad when you kill an animal?
+Is it hard to kill an animal?
+Do you like hunting?
+Is hunting dangerous?
+Do you like to hunt?
+## work.hunt/how
+How do you hunt?
+How do you kill a deer?
+What do you hunt with?
+## work.hunt/when
+When was your last hunt?
+## work.forage/what
+How do you find food?
+Where do you get your food from?
+Where do you find food?
+What do you gather?
+## work.farm/is
+Do you farm?
+Do you grow anything?
+Can you grow food?
+Do you know how to farm?
+Do you have fields?
+## work.farm/how
+How do you grow grain?
+How does farming work?
+## work.herd/is
+Do you keep animals?
+Do you have goats?
+## work.cook/is
+Can you cook?
+Do you know how to cook?
+Do you cook?
+## work.cook/how
+How do you cook fish?
+How do you cook your food?
+What do you cook?
+## work.build/is
+Can you build a house?
+Do you know how to build a hut?
+Can you build?
+## work.build/how
+How long does it take to build a hut?
+What do you need for a hut?
+How do you build a hut?
+How do you build a house?
+## work.craft/is
+Can you make tools?
+Do you know how to make a knife?
+Can you make a pot?
+## work.craft/how
+How do you make a knife?
+How do you make your tools?
+What are your tools made of?
+## work.carve/is
+Can you carve?
+Do you make statues?
+## work.fire/is
+Can you make fire?
+Do you know how to make fire?
+## work.fire/how
+How do you make fire?
+How do you light a fire?
+## work.write/is
+Can you write?
+Can you read?
+Do you know how to read and write?
+Do you write things down?
+## work.teach/what
+Do you teach anyone?
+Who do you teach?
+What do you teach the children?
+## work.story/feel
+Do you like telling stories?
+## work.play/feel
+Do you like to play?
+Do you play with the children?
+## work.heal/is
+Can you heal people?
+Can you heal the sick?
+Do you know herbs?
+Do you know how to heal?
+## work.explore/feel
+Do you like exploring?
+Do you like to explore?
+Do you like adventures?
+## work.explore/where
+Where have you been on the island?
+What is the farthest you have been?
+Have you explored the island?
+## work.climb/is
+Can you climb?
+Have you climbed the mountain?
+## work.swim/is
+Can you swim?
+Do you know how to swim?
+Do you swim?
+## work.swim/feel
+Do you like swimming?
+Do you like to swim?
+## work.sing/feel
+Do you like to sing?
+Do you like singing?
+Do you like music?
+## work.dance/is
+Can you dance?
+Do you dance?
+## work.dance/feel
+Do you like to dance?
+Do you like dancing?
+## work.pray/how
+How do you pray?
+How often do you pray?
+## work.pray/why
+Why do you pray?
+Why did you pray?
+## work.trade/is
+Do you trade?
+Do you trade with others?
+What do you trade?
+## work.rest/feel
+Do you like to rest?
+Do you like doing nothing?
+Are you lazy today?
+## work.hunt/much
+How many animals have you killed?
+How many deer have you caught?
+Did you kill anything?
+Did you ever kill an animal?
+## work.build/feel
+Is it difficult to build a house?
+Is it hard to build a hut?

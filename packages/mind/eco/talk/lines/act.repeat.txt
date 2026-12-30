@@ -1,0 +1,7 @@
+## what
+I said, {last}
+Again? All right. {last}
+
+## what/none
+I hadn't said anything. That was the wind.
+Did I say something? I sometimes do it without noticing.

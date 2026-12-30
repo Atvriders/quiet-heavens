@@ -108,6 +108,7 @@ export function relationshipsText(state: WorldState, h: Human): string {
     top.splice(pos, 0, { other, score, trust, kin });
   };
   for (const r of regardsFrom(state, h.id)) {
+    if (top.length === limit && r.affinity < top[limit - 1]!.score) continue;
     const other = byId.get(r.to);
     if (!other || !other.alive) continue;
     offer(other, r.affinity, r.trust, '');
@@ -313,7 +314,7 @@ export function personContext(state: WorldState, h: Human): PersonContext {
   };
 }
 /** ext: r6 C-ECO-R6 §3 */
-function waterFor(state: WorldState, h: Human): WaterTime | undefined {
+export function waterFor(state: WorldState, h: Human): WaterTime | undefined {
   if (waterStands(state)) return 'during';
   if (state.flood) return state.flood.warned?.[h.id] ? 'before' : undefined;
   return state.silt && state.tick < state.silt.untilTick - 30 * TICKS_PER_DAY ? 'after' : undefined;

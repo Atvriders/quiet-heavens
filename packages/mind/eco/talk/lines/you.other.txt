@@ -1,0 +1,13 @@
+## what
+So {said}. I'd never have guessed that about you.
+{said}? Tell me more. I've put my things down.
+Oh. {said}. I'll have to think about that for a while.
+So {said}. And I thought you only ever ask about us.
+{said}. That's the first thing I've ever learned about you that I can use.
+child| {said}? Really?
+doubting| So {said}. If it's true.
+faithful| {said}. I'll keep that to myself, I promise.
+
+## more
+And then? You can't stop there.
+Do you tell that to everybody, or only to me?

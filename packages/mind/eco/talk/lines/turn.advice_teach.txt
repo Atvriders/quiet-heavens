@@ -1,0 +1,22 @@
+## what
+{who} keeps watching my hands. Should I show how it's done?
+Should I teach {who} about {thing}? It'll take days.
+
+## more/yes
+Good. I'll call {who}. We'll start with the easy part.
+All right. If I lose patience, it's your fault.
+
+## more/no
+Then {who} will have to find it out alone.
+Good. I like being the one who knows.
+
+## more/other
+Show it or don't show it, that was the question.
+
+## next/done
+I showed {who} everything I know about {thing}. It didn't take long.
+{who} can do it now. Better than me on some days.
+
+## next/failed
+I tried to teach {who}. We both went home angry.
+{who} isn't made for it. Or I'm not made for teaching.

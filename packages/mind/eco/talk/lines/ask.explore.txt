@@ -1,0 +1,13 @@
+## what/yes
+I'll have a look round. If I'm not back tomorrow, I've found something good.
+Gladly. I've been looking for a reason to go further than usual.
+
+## what/no
+I know what there is. It's more of the same, only further off.
+
+## next/done
+I've had a look, as you wanted. There are places there where nobody has ever sat.
+I was out there. I put a stone on a stone, so you can see how far I got.
+
+## next/failed
+The fog came down. I explored a bush.

@@ -1,0 +1,37 @@
+## what
+A stomach with four legs and an opinion.
+They've got slits for eyes, and they look right through you.
+
+## feel/like
+I like them. They're the only ones who are ruder than I am.
+
+## feel/plain
+They eat everything you've just hung up.
+
+## feel/fear
+One of them knocked me into the river. She did it on purpose.
+
+## why/like
+They climb up somewhere, and then they stand there looking pleased. I understand that.
+
+## why/plain
+I've never had a proper conversation with one.
+
+## why/fear
+They look at you as if they knew when you'll die.
+
+## how
+They can live on what's left when everything else has given up.
+
+## is
+Up in the rocks. Where you can't get to, that's where they are.
+
+## next
+They'll find a hole in the fence. They always do.
+
+## more
+If one of them stands on its hind legs, it's going to rain, or it wants your bread.
+
+## why/because
+Because {event}, {when}. You don't forget that.
+{event}. That was {when}, and since then I greet them.

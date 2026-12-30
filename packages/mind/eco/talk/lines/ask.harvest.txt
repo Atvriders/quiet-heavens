@@ -1,0 +1,27 @@
+## what/yes
+I'll cut it before the birds hold a council.
+I'm going. Whoever sees me should bring a basket.
+
+## what/no
+Not me. I get itchy just thinking about it.
+
+## next/done
+It's in. We've stacked it up, and everybody goes past and looks.
+We brought it in, and it even stayed dry.
+
+## next/failed
+There was nothing to cut. It was all still green, or gone.
+
+## what/no_skill
+I don't know how. I'd pull up the wrong half.
+
+## what/ripe
+It isn't ripe. You have to bite on one.
+If I cut it now, we'll be eating grass.
+The grain needs more days. And more sun, if you've got any to spare.
+Not yet. It's standing there, still as green as a frog.
+
+## what/sown
+Harvest what? Nothing's been sown.
+There's no grain in the ground, so there's none to bring in. That's how it is with grain.
+You need a field for that first, and then seed, and then a lot of patience.

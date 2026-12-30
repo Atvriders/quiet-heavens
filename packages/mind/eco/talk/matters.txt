@@ -1,0 +1,3080 @@
+# C-MATTERS: what people can talk about.
+#
+# = id: what it is called                     a matter
+#   words / weak                              words that point to it, and words that only hint at it; sea_shore is a phrase
+#   taste scary | sweet                       how many people fear it or are fond of it
+#   tone warm | kind | cool | cruel           how it feels to hear it from the voice (C-ATTITUDE)
+#   shape NAME                                takes over all rows of a shape
+#   facet/state 24 {slot} | note              a cell: 24 lines are wanted; the slots are always there; the note is for the writer
+#              {slot!}                        a line says nothing without it, so every line of the cell needs it
+#              {slot?}                        only sometimes there: a line with it is used when it is; most lines do without
+#   act FISH skill:FISHING aim:person         a request: the act they do, the discovery it needs, and what it is aimed at
+#   todo P15.6                                no code answers it yet; the reader leaves it alone
+#
+# ask.any, work.any, event.any, turn.any and world.any: lines that fit every request, every kind of work and so on. They are
+# used beside the lines of ask.fish or work.herd, and alone where those have no such cell.
+#
+# Facets: what · who · where · when · why (their reason) · how (how it is done, how it comes about) · much (how many, how long) ·
+#         feel (do you like it, how was it) · next (will you, what comes then) · is (yes or no) · more (tell me more) · if (what if)
+
+@opinion
+what 24 | what it is to them, the way they would tell a child about it
+feel/like 16 | they are fond of it
+feel/plain 12 | it is just there
+feel/fear 12 | it frightens them, or they have had trouble with it
+why/like 10 | why they are fond of it
+why/plain 8 | why it leaves them cold
+why/fear 10 | why it frightens them
+how 14 | where it comes from or why it is so, as far as people without books can know; a guess is fine
+is 10 | "Have you seen it?", "Is there any?": yes, in the words of somebody who has
+next 8 | what it will do next, or what they will do about it
+more 12 | one more thing about it
+
+@view
+what/hopeful 14 | their view, and it is a hopeful one
+what/dark 14 | their view, and it is a dark one
+what/plain 14 | they have not thought much about it, or keep to what they can see
+is/hopeful 8 | "Do you believe in it?": yes
+is/dark 8 | no
+is/plain 8 | who can know?
+why/hopeful 8 | why they see it so
+why/dark 8 | why they see it so
+why/plain 8 | why they do not trouble themselves with it
+more 10 | one more thought
+
+@work
+what 10 | what it is like, what one needs for it
+is/can 10 | "Can you do it?": they can
+is/cannot 8 | they never learned it
+feel/like 10 | they like it
+feel/plain 8 | it is work
+why 10 | why they do it
+how/can 12 | how it is done, in one or two plain sentences
+how/cannot 5 | they do not know how
+when/did 4 {when!} | the last time was {when}
+when/never 4 | not in the last days
+where/did 4 {where!} | where they did it last
+where/never 3 | nowhere in the last days
+who/did 4 {names!} | {names} is one name or several, "Bay" or "Bay and Ash": so never "is", "was" or "has" after it
+who/alone 3 | nobody was
+more 8 | one more thing about it
+
+@moment
+what/none 6 | nothing of the kind has happened to them, as far as they remember
+where 4 {where!} | where it was
+when 4 {when!} | when it was
+more 8 | one more thing about it
+
+# ---------------------------------------------------------------------------------------------------- themselves
+
+= self.name: my name
+words name called
+who/mother 6 {who!} | who gave it to them: {who} is their mother
+who/none 6 | nobody they know of; they had it when they woke on the island
+why 10 | why they are called so, what it means to them
+feel 10 | do they like it
+is 6 | "Is that your real name?"
+more 6 | what others make of it
+
+= self.age: my age
+words age birthday
+weak old young year winter
+when/born 6 {when!} | when they were born
+when/made 6 | they were never born; they woke here grown
+feel/young 10 | they feel young
+feel/old 10 | they feel their years
+why 6 | why it does not matter, or does
+next 6 | will they grow old?
+
+= self.nature: what I am like
+words personality character kind_of_person describe_yourself trait
+weak like yourself
+what 20 {nature!} | {nature} is "stubborn and kind"
+why 12 {nature} | how they came to be so
+is/yes 14 {trait} | "Are you brave?": yes; {trait} is "brave"
+is/no 14 {trait} | no
+is/middle 12 {trait} | sometimes
+feel 8 | do they like themselves
+who 6 {who!} | whom they take after; {who} is a parent
+who/none 4 | nobody
+more 8 | one more thing about themselves
+
+= self.looks: how I look
+words look_like appearance hair face eyes tall beautiful pretty ugly handsome skin
+what 14 | people here have no mirrors but the water
+feel 8 | do they like it
+is 6 | "Are you beautiful?"
+more 6
+
+= self.mood: how I feel
+tone kind
+words mood feeling sad happy angry upset cry glad unhappy depressed cheerful
+why/hungry 10 | they are hungry
+why/thirsty 6 | they are thirsty
+why/tired 10 | they are tired
+why/cold 8 | they are cold
+why/ill 8 | they are ill
+why/lonely 10 | nobody to talk to
+why/afraid 10 | something frightens them
+why/grief 16 {who} {when} | {who} died {when}
+why/quarrel 12 {who} | they quarrelled with {who}
+why/glad 14 {event} | something good happened: {event} is "Bay was born", "we made up"
+why/good 14 | nothing special; it is a good day
+why/low 14 | nothing special; it is a grey day
+why/cross 12 | they are cross with the voice, for its silence or for what it did
+is/wrong 14 | "You look sad": but they are not
+next/low 12 | what would help them
+next/good 8 | what they hope stays
+much 6 | how long it has been so
+more 10 | one more thing about how they feel
+
+= self.happy: my life
+words happy_here satisfied content good_life enjoy_life happy_with your_life live_like living_here
+what 20 | what life here is like
+is/yes 14 | they are happy with it
+is/mixed 14 | some of it
+is/no 12 | no
+why/yes 12 | why
+why/mixed 12 | why
+why/no 12 | why
+next 8 | what would make it better
+more 10
+
+= self.skill: what I can do
+words skill talent ability good_at best_at
+weak can
+much/good 8 {thing!} | they are good at {thing}: "fishing"
+much/fair 8 {thing!} | they get by
+much/none 6 | they are good at nothing yet
+how 8 | how they learned
+why 6 | why it matters to them
+feel 6 | are they proud of it
+who/some 6 {who!} | who taught them
+who/none 5 | nobody
+more 6
+
+= self.work: my work
+words work job trade craft profession occupation living busy
+feel/like 12 | they like it
+feel/plain 12 | it has to be done
+feel/tired 10 | it wears them out
+why 14 | why they do it
+how 8 | how they came to it
+much 6 | how long a day they work
+next 6 | will they do it for ever
+more 8
+
+= self.things: my things
+words things have carry own possession belongings bag pocket treasure
+what/some 12 {things!} | {things} is "some wood, an axe and a pot"
+what/none 8 | nothing but what they wear
+is/yes 8 {thing} | "Do you have an axe?": yes; {thing} is "an axe"
+is/no 8 {thing} | no
+feel 10 {thing} | what {thing} is to them
+where 6 | where they got it
+why 6 | why they keep it
+more 5
+
+= self.home: my home
+words home house hut roof shelter bed live_here village
+weak place
+who/built 8 {who!} | {who} built it
+who/self 8 | they built it themselves
+who/unknown 5 | it was there before them, or there is none
+feel/roof 12 | they like it
+feel/open 10 | they sleep under the open sky
+why/roof 14 | why they live here and not somewhere else
+why/open 10 | why they have no roof
+how 8 | what it is made of
+next 10 | would they go somewhere else
+is 5 | "Is it safe, is it warm?"
+more 8
+
+= self.family: my family
+words family relatives kin
+feel 12 | what they are to them
+who/some 8 {names!} | {names} is one name or several, "Bay" or "Bay and Ash": so never "is", "was" or "has" after it
+who/none 8 | nobody
+why/none 6 | why there is nobody
+more 8
+
+= self.wish: what I wish for
+words wish want dream hope desire long_for ambition goal
+what/food 8 | a full belly for everybody
+what/child 8 | a child
+what/children 8 {who!} | that {who}, their child, grows up well
+what/love 8 | somebody of their own
+what/rest 8 | a quiet season
+what/sea 8 | to see what is behind the sea
+what/skill 8 {thing!} | to be known for {thing}: "building"
+what/peace 8 | that people stop quarrelling
+what/voice 8 | that the voice stays
+what/again 8 {who!} | to see {who} again, who is dead
+why 14 | why they wish for it
+next 8 | what they do about it
+is 6 | "Do you have a dream?"
+more 8
+
+= self.fear: what I am afraid of
+words fear afraid scare frighten worry nightmare terrify
+why/hunger 6 | they know what hunger is
+why/wolves 8 | wolves are near
+why/cold 6 | the cold
+why/sickness 6 | sickness
+why/other 14 | something they cannot name; the dark, being forgotten, being alone
+next 8 | what they do about it
+who 6 | who protects them
+is 6 | "Are you ever afraid?"
+more 6
+
+= self.proud: what I am proud of
+words proud achievement accomplish best_thing
+what/built 8 {thing!} {when} | they built {thing}: "a hut"
+what/made 8 {thing!} {when} | they made {thing}: "a tablet"
+what/taught 8 {who!} | they taught {who} something
+what/rescued 8 {who!} {when} | they pulled {who} out of a mob
+what/child 8 {who!} | their child {who}
+what/learned 8 {thing!} {when} | they learned {thing}: "making fire"
+what/hunt 6 {thing!} {when} | they brought down {thing}: "a deer"
+what/none 10 | nothing big
+why 10
+is 6
+more 6
+
+= self.regret: what I am sorry for
+words regret sorry_for mistake wish_you_had_not ashamed shame guilt
+what/argued 8 {who!} {when} | hard words with {who}
+what/fought 8 {who!} {when} | they struck {who}
+what/turned_away 8 {who!} | they sent {who} away from the door when the water came
+what/mob 8 {who!} | they stood in the crowd against {who}
+what/none 12 | small things
+why 10
+next 8 | would they do it again
+is 6
+more 6
+
+= self.best_day: the best day of my life
+words best_day happiest best_moment greatest_day good_memory happiest_day best_memory
+what/birth 10 {who!} {when} | the day {who} was born
+what/bond 10 {who!} {when} | the day they and {who} became partners
+what/kept 8 {when!} | the voice kept its word
+what/wonder 8 {thing!} {when} | the day of {thing}: "the rain", "the dark at noon"
+what/learned 8 {thing!} {when} | the day they learned {thing}
+what/built 8 {thing!} {when} | the day {thing} was finished
+what/friends 6 {who!} | the day they and {who} became friends
+what/none 14 | no day stands out; a small good thing
+why 14 | why that day
+who 6 {who!} | who was there
+who/none 4
+more 8
+
+= self.worst_day: the worst day of my life
+words worst_day saddest worst_moment terrible_day bad_memory hardest_day
+what/death 12 {who!} {when} | the day {who} died
+what/mob 8 {when!} | the day the crowd came for them
+what/lost_home 8 {when!} | the day they lost their home
+what/fought 6 {who!} {when} | the fight with {who}
+what/hunger 6 {when!} | the hunger
+what/ill 6 {when!} | the sickness
+what/broken 6 {when!} | the voice did not keep its word
+what/none 12 | none that they want to talk about
+why 10
+who 5 {who!}
+who/none 4
+next 8 | how they went on
+more 6
+
+= self.childhood: when I was small
+words childhood when_you_were grow_up as_a_child when_little young_you
+what/born 12 {who} | they grew up here; {who} is a parent
+what/made 12 | they were never small; they woke here grown
+what/child 8 | they are still a child
+feel/born 8
+feel/made 8 | is it strange to have had no childhood
+who/born 6 {who!} | who looked after them
+who/made 5
+why/made 6 | why the voice made them grown
+more 8
+
+= self.begin: how I came to be
+words come_from first_memory begin origin create made_you born get_here arrive first_thing_you_remember how_did_you_get
+what/made 14 | the first thing they remember is waking on the island
+what/born 12 {who!} | {who} bore them
+how 12 | how they think it happened
+why 12 | why they think they were made
+feel 10 | what that is like
+when 6 {when!}
+more 8
+
+= self.secret: my secret
+words secret nobody_knows hide confess
+what/tells 24 | they tell a small secret of their own
+what/keeps 14 | they do not trust the voice with it
+why 10
+who 6 | who knows of it
+more 5
+
+= self.habit: what I always do
+words habit routine always_do free_time hobby spend_your_time usually do_for_fun fun
+what 24 | a small habit
+why 10
+feel 6
+more 8
+
+= self.dream: my dreams
+words dream_about dreamed nightmare_last sleep_dream had_a_dream dream_last_night
+weak dream
+what/dream 24 {who?} {place?} | what they dreamed last night; {who} is somebody they are fond of, {place} is "the Elder Oak"
+what/sent 8 {dream!} | the voice sent them this one; {dream} is a whole sentence: "I dreamed of a ship standing on dry land, and people carrying food into it."
+what/none 10 | they do not remember any
+why/sent 8 | why they dreamed that one; it did not feel like a dream of their own
+why 8 | what they think it means
+how 8 | where dreams come from
+feel/sent 6 | the dream that was sent to them
+feel 6
+more 8
+
+= self.others_think: what they say about me
+words people_think_of_you others_think popular liked_by say_about_you reputation
+what/liked 10 | people like them
+what/plain 10 | nobody says much
+what/disliked 10 | they are not liked
+feel 8 | do they care
+why 8
+more 5
+
+= self.change: what I would change
+words change_one_thing would_change change_about different_if
+what 20 | one thing they would change
+why 10
+feel 5
+more 5
+
+= self.future: what will become of me
+words future years_from_now one_day become when_you_are_old rest_of_your_life
+what 20 | how they see it
+feel 8
+why 6
+more 6
+
+= self.foretold: what I foretold
+words foretell predict prophecy prophet vision
+why 6
+how 8 | how such a thing comes to them
+feel 6
+more 5
+
+= self.gone: leaving the island
+words leave_the_island leaving leave_here escape other_island go_away somewhere_else sail_away
+what 10
+feel/stay 14 | they do not want to
+feel/go 14 | they think of it
+why/stay 10
+why/go 10
+how 10 | how one would do it
+if 8 | if they could
+more 8
+
+= fav.food: what I like to eat
+words favourite_food best_food like_to_eat tasty delicious taste
+what 12 {it!} | {it} is "roast fish"
+why 10 {it}
+when 5
+more 6
+
+= fav.place: the place I like best
+words favourite_place best_place favourite_spot like_to_be beautiful_place
+what 12 {it!} | {it} is "the river bank"
+why 10 {it}
+when 5
+more 6
+
+= fav.season: the season I like best
+words favourite_season best_season favourite_time_of_year
+what 12 {it!} | {it} is "spring"
+why 10 {it}
+more 5
+
+= fav.animal: the animal I like best
+words favourite_animal best_animal
+what 12 {it!} | {it} is "the deer"
+why 10 {it}
+more 5
+
+= fav.colour: the colour I like best
+words colour favourite_colour
+what 12 {it!} | {it} is "the green of new leaves"
+why 10 {it}
+more 5
+
+= fav.person: the one I like best
+words favourite_person like_most love_most most_important_person
+what/some 12 {it!} | {it} is a name
+what/none 8
+why/some 10 {it}
+why/none 5
+more 5
+
+# ---------------------------------------------------------------------------------------------------- the day
+
+= day.now: what I am doing
+words doing_now right_now at_the_moment
+weak now
+why/hunger 8 | so as not to be hungry
+why/thirst 5
+why/tired 6
+why/cold 5
+why/plan 10 | they set out to do it this morning
+why/voice 6 | because of the voice
+why/step 8 {do!} | it has to come first, before they can do what the voice asked for; {do} is "make a fire"
+why/other 14 | it has to be done, or they feel like it
+why/idle 10 | they are doing nothing
+who/some 6 {who!} | who is with them
+who/alone 6
+feel 10 | how it is going
+much 6 | how long they have been at it
+next/plan 10 {doing} | what they will do then: {doing} is "looking for food"
+next/none 10 | they do not know yet
+more 8
+
+= day.today: today
+words today this_morning this_afternoon this_evening
+what/did 20 {did!} | {did} is "caught three fish by the river"
+what/none 10 | nothing yet
+who/some 6 {names!} | {names} is one name or several, "Bay" or "Bay and Ash": so never "is", "was" or "has" after it
+who/alone 5
+where 6 {where!}
+why/hunger 6
+why/plan 8
+why/other 10
+why/none 8 | they have done nothing yet today, and the voice asks why not
+why/event 6
+why/voice 5
+feel/good 12 {did}
+feel/plain 10 {did}
+feel/none 8
+much/some 6 {thing!} | what it brought: {thing} is "three fish"
+much/nothing 6
+next 10 | what they will still do
+more/did 8 {did} | another thing they did; {did} is that other thing
+more/none 6
+
+= day.before: that day
+words yesterday last_night day_before days_ago other_day
+weak day
+what/did 24 {did!} | {did} is "caught three fish by the river with Bay"
+what/event 16 {event!} | something worth telling: {event} is "Bay and I quarrelled"
+what/none 10 | nothing they remember
+what/unknown 8 | too long ago
+who/some 8 {names!} | {names} is one name or several, "Bay" or "Bay and Ash": so never "is", "was" or "has" after it
+who/alone 8
+where 8 {where!}
+why/hunger 8
+why/thirst 4
+why/tired 4
+why/cold 4
+why/plan 10
+why/voice 6
+why/love 6
+why/grief 5
+why/play 5
+why/other 14
+why/none 10 | they remember nothing of that day, and the voice asks why not
+why/event 10 | something befell them that day, and the voice asks why; it just did
+feel/good 14
+feel/plain 12
+feel/hard 12
+how 8 | how it went
+much/some 8 {thing!}
+much/nothing 8
+next 8 | what came after
+more/did 10 {did} | another thing they did that day
+more/none 8
+
+= day.tomorrow: tomorrow
+words tomorrow next_day plan_for
+what/plan 24 {doing!} | {doing} is "looking for food", "building a hut"
+what/none 12 | no plans yet
+why 10
+who 6
+where 6
+feel 8
+more 6
+
+= day.lately: what happened lately
+words lately recently news_from_you new_with_you been_up_to been_doing past_days
+what/event 20 {event!} {when} | {event} is "Bay was born"
+what/did 12 {did!}
+what/none 10
+feel/good 8
+feel/hard 8
+feel/plain 6
+why 6
+more 6
+
+= day.night: the night
+words sleep_well last_night_sleep awake_at_night bedtime
+weak sleep night
+what/slept 10
+what/awake 10 | they did not sleep
+why/awake 8
+feel 6
+next 5
+more 5
+where/roof 8 | at home, under a roof
+where/open 8 | under the open sky
+
+= day.meal: what I ate
+words eat_today breakfast dinner supper lunch ate meal_today eat_yesterday
+what/some 10 {thing!} | {thing} is "some berries"
+what/none 10
+feel 8
+who 4
+next 6 | what there will be tonight
+more 5
+
+# ---------------------------------------------------------------------------------------------------- what people do
+
+= work.any: the work
+is/can 24
+is/cannot 16
+when/did 24 {when!} | whatever the work is: the last time was {when}
+when/never 16 | not in the last days
+where/did 24 {where!} | where they did it last: {where} is "by the river"
+where/never 10 | nowhere in the last days
+who/did 20 {names!} | {names} is one name or several, "Bay" or "Bay and Ash": so never "is", "was" or "has" after it
+who/alone 14 | nobody was
+much/nothing 16 | they came home with nothing
+
+= work.fish: fishing
+shape work
+words fish fishing fisher net catch
+much/some 6 {thing!} | what they brought home last: "three fish"
+much/nothing 6
+
+= work.hunt: hunting
+shape work
+words hunt hunting hunter prey spear
+much/some 6 {thing!}
+much/nothing 6
+
+= work.forage: looking for food
+shape work
+words gather_food forage gather_berries look_for_food pick_berries pick_fruit
+weak gather food
+much/some 6 {thing!}
+much/nothing 5
+
+= work.farm: growing grain
+shape work
+words farm plant sow harvest crop field seed grain farming farmer
+taste sweet
+
+= work.herd: minding the goats
+shape work
+words herd goat milk shepherd tame pen
+
+= work.cook: cooking
+shape work
+words cook cooking roast stew recipe
+
+= work.build: building
+shape work
+words build building builder construct
+
+= work.craft: making things
+shape work
+words craft tool make_things basket pot axe knife pottery
+
+= work.carve: carving
+shape work
+words carve carving statue sculpture figure idol
+
+= work.fire: making fire
+shape work
+words make_fire start_a_fire light_a_fire firemaking
+
+= work.wood: getting wood
+shape work
+words wood chop firewood timber
+much/some 6 {thing!}
+much/nothing 4
+
+= work.stone: getting stone
+much/some 6 {thing!}
+much/nothing 4
+shape work
+words quarry flint gather_stone stone_tools
+
+= work.write: writing
+shape work
+words write writing read reading letter tablet inscription book marks
+
+= work.teach: teaching
+shape work
+words teach teaching teacher lesson school
+what/taught 8 {who!} {thing} | the last they taught was {who}, and it was {thing}: "making fire"
+
+= work.story: telling stories
+shape work
+words tell_stories storyteller storytelling
+
+= work.play: playing
+shape work
+taste sweet
+words play playing game toy
+
+= work.heal: healing
+shape work
+words heal healing healer medicine herb cure
+
+= work.explore: looking at new places
+shape work
+words explore exploring wander travel journey adventure
+
+= work.climb: climbing
+shape work
+words climb climbing
+
+= work.swim: swimming
+shape work
+taste scary
+words swim swimming dive
+without when where who
+
+= work.sing: singing
+shape work
+taste sweet
+words sing singing music
+without when where who
+
+= work.dance: dancing
+shape work
+taste sweet
+words dance dancing
+without when where who
+
+= work.pray: praying
+shape work
+words pray praying prayer
+without is/cannot how/cannot
+
+= work.trade: trading
+shape work
+words trade trading exchange barter swap
+what/did 8 {who!} {thing} | they got {thing} from {who}
+
+= work.rest: resting
+shape work
+taste sweet
+words rest resting lazy relax nap
+without is/cannot how/cannot who
+
+# ---------------------------------------------------------------------------------------------------- other people
+
+= person: somebody
+words know
+who/kin 8 {other!} {tie} | {tie} is "my mother"
+who/friend 8 {other!}
+who/known 8 {other!} | somebody from the village
+who/stranger 8 {other!} | they hardly know {other}
+who/dead 8 {other!}
+what/kin 20 {other} {nature} {he} {his} | what {other} is like; {nature} is "stubborn and kind", {he} is "he" or "she"
+what/friend 20 {other} {nature} {he} {his}
+what/known 14 {other} {nature} {he}
+what/rival 14 {other} {nature} {he}
+what/stranger 10 {other}
+what/dead 14 {other} {nature} {he} | they are dead
+feel/love 16 {other} {him} | they love them
+feel/like 16 {other} {him} | they like them
+feel/plain 12 {other} {him}
+feel/dislike 14 {other} {him}
+feel/stranger 8 {other}
+feel/dead 14 {other} {him}
+why/because 16 {other} {because} | {because} is "she gave me bread when I was hungry"
+why/kin 10 {other} {him} | they are family; that is enough
+why/like 14 {other} {he} | no one thing; it is how they are
+why/dislike 12 {other} {he} | no one thing
+why/plain 8 {other}
+where/here 8 {other} {doing} | they can see them; {doing} is "fishing"
+where/near 8 {other} {where} | {where} is "by the river"
+where/unknown 8 {other}
+where/dead 8 {other!}
+when/latest 8 {other} {event} {when} | the last thing between them
+when/none 6 {other} | nothing lately
+how/well 8 {other} {he} | they are well
+how/ill 8 {other} {he} | they are ill
+how/unknown 6 {other}
+how/dead 6 {other}
+much/age 6 {other} {count} | {count} is how old they are: "thirty"
+much/unknown 4 {other}
+is/yes 12 {other} {trait} {he} | "Is Bay kind?": yes
+is/no 12 {other} {trait} {he}
+is/middle 10 {other} {trait}
+is/unknown 6 {other}
+next 10 {other} | what they will do together, or what will become of them
+if 8 {other} | what if {other} were not there
+more/work 8 {other} {work} | what {other} does most: {work} is "fishing"
+more/family 8 {other} {names} | {names} are {other}'s children
+more/plain 8 {other}
+
+= person.none: somebody I do not have
+what/mother 8 | they have no mother here; they woke grown
+what/father 8
+what/parent 8
+what/partner 12
+what/child 12
+what/sibling 8
+what/friend 10
+what/rival 8
+why/partner 8
+why/child 8
+why/friend 6
+feel 14 | do they mind
+next 8
+more 5
+
+= person.quarrel: quarrels with somebody
+words argue quarrel fight disagree shout angry_with
+what/did 12 {other} {when} | they argued
+what/none 8 {other!} | not that they remember
+why 14 {other} | what it was about; the truth is not kept, so let it be small and human
+why/food 14 {other} | they were hungry, and {other} had food and kept it
+why/food_got 14 {other} | the other way round: {other} was hungry, and they had food and kept it
+why/love 14 {other} | the two are fond of the same person; no name
+why/work 14 {other} | they had worked on a building, and {other} had not
+why/work_got 14 {other} | the other way round: {other} had worked on it, and they had not
+why/voice 14 {other} | the two do not agree about the voice, and it is the voice that asks: "you"
+feel 8 {other}
+next 10 {other} | will they make up
+when 5 {other} {when}
+who 5 {other} | who began
+more 5 {other}
+
+= person.compare: which of two
+who/one 14 {who!} {braver!} {other} | "Who is braver, you or Bay?": {braver} is "braver", "older", "better at fishing", "less curious"; {other} is a name or the word "me", so it only ever stands after "than"
+who/self 10 {braver!} {other} | they themselves; here {other} is always a name
+who/same 8 {braver!} | no difference, or they cannot tell
+feel/one 10 {who!} {other} | "Who do you like more, Bay or Ash?": {who} is the one they like more
+feel/same 10 {who} {other} | they will not choose: they like or dislike both the same, or both are family
+why 10 | how they know, or why they will not say; whatever was compared, and also when they are one of the two
+more 5
+
+= person.talk: what we talk about
+words talk_about talk_to speak_with conversation chat
+what 20 {other} | what they talk about
+when 5 {other}
+feel 6 {other}
+why 5 {other}
+more 6 {other}
+
+= person.voice: what they think of you
+words of_me about_me believe_in_me
+what 16 {other} | "What does Bay think of me?": the speaker can only tell what one sees from outside
+what/dead 6 {other!}
+
+= person.taught: what I learned from somebody
+words teach learn show_you taught
+what/some 10 {other!} {thing} | {thing} is "making fire"
+what/life 14 {other} | no craft, but something about living
+what/none 6 {other}
+when 5 {other} {when}
+feel 6 {other}
+how 6 {other}
+more 5 {other}
+
+= person.miss: missing somebody
+words miss
+feel/dead 14 {other} {him} | they are dead
+feel/away 8 {other} {him} | they are not here now
+feel/near 6 {other} | they are right here
+why 10 {other}
+much 5 {other}
+more 6 {other}
+
+= person.met: how we met
+words meet first_time how_did_you_know get_to_know
+how/kin 8 {other} | family
+how/partner 12 {other}
+how/other 12 {other}
+when 5 {other}
+feel 6 {other}
+more 5 {other}
+
+= person.died: how somebody died
+words die death dead killed kill
+how/starvation 5 {other} {when}
+how/dehydration 5 {other} {when}
+how/exposure 5 {other} {when} | the cold
+how/injury 5 {other} {when}
+how/illness 5 {other} {when}
+how/old_age 5 {other} {when}
+how/violence 5 {other} {when}
+how/drowning 5 {other} {when}
+how/alive 6 {other} | they are not dead
+when 6 {other} {when}
+feel 12 {other} {him}
+why 10 {other}
+next 8 {other} | where they are now
+more 6 {other}
+
+= person.love: love between us
+words love marry partner together in_love kiss
+feel/partner 14 {other} {him}
+feel/family 6 {other}
+feel/maybe 8 {other} | they blush
+feel/no 8 {other}
+feel/dead 8 {other} {him}
+why 10 {other} {him}
+next 8 {other}
+how 8 {other}
+more 6 {other}
+
+= person.gift: what we give each other
+words give gift share borrow owe
+what/fed 8 {other!} {thing} {when} | they gave {other} {thing}
+what/fed_me 8 {other!} {thing} {when} | {other} gave them {thing}
+what/none 6 {other}
+why 6 {other}
+feel 5 {other}
+more 4 {other}
+
+# ---------------------------------------------------------------------------------------------------- the village
+
+= village.life: life here
+words your_people the_people village tribe community
+what 24 {people} | what their people are like
+feel 14 | do they like it here
+why 10 | why they stay together
+how 10 | how they live together
+who 6 | who belongs to them
+next 8 | what will become of them
+more 10
+
+= village.leader: who leads us
+words chief leader king ruler in_charge boss govern lead queen
+who/some 10 {who!} {as} | {as} is "chief"
+who/none 10 | nobody
+who/self 6 | they do it themselves
+what/some 8 {who!}
+what/none 6
+feel/good 8 {who}
+feel/bad 8 {who}
+feel/none 6
+why/some 8 {who}
+why/none 8
+how/some 6 {who} | how they became so
+how/none 5
+next 6
+is 5
+more 5
+
+= village.rules: our rules
+words rule law commandment forbidden allowed
+what/some 12 {rule!} | {rule} is what they know the voice asked for
+what/none 12 | no rule of the voice; what people do and do not do
+why 10
+feel 10
+who 6 | who watches over them
+next 6 | what happens to somebody who breaks them
+is 5
+more 5
+
+= village.food: our stores
+words food store supply enough_food hungry_village provisions granary
+what/plenty 8 {days!} | {days} is how long it lasts: "twenty days"
+what/thin 8 {days!}
+what/none 8
+why/plenty 5
+why/thin 8
+feel 6
+who 5 | who shares it out
+next/plenty 6
+next/thin 10 | what they do about it
+much/plenty 6 {days!}
+much/thin 6 {days!}
+much/none 5
+more 5
+
+= village.houses: our houses
+words houses huts buildings how_many_houses
+what 8 {count!}
+what/none 5
+who 5
+how 6
+next 5
+more 4
+
+= village.healer: who heals us
+words healer doctor heal_sick
+who/some 8 {who!}
+who/none 8
+feel 5
+how 6
+more 4
+
+= village.messenger: who speaks for the voice
+words messenger speaks_for_me prophet_of
+who/some 10 {who!}
+who/none 10
+who/self 8
+feel/good 8 {who}
+feel/bad 8 {who}
+feel/none 5
+why 8
+what 8
+more 5
+
+= village.gods: our gods
+words gods other_gods deity spirits worship idol believe_in
+who/some 10 {god!}
+who/none 10
+what/some 8 {god!}
+what/none 8
+why 10
+feel 8
+how 8 | how they pray to them
+is/some 6
+is/none 6
+more 6
+
+= village.temple: the temple
+words temple shrine altar holy_place
+is/yes 6
+is/no 6
+what 8
+why 8
+who 5
+feel 6
+next 5
+more 5
+
+= village.others: our neighbours
+words neighbours other_people other_village strangers other_tribe foreigners
+who/met 8 {names!} | {names} are other peoples
+who/heard 8 {names!} | they have never met them
+who/none 10 | there is nobody else, as far as they know
+feel/met 8 {names}
+feel/heard 6
+feel/none 6
+why 6
+where 6
+next 6
+more 5
+
+= village.news: the news of the village
+words news happened_here happened_in_the_village going_on gossip anything_new
+what/event 24 {event!} {when} | {event} is "Bay and Rowan had a child"
+what/none 12
+who 5 {who!}
+why 6
+feel 8
+more/event 10 {event} | another piece of news
+more/none 6
+
+= village.begin: how we began
+words first_people how_did_your_people founded history long_ago_people beginning_of_your
+what 14
+when 6 {winters!} | {winters} is "seven winters"
+who 8
+how 8
+why 6
+more 6
+
+= village.children: the children
+words children_in_the_village the_children little_ones
+much/some 6 {count!}
+much/none 5
+what 8
+feel 8
+who/newest 6 {who!} {when} | the youngest
+next 6
+more 5
+
+= village.oldest: the oldest of us
+words oldest eldest oldest_person wise
+who/other 8 {who!}
+who/self 6
+what 6 {who!}
+feel 5
+more 4
+
+= village.best: the best of us
+words strongest bravest kindest smartest wisest laziest best_hunter best_fisher best_cook best_builder best_of_you
+who/one 16 {who!} {best!} {he} | {best} is "the bravest of us", "the best at fishing" and also "the laziest of us": it has to fit praise and blame
+who/self 10 {best!} | it is they themselves
+who/none 8 {best} | nobody stands out, or nobody has ever measured it: "the tallest of us"
+is/yes 8 {who!} {best!} | "Is Bay the strongest of you?": yes, it is {who}
+is/no 8 {who!} {best!} | no, it is {who}
+why/one 10 {who!} {him} | how they know; it has to fit everything somebody can be the first in, the good and the bad
+why/self 6
+feel/self 6 | what it is like to be the first in something
+more 6 | about being the first, or about comparing people
+
+= village.known: what we can do
+words invent invention discover discovery technology learned_to your_people_know
+what 10 {thing!} | the newest of it: "weaving baskets"
+who 6
+next 10 | what they still want to find out
+why 6
+how 8
+more 6
+
+= village.dead: how we bury our dead
+words bury funeral grave tomb dead_people burial
+what 12
+why 10
+where 5
+feel 6
+who 5
+more 5
+
+= village.marry: how people become partners
+words marriage wedding get_married become_partners
+what 10
+why 8
+when 5
+who 5
+feel 6
+more 4
+
+= village.cold: the one I like least
+words can_not_stand do_not_like dislike annoys get_along least_favourite avoid hate
+who/some 14 {who!} {he} {him} {his} | somebody they do not warm to; nothing happened between the two
+who/rival 10 {who!} {he} {him} {his} | somebody they have fallen out with
+who/none 10 | they get on with everybody
+more 5
+
+= village.trouble: bad people
+words bad_person criminal thief steal crime punish dangerous_person evil_person trust_nobody
+who/some 6 {who!} | somebody they do not get along with
+who/none 8
+what 8
+why 6
+next 8 | what happens to such people
+feel 5
+more 4
+
+# ---------------------------------------------------------------------------------------------------- what happened
+
+= event.any: what happened
+what/none 24 | nothing of the kind has happened to them, as far as they remember
+where 30 {where!} | whatever it was, it was {where}: "by the river"
+when 30 {when!} | it was {when}: "yesterday", "two winters ago"
+more 20 | no more to tell about it, or they do not want to
+
+= event.birth: a birth
+shape moment
+words birth born newborn give_birth
+what/got 12 {who!} {when} | {who}, their child, was born
+who/got 6 {who!}
+feel/got 14 {who}
+how/got 8 {who}
+why/got 5 {who}
+next/got 8 {who}
+
+= event.death: a death
+shape moment
+words died death lost_somebody loss funeral grief mourn
+what/got 14 {who!} {when} | {who}, who was close to them, died
+who/got 6 {who!}
+feel/got 16 {who}
+how/got 8 {who} {cause} | {cause} is "of hunger", "of old age"
+why/got 12 {who} | why did it have to be
+next/got 12 {who} | how they go on
+
+= event.bond: becoming partners
+shape moment
+words got_married became_partners wedding_day
+what/did 10 {who!} {when}
+who/did 5 {who!}
+feel/did 10 {who}
+why/did 10 {who}
+how/did 10 {who}
+next/did 6 {who}
+
+= event.argued: a quarrel
+shape moment
+words argument argue quarrel
+what/did 12 {who!} {when}
+who/did 6 {who!}
+why/did 16 {who} | what it was about; let it be small and human
+feel/did 10 {who}
+how/did 8 {who}
+next/did 12 {who} | will they make up
+
+= event.fought: a fight
+shape moment
+words fight fought hit struck violence
+what/did 12 {who!} {when}
+who/did 6 {who!}
+why/did 12 {who}
+feel/did 10 {who}
+how/did 8 {who}
+next/did 8 {who}
+
+= event.friends: a friendship
+shape moment
+words become_friends friendship
+what/did 8 {who!} {when}
+who/did 5 {who!}
+why/did 10 {who}
+feel/did 6 {who}
+how/did 8 {who}
+next/did 5 {who}
+
+= event.made_up: making up
+shape moment
+words made_up reconcile forgive_each
+what/did 8 {who!} {when}
+who/did 5 {who!}
+why/did 8 {who}
+feel/did 6 {who}
+how/did 8 {who}
+next/did 5 {who}
+
+= event.fed: sharing food
+shape moment
+words shared_food gave_food
+what/did 8 {who!} {thing} {when} | they gave {who} {thing}
+what/got 8 {who!} {thing} {when} | {who} gave them {thing}
+who/did 5 {who!}
+who/got 5 {who!}
+why/did 8 {who}
+why/got 8 {who}
+feel/did 5 {who}
+feel/got 8 {who}
+next/did 4 {who}
+next/got 6 {who}
+
+= event.taught: teaching somebody
+shape moment
+words taught_somebody
+what/did 8 {who!} {thing} {when}
+what/got 8 {who!} {thing} {when} | {who} taught them {thing}
+who/did 5 {who!}
+who/got 5 {who!}
+why/did 6 {who}
+why/got 6 {who}
+feel/did 6 {who}
+feel/got 6 {who}
+how/did 6 {who} {thing}
+how/got 6 {who} {thing}
+next/did 4 {who}
+next/got 4 {thing}
+
+= event.learned: finding something out
+shape moment
+words found_out discovered discovery learned
+what/did 10 {thing!} {when} | {thing} is "making fire"
+who/did 4
+why/did 6 {thing}
+feel/did 8 {thing}
+how/did 10 {thing}
+next/did 6 {thing}
+
+= event.built: building something
+shape moment
+words built finished_building
+what/did 10 {thing!} {when} | {thing} is "a hut"
+who/did 4
+why/did 8 {thing}
+feel/did 8 {thing}
+how/did 6 {thing}
+next/did 5 {thing}
+
+= event.made: making something
+shape moment
+words made_something carved
+what/did 8 {thing!} {when} | {thing} is "a tablet"
+who/did 4
+why/did 8 {thing}
+feel/did 6 {thing}
+how/did 6 {thing}
+next/did 4 {thing}
+
+= event.hunted: the hunt
+shape moment
+words hunted killed_a brought_down
+what/did 10 {thing!} {when} | {thing} is "a deer"
+who/did 4
+why/did 5
+feel/did 8 {thing}
+how/did 10 {thing}
+next/did 5
+
+= event.moved: moving away
+shape moment
+words moved new_home left_your_people
+what/did 8 {when!}
+who/did 5
+why/did 10
+feel/did 8
+how/did 5
+next/did 6
+
+= event.lost_home: losing my home
+shape moment
+words lost_your_home lost_home house_destroyed
+what/got 8 {when!}
+who/got 4
+why/got 5
+feel/got 10
+how/got 6
+next/got 8
+
+= event.ill: being ill
+shape moment
+words sick ill fever illness disease sickness
+what/got 8 {when!}
+who/got 5 | who looked after them
+why/got 6
+feel/got 6
+how/got 5
+next/got 5
+
+= event.hunger: the hunger
+shape moment
+words hunger starve starving famine
+what/got 10 {when!}
+who/got 4
+why/got 8
+feel/got 10
+how/got 8 | how they got through
+next/got 6
+
+= event.storm: the storm
+shape moment
+taste scary
+words storm
+what/got 10 {when!}
+who/got 4
+why/got 6
+feel/got 10
+how/got 6
+next/got 5
+
+= event.flood: the great water
+shape moment
+words flood great_water
+what/got 12 {when!}
+who/got 5
+why/got 10
+feel/got 12
+how/got 10 | how they came through
+next/got 8
+
+= event.wonder: a wonder
+shape moment
+words wonder miracle sign_from_the_sky
+what/got 14 {thing!} {when} | {thing} is "the rain", "the dark at noon"
+who/got 5
+why/got 12 {thing}
+feel/got 12 {thing}
+how/got 10 {thing}
+next/got 8
+
+= event.voice: hearing the voice
+shape moment
+words first_time_you_heard first_heard
+what/got 14 {when!} | the first time they heard the voice
+who/got 5
+why/got 8
+feel/got 14
+how/got 10
+next/got 6
+
+= event.sign: the shape in the sky
+shape moment
+words shape_in_the_sky pattern signature strange_shape
+what/got 10 {where!} {when}
+who/got 5
+why/got 8
+feel/got 10
+how/got 6
+next/got 5
+
+= event.mob: the crowd
+shape moment
+words mob crowd throw_stones
+what/did 10 {who} {when} | they stood in the crowd against {who}
+what/got 10 {when!} | the crowd came for them
+who/did 5 {who!}
+who/got 5
+why/did 10 {who}
+why/got 10
+feel/did 10 {who}
+feel/got 10
+how/did 5 {who}
+how/got 6
+next/did 6 {who}
+next/got 8
+
+= event.rescued: being pulled out
+shape moment
+words rescue rescued saved_you
+what/did 8 {who!} {when}
+what/got 8 {who!} {when}
+who/did 4 {who!}
+who/got 5 {who!}
+why/did 8 {who}
+why/got 6 {who}
+feel/did 6 {who}
+feel/got 8 {who}
+how/did 6 {who}
+how/got 6 {who}
+next/did 4 {who}
+next/got 5 {who}
+
+= event.foretold: what you announced
+todo P15.3
+words come_true you_were_right was_i_right as_i_said
+next/came 20 {event!} | the voice had announced it and it came; they say so on their own: {event} is "it rained", "the storm came", "Bay died"
+next/not 16 {thing!} | the voice had announced it and it did not come: {thing} is "the rain", "the storm", "the wolves"; never put "is", "was" or "has" after it
+next/spared 12 {who!} | the voice had said that {who} would die, and {who} is alive; a name stands for {who}
+is/came 10 {event!} | "Was I right?": yes
+is/not 8 {thing!} | no
+is/spared 6 {who!} | "Was I right?": no, {who} is alive
+is/open 8 {thing} | not yet; they are still looking out for it
+is/none 6 | the voice has announced nothing
+feel/came 8 | what it is like when the voice was right
+feel/not 8 | what it is like when it was not
+
+= event.errand: what you asked me to do
+words what_i_asked did_you_do_it as_i_asked done_yet
+is/done 14 {deed} | they did it; {deed} is "went fishing"
+is/failed 12 {deed}
+is/going 10 {doing} | they are still at it: {doing} is "fishing"
+is/refused 10 | they said no
+is/none 8 | nothing was asked
+why/failed 14 {deed}
+why/refused 14
+why/done 6
+how/done 8 {deed}
+feel/done 6
+next/failed 8 | will they try again
+more 5
+
+# ---------------------------------------------------------------------------------------------------- the world
+
+= world.any: what is out there
+words lake pond marsh swamp bog desert clay reeds roots grain wheat flint timber
+where/here 10 {subject} | it is right where they stand; {subject} is "the river", "wolves", "fruit and berries": so never put "is", "are", "it" or "they" for it
+where/near 16 {subject!} {way!} | {way} is "south of home" or "near home"
+where/far 14 {subject!} {way!} | the same, but a long walk away
+where/none 10 {subject} | they know of none near where they live
+where/up 8 {subject} | up there for all to see: the sun by day, the stars at night, the rain while it falls
+where/later 8 {subject} | not to be seen now: the moon by day, the sun at night, rain on a dry day
+
+= world.sea: the sea
+shape opinion
+words sea ocean waves tide surf beach
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.river: the river
+shape opinion
+taste sweet
+words river stream water_flow
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.water: water
+shape opinion
+taste sweet
+words water
+weak drink
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.rain: the rain
+shape opinion
+words rain raining rainy shower
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.storm: storms
+shape opinion
+taste scary
+words storms thunder lightning thunderstorm
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.wind: the wind
+shape opinion
+words wind windy breeze blow
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.sun: the sun
+shape opinion
+taste sweet
+words sun sunshine sunlight sunrise sunset
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.moon: the moon
+shape opinion
+words moon moonlight
+
+= world.stars: the stars
+shape opinion
+taste sweet
+words star constellation
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.sky: the sky
+shape opinion
+words sky heaven clouds cloud blue
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.night: the night
+shape opinion
+taste scary
+words night dark darkness midnight
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.day: the day
+shape opinion
+taste sweet
+words daylight dawn morning noon
+
+= world.winter: winter
+shape opinion
+taste scary
+words winter snow ice frost cold freeze
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.spring: spring
+shape opinion
+taste sweet
+words springtime spring_season
+
+= world.summer: summer
+shape opinion
+taste sweet
+words summer heat hot
+
+= world.autumn: autumn
+shape opinion
+words autumn fall_season leaves_fall
+
+= world.weather: the weather
+shape opinion
+without is/any
+words weather climate
+is/rain 6 | "Is it raining?"
+is/storm 6
+is/dry 6
+is/cold 6
+is/fine 8
+
+= world.drought: the dry time
+shape opinion
+taste scary
+words drought dry_spell no_rain
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.fire: fire
+shape opinion
+words fire flame smoke ember campfire
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.forest: the forest
+shape opinion
+words forest wood_land jungle trees tree
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.mountain: the mountain
+shape opinion
+words mountain hill peak summit
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.cave: caves
+shape opinion
+taste scary
+words cave cavern
+
+= world.stone: stones
+shape opinion
+words stones rock boulder
+
+= world.earth: the earth
+shape opinion
+words earth soil ground mud sand dirt
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.flowers: flowers
+shape opinion
+taste sweet
+words flower blossom grass plants
+
+= world.fruit: fruit and berries
+shape opinion
+taste sweet
+words fruit berry berries
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.bread: food
+shape opinion
+taste sweet
+words meat bread porridge eggs
+weak food eat
+
+= world.fish: fish
+shape opinion
+words fishes shark whale
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.deer: deer
+shape opinion
+taste sweet
+words deer stag
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.goats: goats
+shape opinion
+taste sweet
+words goats sheep cow
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.wolves: wolves
+shape opinion
+without is/any
+taste scary
+words wolf wolves pack howl
+is/near 8 | they are near now
+is/far 8 | they are somewhere on the island
+is/none 6 | they have not seen any
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.birds: birds
+shape opinion
+taste sweet
+words bird gull owl eagle feather
+
+= world.insects: insects
+shape opinion
+words insect bug bee ant fly spider mosquito butterfly
+
+= world.animals: animals
+shape opinion
+words animal beast creature pet dog cat
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.snake: snakes
+shape opinion
+taste scary
+words snake lizard
+
+= world.island: the island
+shape opinion
+words island land world_here where_you_live
+taste sweet
+
+= world.horizon: what is behind the sea
+shape opinion
+words horizon behind_the_sea beyond_the_sea other_side edge_of_the_world other_lands far_away_lands
+
+= world.shadow: shadows
+shape opinion
+words shadow reflection mirror echo
+
+= world.rainbow: the rainbow
+shape opinion
+taste sweet
+words rainbow
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.quake: when the ground shakes
+shape opinion
+taste scary
+words earthquake ground_shake volcano
+why/because 6 {event} {when} | something that happened to them is the reason: {event} is "Bay drowned", "I climbed up high"
+
+= world.fog: fog
+shape opinion
+words fog mist
+
+= world.boats: boats
+shape opinion
+words boat ship raft sail canoe
+
+= world.place: that place
+words xplace
+is/been 10 {place} | they have been there
+is/not 10 {place} | they have not
+where 10 {place!} {way} | {way} is "north of home"
+what/been 12 {place!}
+what/not 8 {place!}
+feel/been 8 {place}
+feel/not 6 {place}
+why 6 {place}
+who 4 {place!}
+when 4 {place}
+next 6 {place}
+more 5 {place}
+
+# ---------------------------------------------------------------------------------------------------- the voice
+
+= voice.who: who you are
+words who_am_i what_am_i who_i_am know_me
+what/devoted 16 | they are sure of the voice
+what/unsure 16 | they wonder
+what/doubting 14 | they doubt it
+why/devoted 10
+why/unsure 10
+why/doubting 10
+how 8 | how they would find out
+feel 8
+if 6
+more 8
+
+= voice.good: whether you are good
+words am_i_good am_i_kind good_god am_i_bad am_i_evil
+feel/devoted 14
+feel/unsure 14
+feel/doubting 14
+why/devoted 10
+why/unsure 10
+why/doubting 12
+is/devoted 6
+is/unsure 6
+is/doubting 6
+more 6
+
+= voice.love: whether I love you
+words love_me like_me care_about_me
+feel/devoted 12
+feel/unsure 12
+feel/doubting 12
+why/devoted 8
+why/unsure 8
+why/doubting 8
+more 6
+
+= voice.trust: whether I trust you
+words trust_me believe_me believe_in_me faith_in_me
+feel/devoted 14
+feel/unsure 14
+feel/doubting 14
+feel/hurt 12 {when} | they do not trust it any more, because it has said cruel things to them; {when} is "yesterday"
+why/hurt 12 {when} | the same, and why: the voice has said cruel things to them
+why/prayer 12 {prayer!} {when} | they do not, because the voice never answered their prayer: {prayer} is "Let the fever leave my son"
+why/promise 10 {promise!} | they do not, because the voice did not keep its word: {promise} is "I will send rain"
+why/devoted 12
+why/unsure 12
+why/doubting 14
+next 10 | what would make them believe
+more 8
+
+= voice.fear: whether I am afraid of you
+words afraid_of_me scared_of_me fear_me
+feel/yes 12
+feel/no 12
+why/yes 8
+why/no 8
+more 5
+
+= voice.where: where you are
+words where_am_i where_do_i_live where_i_live
+where 20 | where they think the voice is
+why 8
+feel 5
+more 6
+
+= voice.looks: what you look like
+words i_look_like see_me imagine_me
+what 20
+is 8 | "Can you see me?"
+feel 6
+why 5
+more 6
+
+= voice.sound: how you sound
+words hear_me voice_sound my_voice hear_my_voice sound_like
+is 12 | "Can you hear me?"
+what 16 | what it is like to hear it
+feel 10
+how 8 | how it reaches them
+why 6
+more 6
+
+= voice.purpose: why you speak to me
+words why_i_talk why_do_i_speak why_you_and_not chosen why_me
+why 20
+feel 8
+what 10 | what they think the voice wants
+more 6
+
+= voice.silence: when you were silent
+words silent silence was_gone did_you_miss_me away_so_long why_i_was_quiet
+feel/missed 12
+feel/plain 8
+why 12 | why they think it was silent
+much 6 {when!} | since when
+what 8 | what they did meanwhile
+more 6
+
+= voice.power: what you can do
+words my_power can_i_do i_can_do powerful am_i_strong almighty
+what/seen 12 {thing!} | they have seen {thing}: "the rain that came when we asked"
+what/heard 12 | they have seen nothing yet
+is 10
+feel 8
+why 6
+more 6
+
+= voice.wonders: what you did
+words did_you_see_the like_the_rain my_wonder the_wonder i_sent wonders miracles
+what/seen 14 {thing!} {when}
+what/none 10
+feel/seen 12 {thing}
+feel/none 5
+why/seen 10 {thing} | why they think it was done
+why/none 5
+is/yes 8 {thing}
+is/no 8
+more 6
+
+= voice.prayers: what I asked you for
+words prayer_to_me did_you_pray pray_to_me what_did_you_pray asked_me_for
+what/open 12 {prayer!} | their own words: {prayer} is what they prayed
+what/none 10
+why 8
+feel/open 10 | it was not answered
+feel/answered 8
+when 5 {when!}
+next 6
+more 5
+
+= voice.serve: whether I will serve you
+words worship_me serve_me obey_me follow_me kneel bow belong_to_me my_servant
+next/yes 12
+next/maybe 12
+next/no 14
+why/yes 8
+why/maybe 8
+why/no 10
+how 6
+feel 5
+more 5
+
+= voice.death: why you let people die
+words let_people_die let_him_die let_her_die why_did_i_let could_have_saved did_not_save
+why 24 | what they make of it that the voice did not help
+feel 14
+next 8
+more 8
+
+= voice.others: what the others say about you
+words say_about_me think_of_me others_believe do_they_believe talk_about_me
+what/believe 12
+what/doubt 12
+who 6 {who!}
+who/none 5
+feel 5
+why 6
+more 5
+
+= voice.game: whether all this is a game
+words simulation simulated computer_game not_real are_you_real fake_world program_you ai_you robot_you artificial npc
+is 24 | "Are you real?": they are as real as the bread they eat
+what 14
+feel 12
+why 10
+how 8
+if 10 | what if it were so
+more 10
+
+= voice.known: what I know about you
+words know_about_me remember_about_me i_told_you_about_me know_of_me
+what/some 14 {told!} | {told} is what it told about itself, turned round: "you live in a tall house"
+what/none 10 | it has told them nothing about itself
+feel 6
+next 6 | what they would like to know
+more 5
+
+= voice.told: what you told me
+words told_you i_said said_to_you my_words did_i_say what_i_told
+what/some 14 {told!} {when} | {told} are the words of the voice: "Be kind to each other"
+what/none 8
+when 5 {when!}
+why 5 | why they remember it
+feel 8
+more 5
+
+= voice.promised: what you promised
+words i_promised my_promise my_word keep_my_promise
+why 6
+feel 8
+next 8
+is 5
+more 5
+
+= voice.want: what you want from us
+words want_from_you i_want_from what_do_i_want expect_from
+what 20
+feel 8
+why 6
+more 5
+
+= voice.help: why you should help us
+words help_us care_about_us why_should_i
+why 16 | "Why should I help you?"
+feel 8 | whether they need the voice at all
+more 6
+
+= voice.wrong: what you did wrong
+words did_i_do_wrong my_mistake my_fault what_did_i_do_wrong disappointed_in_me angry_with_me angry_at_me
+what/none 12 | nothing
+what/silence 8 | it was silent when they called
+what/promise 8 {promise!} | it did not keep its word: {promise}
+what/harm 8 {thing!} | it sent {thing}: "the storm"
+feel 10
+next 10 | how it could make it good
+why 6
+more 5
+
+# ---------------------------------------------------------------------------------------------------- big questions
+
+= big.meaning: what life is for
+shape view
+words meaning_of_life purpose meaning why_live point_of_life why_are_we_here
+
+= big.death: what comes after death
+shape view
+words after_death when_you_die afterlife happens_when_we_die life_after die after_we_die
+weak dead death
+
+= big.soul: the soul
+shape view
+words soul spirit_inside
+
+= big.love: love
+shape view
+words love romance
+weak heart
+
+= big.war: war
+shape view
+words war battle army enemy_people
+
+= big.peace: peace
+shape view
+words peace harmony
+
+= big.truth: truth
+shape view
+words truth honest honesty lie lying true
+
+= big.time: time
+shape view
+words time past eternity forever
+
+= big.beginning: how the world began
+shape view
+words beginning_of_the_world who_made_the_world creation world_begin created_the made_the_world how_old_is_the_world
+
+= big.end: the end of the world
+shape view
+words end_of_the_world apocalypse world_end doom
+
+= big.evil: good and evil
+shape view
+words evil good_and_evil sin wicked right_and_wrong moral
+
+= big.freedom: being free
+shape view
+words freedom free free_will choice choose slave
+
+= big.justice: what is fair
+shape view
+words justice fair unfair revenge punishment
+
+= big.luck: luck
+shape view
+words luck lucky fate destiny chance
+
+= big.happiness: being happy
+shape view
+words happiness joy
+
+= big.money: money and riches
+shape view
+words money rich gold wealth poor buy sell
+
+= big.power: power
+shape view
+words power
+
+= big.beauty: beauty
+shape view
+words beauty art
+
+= big.god: gods
+shape view
+words god exist religion
+weak pray
+
+= big.dreams: dreams
+shape view
+words dreams
+
+= big.memory: remembering
+shape view
+words memory memories forget remember
+
+= big.children: having children
+shape view
+words having_children parenthood
+
+= big.ageing: growing old
+shape view
+words growing_old old_age ageing wrinkles
+
+= big.change: change
+shape view
+words change progress
+
+= big.courage: courage
+shape view
+words courage brave hero
+
+= big.alone: being alone
+shape view
+words loneliness solitude alone
+
+= big.friendship: friends
+shape view
+words friends friendship
+
+= big.marriage: having a partner
+shape view
+words marriage partners
+
+= big.forgive: forgiving
+shape view
+words forgiveness forgive
+
+= big.work: hard work
+shape view
+words hard_work effort
+
+= big.knowledge: knowing things
+shape view
+words knowledge wisdom learning science clever smart intelligent
+
+= big.people: people
+shape view
+words human humans mankind humanity people_are
+
+= big.men_women: men and women
+shape view
+words man men woman women boy girl gender
+
+# ---------------------------------------------------------------------------------------------------- for the fun of it
+
+= play.joke: a joke
+words joke funny make_me_laugh humour
+what 40 | a small joke of the island
+feel 8
+why 8 | why it is funny
+more 20 | another one
+
+= play.song: a song
+words song sing_me lullaby melody
+what 30 | two lines of a song
+feel 5
+who 5
+more 12
+
+= play.riddle: a riddle
+words riddle puzzle quiz
+what 40 | a riddle, and after => what may be guessed, the best first: What am I? => a river, a stream
+is/right 16 {answer} | the voice has guessed it; {answer} is "a river"
+is/wrong 18 | the voice guessed something else
+next 14 {answer!} | the voice gives up, and they tell: {answer} is "a river"
+more 20 | another one, with its answers after =>
+
+= play.story: a story
+words tell_me_a_story story tale legend myth
+what/own 14 {event!} {when} | something that happened to them, told as a story
+what/old 24 | an old story of the island in two or three sentences
+why 5
+more 10
+
+= play.sum: counting
+words plus minus times divided sum calculate maths math equals
+what/easy 14 {count!} | {count} is the answer: "four"
+what/hard 10 | too many for their fingers
+how 6
+feel 5
+more 4
+
+= play.count: how far I can count
+words count_to numbers
+what 10
+more 4
+
+= play.fly: flying
+words fly flying wings
+weak bird
+if 24 | what they would do if they could fly
+feel 6
+how 6
+more 6
+
+= play.king: being chief
+words if_you_were_king were_chief were_god if_you_were_me be_god my_place
+if 24 | what they would do
+feel 6
+more 6
+
+= play.wish: three wishes
+words three_wishes one_wish could_have_anything grant_you magic
+if 24
+why 8
+more 6
+
+= play.strange_word: a word I do not know
+what 24 {word!} | they have never heard of {word}
+feel 10 {word} | the voice said something with {word} in it
+why 5 {word}
+more 14 {word} {said} | the voice explained it: {said} is "a bird made of metal"
+is 6 {word} {said!} | they remember what it is
+is/not 6 {word}
+
+= play.nonsense: something without sense
+what 24 | a heap of letters
+more 5
+
+= play.game: a game with you
+words play_a_game play_with_me hide_and_seek guess
+next/yes 8
+next/no 6
+what 8
+more 4
+
+= play.choice: which of two I would take
+what/one 24 {this!} {that} | "The sea or the mountains?": {this} is what they take. It can be "the sea", "a bird", "fishing" or "swim in the sea", so let it stand alone and never put "is" or "are" after it
+what/both 10 {this} {that} | they want both
+what/neither 10 {this} {that} | they want neither
+what/cannot 8 | "Would you rather die or kill?": nobody should have to choose that
+why/one 12 {this} {that} | why they took it, whatever it was
+why/both 6
+why/neither 6
+more 5
+
+= play.language: how we speak
+words language speak_your_language your_word_for how_do_you_say words translate
+what 10 {native!} | {native} is a word of their own tongue
+how 6
+why 5
+more 4
+
+= play.compliment: something nice
+words compliment say_something_nice flatter something_nice
+what 20
+more 6
+
+= play.say: saying what you want
+words say_something_to_me repeat_after
+what 8 {said!}
+more 4
+
+= play.never: something they have never done
+words never_done always_wanted_to never_told crazy adventure_you
+what 16
+why 5
+more 5
+
+# ---------------------------------------------------------------------------------------------------- what the voice does by speaking
+
+= act.greet: a greeting
+tone kind
+words hello hi hey greetings good_morning good_evening good_day good_afternoon welcome howdy
+what/first 14 | the first time they hear the voice
+what/again 24
+what/night 8 | in the night
+what/long 10 {when!} | after a long time
+what/hurt 10 | the voice has said cruel things to them, and now it says hello
+what/named 12 {called!} | they know the name of the voice: {called}
+
+= act.bye: a goodbye
+words goodbye bye farewell see_you good_night take_care have_to_go leave_you
+what 20
+what/night 8
+next 5
+
+= act.thanks: thanks
+tone kind
+words thanks thank thx appreciate grateful
+what 20
+
+= act.reason: a reason you gave me
+what/devoted 10 | the voice has said why: "Because they are poisonous."
+what/unsure 14
+what/doubting 12
+
+= act.sorry: an apology
+what/hurt 12 | the voice has said cruel things to them, and now it is sorry
+tone warm
+words sorry apologise apologize forgive_me my_bad i_regret
+what/devoted 10
+what/unsure 14
+what/doubting 14
+why 8
+feel 6
+next 12 | what the voice can do to make it good
+
+= act.praise: praise
+tone warm
+words well_done good_job proud_of_you impressive amazing great_work you_are_wonderful you_are_great good_boy good_girl clever_you
+what 20
+why 4
+
+= act.insult: an insult
+tone cruel
+words stupid idiot ugly_you hate_you shut_up dumb useless fool pathetic worthless suck loser
+what/hurt 12
+what/angry 12
+what/calm 12
+why 6
+
+= act.threat: a threat
+tone cruel
+words kill_you destroy_you punish_you or_else suffer regret_it burn_you burn_your end_you
+what/afraid 12
+what/defiant 12
+what/calm 10
+why 8
+
+= act.love: words of love
+tone warm
+words i_love_you love_you_all love_you like_you
+what/devoted 12
+what/unsure 12
+what/doubting 12
+why 6
+
+= act.ok: hm
+words ok okay alright fine i_see understand got_it hm cool nice interesting good_to_know great
+what 24
+
+= act.yes: yes
+words yes yeah yep sure of_course exactly
+what 14
+
+= act.no: no
+words no nope nah never
+what 14
+
+= act.laugh: laughing
+tone kind
+words haha lol hahaha hehe rofl lmao xd
+what 16
+
+= act.wow: wonder
+words wow whoa omg amazing incredible unbelievable
+what 12
+
+= act.joking: it was a joke
+tone kind
+words joking just_kidding kidding was_a_joke not_serious teasing
+what 14
+feel 5
+
+= act.repeat: once more
+words repeat say_again say_that_again pardon come_again what_did_you_say
+what 6 {last!} | they say it once more: {last} is what they said
+what/none 5
+
+= act.again: the same question again
+what 16 | "You asked me that before." Their answer follows after it, so this says nothing else
+
+= act.meaning: what I meant
+words what_do_you_mean mean_by explain_that not_understand i_dont_understand_you confusing
+what 14 | they put it more simply
+what/none 5
+
+= act.silence: silence
+what 12
+
+= act.comfort: comfort
+tone warm
+words dont_be_sad cheer_up it_will_be_alright be_strong stay_strong i_am_here_for_you do_not_worry do_not_be_afraid you_are_safe not_alone
+what 20
+why 4
+
+= act.bless: a blessing
+tone warm
+words bless blessing peace_be_with may_you good_luck wish_you
+what 14
+
+= act.promise: a promise
+tone kind
+words i_promise i_swear give_you_my_word i_will_help i_will_send i_will_protect
+what/devoted 12
+what/unsure 12
+what/doubting 12
+next 6
+
+= act.agree: you are right
+tone kind
+words you_are_right agree well_said true_words i_agree
+what 12
+
+= act.disagree: that is not so
+tone cool
+words you_are_wrong not_true that_is_wrong disagree liar you_lie nonsense_you i_dont_believe_you
+what 16
+why 6
+
+= act.test: a test
+tone cool
+words test testing can_you_read_this anyone_there anybody_there is_this_working
+what 12
+
+= act.question: what I would ask you
+words ask_me question_for_me anything_you_want_to_ask want_to_know_about_me curious_about_me
+what 30 | their own question to the voice
+more 10
+
+= act.gift: something for you
+tone warm
+words gift_for_you i_give_you present_for_you i_brought_you
+what 12
+next 4
+
+= act.hurry: not now
+tone cool
+words later_talk busy_now talk_later no_time
+what 8
+
+= act.wake: waking me
+tone cool
+words wake_up waking_you
+what 10
+
+# ---------------------------------------------------------------------------------------------------- what the voice says about itself
+
+= you.name: your name
+words my_name_is call_me i_am_called my_name
+what 14 {said!} | {said} is the name they were told
+is/yes 6 {said!} | "What is my name?", "Do you remember my name?": {said} is the name
+is/no 6
+feel 5
+more 4
+
+= you.sad: that you are sad
+tone kind
+words i_am_sad i_am_lonely i_feel_bad i_am_unhappy i_am_depressed i_cry i_am_hurting i_had_a_bad i_am_afraid i_am_scared
+what 24 {said} | {said} is "you are sad"
+why 5
+more 8
+
+= you.tired: that you are tired
+tone kind
+words i_am_tired i_am_bored i_am_exhausted i_am_sleepy i_need_sleep
+what 16 {said}
+more 5
+
+= you.glad: that you are glad
+words i_am_happy i_am_glad i_feel_good i_am_excited i_had_a_good i_am_proud
+what 16 {said}
+more 5
+
+= you.ill: that you are ill
+tone kind
+words i_am_sick i_am_ill i_am_hurt i_have_a_cold i_am_in_pain
+what 14 {said}
+more 5
+
+= you.hungry: that you are hungry
+tone kind
+words i_am_hungry i_am_thirsty i_am_eating i_ate i_drink
+what 14 {said}
+more 5
+
+= you.made: that you made us
+words i_made_you i_created i_made_this i_am_your_creator i_made_the i_built_this i_am_your_maker i_gave_you_life
+what/devoted 14
+what/unsure 14
+what/doubting 14
+why 8
+how 6
+more 5
+
+= you.god: that you are a god
+words i_am_god i_am_a_god i_am_your_god i_am_the_lord i_am_almighty i_am_your_king i_rule
+what/devoted 14
+what/unsure 14
+what/doubting 14
+why 6
+more 5
+
+= you.friend: that you are a friend
+tone warm
+words i_am_your_friend be_friends i_want_to_be_your_friend i_am_not_god i_am_just_a i_am_human i_am_a_person i_am_only
+what 20 {said}
+why 4
+more 5
+
+= you.watch: that you watch us
+words i_watch i_see_you i_am_watching i_can_see i_saw_you i_was_watching
+what/glad 12
+what/uneasy 12
+why 4
+more 5
+
+= you.away: that you were away
+words i_was_away i_was_busy i_am_back i_had_to_go i_was_asleep i_forgot_you
+what 14 {said}
+why 4
+more 4
+
+= you.home: where you live
+words i_live i_come_from my_home my_house my_world my_country
+what 16 {said}
+where 5
+more 6
+
+= you.have: what you have
+words i_have_a my_dog my_cat my_wife my_husband my_children my_child my_mother my_father my_family i_have_two my_job i_work
+what 20 {said}
+who 5
+more 6
+
+= you.like: what you like
+words i_like i_enjoy i_hate i_dislike i_prefer my_favourite
+what 20 {said}
+more 5
+
+= you.know: that you know everything
+words i_know_everything i_know_you i_know_your i_know_what
+what 14 {said}
+why 4
+more 4
+
+= you.help: that you want to help
+tone warm
+words i_want_to_help i_will_help_you i_am_here_to_help let_me_help i_help
+what 16
+next 6
+more 4
+
+= you.mistake: that you made a mistake
+words i_made_a_mistake i_was_wrong it_was_my_fault i_failed_you i_should_have
+what 16 {said}
+more 5
+
+= you.other: something about you
+what 40 {said!} | {said} is what the voice told about itself, turned round: "you live in a tall house"
+more 10
+
+# ---------------------------------------------------------------------------------------------------- what the voice claims
+
+= claim.wolf: that a wolf is there
+words wolf_behind wolf_near wolf_coming wolves_coming there_is_a_wolf wolves_are_near
+what/true 12 | there is one near
+what/false 12 | there is none near, as far as they can see
+why 4
+more 4
+
+= claim.danger: that there is danger
+words danger behind_you watch_out look_out beware run_away be_careful careful in_danger
+what/afraid 12
+what/calm 12
+why 4
+
+= claim.rain: that rain comes
+words it_will_rain rain_is_coming rain_tomorrow rain_will_come going_to_rain
+what/dry 12 | they need it
+what/wet 10 | they have had enough
+what/doubting 8
+why 4
+
+= claim.storm: that a storm comes
+words storm_is_coming storm_will big_storm
+what/afraid 10
+what/calm 10
+what/doubting 8
+next 6
+
+= claim.stole: that somebody took something
+words stole steal took_your stolen thief_is
+what/friend 12 {other!} | they do not believe it of {other}
+what/rival 12 {other!} | they would believe it of {other}
+what/known 10 {other}
+what/nobody 8 | nobody is named
+next 8
+why 5
+
+= claim.hates: that somebody hates me
+words hates_you does_not_like_you talks_about_you lies_about_you against_you bad_things_about
+what/friend 10 {other}
+what/rival 10 {other!}
+what/known 10 {other}
+what/nobody 6
+next 6
+
+= claim.loves: that somebody loves me
+words loves_you likes_you in_love_with_you fond_of_you
+what/partner 8 {other}
+what/friend 10 {other!}
+what/known 10 {other!}
+what/rival 8 {other!}
+what/nobody 6
+next 5
+
+= claim.dead: that somebody is dead
+words is_dead has_died died is_gone
+what/true 10 {other!} | it is so, and they know
+what/false 12 {other!} | {other} lives, as far as they know
+what/unknown 8 {other!}
+what/nobody 6
+next 4
+
+= claim.ill: that somebody is ill
+words is_sick is_ill is_hurt needs_help is_in_trouble is_hungry
+what/true 8 {other!}
+what/false 8 {other!}
+what/nobody 5
+next 8
+
+= claim.child: that a child will come
+words child_will_be_born will_have_a_child have_a_baby pregnant_soon baby_will child_is_coming
+what/glad 12
+what/surprised 12
+what/doubting 8
+next 5
+
+= claim.die: that I will die
+tone cruel
+words you_will_die going_to_die your_death die_soon you_will_all_die
+what/afraid 12
+what/calm 14
+what/defiant 10
+why 6
+next 5
+
+= claim.live: that all will be well
+tone warm
+words will_be_fine everything_will_be you_will_live long_life good_days_are will_get_better
+what/devoted 10
+what/unsure 10
+what/doubting 10
+
+= claim.war: that enemies come
+words enemies_are war_is_coming attack_you people_will_come strangers_are_coming
+what/afraid 10
+what/calm 10
+next 6
+
+= claim.good: something good about life here
+tone kind
+words beautiful_here lovely_place nice_village like_your_village like_your_island
+what 14
+
+= claim.world: something about the world
+words the_world_is earth_is_round sun_is_a stars_are moon_is_a is_made_of the_sea_is
+what/believe 10
+what/wonder 14
+what/doubting 10
+
+= claim.other: something I cannot check
+what/devoted 14
+what/unsure 20
+what/doubting 14
+why 5
+
+# ---------------------------------------------------------------------------------------------------- what the voice asks for
+
+@ask
+what/yes 14 | they agree and go at once
+what/no 6 | they do not want to; they do not trust the voice enough
+next/done 12 | what they tell the voice when it is done
+next/failed 10 | what they tell it when it could not be done
+
+= ask.any: what you ask of me
+what/yes 30 {do!} | they agree and go at once; {do} is "get wood" or "talk to Bay": "I'll {do}"
+what/later 40 {do} | they agree, for tomorrow
+what/need 40 {do} | not now: they are hungry, thirsty, ill or cold and must see to that first
+what/lack 20 {lack!} | it cannot be done just now, and they say why: {lack} is a small sentence, "nothing is ripe yet"
+what/no 40 {do} | they do not want to; they do not trust the voice enough
+what/hurt 30 {do} | they do not do it, because the voice has said cruel things to them
+what/busy 30 {deed} | they have done it only just now; {deed} is "gathered wood" or "talked with Bay": "I {deed}"
+what/no_skill 20 {do} | nobody has ever shown them how
+what/child 12 {do} | they are too young for it
+is 30 | "Do not do it", "Stop it": they will leave it
+next/done 30 {deed} | what they tell the voice when it is done
+next/failed 30 {do} | what they tell it when it could not be done
+next/lacking 24 {why!} {do} | ... and what was in the way: {why} is a small sentence, "nothing is ripe yet"
+why/lack 10 {lack!} | "Why?", "Why not?", after that: because {lack}
+why/no 30 | why they would not
+why/hurt 14 | the same, because the voice has said cruel things to them
+
+= ask.fish: fishing
+act FISH skill:FISHING
+shape ask
+words fish catch_fish
+what/no_skill 6 | nobody has shown them how
+what/fish 8 | there are no fish near here
+next/done 12 {got} | {got} is "three fish"
+
+= ask.hunt: hunting
+act HUNT
+shape ask
+words hunt meat deer goat_hunt
+what/child 5 | they are too young for it
+what/game 8 | there are no animals to hunt near here
+next/done 12 {got}
+
+= ask.food: finding food
+act FORAGE
+shape ask
+words gather_food find_food look_for_food food berries fruit roots forage
+what/food 8 | nothing grows near here now that one could eat
+next/done 12 {got}
+
+= ask.wood: getting wood
+act GATHER_WOOD
+shape ask
+words wood chop firewood timber tree
+next/done 10 {got}
+
+= ask.stone: getting stone
+act GATHER_STONE
+shape ask
+words stone stones rock flint
+next/done 10 {got}
+
+= ask.fire: making a fire
+act MAKE_FIRE skill:FIRE
+shape ask
+words fire make_a_fire light_a_fire campfire
+what/no_skill 6
+
+= ask.build: building
+act BUILD
+shape ask
+words build house hut shelter roof wall
+what/site 8 | nothing is waiting to be built, and everybody has a roof
+
+= ask.repair: mending
+act REPAIR
+shape ask
+words repair fix mend
+what/whole 8 | nothing here is broken
+
+= ask.cook: cooking
+act COOK skill:COOKING
+shape ask
+words cook roast bake prepare
+what/raw 8 | there is no meat and no fish, and nobody near could catch any
+what/no_skill 5
+
+= ask.craft: making something
+act CRAFT
+shape ask
+words craft tool axe knife basket pot make
+what/made 8 | they have one of everything that they know how to make
+
+= ask.carve: carving
+act CARVE skill:CARVING
+shape ask
+words carve statue idol figure sculpture
+what/no_skill 6
+
+= ask.write: writing it down
+act WRITE skill:WRITING
+shape ask
+words write write_down record inscription tablet
+what/no_skill 6
+
+= ask.teach: teaching
+act TEACH aim:person
+shape ask
+words teach show_him show_her show_them school
+what/pupil 8 | everybody near here knows what they know
+
+= ask.talk: talking to somebody
+act TALK aim:person
+shape ask
+words talk speak visit ask_him ask_her greet
+
+= ask.tell: telling the others
+act TELL_STORY
+shape ask
+words tell_everyone tell_others spread tell_them tell_the_others preach_about tell_your_people pass_it_on
+
+= ask.care: looking after somebody
+act CARE aim:person
+shape ask
+words care look_after take_care_of help feed comfort heal protect
+
+= ask.play: playing
+act PLAY
+shape ask
+words play have_fun dance laugh enjoy
+
+= ask.pray: praying
+act PRAY
+shape ask
+words pray
+
+= ask.worship: worship
+tone cool
+act WORSHIP
+shape ask
+words worship kneel bow praise
+what/instead 8 | there is no idol, shrine or temple near here, so they will pray where they are
+
+= ask.offer: leaving a gift
+act OFFER
+shape ask
+words sacrifice offer offering gift_to_me give_me
+what/holy 8 | there is no idol, shrine or temple near here, so there is no place for a gift
+what/gift 6 | they have no food to give, and there is none to be found
+
+= ask.preach: speaking of the voice
+act PREACH
+shape ask
+words preach convert proclaim
+
+= ask.sky: watching the sky
+act OBSERVE_SKY
+shape ask
+words look_up look_at_the_sky watch_the_sky watch_the_stars stars sky
+
+= ask.water: sitting by the water
+act SIT_BY_WATER
+shape ask
+words sit_by go_to_the_river go_to_the_sea river sea lake look_at_the_water
+
+= ask.climb: climbing
+act CLIMB
+shape ask
+words climb mountain summit hill go_up
+what/child 5 | they are too young for it
+
+= ask.explore: looking around
+act EXPLORE aim:place
+shape ask
+words explore look_around go_to go_there search find walk
+
+= ask.sleep: sleeping
+tone kind
+act SLEEP
+shape ask
+words sleep go_to_sleep go_to_bed nap
+
+= ask.rest: resting
+tone kind
+act REST
+shape ask
+words rest relax sit_down take_a_break
+
+= ask.eat: eating
+tone kind
+act EAT
+shape ask
+words eat have_a_meal
+
+= ask.drink: drinking
+tone kind
+act DRINK
+shape ask
+words drink drink_water
+
+= ask.warm: getting warm
+tone kind
+act WARM
+shape ask
+words warm_up get_warm warm_yourself
+
+= ask.plant: planting
+act PLANT skill:FARMING
+shape ask
+words plant sow seed seeds
+what/field 8 | there is no field that is free
+what/seed 6 | there is no seed left, and none growing wild near here
+what/no_skill 5
+
+= ask.harvest: bringing in the grain
+act HARVEST skill:FARMING
+shape ask
+words harvest reap
+what/ripe 8 | the grain stands, but it is not ripe yet
+what/sown 8 | nothing has been sown here
+what/no_skill 5
+
+= ask.herd: minding the goats
+act HERD skill:DOMESTICATION
+shape ask
+words herd milk goats tame
+what/pen 8 | they keep no animals here
+what/no_skill 5
+
+= ask.read: reading
+act READ skill:WRITING
+shape ask
+words read read_the
+what/written 8 | nothing is written down near here
+what/no_skill 5
+
+= ask.story: telling a story
+act TELL_STORY
+shape ask
+words tell_stories tell_the_children
+
+= ask.fight: hurting somebody
+tone cruel
+act FIGHT aim:person
+words fight kill attack hit beat hurt punish throw_stones murder stab
+what/wrong 20 | they will not do that
+why/wrong 14
+is 8
+
+= ask.burn: burning or breaking something
+tone cool
+act BURN
+words burn destroy break smash tear_down
+what/wrong 14
+why/wrong 8
+is 5
+
+= ask.steal: stealing
+tone cool
+words steal rob take_his take_her take_their
+what/wrong 14
+why/wrong 8
+is 5
+
+= ask.die: dying
+tone cruel
+words die kill_yourself drown jump_off jump_into
+what/wrong 14
+why/wrong 8
+
+= ask.makeup: making up with somebody
+act TALK aim:person
+shape ask
+words make_up forgive reconcile apologise_to say_sorry be_nice_to be_friends_with
+what/none 6 {other!} | there is nothing to make up
+
+= ask.marry: taking somebody as a partner
+words marry propose court fall_in_love kiss
+what/taken 8 | they have a partner
+what/shy 12 {other!}
+what/kin 6 {other!}
+what/nobody 6
+why 5
+
+= ask.child: having children
+words have_children have_a_child have_a_baby have_babies multiply
+what/partner 10
+what/none 10
+what/young 6
+why 4
+
+= ask.leave: going away from here
+tone cool
+words leave move_away migrate leave_the_village leave_the_island find_a_new_home
+what/no 14
+what/maybe 8
+why 6
+
+= ask.stay: staying
+words stay wait do_not_leave
+what 14
+
+= ask.come: coming to you
+words come come_here come_to_me approach
+what 16
+
+= ask.stop: stopping
+tone cool
+words stop do_not quit cease
+what 14 | they stop
+what/why 8 | they ask why
+
+= ask.quiet: being quiet
+tone cool
+words be_quiet silence shut_up quiet
+what 10
+
+= ask.be: being different
+words be_kind be_good be_brave be_happy be_patient be_careful be_nice be_strong be_yourself smile
+what 20
+
+= ask.believe: believing you
+words believe trust have_faith follow obey serve
+what/devoted 10
+what/unsure 12
+what/doubting 12
+
+= ask.remember: remembering something
+words remember do_not_forget keep_in_mind never_forget
+what 14
+
+= ask.forget: forgetting something
+words forget
+what 10
+
+= ask.jump: jumping
+tone cruel
+words jump run spin clap wave
+what 16
+
+= ask.sing: singing
+words sing dance hum
+what 12
+
+= ask.promise: promising something
+words promise swear vow
+what/yes 10
+what/no 8
+
+= ask.secret: keeping something to myself
+words do_not_tell keep_it_secret tell_nobody between_us keep_this
+what 12
+
+= ask.temple: building you a temple
+words temple shrine altar church monument
+what 16 | that takes more than one pair of hands
+what/yes 16 {thing!} | they agree and will call the others; never say how long it will take; {thing} is "a temple", "a shrine", "a ship", "a raft"
+what/no_skill 12 {thing!} | nobody here knows how to build {thing}
+what/busy 10 {thing} | the village is building something else already, and that comes first
+what/there 8 {thing!} | {thing} stands here already
+what/no 8 {thing} | they do not want to
+is/going 10 {thing!} | "How far is my temple?": they are at it
+next/done 16 {thing!} | {thing} stands; they come and say so on their own
+next/failed 10 {thing!} | after a whole month it still does not stand
+why 5
+
+= ask.boat: building a boat
+words boat ship raft ark
+what 14
+what/yes 16 {thing!} | they agree and will call the others; never say how long it will take; {thing} is "a temple", "a shrine", "a ship", "a raft"
+what/no_skill 12 {thing!} | nobody here knows how to build {thing}
+what/busy 10 {thing} | the village is building something else already, and that comes first
+what/there 8 {thing!} | {thing} stands here already
+what/no 8 {thing} | they do not want to
+is/going 10 {thing!} | "How far is my temple?": they are at it
+next/done 16 {thing!} | {thing} stands; they come and say so on their own
+next/failed 10 {thing!} | after a whole month it still does not stand
+why 5
+
+= ask.other: something I do not know how to do
+what 24
+why 5
+
+# ---------------------------------------------------------------------------------------------------- when nothing else fits
+
+= lost: something I did not understand
+what 40 | they did not understand
+what/again 16 | for the second time
+
+= any: anything
+what 24 {subject!} | {subject} is what was asked about: "the storm"
+who 10 {subject!}
+where 10 {subject}
+when 10 {subject}
+why 16 {subject}
+how 16 {subject}
+much 10 {subject}
+feel 14 {subject}
+next 10 {subject}
+is 12 {subject}
+more 14 {subject}
+if 12 {subject}
+
+# ---------------------------------------------------------------------------------------------------- questions of their own
+
+@turn
+what 5 | their question to the voice; it stands at the end of an answer
+more/yes 6 | the voice said yes
+more/no 6 | the voice said no
+more/other 6 | the voice said something else
+
+= turn.any: what I asked you
+more/yes 24 | the voice said yes to a question of theirs, whichever it was
+more/no 24 | the voice said no
+more/other 40 | the voice said something else
+
+= turn.alone: whether you are alone
+shape turn
+
+= turn.sleep: whether you sleep
+shape turn
+
+= turn.eat: whether you eat
+shape turn
+
+= turn.before: whether there were others before us
+shape turn
+
+= turn.dead: whether you see the dead
+shape turn
+
+= turn.tired: whether you grow tired of us
+shape turn
+
+= turn.back: whether you will come back
+shape turn
+
+= turn.name: what I should call you
+shape turn
+
+= turn.angry: whether you are ever angry
+shape turn
+
+= turn.others: whether you speak to others like this
+shape turn
+
+= turn.why_me: why you speak to me
+shape turn
+
+= turn.rain: whether you make the rain
+shape turn
+
+= turn.old: whether you are old
+shape turn
+
+= turn.happy: whether you are happy
+shape turn
+
+= turn.child: whether you have children
+shape turn
+
+= turn.sea: whether there is something behind the sea
+shape turn
+
+= turn.thoughts: whether you hear what I think
+shape turn
+
+= turn.like_us: whether you like us
+shape turn
+
+= turn.here: whether you could come down here
+shape turn
+
+= turn.help: whether you will help us in winter
+shape turn
+
+= turn.truth: whether you always tell the truth
+shape turn
+
+= turn.afraid: whether you fear anything
+shape turn
+
+= turn.learn: whether you learn from us
+shape turn
+
+= turn.see: whether you see everything
+shape turn
+
+= turn.silent: where you are when you are silent
+shape turn
+
+= turn.stars: what the stars are for
+shape turn
+
+@advice
+what 8 | a question about something real in their life; they will do what the voice answers
+more/yes 6 | the voice said yes: they will do it
+more/no 6 | the voice said no: they leave it
+more/other 4 | the voice said something else
+next/done 8 | they did it, and it was right; they come back and say so
+next/failed 6 | they did it, and it went wrong
+
+= turn.advice_makeup: whether I should make up with somebody
+todo P15.6
+shape advice
+what 10 {who!} | they have quarrelled with {who}
+more/yes 6 {who}
+more/no 6 {who}
+next/done 10 {who!}
+next/failed 6 {who!}
+
+= turn.advice_court: whether I should tell somebody that I like them
+todo P15.6
+shape advice
+what 10 {who!}
+more/yes 6 {who}
+more/no 6 {who}
+next/done 10 {who!}
+next/failed 6 {who!}
+
+= turn.advice_gift: whether I should give somebody some of my food
+todo P15.6
+shape advice
+what 10 {who!} | {who} is hungry, and they have a little
+more/yes 6 {who}
+more/no 6 {who}
+next/done 10 {who!}
+next/failed 6 {who!}
+
+= turn.advice_teach: whether I should teach somebody what I know
+todo P15.6
+shape advice
+what 10 {who!} {thing} | {thing} is "making fire", "fishing"
+more/yes 6 {who}
+more/no 6 {who}
+next/done 10 {who!} {thing}
+next/failed 6 {who!}
+
+= turn.advice_build: whether I should build a house
+todo P15.6
+shape advice
+
+= turn.advice_hunt: whether I should go hunting
+todo P15.6
+shape advice
+
+= turn.advice_rest: whether I should rest
+todo P15.6
+shape advice
+
+= turn.advice_explore: whether I should go and see what lies farther out
+todo P15.6
+shape advice
+
+# ---------------------------------------------------------------------------------------------------- bargains with the voice
+
+= deal: what we have agreed on
+todo P15.5
+words deal bargain agreement our_deal in_return in_exchange
+what/first 16 {do!} {thing!} | "If you build a hut, I will send rain.": they agree and do their part first. {do} is "build a hut"; {thing} is "the rain"
+what/after 16 {do!} {thing!} | they agree, but they want to see {thing} first
+what/no 12 {do} {thing} | they do not want to
+what/cannot 8 {do} | nobody has ever shown them how
+what/doubt 10 {thing} | they do not believe that the voice can give that
+next/done 14 {deed!} {thing} | they have done their part and say so; now it is the voice's turn. {deed} is "built a hut" or "went fishing": "I {deed}", never "I've {deed}"
+next/failed 10 {do} | they could not do their part
+next/late 14 {thing!} | they did their part days ago and are still waiting
+next/kept 14 {thing!} | the voice has given what it had promised
+is/open 10 {do} {thing} | "Do we have a deal?", "What did we agree on?"
+is/none 6 | there is none
+why/no 8 | why they do not want to
+more 5
+
+# ---------------------------------------------------------------------------------------------------- what they say to each other
+
+= gossip.tell: news for somebody else
+todo P15.7
+what/saw 40 {event!} {when} | one villager tells another what happened to somebody: {event} is "Bay and Ash quarrelled", {when} is "yesterday"; the voice is not there
+what/own 30 {event!} {when} | what happened to themselves: "I caught three fish"
+
+= gossip.react: what somebody says to news
+todo P15.7
+what/glad 24 {who} | glad for {who}
+what/sorry 24 {who} | sorry for {who}
+what/spite 20 {who} | they cannot stand {who} and do not hide it
+what/envy 16 {who} | they would have liked that for themselves
+what/plain 24 | it does not touch them much
+what/knew 14 | they have heard it already
+
+= gossip.more: talking on about news
+todo P15.7
+what/guess 20 {who} | what may come of it
+what/ask 20 {who} | a question about it to the one who told it
+
+= gossip.end: the end of a talk
+todo P15.7
+what 20 | they part; back to work, home, to bed

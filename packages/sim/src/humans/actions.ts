@@ -51,10 +51,11 @@ import { depositToSite, planSite, siteShortfall } from '../build/sites.js';
 import { craftBonusFor, craftTicksFor, dockNear } from '../build/effects.js';
 import { injure, makeIll } from './needs.js';
 import { grant, tryDiscover, tryTeach } from '../tech/discoveries.js';
-import { bumpRelationshipText, ensureTie, getRegardRaw, keepCompany, respectOf } from '../social/relationships.js';
+import { bumpRelationshipText, ensureTie, getRegardRaw, keepCompany, respectOf, setBond, tieBetween } from '../social/relationships.js';
 import { coinBondWord } from '../lexicon/coin.js';
 import { armful, openGround, sleepsOn, standClear } from './days.js';
 import { biomeNameOf, forgetPaths, pathFinderFor } from './path.js';
+import { wholeAction } from '../core/shapes.js';
 
 /** Which tile an action happens at (null = where you stand). */
 // Id lookups for tiles: maps keyed by array identity + length (a push or a
@@ -447,7 +448,7 @@ export const ACTION_RULES: Record<ActionKind, ActionRule> = {
     requires: (s, h, t) => {
       const other = partnerAt(s, h, t, 1);
       if (!other) return false;
-      const tie = s.ties.find((x) => (x.a === h.id && x.b === other.id) || (x.a === other.id && x.b === h.id));
+      const tie = tieBetween(s, h.id, other.id);
       const ra = getRegardRaw(s, h.id, other.id).affinity;
       const rb = getRegardRaw(s, other.id, h.id).affinity;
       return (tie?.familiarity ?? 0) >= 45 && ra >= 50 && rb >= 50;
@@ -566,7 +567,7 @@ export function startAction(state: WorldState, h: Human, kind: ActionKind, targe
   if (verdict === 'block') return false;
   const rule = ACTION_RULES[kind];
   const work = rule.work(state, h, target);
-  h.action = { kind, target, startedTick: state.tick, durationTicks: work, data: game ? { herdId: game.id } : {} };
+  h.action = wholeAction({ kind, target, startedTick: state.tick, durationTicks: work, data: game ? { herdId: game.id } : {} });
   reserveWork(state, h);
   // C-DAYS §4: any stale begun step was interrupted; normal completion marks
   // the exact step done through the action's planIndex.
@@ -619,6 +620,13 @@ export interface ActionOutcome {
   target: TargetRef | null;
   completed: boolean;
 }
+const underWay: ActionOutcome = { kind: 'REST', target: null, completed: false };
+/** Not finished, or broken off. It is looked at straight away and kept by nobody, so it is always the same object. */
+function notDone(a: ActionInstance): ActionOutcome {
+  underWay.kind = a.kind;
+  underWay.target = a.target;
+  return underWay;
+}
 
 function markPlan(h: Human, a: ActionInstance, done: boolean): void {
   const idx = a.data?.planIndex;
@@ -628,7 +636,7 @@ function markPlan(h: Human, a: ActionInstance, done: boolean): void {
 }
 
 /** Advance the current action by one tick. */
-export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [number, number]) => boolean): ActionOutcome | null {
+export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [number, number], state: WorldState) => boolean): ActionOutcome | null {
   const a = h.action;
   if (!a) return null;
   const rule = ACTION_RULES[a.kind];
@@ -644,7 +652,7 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
       markPlan(h, a, false);
       h.action = null;
       emit(state, 'human.hunt_failed', { humanId: h.id, herdId: game?.id ?? null, kind: game?.kind ?? null });
-      return { kind: a.kind, target: a.target, completed: false };
+      return notDone(a);
     }
     rawDest = [Math.floor(game.x), Math.floor(game.y)];
   } else if (a.target && a.target.kind !== 'human' && typeof a.data?.destX === 'number' && typeof a.data?.destY === 'number') {
@@ -668,18 +676,19 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
   if (rawDest && !dest && Math.max(Math.abs(rawDest[0] - h.x), Math.abs(rawDest[1] - h.y)) > range) {
     markPlan(h, a, false);
     h.action = null;
-    return { kind: a.kind, target: a.target, completed: false };
+    return notDone(a);
   }
   // A bank tile is already one tile from the school. Do not apply reach twice.
   const reach = a.kind === 'FISH' ? rawDest : dest;
   if (dest && reach && Math.max(Math.abs(reach[0] - h.x), Math.abs(reach[1] - h.y)) > range) {
-    const [px, py] = [h.x, h.y];
-    if (!walk(h, dest)) {
+    const px = h.x;
+    const py = h.y;
+    if (!walk(h, dest, state)) {
       // C-TECH RAFT: a walk stopped by the river while carrying wood.
       riverObstacle(state, h, dest);
       markPlan(h, a, false);
       h.action = null;
-      return { kind: a.kind, target: a.target, completed: false };
+      return notDone(a);
     }
     // C-SURVIVAL: a walk that does not move anyone for six ticks is dropped.
     const still = h.x === px && h.y === py ? Number(a.data?.still ?? 0) + 1 : 0;
@@ -690,7 +699,7 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
       h.path = null;
       h.pathIndex = 0;
     }
-    return { kind: a.kind, target: a.target, completed: false };
+    return notDone(a);
   }
   // They are there: the way is behind them.
   h.path = null;
@@ -705,11 +714,11 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
   if (a.kind === 'BUILD') return tickBuild(state, h, a);
   if (a.kind === 'REPAIR') return tickRepair(state, h, a);
   if (a.kind === 'SLEEP') {
-    if (sleepsOn(state, h)) return { kind: a.kind, target: a.target, completed: false };
+    if (sleepsOn(state, h)) return notDone(a);
     a.durationTicks = 1;
   }
   a.durationTicks -= 1;
-  if (a.durationTicks > 0) return { kind: a.kind, target: a.target, completed: false };
+  if (a.durationTicks > 0) return notDone(a);
   markPlan(h, a, true);
   h.action = null;
   completeAction(state, h, a.kind, a.target, typeof a.data?.herdId === 'number' ? a.data.herdId : undefined);
@@ -736,7 +745,7 @@ function tickRepair(state: WorldState, h: Human, a: ActionInstance): ActionOutco
     h.action = null;
     return { kind: a.kind, target: a.target, completed: true };
   }
-  return { kind: a.kind, target: a.target, completed: false };
+  return notDone(a);
 }
 
 /**
@@ -764,26 +773,26 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
   if (!s) {
     markPlan(h, a, false);
     h.action = null;
-    return { kind: a.kind, target: a.target, completed: false };
+    return notDone(a);
   }
   if (s.builtTick !== null || s.progress >= 100) {
     // Another builder finished it while this one was still on the stint.
     markPlan(h, a, true);
     h.action = null;
-    return { kind: a.kind, target: a.target, completed: false };
+    return notDone(a);
   }
   // C-REFUGE §3: once the water has reached it or the wonder was sent back,
   // nobody works on the great work any more.
   if (isGreatSite(s) && !isGreatSiteOpen(state, s)) {
     markPlan(h, a, false);
     h.action = null;
-    return { kind: a.kind, target: a.target, completed: false };
+    return notDone(a);
   }
   const def = STRUCTURE_DEFS[s.kind];
   if (!def) {
     markPlan(h, a, false);
     h.action = null;
-    return { kind: a.kind, target: a.target, completed: false };
+    return notDone(a);
   }
   // Legacy/test-built structures carry no material snapshot: capture it from the
   // first builder at progress 0 (the historical direct-pay path) so existing
@@ -813,7 +822,7 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
   if (siteMissing(s).length > 0) {
     markPlan(h, a, false);
     h.action = null;
-    return { kind: a.kind, target: a.target, completed: false };
+    return notDone(a);
   }
   // Count whole builder-ticks so 30 ticks of a 30-work hut lands exactly on 100%.
   const work = s.data.work ?? def.work;
@@ -852,7 +861,7 @@ function tickBuild(state: WorldState, h: Human, a: ActionInstance): ActionOutcom
     h.action = null;
     return { kind: a.kind, target: a.target, completed: true };
   }
-  return { kind: a.kind, target: a.target, completed: false };
+  return notDone(a);
 }
 
 function adjacentNodes(state: WorldState, h: Human, kinds: string[]): Array<{ id: number; kind: string; x: number; y: number; qty: number }> {
@@ -951,8 +960,8 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       break;
     }
     case 'FORAGE': {
-      const near = adjacentNodes(state, h, FOOD_NODE_KINDS);
-      const node = near[0];
+      // r7: from the place they went to. Up to 2.1.1 from whichever stood beside them, and one in three who wanted seed came home with berries.
+      const node = nodeAtHand(state, h, target, FOOD_NODE_KINDS);
       if (node) {
         node.qty = Math.max(0, node.qty - 1);
         const item = node.kind === 'berry_bush' ? 'berries' : node.kind === 'fruit_tree' || node.kind === 'wonder_tree' ? 'fruit' : node.kind === 'wild_grain' ? 'grain' : node.kind === 'roots' ? 'roots' : 'eggs';
@@ -1383,7 +1392,7 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
         h.partnerId = other.id;
         other.partnerId = h.id;
         const tie = ensureTie(state, h.id, other.id);
-        tie.bond = 'partner';
+        setBond(state, tie, 'partner');
         bumpRelationshipText(state, h.id);
         bumpRelationshipText(state, other.id);
         let household = state.households.find((hh) => hh.id === h.householdId) ?? state.households.find((hh) => hh.id === other.householdId);
@@ -1416,11 +1425,11 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       if (!dest) dest = h.x !== fromX || h.y !== fromY ? [h.x, h.y] : migrationDestination(state, h);
       if (dest) {
         if (!moveTo(state, h, dest[0], dest[1]) && !isWaterTile(state, dest[0], dest[1])) {
-          h.x = dest[0];
-          h.y = dest[1];
+          h.x = dest[0] | 0;
+          h.y = dest[1] | 0;
         }
-        h.homeX = dest[0];
-        h.homeY = dest[1];
+        h.homeX = dest[0] | 0;
+        h.homeY = dest[1] | 0;
         emit(state, 'human.migrated', { humanId: h.id, fromX, fromY, toX: dest[0], toY: dest[1] });
         remember(h, `You settled ${fromHome(dest[0], dest[1], fromX, fromY, 'your old home')}.`);
       }
@@ -1517,7 +1526,7 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
         if (regard.affinity <= -20 || regard.trust <= 30) {
           const tie = ensureTie(state, h.id, other.id);
           if (tie.bond !== 'rival' && tie.bond !== 'partner') {
-            tie.bond = 'rival';
+            setBond(state, tie, 'rival');
             becameRivals = true;
           }
         }
@@ -1622,11 +1631,18 @@ function canPayFor(h: Human, s: StructureState): boolean {
 
 /** C-DAYS §3: the people whose homes are within eight tiles of here have fewer than one such roof for every five of them. */
 function wantsRoof(state: WorldState, h: Human, kinds: readonly StructureKind[]): boolean {
-  const around = (x: number, y: number) => Math.max(Math.abs(x - h.x), Math.abs(y - h.y)) <= 8;
+  const around = (x: number, y: number) => Math.abs(x - h.x) <= 8 && Math.abs(y - h.y) <= 8;
+  const { humans, structures } = state;
   let people = 0;
-  for (const o of state.humans) if (o.alive && (o.id === h.id || around(o.homeX, o.homeY))) people++;
+  for (let i = 0; i < humans.length; i++) {
+    const o = humans[i]!;
+    if (o.alive && (o.id === h.id || around(o.homeX, o.homeY))) people++;
+  }
   let roofs = 0;
-  for (const s of state.structures) if (kinds.includes(s.kind) && s.condition > 0 && around(s.x, s.y)) roofs++;
+  for (let i = 0; i < structures.length; i++) {
+    const s = structures[i]!;
+    if (kinds.includes(s.kind) && s.condition > 0 && around(s.x, s.y)) roofs++;
+  }
   return roofs * 5 < people;
 }
 
@@ -1652,6 +1668,9 @@ function shelterPlan(state: WorldState, h: Human): { kind: StructureKind; brush:
   return kind === null ? null : { kind, brush };
 }
 
+/** Somebody who can put up a roof stands where one is missing. */
+export const needsRoof = (state: WorldState, h: Human): boolean => hasDiscovery(h, 'SHELTER') && wantsRoof(state, h, ['lean_to', 'hut']);
+
 /** C-DAYS §3: there is something to build beside them, or a roof is missing where they live. */
 export function hasBuildingToDo(state: WorldState, h: Human): boolean {
   if (structureNeedingWork(state, h)) return true;
@@ -1675,10 +1694,8 @@ export function beginShelter(state: WorldState, h: Human): StructureState | null
 
 /** The nearest structure that still needs work (progress < 100) within sight. */
 export function structureNeedingWork(state: WorldState, h: Human): StructureState | null {
-  const candidates = state.structures.filter(
-    (s) => s.progress < 100 && Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)) <= 1,
-  );
-  return candidates[0] ?? null;
+  for (const s of state.structures) if (s.progress < 100 && Math.abs(s.x - h.x) <= 1 && Math.abs(s.y - h.y) <= 1) return s;
+  return null;
 }
 
 /** Nearest walkable tile to `tile` (so landmarks inside mountains can be visited). */
@@ -1701,8 +1718,8 @@ export function moveTo(state: WorldState, h: Human, x: number, y: number): boole
   const size = state.map!.size;
   if (x < 0 || y < 0 || x >= size || y >= size) return false;
   if (isWaterTile(state, x, y)) return false;
-  h.x = x;
-  h.y = y;
+  h.x = x | 0;
+  h.y = y | 0;
   h.visited.push(`${x},${y}`);
   if (h.visited.length > 200) h.visited.shift();
   return true;

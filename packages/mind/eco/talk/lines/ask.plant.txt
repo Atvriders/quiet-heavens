@@ -1,0 +1,26 @@
+## what/yes
+I'll put some in. Now all I need is somebody to talk the birds out of it.
+All right. I'll loosen the ground. It's a good day for it.
+
+## what/no
+It's the wrong time for it. The ground told me.
+
+## next/done
+It's in the ground. Now it's your turn.
+I've put the seed in, one by one. I said something nice to every one of them.
+
+## next/failed
+I had nothing left to put in. We'd eaten it.
+
+## what/no_skill
+You want me to throw food in the mud? Somebody would have to explain that to me.
+
+## what/field
+No field's free just now. I'd have to put it on the roof.
+Where? There isn't a free patch of dug ground anywhere here.
+I'd need a field that nobody's using. There isn't one.
+
+## what/seed
+There's no seed left. I can't plant promises.
+I've got nothing to put in. First we need grain, then we can have more grain.
+With what seed? There's none here, and none growing wild near here.

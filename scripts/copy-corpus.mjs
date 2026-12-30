@@ -18,3 +18,7 @@ mkdirSync(to, { recursive: true });
 cpSync(from, to, { recursive: true });
 console.log(`copied eco corpus -> ${to}`);
 cpSync(join(root, 'packages', 'mind', 'eco', 'nlu'), join(root, 'packages', 'mind', 'dist', 'eco', 'nlu'), { recursive: true });
+// r7 C-MATTERS: the texts lie beside the compiled code of eco/talk, so only they are cleared.
+const talk = join(root, 'packages', 'mind', 'dist', 'eco', 'talk');
+for (const sub of ['ways', 'lines']) rmSync(join(talk, sub), { recursive: true, force: true });
+cpSync(join(root, 'packages', 'mind', 'eco', 'talk'), talk, { recursive: true });

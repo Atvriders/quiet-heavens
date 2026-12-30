@@ -1,0 +1,16 @@
+## what/taken
+I've got somebody. We've only just agreed on who sleeps on which side.
+You're a bit late with that.
+
+## what/shy
+{other}? I mean. You can't just say that aloud!
+Me and {other}? Has {he} said anything? No, don't tell me.
+
+## what/kin
+{other} is family! What are you thinking of?
+
+## what/nobody
+Whom, then? You'd have to help me out with a name.
+
+## why
+What's it to you who I share my blanket with?

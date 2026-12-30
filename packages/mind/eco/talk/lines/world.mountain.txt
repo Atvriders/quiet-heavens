@@ -1,0 +1,37 @@
+## what
+A stone that nobody could be bothered to move.
+It's so big that it makes its own weather.
+
+## feel/like
+Yes. From up there we all look like something somebody dropped.
+
+## feel/plain
+It's in the way when you want to get to the other side.
+
+## feel/fear
+Stones come down from it at night. You hear them, and you don't know where.
+
+## why/like
+Because it doesn't care, and I find that restful.
+
+## why/plain
+I look at it, it looks at me. Nothing comes of it.
+
+## why/fear
+It's cold up there, and nobody hears you shout.
+
+## how
+It must have been pushed up from below. Or the rest has sunk.
+
+## is
+You can see it from everywhere. When you can't see it, it's about to rain.
+
+## next
+One day somebody will build something up there, just to say so.
+
+## more
+On top there's a stone that sounds hollow. I knocked, and nobody came.
+
+## why/because
+Because {event}, {when}. My legs still talk about it.
+{event}. That was {when}. I've wanted to go back up ever since.

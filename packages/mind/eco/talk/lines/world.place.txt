@@ -1,0 +1,47 @@
+## is/been
+Yes, I've been to {place}. I'd find my way there with my eyes shut.
+{place}? I have. My shoes could tell you.
+
+## is/not
+No, never. I only know {place} from what the others tell.
+{place}? I haven't got that far yet.
+
+## where
+{place} is {way}. You can't miss it, unless there's fog.
+{way}. Keep going until your feet hurt, and there's {place}.
+
+## what/been
+{place} is quieter than you'd think. You hear your own steps there.
+I remember {place} by the wind. It comes from every side at once.
+
+## what/not
+I can't tell you much about {place}. I've only seen it from far off.
+They tell all sorts of things about {place}. Half of it's to keep the children away.
+
+## feel/been
+I like {place}. I always stay longer there than I'd meant to.
+{place} is all right. I wouldn't want to sleep there.
+
+## feel/not
+I'd like to see {place} once. Before I'm too old for the way back.
+{place} doesn't call me. Should it?
+
+## why
+You go to {place} if you want to be left alone.
+There's a reason people talk about {place}. I'm still looking for it.
+
+## who
+Nobody lives at {place}, as far as I know. Something may.
+Hardly anybody goes to {place}. The young ones, on a bet.
+
+## when
+In summer. In winter you leave {place} to itself.
+I couldn't tell you the day. My legs remember it better than I do.
+
+## next
+I'll go to {place} again when my feet have forgotten the last time.
+Come along, if you like. You're probably there already.
+
+## more
+There's a tree near {place} that looks like somebody waving. I always wave back.
+They say that at {place} you can hear the hill thinking.

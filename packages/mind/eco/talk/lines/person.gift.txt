@@ -1,0 +1,23 @@
+## what/fed
+I gave {other} {thing}, {when}. I'd have liked some of it myself.
+{thing}, {when}. {other} needed it more than I did.
+
+## what/fed_me
+{other} gave me {thing}, {when}, and wouldn't hear of thanks.
+{when}, {thing}. {other} just put it down next to me and left.
+
+## what/none
+Nothing, I think. We've never been in each other's debt.
+We help each other carry. I don't know if that counts.
+
+## why
+Because you eat worse when somebody next to you isn't eating.
+You give, and one day it comes back from a different side.
+
+## feel
+Better than eating it myself. It surprised me, too.
+A bit shy. I never know where to look when I get something.
+
+## more
+You don't count it. Everybody does count it, but you don't say so.
+I still owe {other} something. We both pretend we've forgotten.

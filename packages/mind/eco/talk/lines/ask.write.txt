@@ -1,0 +1,16 @@
+## what/yes
+I'll scratch it down. Then nobody can say later that it was different.
+Good. I'll fetch some clay. Say it slowly.
+
+## what/no
+Some things ought to be said and then blow away.
+
+## next/done
+It's written down. It looks smaller than when you said it.
+It's there now, in marks. Somebody will puzzle over it when we're long gone.
+
+## next/failed
+The clay cracked. Maybe the words were too heavy.
+
+## what/no_skill
+I can't do that. I could remember it very hard, though.

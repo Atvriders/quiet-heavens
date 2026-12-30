@@ -1,0 +1,71 @@
+# One word for all that mean the same to a reader. "mother: mom mum" - the first word stands for the others.
+mother: mom mum mama mommy mummy mam mothers
+father: dad papa daddy pa fathers
+child: kid kids children son daughter baby babies infant toddler youngster offspring
+partner: wife husband spouse mate lover beloved sweetheart boyfriend girlfriend
+sibling: brother sister brothers sisters bro sis
+friend: buddy pal mate companion friends
+enemy: foe rival enemies rivals
+people: folk folks tribe clan villagers humans mankind
+village: town settlement community hamlet
+house: home hut cabin dwelling houses
+food: meal meals dinner lunch breakfast supper grub
+eat: dine feast devour
+sea: ocean waters waves shore seaside
+river: stream creek brook
+mountain: mount hill summit peak mountains hills
+forest: woods jungle woodland
+stone: rock rocks boulder pebble stones
+rain: rainfall drizzle downpour
+storm: tempest thunderstorm hurricane
+wolf: wolves
+sky: heavens
+afraid: scared frightened fearful terrified scary fear
+happy: glad joyful cheerful content pleased
+sad: unhappy sorrowful miserable gloomy down depressed heartbroken
+angry: mad furious cross annoyed upset
+tired: exhausted weary sleepy
+like: enjoy adore fancy prefer
+love: loves loved loving
+hate: despise detest loathe
+beautiful: pretty lovely gorgeous handsome
+big: large huge giant enormous great
+small: little tiny
+fast: quick quickly rapid
+begin: start started starting beginning commence
+stop: quit cease halt
+say: tell told said speak talk speaking talking
+think: believe reckon suppose
+know: understand
+want: wish desire
+get: fetch obtain
+make: create build construct craft
+walk: stroll wander hike
+look: see watch gaze
+work: job labour toil chores
+quarrel: argue argued arguing arguments argument fight fighting fought dispute
+marry: married marriage wed wedding
+die: died dead death dying passed
+kill: murder slay
+ill: sick unwell poorly sickness disease
+old: aged elderly ancient
+young: youthful
+good: great nice fine wonderful
+bad: awful terrible horrible
+smart: clever intelligent wise
+god: gods deity deities
+pray: prayer prayers praying
+leader: chief boss ruler king queen
+voice: creator maker
+tomorrow: tmrw
+today: tonight
+yesterday: yday
+animal: beast creature animals
+fish: fishes
+baby: newborn
+song: tune melody lullaby
+story: tale legend myth
+joke: jokes
+reason: cause
+favourite: fave
+because: cuz cause

@@ -1,0 +1,16 @@
+## what/yes
+I'll find a piece of wood with something in it.
+I'll try. If it looks like a goat, it was meant to be a goat.
+
+## what/no
+My knife's blunt, and so am I today.
+
+## next/done
+It's carved. It's looking at me a bit reproachfully.
+There. I gave it your ears. I hope you've got some.
+
+## next/failed
+The wood split. It wanted to stay a piece of wood.
+
+## what/no_skill
+I can cut a stick shorter. Nobody has shown me more than that.

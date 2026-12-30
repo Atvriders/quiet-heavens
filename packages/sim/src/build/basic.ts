@@ -3,6 +3,7 @@ import { STRUCTURE_NAMES } from './names.js';
 export { STRUCTURE_NAMES };
 import { BIOMES, HIGH_HOUSE_CAPACITY, type CropStageView, type Discovery, type DoorRule, type PenHerdView, type RefugeView, type StructureView } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
+import { wholeStructure } from '../core/shapes.js';
 
 /** ext: r5 C-FARMING — days from planting until a field is ripe (shared with crops.ts). */
 export const FIELD_RIPEN_DAYS = 40;
@@ -83,7 +84,7 @@ export const GREAT_SHIP = { work: 3600, needs: [{ item: 'wood', qty: 200 }, { it
 
 export function createStructure(state: WorldState, kind: StructureKind, x: number, y: number, builderId: number | null): StructureState {
   const id = ++state.counters.structure!;
-  const s: StructureState = {
+  const s = wholeStructure({
     id,
     kind,
     x,
@@ -95,7 +96,7 @@ export function createStructure(state: WorldState, kind: StructureKind, x: numbe
     litUntilTick: null,
     ownerId: null,
     data: {},
-  };
+  });
   state.structures.push(s);
   return s;
 }
@@ -140,8 +141,25 @@ export function recordBurnedStructure(
   if (log.length > 60) state.burnedStructures = log.slice(-60);
 }
 
+const byTile = new WeakMap<WorldState['structures'], { length: number; at: Map<number, StructureState[]> }>();
+/** Whoever moves something that was built says so here; only a ship on the water does. */
+export function structureMoved(state: WorldState): void {
+  byTile.delete(state.structures);
+}
+/** What stands on a tile, the oldest first. New buildings are added at the end, and a list from which some are gone is a new list. */
 export function structureAt(state: WorldState, x: number, y: number, kind?: StructureKind): StructureState | undefined {
-  return state.structures.find((s) => s.x === x && s.y === y && (kind ? s.kind === kind : true));
+  const all = state.structures;
+  let known = byTile.get(all);
+  if (known?.length !== all.length) {
+    byTile.set(all, (known = { length: all.length, at: new Map() }));
+    for (const s of all) {
+      const there = known.at.get(s.x * 4096 + s.y);
+      if (there) there.push(s);
+      else known.at.set(s.x * 4096 + s.y, [s]);
+    }
+  }
+  const here = known.at.get(x * 4096 + y);
+  return kind ? here?.find((s) => s.kind === kind) : here?.[0];
 }
 
 export function addProgress(state: WorldState, s: StructureState, amount: number, builderId: number | null): boolean {
@@ -279,6 +297,7 @@ export function structureView(s: StructureState, state?: WorldState): StructureV
     ...(s.kind === 'pen' ? { herd: penHerdFor(s, state) } : {}),
     ...(s.data.great === 1 ? { great: true } : {}),
     ...(s.refuge ? { refuge: refugeView(s, state) } : {}),
+    ...(s.data.forVoice ? { forVoice: s.data.forVoice } : {}),
   };
 }
 function refugeView(s: StructureState, state?: WorldState): RefugeView {

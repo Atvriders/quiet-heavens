@@ -48,8 +48,6 @@ export class PathFinder {
     private dryRiver = false,
     /** ext: r6 C-FLOOD: 0 dry, 1 can be waded, 2 too deep, 3 a way through the water */
     cover: Uint8Array | null = null,
-    /** C-FLOOD: a flood world keeps both directions' routes computed, never reversed */
-    public readonly deterministic = false,
   ) {
     this.size = size;
     const n = size * size;
@@ -104,30 +102,10 @@ export class PathFinder {
 
   find(from: [number, number], to: [number, number]): PathResult | null {
     const key = this.cacheKey(from, to);
-    if (this.cache.has(key)) return this.cache.get(key) ?? null;
-    if (this.deterministic) {
-      // Equal-cost A* ties depend on direction, and a reopened world starts with
-      // an empty cache: never return the opposite direction's route.
-      const route = this.compute(from, to);
-      if (this.cache.size >= 20000) {
-        const oldest = this.cache.keys().next().value as number | undefined;
-        if (oldest !== undefined) this.cache.delete(oldest);
-      }
-      this.cache.set(key, route);
-      return route;
-    }
-    // Walking is reversible and costs are symmetric; reuse the opposite route.
-    const reverseKey = this.cacheKey(to, from);
-    if (this.cache.has(reverseKey)) {
-      const back = this.cache.get(reverseKey) ?? null;
-      // Stored routes leave out the start tile and include the goal, so the
-      // opposite route drops its own start and ends on the new goal.
-      const result = back
-        ? { tiles: [...back.tiles.slice(0, -1).reverse(), [to[0], to[1]] as [number, number]], cost: back.cost }
-        : null;
-      this.cache.set(key, result);
-      return result;
-    }
+    const known = this.cache.get(key);
+    if (known !== undefined) return known;
+    // Of two equally short ways the search takes another one in the other direction. A world that was loaded again starts
+    // with an empty cache, so the way back is always worked out by itself and never the way there turned round.
     const result = this.compute(from, to);
     if (this.cache.size >= 20000) {
       const oldest = this.cache.keys().next().value as number | undefined;
@@ -326,12 +304,7 @@ function riverToday(state: WorldState): number {
 /** One finder per world (and map layout), so path results stay warm between callers. */
 export function pathFinderFor(state: WorldState): PathFinder {
   const map = state.map!;
-  const deterministic = state.flood !== undefined;
   let f = finders.get(state);
-  if (f && f.deterministic !== deterministic) {
-    finders.delete(state);
-    f = undefined;
-  }
   if (!f) {
     f = new PathFinder(
       map.size,
@@ -342,7 +315,6 @@ export function pathFinderFor(state: WorldState): PathFinder {
       new Set(),
       state.dryRiverUntilTick !== undefined,
       coverOf(state),
-      deterministic,
     );
     finders.set(state, f);
   }
@@ -362,7 +334,6 @@ export function doorPathFinderFor(state: WorldState): PathFinder {
       new Set(),
       state.dryRiverUntilTick !== undefined,
       null,
-      true,
     );
     walkFinders.set(state, f);
   }

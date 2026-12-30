@@ -1,0 +1,40 @@
+## who/one
+{who} is {best}. Nobody here would argue about that.
+Everybody will tell you the same. {who} is {best}.
+You want {best}? Go and find {who}.
+funny| {who} is {best}, and I've got the bruises to prove it.
+
+## who/self
+You're talking to {best}. I say that very quietly.
+Me, they say. I'm {best}, and it doesn't make the work any lighter.
+proud| {best}? You've found the right person.
+
+## who/none
+{best}? We've never settled that.
+I couldn't give you one name. It changes with the weather.
+Nobody's ever measured who's {best}. It'd only end in a quarrel.
+
+## is/yes
+Yes. {who} is {best}, everybody knows it.
+Who else would be {best}, if not {who}?
+
+## is/no
+No, that would be {who}. {best}, by a long way.
+Not quite. {who} is {best}.
+
+## why/one
+Spend a day beside {who}, then you won't ask.
+I've got eyes. And {who} never hid it.
+Live next to {who} for a while. You'd know, too.
+
+## why/self
+Somebody has to be, and it turned out to be me.
+I never tried. One day they started saying it.
+
+## feel/self
+Nice for a day. Then everybody expects it of you.
+It makes no difference at supper.
+
+## more
+We don't keep count. It only makes people sour.
+Everybody's the best at something. With some you have to look a bit longer.

@@ -189,6 +189,8 @@ describe('P4.7 vows, miracles and the Ledger', () => {
         'POST /api/worlds/:id/humans',
         'GET /api/worlds/:id/humans/:hid',
         'GET /api/worlds/:id/humans',
+        // ext: r7 C-TALK-PAGE — read-only: what is open between the player and one person, and what is worth saying.
+        'GET /api/worlds/:id/humans/:hid/talk',
         'GET /api/worlds/:id/threads',
         'GET /api/worlds/:id/threads/:tid/messages',
         'GET /api/worlds/:id/objects/:kind/:oid/facts',

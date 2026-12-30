@@ -1,0 +1,16 @@
+## what/yes
+You're right. I'll go over. I've already started a few times.
+All right. I'll say it. It's only one word, and it's so heavy.
+
+## what/no
+Not yet. I'm not finished being angry.
+
+## next/done
+We've made it up. It took a bit of standing about first.
+I said it. I got a nod, and then a piece of bread.
+
+## next/failed
+I stood there, and nothing came out. I'll go again.
+
+## what/none
+{other}? There's nothing to mend between us. Has somebody been talking?

@@ -1,0 +1,13 @@
+## what/yes
+I'll go down to the water. You're right, my tongue's like bark.
+I'm going. You notice things like that before I do.
+
+## what/no
+I've just had some. I slosh when I walk.
+
+## next/done
+I drank until my belly was cold.
+I've had some water. It was that simple.
+
+## next/failed
+I didn't get there. My mouth's still dry.

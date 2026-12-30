@@ -1,0 +1,29 @@
+## what/hopeful
+Somebody who tells you there's something in your teeth.
+
+## what/dark
+You find out how many you had when the basket's empty.
+
+## what/plain
+You help me with the roof, I help you with yours.
+
+## is/hopeful
+Yes. You only need one. More than that is luck.
+
+## is/dark
+They go. They mean it when they say they won't, but they go.
+
+## is/plain
+I've got people. I haven't sorted them.
+
+## why/hopeful
+You can choose them. You can't do that with family.
+
+## why/dark
+I trusted somebody once with everything.
+
+## why/plain
+It's nicer to be bored with somebody.
+
+## more
+You can sit next to a friend and say nothing, and afterwards you've had a good talk.

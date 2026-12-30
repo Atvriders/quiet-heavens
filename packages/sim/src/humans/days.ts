@@ -3,7 +3,7 @@ import { structureAt } from '../build/basic.js';
 import type { WorldState } from '../core/state.js';
 import { reachable } from '../flood/level.js';
 import { regardBetween } from '../social/relationships.js';
-import { anyHumanWithin, forEachHumanWithin, stepAside } from '../social/spatial.js';
+import { anyHumanWithin, forEachHumanWithin, rowOf, squareAt, Squares, stepAside } from '../social/spatial.js';
 import { tileTempC } from '../weather/now.js';
 import { carriedUnits, carryCapacity, countItem, foodUnits } from './items.js';
 import { ageOf, stageFor, type Human, type TargetRef } from './model.js';
@@ -201,7 +201,9 @@ export function doneToday(state: WorldState, h: Human): Partial<Record<string, n
 export function hearthOf(state: WorldState, h: Human, range = 3): WorldState['structures'][number] | undefined {
   let best: WorldState['structures'][number] | undefined;
   let bestD = range + 1;
-  for (const s of state.structures) {
+  const { structures } = state;
+  for (let i = 0; i < structures.length; i++) {
+    const s = structures[i]!;
     if (s.kind !== 'fire_pit' || s.builtTick === null) continue;
     const d = far(s, h.homeX, h.homeY);
     if (d < bestD) {
@@ -249,6 +251,72 @@ export function nearestTo(state: WorldState, h: Human, radius: number, fits: (o:
     bestD = d;
   });
   return best === null ? null : { kind: 'human', id: (best as Human).id };
+}
+
+/** Side of the squares in which singles are kept, in tiles. */
+const SINGLES = 16;
+interface Singles {
+  tick: number;
+  arr: WorldState['humans'];
+  row: number;
+  by: Squares;
+}
+const singles = new WeakMap<WorldState, Singles>();
+/** The adults who had no partner when somebody first looked for one in this tick, and where they were: the men in the first half of the squares. */
+function singlesNow(state: WorldState): Singles {
+  let now = singles.get(state);
+  if (now === undefined) singles.set(state, (now = { tick: -1, arr: state.humans, row: 0, by: new Squares() }));
+  if (now.tick !== state.tick) {
+    const { humans } = state;
+    const row = rowOf(state, SINGLES);
+    now.tick = state.tick;
+    now.arr = humans;
+    now.row = row;
+    now.by.empty(2 * row * row, humans.length);
+    for (let i = 0; i < humans.length; i++) {
+      const h = humans[i]!;
+      if (!h.alive || h.partnerId !== null || stageFor(ageOf(h, state.tick)) !== 'adult') continue;
+      now.by.add(((h.sex === 'F' ? row : 0) + squareAt(h.x, SINGLES, row)) * row + squareAt(h.y, SINGLES, row), i);
+    }
+  }
+  return now;
+}
+
+function closeKin(a: Human, b: Human): boolean {
+  if (a.parents.includes(b.id) || b.parents.includes(a.id)) return true;
+  return a.parents.some((p) => p !== null && b.parents.includes(p));
+}
+
+/** r7 C-LIKING: the single adult of the other sex they like best, unless they are close kin; every step of the way counts against it. */
+export function fondestOf(state: WorldState, h: Human, radius: number): Human | null {
+  const { by, arr, row } = singlesNow(state);
+  const half = h.sex === 'F' ? 0 : row;
+  // Somebody may have walked two steps since they were put into their square.
+  const reach = radius + 2;
+  const x1 = squareAt(h.x + reach, SINGLES, row);
+  const y0 = squareAt(h.y - reach, SINGLES, row);
+  const y1 = squareAt(h.y + reach, SINGLES, row);
+  // Looking for a way costs far more than all the rest, so it is only looked for to the one they like best, and seldom to a second.
+  let beyond: Set<number> | null = null;
+  for (;;) {
+    let best: Human | null = null;
+    let most = -Infinity;
+    for (let cx = squareAt(h.x - reach, SINGLES, row); cx <= x1; cx++) {
+      for (let cy = y0; cy <= y1; cy++) {
+        for (let i = by.first[(half + cx) * row + cy]!; i >= 0; i = by.next[i]!) {
+          const o = arr[i]!;
+          const way = far(o, h.x, h.y);
+          if (way > radius || !o.alive || o.partnerId !== null || o.action?.kind === 'SLEEP') continue;
+          const liked = (regardBetween(state, h.id, o.id)?.affinity ?? 0) - way;
+          if (liked < most || (liked === most && best !== null && o.id > best.id) || beyond?.has(o.id) || closeKin(h, o)) continue;
+          best = o;
+          most = liked;
+        }
+      }
+    }
+    if (best === null || reachable(state, h, best.x, best.y)) return best;
+    (beyond ??= new Set()).add(best.id);
+  }
 }
 
 /** Another child within 10 tiles, or a few steps to run. */

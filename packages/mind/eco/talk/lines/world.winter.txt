@@ -1,0 +1,38 @@
+## what
+Everything white, everything slow, and the basket gets lighter every day.
+It's when you find out who has gathered enough.
+
+## feel/like
+I like it. We all sit close together, and somebody's always telling something.
+Yes. The snow makes everybody whisper.
+
+## feel/plain
+You put on everything you have, and you wait.
+
+## feel/fear
+No. Every winter somebody's place stays empty.
+
+## why/like
+Because nobody can tell me to dig.
+
+## why/plain
+It comes, it's cold, it goes.
+
+## why/fear
+Because you can do everything right and still run out of wood.
+
+## how
+The sun gets lazy and stays low. I'd do the same if I could.
+
+## is
+You'd know it when you were in it. The water gets a skin.
+
+## next
+We'll stack wood until nobody can see over it. And then we'll need more.
+
+## more
+You can see your own breath. As a child I thought it was the soul going out to have a look.
+
+## why/because
+Because {event}, {when}. That's what I think of when it gets cold.
+{event}. That was {when}. I've counted the wood twice ever since.

@@ -95,6 +95,7 @@ import { applyMindOutput } from './mind/apply.js';
 import { emptyMurmurState, whispersPlacedToday } from './murmur/state.js';
 import { murmurDaily } from './murmur/wake.js';
 import { recordPublicEvents } from './murmur/digest.js';
+import { diaryDaily, recordMoments } from './talk/diary.js';
 import { agesDaily, ageView, emptyAgeMeta, endAge } from './ages/ages.js';
 import { chooseMessenger as chooseMessengerCore } from './ages/messenger.js';
 import { persecutionDaily, persecutionHourly } from './religion/persecution.js';
@@ -335,6 +336,8 @@ export class Sim {
         const tickEvents = this.state.eventBuffer.splice(0);
         // P6.2: the public record the Murmur reads (never private thoughts).
         recordPublicEvents(this.state, tickEvents);
+        // r7 C-DIARY: what the people in them remember, and the news of each people.
+        recordMoments(this.state, tickEvents);
         // r5 C-HISTORY: keep structured evidence of significant events.
         recordHistoryFromEvents(this.state, tickEvents);
         out.push(...tickEvents);
@@ -383,6 +386,7 @@ export class Sim {
       tensionDaily(this.state, dayIndex);
       mergeDaily(this.state, dayIndex);
     }
+    diaryDaily(this.state);
     murmurDaily(this.state, dayIndex);
     agesDaily(this.state, dayIndex);
     seasonChronicleDaily(this.state, dayIndex);

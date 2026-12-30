@@ -1,0 +1,11 @@
+## what
+Will you be there when the winter gets hard?
+
+## more/yes
+I'll hold on to that. Really.
+
+## more/no
+Then I'll get more wood. It's good to know in time.
+
+## more/other
+I'll take what I can get. Winter isn't choosy either.

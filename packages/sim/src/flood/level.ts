@@ -106,8 +106,8 @@ export const floodKey = (state: WorldState): string => (state.flood && state.flo
 /** What the last great water left on doors, ships and people does not hold for this one. */
 function forgetLastFlood(state: WorldState): void {
   for (const h of state.humans) {
-    delete h.doorTurnedAway;
-    delete h.doorGoalId;
+    h.doorTurnedAway = undefined;
+    h.doorGoalId = undefined;
   }
   for (const s of state.structures) {
     if (s.refuge) Object.assign(s.refuge, { guests: [], turnedAway: [] });
@@ -137,7 +137,7 @@ export function homesBack(state: WorldState): void {
   for (const h of state.humans) {
     const home = state.flood!.homes[h.id];
     if (home && h.alive) [h.homeX, h.homeY] = home;
-    delete h.doorGoalId;
+    h.doorGoalId = undefined;
   }
 }
 /** `low_water`: called off while it waits; later it falls from where it stands and is gone after three days. */

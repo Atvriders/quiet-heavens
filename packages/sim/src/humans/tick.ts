@@ -1,3 +1,5 @@
+import { carriedBefore, noteDeed } from '../talk/diary.js';
+import { errandStep, type Gained } from '../talk/errands.js';
 import { floodTick } from '../flood/flood.js';
 import { doorStep } from '../flood/door.js';
 import { aboardStep } from '../flood/aboard.js';
@@ -32,7 +34,7 @@ export function finderFor(state: WorldState) {
   return pathFinderFor(state);
 }
 
-function walk(state: WorldState, h: Human, dest: [number, number]): boolean {
+function walk(h: Human, dest: [number, number], state: WorldState): boolean {
   const finder = finderFor(state);
   if (h.path === null || h.pathIndex >= h.path.length || h.path[h.path.length - 1]?.[0] !== dest[0] || h.path[h.path.length - 1]?.[1] !== dest[1]) {
     const found = finder.find([h.x, h.y], dest);
@@ -42,8 +44,8 @@ function walk(state: WorldState, h: Human, dest: [number, number]): boolean {
   }
   const next = h.path[h.pathIndex];
   if (!next) return false;
-  h.x = next[0];
-  h.y = next[1];
+  h.x = next[0] | 0;
+  h.y = next[1] | 0;
   h.pathIndex += 1;
   if (h.pathIndex >= h.path.length) {
     h.path = null;
@@ -89,8 +91,8 @@ const EMPTY_EVENTS: SimEvent[] = [];
 
 export function humanTick(state: WorldState, h: Human): SimEvent[] {
   if (!h.alive) return EMPTY_EVENTS;
-  if (h.cameForLight && calendarAt(state.tick).minuteOfDay === 0) delete h.cameForLight;
-  if (h.shownBy !== undefined && calendarAt(state.tick).minuteOfDay === 0) delete h.shownBy;
+  if (h.cameForLight && calendarAt(state.tick).minuteOfDay === 0) h.cameForLight = undefined;
+  if (h.shownBy !== undefined && calendarAt(state.tick).minuteOfDay === 0) h.shownBy = undefined;
   const day = dayOf(state);
   const tempC = tempAt(state, h.x, h.y);
   const night = isNightTick(state.tick);
@@ -100,7 +102,9 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
   ctx.inShelter = env.inShelter;
   ctx.nearFire = env.nearFire;
   ctx.nearHotSpring = env.nearHotSpring;
-  ctx.hasCloak = hasCloak(h);
+  // Everybody at every tick: nobody looks for a cloak where it is warm enough without one (C-NEEDS: from 16 degrees on).
+  ctx.hasCloak = false;
+  if (effectiveTemp(ctx) < 16) ctx.hasCloak = hasCloak(h);
   ctx.asleep = isAsleep(h);
   ctx.isNight = night;
   ctx.storm = day.sky === 'storm';
@@ -138,10 +142,15 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
 
   if(!h.action) chooseAction(state,h);
   const sleepingSince = h.action?.kind === 'SLEEP' ? h.action.startedTick : null;
-  const outcome = h.action ? tickAction(state, h, (hh, to) => walk(state, hh, to)) : null;
+  // r7 C-DIARY: only in the last moment of a piece of work. This function is the busiest of all, so nothing is called for nothing.
+  const carried = h.action !== null && h.action.durationTicks <= 1 ? carriedBefore(h) : null;
+  const outcome = h.action ? tickAction(state, h, walk) : null;
+  let gained: Gained | null = null;
+  if (outcome !== null && outcome.completed) gained = noteDeed(state, h, outcome, carried);
+  if (h.errand !== undefined) errandStep(state, h, outcome, gained);
   if (outcome?.completed && outcome.kind === 'SLEEP' && sleepingSince !== null && state.tick - sleepingSince >= 12) dreamed(state, h);
   if (outcome?.completed && outcome.kind === 'EXPLORE') inspectAfterLight(state, h);
-  if (outcome?.completed && outcome.kind === 'INSPECT') delete h.cameForLight;
+  if (outcome?.completed && outcome.kind === 'INSPECT') h.cameForLight = undefined;
   // C-AWARE: the two quiet chances — the dry riverbed and the peak.
   if (state.tick % 6 === 0) {
     trySummitSighting(state, h);
@@ -152,7 +161,8 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
 
   // illness daily roll (the crowdedness scan only matters on the daily tick)
   if (state.tick % TICKS_PER_DAY === 0) {
-    const crowd = state.humans.filter((o) => o.alive && Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= 3).length;
+    let crowd = 0;
+    for (const o of state.humans) if (o.alive && Math.abs(o.x - h.x) <= 3 && Math.abs(o.y - h.y) <= 3) crowd += 1;
     const rng = new Rng([...state.rng.life!] as [number, number, number, number]);
     illnessDaily(state, h, day, crowd, false, rng.next());
     state.rng.life = rng.s;
@@ -170,7 +180,6 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
       state.rng.life = rng.s;
     }
   }
-  void effectiveTemp;
   void ageOf;
   void stageFor;
   void isWaterTile;

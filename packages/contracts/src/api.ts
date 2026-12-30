@@ -61,6 +61,8 @@ export interface ThreadView {
   lastMessageTick: number | null; pending: number; // messages awaiting replies
   /** ext: r5 C-CONVERSATION — group threads are separate rows from private ones; Murmur has its own kind */
   conversation?: 'private' | 'group' | 'murmur';
+  /** ext: r7 C-TALK-PAGE — the newest message that is not the player's, so that the page can say who has spoken since */
+  lastReply?: { id: number; tick: number; humanId: number | null; text: string } | null;
 }
 export interface MessageView {
   id: number; threadId: number; tick: number;
@@ -153,7 +155,9 @@ export interface StructureView { id: number; kind: string; x: number; y: number;
   /** ext: r6 C-REFUGE — a ship built for the great water, from its first plank on */
   great?: boolean;
   /** ext: r6 C-REFUGE — present for finished great ships and high houses */
-  refuge?: RefugeView }
+  refuge?: RefugeView;
+  /** ext: r7 C-WORKS — it is built because the voice asked for it: whoever agreed to that (`builderId` is whoever worked on it last) */
+  forVoice?: number }
 /** ext: r2 P10.7 — the world-pressure overlays (marked doors, burned structures, exodus routes). */
 export interface MarkedDoorView { persecutionId: number; structureId: number; targetId: number; x: number; y: number;
   markedTick: number; burnTick: number }

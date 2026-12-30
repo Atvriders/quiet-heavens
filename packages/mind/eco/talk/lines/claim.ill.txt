@@ -1,0 +1,13 @@
+## what/true
+I know. We take it in turns to sit with {other}.
+Yes, {other} isn't well. Can you do anything?
+
+## what/false
+{other} looked all right to me. I'll go and check.
+Is that so? Then {other} was hiding it.
+
+## what/nobody
+Who needs help? Tell me where to go.
+
+## next
+I'll take some water and a blanket. That's never wrong.

@@ -1,0 +1,11 @@
+## what
+Do you like us, really?
+
+## more/yes
+I'll tell the others. They won't show it, but they'll be pleased.
+
+## more/no
+At least you're honest. We grow on people, you'll see.
+
+## more/other
+It isn't easy with us, I know that.

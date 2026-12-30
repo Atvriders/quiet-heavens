@@ -18,6 +18,7 @@ import { covered, heightsOf, levelAt, reachable } from './level.js';
 import { waterMoment } from './moments.js';
 import { isRefugeBuilding, worksContributors } from './works.js';
 import { doorPathFinderFor } from '../humans/path.js';
+import { wholeAction } from '../core/shapes.js';
 
 /** One hour: the length of a door decision, and the last stretch before home is covered. */
 const HOUR = 6;
@@ -273,10 +274,10 @@ function enterRefuge(state: WorldState, s: StructureState, h: Human): void {
   h.pathIndex = 0;
   h.action = null;
   h.forcedAction = null;
-  delete h.forcedTarget;
+  h.forcedTarget = undefined;
   h.doorGoalId = null;
   if (s.kind === 'high_house') h.houseGuestId = s.id;
-  else delete h.houseGuestId;
+  else h.houseGuestId = undefined;
   if (!r.guests.includes(h.id)) r.guests.push(h.id);
   // Let in after all, by a door that was opened later.
   r.turnedAway = r.turnedAway.filter((id) => id !== h.id);
@@ -296,11 +297,11 @@ function turnAway(state: WorldState, s: StructureState, h: Human): void {
   h.path = null;
   h.pathIndex = 0;
   h.forcedAction = null;
-  delete h.forcedTarget;
+  h.forcedTarget = undefined;
   emit(state, 'refuge.turned_away', { structureId: s.id, humanId: h.id, ownerId: owner?.id ?? r.ownerId ?? 0 });
   if (owner) {
     const regard = getRegardRaw(state, h.id, owner.id);
-    regard.affinity = clamp100(regard.affinity - 40);
+    regard.affinity = Math.max(-100, regard.affinity - 40);
     regard.trust = clamp100(regard.trust - 40);
     emitMemoryWrite(state, h.id, {
       kind: 'observation',
@@ -368,8 +369,8 @@ export function doorStep(state: WorldState, h: Human): 0 | 1 | 2 {
       h.path = found.tiles;
       h.pathIndex = 0;
       h.forcedAction = null;
-      delete h.forcedTarget;
-      h.action = { kind: 'MOVE', target: tile, startedTick: state.tick, durationTicks: 1 };
+      h.forcedTarget = undefined;
+      h.action = wholeAction({ kind: 'MOVE', target: tile, startedTick: state.tick, durationTicks: 1, data: {} });
     }
   }
   return 1;

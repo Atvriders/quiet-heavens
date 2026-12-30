@@ -20,7 +20,7 @@ import { countItem } from '../humans/items.js';
 import { hearthOf, minuteOfDay } from '../humans/days.js';
 import { anyHumanWithin, firstHumanWithin } from '../social/spatial.js';
 import { humanById } from '../core/humansIndex.js';
-import { nearestWork } from './work.js';
+import { nearestWork, wornSites } from './work.js';
 import { takeAlong } from '../metrics/showing.js';
 import { summitOf } from '../metrics/summit.js';
 
@@ -195,7 +195,7 @@ registerHabit({
 registerHabit({
   id: 'upkeep',
   when: (state, h) =>
-    state.structures.some((s) => s.builtTick !== null && s.condition < 50 && Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)) <= 8),
+    wornSites(state).some((s) => s.condition < 50 && Math.max(Math.abs(s.x - h.x), Math.abs(s.y - h.y)) <= 8),
   chance: (_state, h) => 0.3 * h.traits.diligence,
   act: (state, h) => {
     const s = nearestWork(state, h, (o) => o.builtTick !== null && o.condition > 0 && o.condition < 50 && Math.max(Math.abs(o.x-h.x),Math.abs(o.y-h.y)) <= 8, 'REPAIR');

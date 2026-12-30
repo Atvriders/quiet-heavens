@@ -1,0 +1,22 @@
+## what/yes
+I'll put something on. If it smells burnt, that's how it's meant to be.
+Good, I was getting hungry anyway. What shall I spoil first?
+
+## what/no
+Let somebody else burn their fingers.
+
+## next/done
+It's ready. I'd give you some, but how?
+I've cooked. They're all quiet, that's the best sign.
+
+## next/failed
+There was nothing I could have put on. I stirred air.
+
+## what/no_skill
+I only know it raw. Is there another way?
+
+## what/raw
+Cook what? There's no meat and no fish. I can warm up a stone for you.
+I'd need something to cook first. Somebody has to catch it.
+There's nothing to put over the fire. When there is, I'll begin.
+First somebody has to come home with something. Then I'll cook.

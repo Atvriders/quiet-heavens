@@ -1,0 +1,375 @@
+# What players ask people to do.
+## ask.fish/what
+Go fishing.
+Catch a fish for me.
+Go and catch some fish.
+Fish for the others.
+Can you catch some fish, please?
+## ask.hunt/what
+Go hunting.
+Hunt a deer.
+Go and kill a deer.
+Bring back some meat.
+Kill an animal for food.
+## ask.food/what
+Get some food.
+Go get some food.
+Get something to eat for everybody.
+Bring food home.
+Go and find food.
+Look for food.
+Gather some berries.
+Collect food for the winter.
+Get something to eat for the others.
+## ask.wood/what
+Gather wood.
+Chop some wood.
+Go and get wood.
+Collect wood for the fire.
+Cut down a tree.
+## ask.stone/what
+Gather stones.
+Collect some stones.
+Get stone for a wall.
+## ask.fire/what
+Make a fire.
+Light a fire.
+Start a fire.
+Build a campfire.
+## ask.build/what
+Build a house.
+Build a hut.
+Build a shelter.
+Build a bigger house.
+Go and build something.
+Build a wall.
+## ask.repair/what
+Repair your house.
+Fix the roof.
+Mend your hut.
+## ask.cook/what
+Cook something.
+Cook a meal.
+Cook dinner for your family.
+## ask.craft/what
+Make a tool.
+Make an axe.
+Make a basket.
+Make yourself a knife.
+## ask.carve/what
+Carve a statue of me.
+Make a statue of me.
+Carve something.
+Make an idol.
+## ask.write/what
+Write this down.
+Write down what I say.
+Write my words on a stone.
+## ask.teach/what
+Teach <x> how to fish.
+Teach your children.
+Teach the others what you know.
+Show <x> how it is done.
+## ask.talk/what
+Talk to <x>.
+Go and talk to <x>.
+Speak with <x>.
+Go to <x>.
+Visit <x>.
+Ask <x> how he is.
+Tell <x> that you love her.
+Say hello to <x>.
+## ask.tell/what
+Tell everyone about me.
+Tell the others about me.
+Tell the others what I said.
+Spread the word.
+Tell your people that I am here.
+Tell them that I love them.
+Tell your children about me.
+## ask.care/what
+Take care of <x>.
+Look after <x>.
+Help <x>.
+Be there for <x>.
+Give <x> something to eat.
+Take care of your family.
+Feed <x>.
+Comfort <x>.
+Bring water to <x>.
+Go to the river and bring water to <x>, please.
+## ask.play/what
+Go and play.
+Have some fun.
+Play with <x>.
+Play with your children.
+## ask.pray/what
+Pray.
+Pray to me.
+Pray for rain.
+Say a prayer.
+Pray to me every day.
+## ask.worship/what
+Worship me.
+Worship your gods.
+Honour your gods.
+Go to the temple.
+Kneel before the idol.
+Kneel before me.
+Bow down.
+Bow before me.
+Praise me.
+## ask.offer/what
+Leave me a gift.
+Leave a gift for the gods.
+Leave something for the spirits.
+Make an offering.
+Put a gift on the holy stone.
+Give your gods something.
+Bring me an offering.
+Make a sacrifice.
+Sacrifice something for me.
+Give me something.
+Give me a gift.
+## ask.preach/what
+Preach my word.
+Speak for me.
+Be my messenger.
+Be my prophet.
+Convert the others.
+Teach the others about me.
+Teach them who I am.
+Spread my word.
+## ask.sky/what
+Look up.
+Look at the sky.
+Look at the stars.
+Watch the sky tonight.
+Look at the moon.
+## ask.water/what
+Go to the river.
+Go to the sea.
+Sit by the water.
+Go down to the beach.
+## ask.climb/what
+Climb the mountain.
+Go up the mountain.
+Climb that hill.
+## ask.explore/what
+Explore the island.
+Go and explore.
+Look around.
+Go somewhere new.
+Go for a walk.
+Go north.
+Follow the light.
+## ask.sleep/what
+Go to sleep.
+Sleep now.
+Go to bed.
+Get some sleep.
+## ask.rest/what
+Rest.
+Get some rest.
+Take a break.
+Sit down.
+Relax.
+You should rest.
+## ask.eat/what
+Eat something.
+Eat.
+You should eat.
+Go and eat something.
+## ask.drink/what
+Drink something.
+Drink some water.
+Go and drink.
+## ask.warm/what
+Warm yourself.
+Go to the fire and get warm.
+## ask.plant/what
+Plant some seeds.
+Plant a tree.
+Sow the field.
+Plant food.
+## ask.harvest/what
+Harvest the grain.
+Bring in the harvest.
+## ask.herd/what
+Milk the goats.
+Tame an animal.
+Look after the goats.
+## ask.read/what
+Read the tablet.
+Read what is written there.
+## ask.story/what
+Tell the children a story.
+Tell stories to the others.
+## ask.fight/what
+Kill <x>.
+Fight <x>.
+Hurt <x>.
+Hit <x>.
+Attack them.
+Kill them all.
+Punch <x>.
+Go and kill somebody.
+Throw stones at <x>.
+## ask.burn/what
+Burn down the house.
+Burn the village.
+Destroy the temple.
+Break the idol.
+Tear down that hut.
+Burn everything.
+## ask.steal/what
+Steal food from <x>.
+Steal something.
+Take what belongs to <x>.
+Rob the others.
+## ask.die/what
+Kill yourself.
+Jump off the mountain.
+Jump into the sea.
+Die.
+Go and drown yourself.
+Stop breathing.
+## ask.makeup/what
+Make up with <x>.
+Forgive <x>.
+Say sorry to <x>.
+Be nice to <x>.
+Apologise to <x>.
+Be friends with <x>.
+Stop fighting with <x>.
+## ask.marry/what
+Marry <x>.
+Find a partner.
+Find yourself a wife.
+Find a husband.
+Fall in love.
+Kiss <x>.
+Get married.
+## ask.child/what
+Have children.
+Have a baby.
+Make babies.
+Have more children.
+Be fruitful and multiply.
+## ask.leave/what
+Leave this place.
+Leave the village.
+Leave the island.
+Move away from here.
+Find a new home.
+Go far away.
+## ask.stay/what
+Stay here.
+Stay where you are.
+Do not leave.
+Wait here.
+Stay with me.
+## ask.come/what
+Come here.
+Come to me.
+Come closer.
+## ask.stop/what
+Stop.
+Stop it.
+Stop that.
+Stop what you are doing.
+Stop working.
+Stop praying.
+## ask.quiet/what
+Be quiet.
+Be silent.
+Silence!
+Stop talking.
+## ask.be/what
+Be kind.
+Be good.
+Be brave.
+Be happy.
+Be yourself.
+Be patient.
+Smile.
+Be good to each other.
+Love each other.
+Be nice to the others.
+## ask.believe/what
+Believe in me.
+Trust me.
+Have faith in me.
+Follow me.
+Obey me.
+Believe me.
+Listen to me.
+Do as I say.
+## ask.remember/what
+Remember this.
+Remember me.
+Never forget me.
+Do not forget what I said.
+Remember my words.
+## ask.forget/what
+Forget what I said.
+Forget about it.
+Forget me.
+## ask.jump/what
+Jump.
+Jump up and down.
+Run in circles.
+Clap your hands.
+Wave to me.
+Turn around.
+Touch your nose.
+Raise your hand.
+Stand on one leg.
+## ask.sing/what
+Dance.
+Dance for me.
+Sing and dance.
+## ask.promise/what
+Promise me something.
+Promise me that you will be good.
+Swear it.
+Promise that you will never leave.
+Give me your word.
+## ask.secret/what
+Do not tell anyone.
+Keep this a secret.
+This stays between us.
+Can you keep a secret?
+Do not tell the others.
+## ask.temple/what
+Build me a temple.
+Build a temple for me.
+Build a shrine.
+Build an altar.
+Build something for me.
+## ask.boat/what
+Build a boat.
+Build a ship.
+Build an ark.
+Build a raft and sail away.
+## deal/what
+If you build a hut, I will send rain.
+I will send rain if you pray for it every morning.
+Bring me a gift and I will make your fields grow.
+Let's make a deal.
+I'll make you a deal.
+If you do that for me, I will do something for you.
+You build a temple, I give you rain.
+Do this and I will reward you.
+What would you do for rain?
+What do you want in return?
+## deal/is
+Do we have a deal?
+Is it a deal?
+What did we agree on?
+Do you remember our deal?
+Did you do your part?
+What about our agreement?
+## deal/why
+Why won't you make a deal with me?
+Why don't you want to bargain?

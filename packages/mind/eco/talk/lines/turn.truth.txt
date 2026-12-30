@@ -1,0 +1,11 @@
+## what
+Do you always tell the truth?
+
+## more/yes
+That must get you into a lot of trouble.
+
+## more/no
+Thank you. That was true, at any rate.
+
+## more/other
+That sounded like somebody walking round a puddle.

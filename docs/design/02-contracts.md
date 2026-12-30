@@ -644,7 +644,7 @@ export interface Tie { a: number; b: number; familiarity: number; bond: Bond }
 ```
 
 - **Views.** `RelationshipView` shows this person's regard toward the other. It adds `towardMe?: { affinity; trust; respect }` (additive).
-- **Drift.** Familiarity +1 per game hour within 3 tiles (cap 100). Without contact for a day, each affinity moves 1% toward 0.
+- **Drift.** Familiarity +1 per game hour within 3 tiles (cap 100). Without contact for a day, each affinity moves 1% toward 0. What company does to affinity: C-LIKING (round 7).
 - **Mind deltas** are clamped per event (affinity ±15, trust ±15, respect ±10) and change only **the output owner's** regard toward the named person.
 - **Bonds.**
   - friend: affinity ≥ 50 both ways and familiarity ≥ 40;
@@ -2589,3 +2589,160 @@ Eco people must react to all of this as an AI would. The engine's side is finish
 4. **Answers to the Creator** about it: `when.about` is `great_water` (it is coming), `no_flood` (never again) or `open_door`.
 5. **The Murmur** works on those who know (`water: 'before'` in its list of people), with `fear`, `grievance` and `tangible`.
 6. **The chronicle** reads the sentences of `WATER_HISTORY` and "{name} was given {noun}." in the history.
+
+
+---
+
+# Round 7 contracts (added 2026-12-29)
+
+Types: `packages/contracts/src/talk.ts`. Where an older section says something else about the same thing, this one counts. In version 2.1.1 an Eco person gave a fitting answer to about one question in eight, never understood "Why?", and never did what they were asked. C-MATTERS to C-GROUNDWORK are finished in the start version of round 7, and so are the two readers `foretoldIn` (C-FORETOLD §1) and `dealIn` (C-DEAL §1). The rest of C-QUARREL to C-GOSSIP is built in P15.
+
+## C-MATTERS (people who answer)
+
+1. **An answer is about one matter and one side of it.** A *matter* is something that can be talked about (`world.sea`, `day.before`, `person`, `event.storm`). A *facet* is what is asked about it (`FACETS`: what, who, where, when, why, how, much, feel, next, is, more, if). A *state* is what is true of it (`why/hungry`, `is/no`). The three together are a *cell*, and only a cell has lines. All cells stand in `packages/mind/eco/talk/matters.txt`; its head explains the format.
+2. **Reading** (`packages/mind/src/eco/talk/read.ts`). A message is taken apart into sentences. Each is compared with the written ways to ask (`eco/talk/ways/*.txt`) and by its words and its form. A short "Why?", "Who?" or "And then?" asks for another side of what was said last. The ways are the reader's only teacher: the more there are, the more it understands.
+3. **Thinking** (`think/`). A sentence becomes one or more thoughts: a cell and the true words for its slots. They are taken from `TalkFacts` and `PersonFacts` and from nowhere else. Not knowing something is a cell too. Tastes and small opinions that no fact decides are drawn once per person and stay the same.
+4. **Saying** (`say.ts`). A sentence is one written line of the cell, whole and unchanged. Nobody uses a line twice in 30 days, and seldom one that somebody has used in the last 3 days. Lines for a kind of person or mood (`[old]`, `[sad]`) go first. An answer has at most 200 characters and 3 sentences, a line of more than 20 words stands alone, and children speak in short lines. A line that names an invention (`known.txt`) waits until the village has made it.
+5. **Several questions in one message:** at most three are answered, the most important first and in the order in which they were asked. The set questions of C-ASK (name, age, what they are doing …) keep their older lines where those are better (`SET_QUESTIONS`, `NEW_FIRST`, `EITHER`).
+6. **What stays of it** is `TalkLeft`: how the conversation stands (`TalkState`: matter, side, whom it was about, their own open question, what was asked lately, the voice's name and what it told about itself, words it explained, what still hurts), how the message felt (`tone`), what they have agreed to do, and the words for later. The simulation stores it (`Human.talk`) and hands it back with the next message.
+7. **AI modes** are untouched. `payload.talk` and `payload.news` never go into a prompt, `SCHEMAS` is as before, and only `ECO_SCHEMAS` knows `left` and `told`.
+8. **Getting ready** takes longer with every way, so the server does it in slices of 10 ms (`inSlices(prepareTalk(data))`); whoever needs it before does the rest at once. Lines are read when their cell is first needed.
+9. **How it is measured:** `eco/fixtures/heard.txt` has sentences that must always be understood, `read.test.ts` asks every fifth way without having learned it, and the kit's `round7/judge.mjs` holds whole conversations in three worlds and counts the answers that fit.
+
+## C-TALKFACTS (what somebody can truthfully say)
+
+1. `talkFacts(state, h, message)` (`packages/sim/src/talk/facts.ts`) only reads the world. It goes with every REPLY request as `payload.talk`.
+2. **Of others only what somebody can know:** what they are doing within 6 tiles, where they are within 24 tiles for people of the same village, of strangers only what can be seen. Feelings are the speaker's own.
+3. **What cannot be done now** (`lacks`): for each act that takes something, why this person could not do it at this moment (C-ERRAND §5). `errand.step` is what they are about to do for a request of the voice when something has to come first.
+4. **Room:** at most 20 people (whoever the message names first, then family, friends, rivals, leaders, whoever was in the strongest moments), 24 moments of their life, 8 pieces of village news of the last 60 days, the last 6 things the voice said, 4 promises, 6 announcements.
+
+## C-DIARY (what people remember of their days)
+
+1. **Days:** today and the seven days before, counted from midnight to midnight. Of each day up to six kinds of work that were done to their end: how often, with whom, where, what they brought home (0 when it was nothing) and why. Eating, sleeping and the like are kept, walking about is not.
+2. **Life:** the 24 strongest moments (`MOMENT_KINDS`), each with a weight from 0 to 10. The lightest is forgotten first, and one kind of small thing never crowds out the others.
+3. **News:** `state.tidings`, the last 12 things of weight 5 or more of each people.
+4. It decides nothing and draws no random numbers: with it and without it a world in which nobody speaks runs in the same way. It never looks for neighbours through `social/spatial.ts`, whose index is made at its first use in a tick and then stays. The dead leave no diary behind.
+
+## C-ERRAND (they do what you ask)
+
+1. Whoever agrees to a request (`act` in `matters.txt`) goes at once, or at six the next morning when it is night, when the voice said "tomorrow", or when they said so. Whether they agree depends on what they think of the voice (C-ATTITUDE), their needs, their age, what they know, and on §5.
+2. `Human.errand` puts the act before their own wishes, but never tears them out of sleep, flight, a burial, care or a meal. When something came between, they take it up again as soon as they are free and an hour has passed. They give up after four tries in a row that led to nothing, or after a day; for a building after four days.
+3. **They tell how it went,** once, in the words that were chosen when they agreed: `done` with what they really brought (`{got}`), `lacking` with the reason (`{why}`), or `failed`. It arrives in the same conversation. Whoever comes home from hunting or fishing with nothing goes again, up to four times; for anything else that should bring something, twice.
+4. An AI model says what somebody does in `willDo`, as before.
+5. **What has to come first** (`packages/sim/src/talk/means.ts`). `nextStep(state, h, act, target)` returns the next thing to do for an act: the act itself as soon as it can begin, before that what it takes, or the name of what there is no help for (`LACKS`). For a fire they fetch wood, for a hunt they walk to the herd, for a meal they catch something, fetch wood, light a fire and cook. After each step they ask again. It is the only place that knows what an act needs: whatever sends people to do something for the voice goes through it, and a new act or a new need goes in there.
+   - They go up to 40 tiles for it, not in the cold (`tooFarInTheCold`), and not in the evening for something they could not come back from before dark: then `late` puts it off to first light.
+   - `BUILD` goes on until the building stands (`Errand.siteId`), whoever lays the last stone.
+   - `lacksOf(state, h)` asks it for every act that takes something, with `look = true`, and changes nothing. So nobody promises what cannot be done: the answer is the cell of the lack (`ask.hunt/what/game`) or, for all requests together, `ask.any/what/lack` with `{lack}`; "Why?" afterwards gets `why/lack`. Where there is no holy place, "Worship your gods" becomes a prayer (`ask.worship/what/instead`).
+
+Up to the first draft of this section people only tried the act itself and gave up when it could not begin: of twelve who agreed to build, none ever did, and of thirteen who agreed to write, two. It also showed an old fault. FORAGE took from whichever bush stood beside somebody and not from the one they had gone to, so that one in three who went for seed came home with berries. Now it takes from where they went (in every mode).
+
+## C-ATTITUDE (what you say and do decides how they stand to you)
+
+Eco only (`packages/mind/src/eco/talk/attitude.ts`); an AI model judges for itself. Up to 2.1.1 the stance of an Eco person after a message followed from their faith alone: whoever had just met the voice stood at −0.59 after a day of friendly talk, exactly as after a day of insults, and refused every second request.
+
+1. **How a message feels** (`toneIn`). A matter in `matters.txt` may carry `tone warm` (0.5), `kind` (0.2), `cool` (−0.25) or `cruel` (−0.9). The harshest word of a message counts, and when there is none the kindest; where the matters say nothing, the older reader's intent does. Being asked about their life at all is worth 0.05. The same kind word again within a day is worth less than half. The proud are moved less, the soft-hearted more.
+2. **What the voice has earned** (`earned`): their trust, but by words alone only up to 0.35, and 0.15 more for each deed that they know of (a wonder they saw, a promise that was kept, an announcement that came true, at most four). Taken off: a broken promise 0.25, each cruel word that still hurts 0.3, and more than half of the trust that was lost. Faith moves it a little.
+3. **How they stand to it afterwards** (`stanceAfter`): two thirds of what they thought before, one third of what the voice has earned, and a part of the tone. Kind words lift them at most 0.25 above what it has earned, so flattery alone wins nobody. The result is their new `belief.stance`, and through it C-FAITH.
+4. **What hurts** (`TalkState.hurt`): a message of −0.5 or less (`CRUEL`) counts one, up to five. "I am sorry" halves it, ten days take one away, and a kind word takes nothing away.
+5. **What follows.** `belief(k)` is doubting below −0.2, devoted above 0.15 with a faith of 60 (or above 0.5 with a trust of 0.5), otherwise unsure; of those who hardly know the voice some doubt it by nature. The doubting refuse about 55 of 100 requests, the unsure 16, the devoted 3, and as long as cruel words hurt 25 more; then they say that this is why (`ask.any/what/hurt`, `why/hurt`, `voice.trust/feel/hurt`).
+6. **In the world:** every message brings 0.05 of trust, a cruel one costs 0.15, and "cruel words came from the sky" stays a reason to doubt until it is made good. In every mode "you have been silent when I called" is now only said by somebody who has called; the others say "I hardly know you yet".
+7. When villagers talk about the voice among themselves, whoever has heard it speaks from their own stance, and their faith colours it only a little (`tagsFor` in `eco/tags.ts`).
+8. **Measured** with eight grown people of one village, four messages a day for six days, then ten requests to each: neutral questions stance 0.47 and 70 of 80 agreed, warm words 0.68 and 74, nothing but "I love you" 0.60 and 74, insults −1.0 and 16, one insult among four messages −1.0 and 16. The voice's first words to a stranger: 63.
+
+## C-TELL (speaking without being asked)
+
+`tellTheVoice(state, h, text, spoken, asked)` (`packages/sim/src/talk/tell.ts`) is the only way for people to say something to the voice by themselves. How an errand went always comes (`asked`). Everything else is rare: a person once a day, a world six times a day; whatever is refused is not said later either. The text is a complete written line, chosen when the voice spoke, and goes to the conversation in which it spoke.
+
+## C-TALK-PAGE (what the page shows beside a conversation)
+
+1. `GET /api/worlds/:id/humans/:hid/talk` returns a `TalkView`: what the person is doing for the voice (`errand`, "building a temple"), whether they wait for an answer (`waits`), what is still open between the two (`open`: promises, deals, announcements) and three to five things worth saying (`ask`). It changes nothing. The page asks when a conversation opens and after each message.
+2. `ask` comes from `suggestionsFor`: written ways to ask, chosen by what happened to this person and what was said last. Each of them is read back first, so nobody is offered a question that is not understood. While the ways are still being read after a start it is empty, and the page shows its own questions.
+3. `ThreadView.lastReply` is the newest message that is not the player's, so the page can show who has spoken since it was last looked at.
+
+## C-LIKING (whom somebody takes to)
+
+In every mode. Up to 2.1.1 each hour in company made two people like each other half a point more, up to the maximum, and one friendly sentence of a mind lifted any dislike to 0. After two months nearly everybody was everybody's best friend. Questions about friends and enemies had no real answer, and nobody ever fell out.
+
+1. **Sympathy.** `sympathy(state, a, b)` (`packages/sim/src/social/liking.ts`) is what `a` comes to feel for `b` when nothing special happens, from −15 to 100: 16, plus an accident of hearts (−55 to 55, fixed for each pair by the seed of the world), plus their natures (people who are alike, the kind and the modest are liked more), plus 65 for a partner, 45 for parents, children and siblings and 15 for one household, plus 1 for each person that the island has fewer than 24. It is worked out whenever it is needed, stored nowhere, and draws no random numbers.
+2. **An hour within 3 tiles** moves affinity towards it, by 0.5 up (0.05 while it is below 0) or by 0.15 down, and never past it. Apart, affinity fades by 1% a day as before. This replaces the +0.5 an hour that no contract had asked for.
+3. **A good talk,** and every kind change from a mind, counts for less the further affinity is beyond sympathy, and for nothing at 40 beyond it. A change for the worse counts in full, down to −100.
+4. **Friends** whose affinity falls below 25 on one side are friends no longer. Rivals make peace as before: company brings them 4 each time, and both have to be back at 0.
+5. **Singles** court whom they like best of those within 16 tiles, each tile counting against them, and no longer whoever stands nearest. One of a couple is jealous at most once in 6 days.
+6. **Measured** with Eco minds in the ten worlds of `round6/worlds`. Over 200 days 2.1.1 ends with 1,277 people (126 born, 26 died), the start of round 7 with 1,265 (115 born, 27 died). After 60 days a grown person in the eight villages had 24 to 153 friends in 2.1.1 (medians) and disliked nobody; now it is 3 to 14 friends, 12 to 52 people they like (30 or more) and 4 to 18 they do not (−5 or less). Nobody argued in either. That is the work of C-QUARREL.
+
+Two faults that came to light with it are mended. A tie that began in company was unknown to `tieNeighbors` until the world was opened again, so that nobody ever thought of making peace with a rival. And in worlds without a flood the way back was the way there reversed, so that somebody could walk another, equally long way after a restart; now `PathFinder` works out both directions in every world.
+
+## C-GROUNDWORK (what every change has to keep)
+
+1. **A world that was saved and opened again goes on exactly like one that ran on,** person for person and tile for tile. Up to 2.1.1 it did not: a note of the nearest bushes was kept for two days, and an opened world had lost it. So an answer may be kept only as long as it cannot have become wrong, and whoever makes it wrong says so:
+   - `setBond` is the only way to change a bond, and `rivalsOf` the way to look for rivals;
+   - whatever moves a building calls `structureMoved(state)`;
+   - whatever changes the `traits` of somebody who lives calls `natureChanged(state)`;
+   - whatever makes an empty bush, tree or spring bear again calls `nodesGrew(state)`; `invalidateNodeGrid` does that as well.
+2. **What only looks changes nothing.** The index of neighbours (`social/spatial.ts`) is made when it is first needed in a tick and stays as it is until the next. Something that only observes would make it earlier than the world itself does, so it uses `lookAround`.
+3. **Things of one kind are built alike** (`core/shapes.ts`): people with their needs, traits, skills, beliefs, actions and belongings, buildings, bushes, ties, regards. Each has all its fields from the start and in one order, the optional ones `undefined`. A new field goes into its builder there, and a field is emptied with `= undefined`, never with `delete`. Places are whole tiles and are written with `| 0`. Up to 2.1.1 people came in up to 25 builds, and every look at one of them took several times as long.
+4. **Nobody searches all ties or all regards of the world** for one pair: `tieBetween`, `regardBetween`, `tieNeighbors`, `rivalsOf` know where it is. A village of 160 people has 13,500 ties after 135 days. Up to 2.1.1 one such search stood in the choice of a small child to look after, for each child and each idle adult, and a day cost 3.7 seconds after 200 days instead of 0.3.
+5. `core/nearest.test.ts` and `core/shapes.test.ts` watch over this, and `round7/probe.mjs` in the kit plays 150 days and compares the first with the last. **Measured** against 2.1.1 with diary, conversations and liking included: 300 people 409 steps a second instead of 295, 30 people 3,202 instead of 2,657, grown villages a sixth to a quarter faster, and less than half the garbage (73 MB a day with 300 people instead of 158).
+
+## C-LINES (a hundred times as many)
+
+1. The texts are plain files: `eco/talk/lines/<matter>.txt` and `eco/talk/ways/*.txt` for what is said to the voice and what it can ask, `eco/corpus/r5-*.yaml` for everything else. Code never contains a sentence.
+2. They are written by the writer of round 7 (the kit's `round7/write.mjs`), which hands a model one small piece after the other, has every line read by a second reader who does not know what it was written for, and stores what passes. The rules are in `round7/WAYS.md` and `round7/LINES.md`. `scripts/eco/talk-lines.mjs` checks each file, also in the test suite: length, slots, claims about relatives or the past that nothing guarantees, and no line twice or nearly twice.
+3. A cell never runs out: it asks for more lines the more often it is used, so writing can go on for as long as somebody wants.
+4. **More lines take room, not time.** What is said to the voice is read matter by matter, when it is first needed: with 1.3 million lines the game starts as quickly as before and answers in 9 ms instead of 6. `eco/corpus` is read whole at every start, so there the writer goes up to ten times as much (187,000 lines: one second and 150 MB more) and gives everything after that to the answers. A choice in `engine.ts` looks at no more than 500 of the lines that fit (`ENOUGH`; today at most 250 fit any moment), drawn anew each time. Never walk through all fragments for one choice. `many.test.ts` watches over it with forty times the text.
+
+## C-QUARREL (people fall out, for a reason, and make up)
+
+The habit `quarrel` needs a dislike below −20, and nothing brings that about: C-LIKING ends at −15. So nobody ever quarrels, in 200 days and ten worlds not once. This holds in every mode, with or without AI.
+
+1. **Causes** (`QUARREL_CAUSES`). `causeOf(state, x, y)` says what `x` could be angry with `y` about at this moment, or null. The first that is true counts:
+   - `food`: `x` has satiety below 50 and nothing to eat with them, and `y` carries at least 4 units of food;
+   - `love`: `x` was jealous of `y` within the last 3 days (`relationship.jealousy`; the tie of the couple then says over whom, beside `pangTick`), or both are free, of one sex, and fond (affinity ≥ 25) of the same free person;
+   - `work`: from noon on. `x` has worked on a building today or yesterday. `y`, of the same people, healthy and with energy above 40, is doing no work at this moment, has done none today, and has not lifted a hand for a building in the last three days (BUILD, REPAIR, GATHER_WOOD, _STONE, _REEDS, _CLAY; the diaries know);
+   - `voice`: `x` has heard the voice, one of the two trusts it (≥ 0.7) and the other does not (≤ 0.25), and they have talked within the last hour.
+2. **Falling out.** Once an hour, for each two people from 16 years on who know each other (familiarity ≥ 10), are awake and stand within 3 tiles: chance `c × (1.2 − empathy of x) × (2 when the mood of x is below 40)`, with c = 0.03 for `food`, 0.2 for `love`, 0.12 for `work` and 0.1 for `voice`. Then `x` goes to `y` and they ARGUE. The event and the diary's `thing` have the cause, and `tie.quarrel = { tick, cause, by }` stands until it is over.
+   - The same two quarrel at most once in 10 days, nobody more than once in 5 days, and one people at most once a day.
+   - While a quarrel is open the two have no small talk (no CONVERSE), and being near each other warms nobody.
+   - ARGUE costs both 10 affinity and 6 trust as before. One quarrel alone makes nobody a rival, neither at once nor at the next midnight: a tie with an open quarrel is left alone by `relationshipDramaDaily`.
+3. **Making up.** From the next morning on, once a day when both are well and within 24 tiles: `0.05 + 0.25 × empathy` of the kinder one, + 0.2 when they are family, partners or friends; less than a third of it (× 0.3) while one of them dislikes the other. The kinder one walks over (TALK), and `makePeace(state, a, b)` gives both back 12 affinity and 8 trust, empties `tie.quarrel` and emits `relationship.reconciled`. After `food` they bring something to eat. A quarrel that nobody ended in 20 days is over without a word, and when one of them then feels −10 or less, they are rivals.
+4. `ask.makeup` and the advice of C-ADVICE lead to the same `makePeace`; the other one agrees with `0.4 + 0.5 × empathy`, else the errand has failed.
+5. **What they say about it.** The words are there already: `person.quarrel/why/<cause>`, and for `food` and `work` a second cell `<cause>_got` for the one the other was angry with (`Moment.part` is `did` for whoever began it and `got` for the other; the answerer picks the cell from `Moment.thing`). All that is missing is the cause itself: whoever calls the quarrel gives it to the event, and `talk/diary.ts` writes it as `thing`. The page gets an open quarrel as `RelationshipView.quarrel`, with its cause and since when.
+6. **Balance,** measured in the ten worlds of `round6/worlds` over 60 days with Eco minds, on average and compared with the start version: 3 to 8 quarrels for 100 grown people in 10 days; at least 70 of 100 quarrels are made up within 20 days; at most 1 fight for 100 grown people in 10 days; at most 3 more rivals for 100 grown people at the end (6 after 200 days: they add up); at least nine tenths of the friendships in the middle one of the grown villages; as many people at the end, within 3 of 100 (5 after 200 days, where chance alone makes one or two). Trials with the numbers above came to 4.1 and 4.4 quarrels, 85 and 89 of 100 made up and about one more rival after 60 days, and to 5.2, 89 and 4.7 after 200. The first numbers on paper had been wrong: people there are hardly ever really hungry, so nobody quarrelled about food, and where a new village was hungry for weeks, everybody did, every day.
+
+## C-FORETOLD (what the voice announces)
+
+"It will rain tomorrow", "A storm is coming", "Ash will have a child": the world proves the voice right or wrong, and people notice. In every mode; only the words in §4 are Eco's.
+
+1. **Reading** is finished: `foretoldIn(text, people)` (`packages/contracts/src/foretold.ts`) returns `{ what, who, days } | null`: a kind of `FORETOLD`; for a birth or a death whose it is (an id, `'you'`, or null for anybody); and the days until then (today and tonight 0, tomorrow 1, this week 7, null when nothing is said). Questions, conditions ("if you build …", "… or I will …"), wishes, memories, what is already happening and the death of everybody announce nothing. `foretold.test.ts` (locked) has the sentences. The answer to such a message is the same as without it; only `left.foretold` comes with it.
+2. **Keeping:** `Human.foretold`, at most 6, of them 3 open. It can come true until the end of the named day, without a day for 10 days, `dry` not before 5. Announcing again what is still open changes nothing.
+3. **Coming true** is judged by what happens in the world, whoever caused it: a wonder counts, and so does ordinary rain. What is already there when the voice speaks does not count, only when it comes anew. `rain`: a day with rain; `storm`: a stormy day; `dry`: no rain until the end; `dark`, `rainbow`: `WeatherNow`; `light`: `guiding_light` or another light in the night; `water`: the great water covers land; `birth`: a child of this person, or anybody's in their people; `death`: this person, or anybody of their people; `wolves`: a pack within 12 tiles of their home; `herd`: deer or goats within 8 tiles of it.
+4. **What it does,** once for each person who was told and lives: event `foretold.resolved`; a memory ("The voice said that it would rain, and it rained."), a moment `came_true`; trustInVoice +0.08, or −0.06 and a doubt when it did not come. The same kind again within 30 days counts half, and half again each further time. Eco people come and say so (C-TELL) in the words of `TalkLeft.foretold`, for a death that did not come `next/spared`.
+5. **"Was I right?"** is answered from `VoiceKnown.foretold` (`event.foretold`).
+6. **"I promise that it will rain tomorrow"** is both, a promise (`creator/promises.ts`) and an announcement, and each keeps its own memory. But one broken word costs one doubt: when the announcement has already cost one, the promise adds none.
+
+## C-WORKS (a temple, because you asked for one)
+
+1. "Build me a temple", "a shrine", "a boat": whoever agrees begins it. A temple needs MASONRY in the village (adults within 24 tiles of their home), a shrine CARVING, a ship CARVING and RAFT, a raft RAFT. For a temple that nobody can build they offer a shrine, for a ship a raft.
+2. The answer (`ask.temple`, `ask.boat`): `yes`, `no` as for other requests, `no_skill`, `busy` when something is already being built there (one site at a time), `there` when one stands within 18 tiles.
+3. `left.errand` has `act: 'BUILD'` and `target: 'temple'`. `takeErrand` begins the site with `planSite` and keeps it in `Errand.siteId`; from there on it is an errand like any other building (C-ERRAND §5: `toBuild` fetches what this site still needs), only that they have 30 days, and that whoever agreed gives it at most four hours of a day (24 ticks of work and of fetching for it): then it rests until six the next morning. The others help as with every site. In a village of eighty a temple stands after a day or two, on an island with six grown people it takes weeks, so nobody says how long it will take. It is done when the building stands. The report comes in the words of `next/done`, `next/lacking` or `next/failed`, and "How far is my temple?" gets `is/going`.
+4. A building that was asked for belongs to the voice: `s.data.forVoice` is the id of whoever agreed, and the page gets it as `StructureView.forVoice`. The card of the building and the history say so ("Rowan had a temple built for the voice."), and Rowan gains 5 faith.
+
+## C-DEAL (you do this, I do that)
+
+1. **Reading** is finished: `dealIn(message, talk, me, data, index)` (`packages/mind/src/eco/talk/deals.ts`) returns `{ first, ask, who, wonder } | null`. It finds the two halves in one sentence, or in two that follow each other: a request that can be done (`ask` is its matter, `who` whom it is aimed at), and a wonder of `WONDERS` that the voice offers, and says who begins. "If you don't …, I will …" is a threat and no deal, "I will send rain. Go fishing." are two things. `deals.test.ts` (locked) has the sentences. It is asked before the message is read sentence by sentence; when it finds a deal, the deal is the answer.
+2. **The answer** is a cell of `deal`: `first` (they begin), `after` (the voice begins, or they want to see it first because they do not trust the voice), `no`, `cannot` (nobody ever showed them how: `talk.lacks` says `how`), `doubt`. For every other lack the answer is the one of C-ERRAND §5, `ask.any/what/lack`, with its "Why?". An agreement leaves `left.deal`.
+3. **Keeping it:** `Human.deal`, one at a time. While one is open, a new one is answered with `is/open` and leaves nothing. When they begin, it is an errand whose `done` says that it is now the voice's turn. When the voice begins, they wait, and do their part as soon as they have seen the wonder. The wonder is seen when it is done to them or where they are, or when the same thing comes by itself (C-FORETOLD §3).
+4. **The voice's part:** after 3 days without it they say `late`, once. After 10 days it is a broken promise: trustInVoice −0.1, a doubt, a moment `broken`, and it stands in `VoiceKnown.promises` as `broken`, so that C-ATTITUDE counts it. When it comes, they say `kept`: +0.08, a moment `kept`; a deed for C-ATTITUDE is the wonder itself. If the voice was to begin and did not, the deal is over after 10 days and costs nothing.
+
+## C-ADVICE (they ask you what to do)
+
+1. `doubtsOf(state, h)` finds what somebody really could be unsure about on this day (`DOUBTS`), the most pressing first, at most three: `makeup` (an open quarrel), `gift` (somebody within 8 tiles with satiety below 60 and nothing to eat with them, and they carry 4 units of food), `court` (somebody they like at 25 or more, both free, as COURT asks for), `teach` (a child, brother or sister from 6 years on who does not know something they know), `build` (no roof of their own), `hunt` (food for less than 3 days and a herd they can reach), `rest` (energy below 35), `explore` (curiosity from 0.6 on and no need below 50).
+2. When somebody asks a question of their own (C-MATTERS), every second one is one of these, when there is one that does not stand in `TalkState.asked` and is no more than 10 days old there. `TalkState.waits.who` says whom it is about.
+3. **"Yes" is an errand** (C-ERRAND §5: nobody asks about something that stands in their `lacks`), "no" is respected, anything else gets `more/other`. The errand ends with `then`: `peace` (C-QUARREL §4) or `gift` (one or two units of what they carry, event `food.shared`). Afterwards they come back and say how it went (`next/done`, `next/failed` of `turn.advice_…`).
+
+## C-GOSSIP (news goes from mouth to mouth)
+
+1. **Whoever stands near sees it.** When two quarrel, come to blows, make up or become partners, the people from 6 years on who are awake within 6 tiles get the same moment with `part: 'saw'`, the two in `who`, and weight 4. It only writes into diaries.
+2. In Eco mode a talk of two people (CONVERSE_SCENE) can carry `payload.news` (`NewsKnown`): something that one of them knows and that happened in the last 5 days, of weight 4 or more, not about the listener. There is one in four of ten talks for which there is something to tell. What happened to somebody else goes before what happened to the teller, then the heaviest, then the freshest; nobody tells the same kind of thing twice in two days. (More than nine of ten talks have something to tell, and in most of them it would otherwise be "I learned to …".)
+3. **In the scene** it is one of the topics: `gossip.tell` (`saw` or `own`), then the other one's `gossip.react` by what it is and whom it is about: `knew`, `glad`, `sorry`, `spite`, `envy`, `plain`; sometimes `gossip.more`, and `gossip.end` instead of a goodbye. `{event}` is the same small true sentence that is told to the voice (`momentText`), but there "you" is the voice. Among themselves they say "the voice kept its word", "I heard the voice for the first time". The answer has `told: true`.
+4. **Then the other one knows it,** too: the moment goes into their diary with `part: 'saw'` and 2 less weight, and nobody tells them again. Because it is real knowledge, somebody can answer the voice with it, and news dies out by itself.

@@ -1,0 +1,78 @@
+## what/did
+I {did}. The day isn't over, so don't judge it yet.
+Today I {did}. That's more than some others here can say.
+So far? I {did}, and I complained about it.
+child| I {did}. And I fell down once.
+
+## what/none
+Nothing yet. I was just about to begin.
+I got up. It was harder than it sounds.
+
+## who/some
+{names} helped. We got more done than I would have alone.
+With {names}, today. I did most of the talking.
+
+## who/alone
+Nobody. I had the whole morning to myself.
+Only me. It was nice until it got boring.
+
+## where
+{where}. My feet are still full of it.
+I was {where}. You might have seen me, I waved.
+
+## why/hunger
+Because we have to eat, and the food won't walk up to us.
+I was hungry. Most of my days can be explained that way.
+
+## why/plan
+I'd made up my mind last night, before I could think of an excuse.
+Because I had said I would. People remember that sort of thing.
+
+## why/other
+It needed doing.
+I couldn't tell you. I started, and then I was in the middle of it.
+
+## why/none
+I was slow to start. My feet were still asleep.
+I wanted to see first what the day would bring.
+No reason. I just haven't begun yet.
+
+## why/event
+If I knew that, I'd have stayed in bed.
+Things like that don't ask first.
+
+## why/voice
+You asked for it, more or less.
+Because of what you said. It wouldn't leave me alone.
+
+## feel/good
+Good. I {did}, and nothing went wrong on the way.
+I like days like this one. You can put your hand on what you've done.
+
+## feel/plain
+It was a day. I {did}, and now my feet hurt.
+Neither good nor bad. I've had worse, I've had better, I've had wetter.
+
+## feel/none
+Too early to say. The day hasn't shown its face yet.
+Nothing has happened that I could like or dislike.
+
+## much/some
+{thing}. Not bad for a day like this.
+It came to {thing}, and I carried it all myself.
+
+## much/nothing
+Nothing. But I was out in the air.
+Not a thing. We don't talk about it.
+
+## next
+Sit down, I hope. But somebody will find me.
+Whatever is still lying about undone. There's plenty.
+
+## more/did
+Oh, and I {did}. I nearly forgot that.
+I also {did}. It has been a long day.
+
+## more/none
+That was all. If I think of more I'll make it bigger.
+Isn't that enough? I'm only one person.

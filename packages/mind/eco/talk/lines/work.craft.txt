@@ -1,0 +1,58 @@
+## what
+You take away everything that isn't an axe.
+Small work. You hold your breath and hit it once, in the right place.
+
+## is/can
+Yes. I ruin two before I make one.
+I can. My hands are cut to pieces, look.
+
+## is/cannot
+No. I've made some very fine gravel.
+I haven't learned it. I borrow, and I forget to bring it back.
+
+## feel/like
+I like it. The whole world shrinks to one edge.
+Yes. When it lies right in your hand you know it at once.
+
+## feel/plain
+I do it when the old one breaks. The old one always breaks.
+You sit crooked all day for something that gets lost in the grass.
+
+## why
+Because my teeth aren't made for wood.
+A good tool saves you half a day. I'm fond of half days.
+
+## how/can
+Listen to the stone. A good one rings, and a bad one only says tock.
+Hit the edge, not the middle. And keep your thumb out of it, I keep forgetting that.
+
+## how/cannot
+I hit the stone and it breaks somewhere else. That's all I know.
+I couldn't say. I'd need somebody to show me slowly.
+
+## when/did
+{when}. There are still chips everywhere, mind your feet.
+
+## when/never
+Not for some days. What I have still cuts.
+Not lately.
+
+## where/did
+{where}. It's quiet there, and the light is good.
+I sat {where} with it.
+
+## where/never
+Nowhere, these last days.
+My hands have been doing other things lately.
+
+## who/did
+{names} sat with me. We compared cuts.
+With {names}. They're better at it, I'm quicker.
+
+## who/alone
+Alone. You shouldn't talk to me when I'm doing it.
+Nobody was there. Nobody heard what I said about that stone.
+
+## more
+The best one I ever made is at the bottom of the river.
+I put a small mark on mine. It still doesn't stop people.

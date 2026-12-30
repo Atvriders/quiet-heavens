@@ -20,3 +20,5 @@ export * from './ws.js';
 export * from './strings.js';
 export * from './wonders.js';
 export * from './waterWords.js';
+export * from './talk.js';
+export * from './foretold.js';

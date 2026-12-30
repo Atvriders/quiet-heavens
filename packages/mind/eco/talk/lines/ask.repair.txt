@@ -1,0 +1,19 @@
+## what/yes
+I'll see to it. I've been walking past it for days with my eyes shut.
+Mud and patience, that's all it needs. I've got mud.
+
+## what/no
+It's still holding. If it falls down, I'll believe you.
+
+## next/done
+It's mended. It looks worse than before, but it holds.
+I patched it. The wind can come and have a look.
+
+## next/failed
+I took it apart to mend it. Now it's apart.
+
+## what/whole
+Nothing's broken. I can break something first, if you like.
+It's all in one piece. That doesn't happen often.
+What should I mend? Everything's holding.
+It all holds. Ask me again after the next storm.

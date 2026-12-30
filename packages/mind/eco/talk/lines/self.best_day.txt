@@ -1,0 +1,48 @@
+## what/birth
+The day {who} was born, {when}. I forgot to eat, and I never forget to eat.
+When {who} came, {when}. So much noise from something so small.
+
+## what/bond
+The day {who} and I said yes to each other, {when}. I'd practised it, and then I got it wrong.
+{when}, when {who} and I became one house.
+
+## what/kept
+The day you kept your word, {when}. I'd told everybody you would, and I wasn't sure.
+{when}. You said it would happen, and then it did. I sat down on the ground.
+
+## what/wonder
+That was {when}. Nobody who saw {thing} has ever been quite the same.
+{thing}, {when}. I stood there with my mouth open like a fish.
+
+## what/learned
+The day I understood {thing}, {when}. I ran about telling people who already knew.
+{when}, when I got the hang of {thing}. The day before I'd been ready to give up.
+
+## what/built
+The day {thing} was finished, {when}. We all stood in front of it and nobody said a word.
+{when}. {thing} stood, and it didn't fall down when I let go.
+
+## what/friends
+The day I got talking with {who}. Nothing else happened, and nothing else was missing.
+When {who} and I became friends. I can't even say what we laughed about.
+
+## what/none
+There was a morning with fog on the river and nobody awake but me. That one.
+I couldn't say. They're all a bit alike, and that isn't a bad thing.
+Once we all ate until we couldn't move. I don't know what day it was.
+
+## why
+Because I didn't want to be anywhere else. That's rare.
+I knew it while it was happening. Usually you only find out afterwards.
+
+## who
+{who} was there. It wouldn't count otherwise.
+Me and {who}. The rest I've forgotten.
+
+## who/none
+Nobody but me. That may have been the best part.
+I was alone. I looked round for somebody to tell.
+
+## more
+I still have a stone from that day. It's just a stone.
+Whenever it gets bad I take it out and look at it. The day, not the stone.

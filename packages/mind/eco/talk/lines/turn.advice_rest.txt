@@ -1,0 +1,22 @@
+## what
+I'm worn out. Would it be bad to do nothing for once?
+Should I lie down? There's so much to do.
+
+## more/yes
+You heard it. I'm lying down.
+Finally somebody who says it.
+
+## more/no
+I was afraid you'd say that.
+All right, all right. I'm up.
+
+## more/other
+I'm too tired for answers like that.
+
+## next/done
+I lay down, as you said. I feel like new.
+That was good advice. I'd forgotten what my legs are for.
+
+## next/failed
+I lay down, but nothing in my head did.
+I tried to rest. Somebody always wants something.

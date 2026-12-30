@@ -17,9 +17,12 @@ export interface CheckCorpus {
   fragments: Map<string, CheckFragment>;
   grammar: Record<string, string[]>;
   problems: unknown[];
+  /** round 7: the lines of eco/talk/lines */
+  talk?: Map<string, CheckFragment>;
 }
 
 export function loadCorpus(dir: string): CheckCorpus;
+export function loadTalk(dir: string): Map<string, CheckFragment>;
 export function hygiene(text: string): string[];
 export function checkCorpus(corpus: CheckCorpus): Array<Record<string, unknown>>;
 export function checkRound3(corpus: CheckCorpus): Array<Record<string, unknown>>;

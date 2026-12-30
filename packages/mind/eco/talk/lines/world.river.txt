@@ -1,0 +1,41 @@
+## what
+It's our water and our path, and you can tell the season by the sound of it.
+It comes down from the hills with something new every day.
+
+## feel/like
+I like the bend where it slows down. So do the fish.
+Yes. It sounds as if somebody were at home.
+
+## feel/plain
+It's a river. You fetch water from it, and you fall in.
+
+## feel/fear
+Not when it's brown and in a hurry. Then I stay up here.
+
+## why/like
+It brings, and it doesn't ask what for.
+Because I learned to throw stones there.
+
+## why/plain
+I carry it home every day. You stop admiring what you carry.
+
+## why/fear
+It has holes where you don't expect them.
+
+## how
+Up in the hills it's a trickle you could stop with one hand. I've tried.
+The rain gets lost up there, and they all find each other on the way down.
+
+## is
+Right over there. Follow the wet children.
+
+## next
+It'll rise when the snow goes. Then we'll carry everything a bit higher.
+
+## more
+Something in it whistles when the water's low. I've never found out what.
+I know a stone in it that nobody has ever stood on but me.
+
+## why/because
+Because {event}. That was {when}. I walk on the other side of the path now.
+{event}, {when}. After that a river isn't only a river.

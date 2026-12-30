@@ -1,0 +1,19 @@
+## what/yes
+I'll look for a good stone and sit down in the light.
+All right. Give me the morning, and don't talk to me.
+
+## what/no
+My hands are still cut from the last time.
+
+## next/done
+It's finished. It lies well in the hand. I don't want to give it away any more.
+I made something, as you said. It's sharp, my thumb can tell you.
+
+## next/failed
+It broke at the very last blow. I'd rather not talk about it.
+
+## what/made
+I've got everything that I know how to make. Show me something new.
+There's nothing I'm missing. I'd only have to carry it.
+I could make a second one of something. But who needs two?
+Everything I can make, I've made. Teach me something and I'll start at once.

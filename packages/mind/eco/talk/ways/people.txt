@@ -1,0 +1,756 @@
+# How players ask about other people, the village and what happened. <x> stands for somebody by name, or for "your mother".
+## person/who
+Who is <x>?
+Do you know <x>?
+Is <x> your friend?
+Is <x> your mother?
+Are you related to <x>?
+What is <x> to you?
+How do you know <x>?
+Have you met <x>?
+Is <x> family?
+## person/what
+What is <x> good at?
+What does <x> do all day?
+Tell me something about <x>.
+What do you think about <x>?
+What is wrong with <x>?
+What is <x> like?
+Tell me about <x>.
+Tell me more about <x>.
+What kind of person is <x>?
+Describe <x>.
+What do you know about <x>?
+What about <x>?
+What can you tell me about <x>?
+## person/feel
+Are you proud of <x>?
+Is <x> nice to you?
+Is <x> good to you?
+Are you and <x> close?
+Do you like <x>?
+Do you love <x>?
+What do you think of <x>?
+How do you feel about <x>?
+Do you get along with <x>?
+Are you fond of <x>?
+Do you hate <x>?
+Do you trust <x>?
+Do you care about <x>?
+Are you close to <x>?
+Are you angry with <x>?
+## person/why
+Why do you like <x> so much?
+What do you see in <x>?
+Why do you like <x>?
+Why do you love <x>?
+Why do you hate <x>?
+Why do you not like <x>?
+What do you like about <x>?
+Why are you angry with <x>?
+What do you love about <x>?
+Why do you trust <x>?
+## person/where
+Where is <x>?
+Where is <x> now?
+Where can I find <x>?
+Where did <x> go?
+Where does <x> live?
+Have you seen <x>?
+Is <x> here?
+Is <x> with you?
+What is <x> doing?
+What is <x> doing right now?
+What is <x> up to?
+## person/when
+When was the last time you saw <x>?
+How often do you see <x>?
+When did you last see <x>?
+When did you last talk to <x>?
+What happened between you and <x>?
+## person/how
+How is <x>?
+How is <x> doing?
+Is <x> alright?
+Is <x> well?
+Is <x> still alive?
+Is <x> ill?
+Is <x> hungry?
+Is <x> happy?
+## person/is
+Is <x> a good person?
+Is <x> nice?
+Is <x> kind?
+Is <x> a good friend?
+Is <x> strong?
+Is <x> clever?
+## person/much
+How old is <x>?
+## person/next
+What will you do with <x>?
+What will become of <x>?
+Will you stay with <x>?
+What will happen to <x>?
+## person/if
+What would you do without <x>?
+What would you do if <x> died?
+What if <x> left you?
+## person/more
+What does <x> do?
+Does <x> have children?
+## person.quarrel/what
+Has <x> ever hurt you?
+Do you ever fight with <x>?
+What bothers you about <x>?
+Have you ever argued with <x>?
+Do you ever argue with <x>?
+Do you and <x> fight?
+What did you argue about with <x>?
+Did you quarrel with <x>?
+Have you and <x> ever had a fight?
+What did you and <x> fight about?
+## person.quarrel/why
+Why did you argue with <x>?
+Why did you fight with <x>?
+Why do you and <x> quarrel?
+What was the quarrel with <x> about?
+## person.quarrel/next
+Will you make up with <x>?
+Will you forgive <x>?
+Did you forgive <x>?
+Can you forgive <x>?
+Have you made up with <x>?
+## person.quarrel/who
+Who started the fight with <x>?
+## person.talk/what
+What do you and <x> laugh about?
+Do you talk much with <x>?
+What did <x> say?
+What did <x> want from you?
+What do you talk about with <x>?
+What do you two talk about?
+What did you talk about with <x>?
+What did <x> say to you?
+What did <x> tell you?
+What do you and <x> talk about?
+Do you talk to <x> a lot?
+## person.taught/what
+What did <x> teach you?
+What did you learn from <x>?
+Did <x> teach you anything?
+What have you learned from <x>?
+Did <x> show you how to do things?
+What did she teach you?
+## person.miss/feel
+Do you miss <x>?
+Do you miss her?
+Do you miss him?
+How much do you miss <x>?
+Do you think of <x> often?
+Do you still think about <x>?
+## person.met/how
+Did you know <x> as a child?
+How did you and <x> become friends?
+How did you meet <x>?
+How did you two meet?
+How did you and <x> meet?
+Where did you meet <x>?
+How did you become friends with <x>?
+How did you fall in love with <x>?
+## person.met/when
+How long have you and <x> been together?
+How long have you been with <x>?
+When did you and <x> meet?
+Since when do you know <x>?
+When did you meet <x>?
+How long have you known <x>?
+How long have you been together with <x>?
+## person.died/how
+How did <x> die?
+What happened to <x>?
+What did <x> die of?
+Who killed <x>?
+## person.died/when
+When did <x> die?
+How long has <x> been dead?
+## person.died/feel
+How did you feel when <x> died?
+Were you sad when <x> died?
+Did you cry when <x> died?
+## person.died/why
+Why did <x> die?
+Why did <x> have to die?
+## person.died/next
+Where is <x> now that he is dead?
+Do you think <x> is somewhere else now?
+Will you see <x> again?
+## person.love/feel
+Would you die for <x>?
+Have you kissed <x>?
+Would you ever leave <x>?
+Are you in love with <x>?
+Do you love <x> very much?
+Does <x> love you?
+Do you want to marry <x>?
+Would you marry <x>?
+## person.love/why
+Why did you choose <x>?
+Why did you marry <x>?
+Why do you love <x> so much?
+## person.love/how
+How do you know that you love <x>?
+How did you know <x> was the one?
+## person.gift/what
+Did <x> ever give you anything?
+Did you ever give <x> something?
+What did <x> give you?
+What did you give <x>?
+## person.none/what
+Are you single?
+Are you married?
+Do you have a wife?
+Do you have a husband?
+Do you have any enemies?
+Have you ever kissed someone?
+Do you have a partner?
+Do you have children?
+Do you have a mother?
+Do you have any friends?
+Do you have brothers or sisters?
+Do you have a best friend?
+## person.none/why
+Why do you not have a partner?
+Why do you have no children?
+Why are you not married?
+Why do you have no friends?
+## person.none/feel
+Do you want children?
+Do you want a partner?
+Would you like to have children?
+Are you looking for somebody?
+Do you mind being alone?
+Do you want to get married?
+## person.none/next
+Will you ever have children?
+Will you ever marry?
+Will you find a partner?
+## village.life/what
+How big is your village?
+What is it like to live there?
+How is life in the village?
+Do people get along?
+Are the people nice?
+Do you like living in the village?
+Tell me about your people.
+Tell me about your village.
+What are your people like?
+What is your village like?
+What are the people here like?
+Who are your people?
+## village.life/feel
+Do you like your people?
+Do you like your village?
+Are the people here nice?
+Do you get along with the others?
+Are you proud of your people?
+Do you feel at home here?
+## village.life/how
+How do you live together?
+How do your people live?
+How does your village work?
+Do people help each other?
+## village.life/why
+Why do you live together?
+Why do people stay together?
+## village.life/next
+What will become of your people?
+Will your village grow?
+What is the future of your village?
+## village.leader/who
+Are you in charge?
+Who tells you what to do?
+Who do people listen to?
+Who is your leader?
+Who is your chief?
+Who is in charge?
+Who leads you?
+Who makes the decisions?
+Do you have a king?
+Do you have a leader?
+Who rules here?
+Who decides what you do?
+## village.leader/feel
+Do you like your leader?
+Is he a good leader?
+Is your chief good?
+What do you think of your chief?
+Is your leader a good one?
+## village.leader/why
+Why is he your leader?
+Why do you follow him?
+Why do you have no leader?
+Why is there nobody in charge?
+## village.leader/next
+Do you want to be in charge one day?
+Would you like to be the leader?
+Do you want to be chief?
+Would you be a good leader?
+## village.rules/what
+Do you have rules?
+What are your rules?
+What are your laws?
+What is forbidden here?
+What are you not allowed to do?
+Do you have laws?
+What rules do you follow?
+## village.rules/why
+Why do you have these rules?
+Why do you follow the rules?
+## village.rules/next
+What happens if somebody breaks the rules?
+What do you do with people who break the law?
+How do you punish people?
+## village.rules/feel
+Do you like the rules?
+Are the rules fair?
+## village.food/what
+How much food do you have?
+Is there enough to eat for everyone?
+Do you have food stored?
+How are your stores?
+Is anyone hungry in the village?
+Is there enough food for the winter?
+## village.food/much
+Do you have enough food?
+Do you have enough to eat?
+Is there enough for everyone?
+How long will the food last?
+How long will your food last?
+How many days will the food last?
+## village.food/next
+What happens if you run out of food?
+What will you do when the food is gone?
+Will you have enough for the winter?
+What will you do about the food?
+What are you going to do about the food?
+What will you do when the food runs out?
+How will you survive the winter?
+What will you eat in winter?
+## village.food/why
+Why do you have so little food?
+Why is there no food?
+Why are people hungry?
+## village.houses/what
+How many houses do you have?
+How many huts are there?
+Do you have houses in the village?
+What are your houses like?
+## village.healer/who
+Is anybody sick?
+Who helps when somebody is sick?
+Who takes care of the sick people?
+What do you do when somebody is sick?
+Who is your healer?
+Do you have a healer?
+Who helps when somebody is ill?
+Who takes care of the sick?
+Do you have a doctor?
+## village.messenger/who
+Who speaks for me?
+Who is my messenger?
+Do you have a prophet?
+Who tells you what I want?
+Who tells the others about me?
+## village.messenger/feel
+Do you believe the messenger?
+Do you trust the one who speaks for me?
+## village.gods/who
+Who are your gods?
+Do you have other gods?
+Do you believe in other gods?
+Who do you pray to?
+Which gods do you worship?
+What gods do you have?
+Do you have a religion?
+What is your religion?
+## village.gods/why
+Why do you pray to other gods?
+Why do you worship other gods?
+Why do you believe in them?
+## village.temple/is
+Do you have a temple?
+Is there a temple here?
+Have you built me a temple?
+Is there a holy place here?
+Where do you pray?
+## village.others/who
+Is there anybody else out there?
+Do you ever meet strangers?
+Are there other people?
+Are there other people on the island?
+Do you have neighbours?
+Who lives on the other side of the river?
+Are there other villages?
+Do you know other tribes?
+Have you met other people?
+## village.others/feel
+Are you afraid of the other people?
+Do you get along with your neighbours?
+What do you think of the other people?
+Do you like the other village?
+## village.news/what
+What is new in the village?
+What happened in the village?
+What is the news?
+Any news?
+What are people talking about?
+What is going on in the village?
+What do people talk about?
+Is there any gossip?
+Tell me some gossip.
+What has been happening here?
+Did anything happen in the village?
+What happened here?
+What happened to your village?
+What has happened to your people?
+Has anything happened here lately?
+## village.news/more
+What else is new?
+Any other news?
+What else happened in the village?
+## village.begin/what
+How did your people begin?
+Who were the first people here?
+What is the history of your people?
+Tell me your history.
+How did your village start?
+Who founded this village?
+## village.begin/when
+How long have your people been here?
+How old is your village?
+How long have you all lived here?
+## village.children/much
+How many children are there?
+Are there any children in the village?
+How many children live here?
+## village.children/who
+Who is the youngest?
+Who was born last?
+Who is the youngest child?
+## village.oldest/who
+Who is the oldest?
+Who is the oldest person here?
+Who is the oldest of you?
+Who is the wisest?
+Who is the wisest person in the village?
+## village.known/what
+What have your people learned?
+What can your people do?
+What do your people know?
+What did you invent?
+What have you discovered?
+What was your last discovery?
+Have you invented anything?
+## village.known/next
+What do you want to find out?
+What will you invent next?
+What would you like to learn?
+What do you want to learn?
+## village.known/how
+How did you find that out?
+How do you discover new things?
+## village.dead/what
+What do you do with your dead?
+How do you bury your dead?
+Do you bury your dead?
+What happens to the bodies?
+## village.dead/where
+Where do you bury your dead?
+Where are the graves?
+## village.marry/what
+How do people marry here?
+How do you become partners?
+What is a wedding like here?
+Do you have weddings?
+## village.trouble/who
+Is anyone mean to you?
+Are there bad people in your village?
+Does anybody steal?
+Is there anyone you do not trust?
+Who is the worst person here?
+Who do you not trust?
+Is there a bad person in your village?
+Are there bad people here?
+Who makes trouble here?
+## village.trouble/next
+What do you do with bad people?
+What happens to thieves?
+What do you do with somebody who steals?
+## event.birth/what
+Tell me about the birth.
+What was it like when your child was born?
+When was your child born?
+When did you have your first child?
+## event.birth/feel
+How did you feel when your child was born?
+How does it feel to have a child?
+How is it to be a mother?
+How is it to be a father?
+## event.death/what
+Who did you lose?
+Have you lost somebody?
+Who died?
+Did somebody die?
+Has anyone you loved died?
+## event.death/feel
+How do you live with the loss?
+Does it still hurt?
+Are you still sad about it?
+How do you cope with the death?
+## event.death/why
+Why did they have to die?
+## event.argued/what
+Did you have a quarrel?
+Did you argue with somebody?
+Have you argued with anyone?
+Who did you argue with?
+## event.argued/why
+What was the argument about?
+What did you argue about?
+Why did you argue?
+What was it about?
+## event.argued/next
+Will you make up?
+Did you make up?
+Are you still angry?
+## event.fought/what
+Have you ever been in a fight?
+Did you fight with somebody?
+Have you ever hit somebody?
+## event.fought/why
+Why did you fight?
+Why did you hit him?
+## event.learned/what
+What have you learned?
+What was the last thing you learned?
+Did you discover something?
+## event.learned/how
+How did you find out how to make fire?
+How did you discover fire?
+How did you learn to make fire?
+## event.built/what
+What have you built?
+Did you build something?
+What did you build?
+## event.made/what
+Did you ever make something?
+What was the last thing you made?
+Have you ever made something beautiful?
+What are you making?
+Show me something you made.
+What have you made?
+Did you make that yourself?
+## event.hunted/what
+What have you hunted?
+Did you kill an animal?
+What was your biggest catch?
+Tell me about the hunt.
+## event.lost_home/what
+Did you lose your home?
+What happened to your house?
+## event.ill/what
+Have you been ill?
+Were you ever very sick?
+When were you last ill?
+## event.hunger/what
+Have you ever gone hungry?
+Did you ever starve?
+Do you know what hunger is?
+Have you ever been really hungry?
+## event.storm/what
+Tell me about the storm.
+What was the storm like?
+Did you see the storm?
+Where were you in the storm?
+## event.storm/feel
+Were you afraid in the storm?
+Were you scared during the storm?
+## event.flood/what
+Tell me about the flood.
+What happened in the flood?
+Do you remember the great water?
+Do you remember the flood?
+## event.flood/how
+How did you survive the flood?
+How did you get through the great water?
+## event.flood/feel
+Were you afraid when the water came?
+Will the water come back?
+## event.wonder/what
+Have you ever seen a wonder?
+Have you ever seen a miracle?
+Have you seen a sign?
+What is the strangest thing you ever saw?
+What is the most amazing thing you have seen?
+Did you see what I did?
+## event.wonder/why
+Why do you think it happened?
+Who do you think did that?
+## event.voice/what
+What was it like to hear me for the first time?
+When did you first hear me?
+Do you remember the first time I spoke to you?
+What did you think when you first heard me?
+## event.voice/feel
+Were you afraid when you first heard me?
+How did it feel to hear me?
+## event.sign/what
+Have you seen the shape in the sky?
+Did you see the sign in the stars?
+What was that shape?
+## event.mob/what
+What happened with the crowd?
+Why did the crowd come?
+Did they throw stones at you?
+Did you throw stones?
+## event.mob/why
+Why did you join the crowd?
+Why did they attack him?
+Why did they come for you?
+## event.rescued/what
+Who saved you?
+Did somebody save you?
+Have you ever saved somebody?
+## event.errand/is
+Did you find any?
+Did you find some?
+Did you get it?
+Did you catch any?
+Is it done?
+Are you done?
+Did you keep your promise?
+Did you keep your word?
+Have you finished?
+Did it work?
+Did you do what I asked?
+Did you do it?
+Have you done it?
+Have you done what I told you?
+Did you do as I said?
+Are you doing what I asked?
+Did you go there?
+Did you finish it?
+Did you do what I told you to do?
+## event.errand/why
+Why did you not do it?
+Why did you not do what I asked?
+Why have you not done it yet?
+Why did you refuse?
+## event.errand/how
+How did it go with what I asked?
+## person.voice/what
+What does <x> think of me?
+What does <x> say about me?
+Does <x> believe in me?
+Does <x> pray to me?
+Does <x> like me?
+Does <x> know about me?
+Is <x> afraid of me?
+## village.begin/how
+How did it all start?
+How did the village start?
+How did your people get here?
+Where do your people come from?
+## village.leader/how
+How do you decide things here?
+Who decides what happens?
+How do you make decisions?
+How does somebody become the leader?
+## village.best/who
+Who is the strongest?
+Who is the strongest of you?
+Who is the bravest person you know?
+Who is the bravest here?
+Who is the best hunter?
+Who is the best at fishing?
+Who is the smartest person in the village?
+Who is the wisest of your people?
+Who is the kindest person here?
+Who is the laziest?
+Who works the hardest?
+Who is the best cook?
+Who is the best builder in the village?
+Who is the most curious of you?
+Who is the friendliest person around here?
+Who is the biggest coward?
+Who is the best of you?
+Which of you is the strongest?
+Who knows the most about hunting?
+Who is good at building?
+Who would you ask if you needed a hunter?
+## village.best/is
+Are you the strongest?
+Are you the best hunter here?
+Is <x> the strongest of you?
+Is <x> the bravest person in the village?
+Is <x> the best at that?
+Do you think you are the smartest?
+Is anybody stronger than you?
+Is anyone better at it than you?
+## village.best/why
+Why is <x> the best?
+What makes <x> the strongest?
+How do you know <x> is the bravest?
+## village.best/feel
+How does it feel to be the best?
+What is it like to be the strongest?
+Is it hard to be the best?
+## person.compare/who
+Who is braver, you or <x>?
+Who is stronger, you or <x>?
+Who is older, you or <x>?
+Are you older than <x>?
+Are you stronger than <x>?
+Is <x> braver than you?
+Is <x> younger than you?
+Is <x> smarter than <x>?
+Who is older, <x> or <x>?
+Who is the better hunter, you or <x>?
+Who fishes better, you or <x>?
+Is <x> a better hunter than you?
+Who works harder, you or <x>?
+Who would win a fight, you or <x>?
+## person.compare/feel
+Who do you like more, <x> or <x>?
+Do you like <x> more than <x>?
+Who do you love more, <x> or <x>?
+Who do you trust more, <x> or <x>?
+If you had to choose, <x> or <x>?
+Would you save <x> or <x>?
+## village.cold/who
+Who can't you stand?
+Who do you hate?
+Who annoys you?
+Who do you not like?
+Who do you like the least?
+Who do you dislike the most?
+Who is your least favourite person?
+Is there anybody you don't like?
+Is there anyone here you can't stand?
+Is there somebody you don't get along with?
+Who don't you get along with?
+Do you get along with everybody?
+Do you like everybody here?
+Do you like all of them?
+Who gets on your nerves?
+Who drives you mad?
+Who bothers you the most?
+Who do you avoid?
+Who would you rather not meet?
+Who would you not want to live with?
+Is there one you'd rather not sit beside?
+Do you dislike anybody?
+Do you dislike any of them?
+Does anybody here annoy you?
+Is there someone you'd rather not see?
+Who are you not friends with?

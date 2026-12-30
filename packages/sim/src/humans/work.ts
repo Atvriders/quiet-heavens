@@ -84,6 +84,13 @@ export function workSites(state: WorldState, kind: string): readonly Structure[]
   }
   return cache.kinds.get(kind) ?? [];
 }
+const worn = new WeakMap<WorldState, { tick: number; list: Structure[] }>();
+/** What needed repair when somebody first looked in this tick; most of the time that is nothing at all. */
+export function wornSites(state: WorldState): readonly Structure[] {
+  let now = worn.get(state);
+  if (now?.tick !== state.tick) worn.set(state, (now = { tick: state.tick, list: state.structures.filter((s) => s.builtTick !== null && s.condition < 50) }));
+  return now.list;
+}
 /** The nearest structure that fits, within reach of home and not already somebody else's job. */
 export function nearestWork(
   state: WorldState,

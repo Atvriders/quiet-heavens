@@ -11,6 +11,7 @@ import { fullNeeds, moveIn } from '../humans/model.js';
 import { buildHuman } from '../humans/utility.js';
 import { createStructure } from '../build/basic.js';
 import { Sim } from '../sim.js';
+import { wholeBelief, wholeRegard, wholeTie } from '../core/shapes.js';
 
 /** C-HAVEN: seed = hash(parent seed, humanId). */
 export function havenSeed(parentSeed: number, humanId: number): number {
@@ -178,7 +179,7 @@ export function populateHavenSim(state: WorldState, parentState: WorldState, hum
     h.roles = [];
     h.lifeSummary = old.lifeSummary ?? '';
     h.needs = fullNeeds();
-    h.belief = structuredClone(old.belief);
+    h.belief = wholeBelief(structuredClone(old.belief));
     h.belief.conception = old.belief.conception;
     h.belief.faith = Math.max(old.belief.faith, 80);
     h.belief.trustInVoice = Math.max(old.belief.trustInVoice, 0.8);
@@ -190,8 +191,8 @@ export function populateHavenSim(state: WorldState, parentState: WorldState, hum
     h.partnerId = null;
     h.children = [];
     h.parents = [null, null];
-    h.x = mx;
-    h.y = my;
+    h.x = mx | 0;
+    h.y = my | 0;
     state.humans.push(h);
     byOld.set(old.id, h);
     idMap.set(old.id, h.id);
@@ -269,10 +270,10 @@ export function populateHavenSim(state: WorldState, parentState: WorldState, hum
   }
   state.ties = parentState.ties
     .filter((t) => kept.has(t.a) && kept.has(t.b))
-    .map((t) => ({ ...t }));
+    .map(wholeTie);
   state.regards = parentState.regards
     .filter((r) => kept.has(r.from) && kept.has(r.to))
-    .map((r) => ({ ...r }));
+    .map(wholeRegard);
   state.rng.worldgen = rng.s;
 
   return idMap;

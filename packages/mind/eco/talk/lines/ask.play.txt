@@ -1,0 +1,13 @@
+## what/yes
+You're telling me to play? You're my favourite voice.
+Gladly! Who's hiding, and who's counting?
+
+## what/no
+I can't just play because somebody tells me to.
+
+## next/done
+I played. I lost. It was wonderful.
+We played until it got dark, and I've got grass in my mouth.
+
+## next/failed
+Nobody had time. I threw a stone in the water, that was all.

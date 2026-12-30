@@ -1,0 +1,11 @@
+## what
+Do you see everything that we do?
+
+## more/yes
+Everything? Then you know who took the fish.
+
+## more/no
+Good. I mean, that's a pity.
+
+## more/other
+I'll go on waving, just in case.

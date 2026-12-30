@@ -1,0 +1,13 @@
+## what/yes
+I'm eating. You sound like somebody's mother.
+You're right. I'd forgotten about it again.
+
+## what/no
+I've got no appetite. It's a rare thing, so I'm watching it.
+
+## next/done
+I've eaten. All of it. Even the green part.
+I ate something, and now the day looks different.
+
+## next/failed
+There was nothing there to eat. I did look.

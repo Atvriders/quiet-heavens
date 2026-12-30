@@ -1,0 +1,20 @@
+## what/yes
+I'll take the basket. I know a place, if the birds don't know it, too.
+I'm off. My belly would've sent me in a moment anyway.
+
+## what/no
+No. I've been bent over all day, look at my back.
+
+## next/done
+I went looking, as you said. I found {got}.
+{got}. Two of them I ate on the way, I'm telling you so it's said.
+
+## next/failed
+There was nothing left. The birds looked at me, and I looked at them.
+I came home with an empty basket and full shoes.
+
+## what/food
+There's nothing left on the bushes. We've got to wait until something grows again.
+Everything within reach is bare. The birds are complaining, too.
+I'd go, but there's nothing out there to find. It has to grow first.
+Nothing's growing near here just now. You could do something about that, couldn't you?

@@ -1,0 +1,29 @@
+## what/hopeful
+A good thing, as long as you can hear somebody calling you to supper.
+
+## what/dark
+You talk, and nothing comes back.
+
+## what/plain
+Quiet. You eat when you like.
+
+## is/hopeful
+I like it, for one afternoon.
+
+## is/dark
+You can be it in the middle of everybody. That's the bad kind.
+
+## is/plain
+Now and then. It passes when somebody treads on you.
+
+## why/hopeful
+Because only then do I hear what I'm really thinking.
+
+## why/dark
+Because nobody notices if you stop.
+
+## why/plain
+There's always somebody about here. You have to work at being alone.
+
+## more
+I'm not quite alone just now, am I?

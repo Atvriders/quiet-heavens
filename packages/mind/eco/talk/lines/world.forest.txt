@@ -1,0 +1,38 @@
+## what
+Many trees, and between them something that's looking at you.
+It's dark in there, even at midday, and it smells of old rain.
+
+## feel/like
+Yes. When I go in I stop hearing my own thoughts so loudly.
+
+## feel/plain
+It's where the wood comes from.
+
+## feel/fear
+Only as far as I can still see the light behind me.
+
+## why/like
+Because the trees let you talk and never tell.
+
+## why/plain
+I've never had time to look at it. I'm always carrying something out of it.
+
+## why/fear
+Because everything in there hears me before I hear it.
+
+## how
+One tree drops something, and a hundred winters later you can't get through.
+
+## is
+North of here. You smell it before you see it.
+
+## next
+It'll still be there when we've gone. It'll grow over the paths, and nobody will know.
+
+## more
+There's a tree in there that's lying down and still growing. I like that one.
+I got lost in it once. I sat down and cried, and then I saw that I was ten steps from the edge.
+
+## why/because
+Because {event}, {when}. Since then I walk through it more slowly.
+{event}. That was {when}. I touch the trees when I go by.

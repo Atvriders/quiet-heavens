@@ -1,0 +1,16 @@
+## what/true
+I know. {other} is dead. It doesn't get easier when somebody says it.
+Yes. We buried {other}. Did you come to tell me that?
+
+## what/false
+{other}? No! I'd have heard, wouldn't I?
+You frighten me. I'll go and look for {other} right away.
+
+## what/unknown
+{other}? Nobody's told me. Are you sure?
+
+## what/nobody
+Who? Who is it? Tell me the name.
+
+## next
+I'll go there. You don't leave somebody alone with that.

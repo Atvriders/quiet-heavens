@@ -1,0 +1,29 @@
+## where/here
+Right here. Turn round and look at {subject}.
+You're asking about {subject}? I'm standing next to what you want.
+child| Here! Here! Look!
+
+## where/near
+You'll find {subject} {way}. Not a long walk.
+{way}. Follow the most footprints and you'll come to {subject}.
+{subject}? {way}, and you're back before anybody misses you.
+
+## where/far
+{subject}? {way}, and it's a long walk. Take water.
+Far off, {way}. Whoever goes to look for {subject} isn't back before dark.
+You'd have to go a long way for {subject}. {way}, and then keep going.
+
+## where/none
+I've never found {subject} anywhere near us.
+You can look for {subject} here until your eyes hurt.
+Not around here. I'd know about {subject}.
+
+## where/up
+Look up. You can't miss {subject} now.
+Up there, where else? I'm squinting already.
+child| Up there! I can point!
+
+## where/later
+Not now. Look for {subject} another time, I always do.
+You've picked the wrong moment for {subject}.
+old| Be patient. I've waited longer for less than {subject}.

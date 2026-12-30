@@ -1,0 +1,38 @@
+## what
+A boat? I'd need straight trunks, a lot of rope, and somebody who can swim.
+How big? For me, or for everybody? There's a difference there.
+
+## why
+What for? Do you know something about the water that I don't?
+
+## what/yes
+I'll build you {thing}. I'd like to know what for, but I'll build it.
+{thing}? All right. I'll look for straight trunks.
+
+## what/no_skill
+Nobody here has ever built {thing}. We stay where our feet touch the ground.
+I can't build {thing}. I can float on my back, if that helps.
+
+## what/busy
+There's something half built standing here. First we finish that.
+When the other work is done, I'll think about {thing}.
+
+## what/there
+There's {thing} down by the water. Didn't you see it?
+We have {thing} already. Nobody dares to go far with it.
+
+## what/no
+The water and I leave each other alone. I won't build {thing}.
+Not for you, and not for anybody who won't tell me why.
+
+## is/going
+We're working on it. {thing} needs more wood than I thought.
+It doesn't float yet, but one day you'll have {thing}.
+
+## next/done
+It floats. You've got {thing} now, whatever you want with it.
+We pushed it into the water today. {thing}, and nobody drowned.
+
+## next/failed
+We never finished {thing}. First the wood ran out, and then we did.
+I couldn't get {thing} done. It lies there with its ribs open.

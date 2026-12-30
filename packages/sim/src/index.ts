@@ -19,6 +19,7 @@ export { expiredAt, dayEndTick, dayStartTick } from './mind/expire.js';
 export { recomputeLod, lodScore, intervalMultiplier, effectiveLod } from './mind/lod.js';
 export { canReach, reachableIds } from './creator/reach.js';
 export type { ReachVerdict } from './creator/reach.js';
+export { talkFacts } from './talk/facts.js';
 export { deliverCreatorMessage } from './creator/deliver.js';
 export type { CreatorMessageInput } from './creator/deliver.js';
 export { prayersDaily, unansweredDays, closePrayer, answerMatchingPrayers, PRAYER_PATIENCE_DAYS, PRAYER_TRUST_DECAY } from './creator/prayers.js';

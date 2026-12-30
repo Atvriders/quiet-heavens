@@ -1,0 +1,76 @@
+## why/hungry
+Because my belly is empty. It's hard to be nice with an empty belly.
+I haven't eaten enough. Everything looks worse when you're hungry.
+
+## why/thirsty
+My mouth is dry, and I can think of nothing but water.
+I need to drink. Then ask me again.
+
+## why/tired
+I'm tired to the bone. Even my hair is tired.
+I have been on my feet too long. Sleep would mend most of it.
+
+## why/cold
+The cold has crept in and won't leave. My fingers don't feel like mine.
+I'm cold right through. You can't be cheerful with cold feet.
+
+## why/ill
+My body is fighting something, and I'm only the place where it happens.
+I'm ill. The day goes by outside of me.
+
+## why/lonely
+Nobody has said a word to me for too long. You are the first.
+There are people here. There is just nobody I can sit down next to.
+
+## why/afraid
+Something out there has been too quiet. I keep turning round.
+I don't feel safe, and I couldn't tell you exactly why.
+
+## why/grief
+{who} died {when}. I keep saving things to tell them.
+Because {who} is gone. I still look up when somebody comes in.
+It's {who}. That was {when}, and people have stopped asking. You haven't.
+
+## why/quarrel
+{who} and I said things to each other. Mine were worse.
+I quarrelled with {who}, and now I keep winning it in my head. It doesn't help.
+
+## why/glad
+Because {event}. I still can't quite believe it.
+You haven't heard? Well, {event}!
+
+## why/good
+I ate, I slept, and nobody shouted at me. What more is there?
+No reason. Some days just sit right.
+The light was good this morning. That was enough.
+
+## why/low
+I don't know. It came with the morning and sat down next to me.
+Nothing happened. That's the worst part, I can't even blame anybody.
+It's one of the grey days. They pass if you keep your hands busy.
+
+## why/cross
+You ask that? You were silent when we needed you.
+Because I called, and nobody came. You of all people should know.
+I'm cross with you, if you must know. Sit down.
+
+## is/wrong
+Me? No. That's just what my face does when nobody's looking.
+You must be looking at somebody else. I'm all right.
+Do I look it? I was only thinking about supper.
+
+## next/low
+Something warm to eat and somebody who doesn't ask questions.
+Sleep, I think. Or a good laugh, whichever comes first.
+
+## next/good
+That tomorrow is a little like today. I'm not greedy.
+I'd like it to stay like this until I notice it's gone.
+
+## much
+Since I got up. Before that I was asleep and didn't care.
+A few days now. It comes and goes like the wind.
+
+## more
+I feel it in my shoulders first. They always know before I do.
+I haven't told anybody else. They'd only give me something to do.

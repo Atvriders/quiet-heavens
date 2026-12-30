@@ -449,8 +449,8 @@ function offerRecantAtSite(state: WorldState, h: Human, deityId: number | null):
   const idol = state.artifacts.find((a) => a.kind === 'idol' && a.deityId === deityId);
   const site = idol ?? state.structures.find((s) => (s.kind === 'temple' || s.kind === 'shrine') && s.builtTick !== null);
   if (site) {
-    h.x = site.x;
-    h.y = site.y;
+    h.x = site.x | 0;
+    h.y = site.y | 0;
   }
   const hasFood = h.inventory.some(
     (slot) => slot.qty > 0 && (OFFERING_FOODS as readonly string[]).includes(slot.item),

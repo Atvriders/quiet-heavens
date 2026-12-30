@@ -1,0 +1,28 @@
+## what/event
+Haven't you heard? {event}. That was {when}.
+{event}, {when}. Everybody's talking about it, so now you've got it from everybody.
+Well, {event}. That was {when}. I wasn't there, but I can tell you exactly how it was.
+
+## what/none
+Nothing. Somebody sneezed, that's how quiet it is.
+It's all quiet. I don't trust it.
+
+## who
+{who}. Who else.
+{who}, and now everybody has an opinion.
+
+## why
+Because people can't sit still. Me neither.
+Ask three people, and you'll get four reasons.
+
+## feel
+I was glad to hear it. I was also glad it wasn't me.
+Everybody pretends they saw it coming.
+
+## more/event
+And {event}. But you didn't get that from me.
+There's more. {event}.
+
+## more/none
+That's all I know. Come back tomorrow, somebody's bound to do something silly.
+Isn't that enough for one small village?

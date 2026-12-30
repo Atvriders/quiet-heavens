@@ -1,0 +1,24 @@
+## what
+{word}? I've never heard that. Is it something to eat?
+What's {word}? It sounds like something you'd trip over.
+{word}. Say it again, slowly. No, nothing.
+We haven't got that here, {word}. Or we call it something else.
+
+## feel
+You say {word} as if I ought to know it. Tell me what it is.
+{word} again. You've got words like other people have fleas.
+
+## why
+You use words that nobody here has ever had in their mouth. What's {word}?
+
+## more
+So {word} is {said}. I'll keep that. Nobody's going to believe me.
+{said}? That's {word}? You come from a very strange place.
+
+## is
+{word}. You explained that to me, it's {said}.
+{said}, you told me. I've been saying {word} to myself ever since.
+
+## is/not
+I don't know what that is, {word}. So I can't tell you yes or no.
+{word}? If I've ever seen one, it didn't say so.

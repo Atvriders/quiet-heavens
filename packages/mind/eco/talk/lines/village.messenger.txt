@@ -1,0 +1,35 @@
+## who/some
+{who} speaks for you, or says so. You'd know.
+That's {who}. People bring food and questions.
+
+## who/none
+Nobody. Everybody has to listen for themselves.
+You haven't picked anyone, as far as I know. Or didn't they tell us?
+
+## who/self
+Me. You should know, it was your idea.
+I do. I tell them what you say, and they tell me what you meant.
+
+## feel/good
+I believe {who}. Nobody would make up something so inconvenient.
+{who} doesn't put on airs about it. That speaks for it.
+
+## feel/bad
+{who} hears you best when there's food about.
+I'd rather hear it from you. With {who} there's always a little extra in it.
+
+## feel/none
+It's good like this. You talk, I listen, nobody stands in between.
+Somebody ought to do it. I'm glad it isn't me.
+
+## why
+Not everybody hears you. And not everybody who hears you can say it.
+Because people like to be told by somebody with a face.
+
+## what
+What you've said, and how it was meant. The second part takes longer.
+They stand up, and everybody goes quiet. Then somebody coughs.
+
+## more
+It's a lonely job, I think. Nobody jokes with them any more.
+If you say something to them that isn't nice, they have to go and say it. Think of that.

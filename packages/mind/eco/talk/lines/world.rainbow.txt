@@ -1,0 +1,37 @@
+## what
+What the rain leaves behind when it's sorry.
+All the colours there are, standing in a row.
+
+## feel/like
+Yes. Everybody shouts at once, as if nobody else had eyes.
+
+## feel/plain
+Very nice. It's gone before you've put your basket down.
+
+## feel/fear
+Something that big shouldn't come out of nothing.
+
+## why/like
+You can't keep it, and nobody can take it from you.
+
+## why/plain
+You can't get under it. I ran after one for half a day.
+
+## why/fear
+Nobody has ever found out where it stands.
+
+## how
+You need rain in front of you and the sun behind you. I worked that out myself.
+
+## is
+Only when it's raining and shining at the same time. The sky can't decide.
+
+## next
+It'll fade from the bottom up. Look quickly.
+
+## more
+Sometimes there's a second one behind it, and it's got everything the wrong way round.
+
+## why/because
+Because {event}, {when}. I've never seen them all so quiet.
+{event}. That was {when}. I can still see it when I shut my eyes.

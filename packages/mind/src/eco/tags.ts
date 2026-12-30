@@ -56,11 +56,13 @@ export function tagsFor(
     const mid = ranges.length
       ? ranges.reduce((sum, r) => sum + (r[0] + r[1]) / 2, 0) / ranges.length
       : view.stance;
+    // r7 C-ATTITUDE: whoever has dealt with the voice keeps what they think of it; a talk about it only moves that a little.
+    const own = view.stance !== 0 ? 0.7 : 0.05;
     stance =
       mid * 0.06 +
       (PROFILE_STANCE[view.profile] ?? 0) * 0.05 +
-      faithStanceOf(view) * 0.84 +
-      view.stance * 0.05 +
+      faithStanceOf(view) * (0.89 - own) +
+      view.stance * own +
       (rng.next() - 0.5) * 0.06;
     stance = Math.max(-1, Math.min(1, stance));
   }

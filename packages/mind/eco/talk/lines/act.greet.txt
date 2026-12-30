@@ -1,0 +1,38 @@
+## what/first
+Who said that? I'm not alone here, am I?
+Hello? I can hear you, but there's nobody here.
+Is that a voice? Come out, I've got a stick.
+child| Who's there? I can't see you!
+
+## what/again
+There you are. I was just thinking it was too quiet.
+Hello. Sit down, wherever you are.
+Good to hear you. I've just sat down.
+You again. That's a good thing, don't misunderstand me.
+Hello! Mind the wet floor. Well, the ground.
+old| There you are. Speak up a bit, I've got the wind in my ears.
+child| Hello! I heard you first!
+faithful| I knew you'd come today. I told everybody.
+doubting| You again. What is it this time?
+
+## what/night
+Not so loud, they're all asleep. Hello.
+Hello. Can't you sleep either?
+You've got a sense for when it's dark. Hello.
+
+## what/long
+It's been a while. The last time was {when}. I'd nearly got used to it.
+You? I haven't heard you since {when}. Has something happened?
+
+## what/named
+{called}! I was hoping it was you.
+Hello, {called}. I can say that now. It's nice to have a name for it.
+Good to hear you, {called}. What's new up there?
+
+## what/hurt
+You again. Is it going to be kind words this time?
+What do you want? The last time you only hurt me.
+I hear you. I'm not sure that I want to.
+Oh. You. Say it quickly.
+If you've come to say you're sorry, I'm listening.
+Hello. I haven't forgotten what you said.

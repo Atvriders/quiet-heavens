@@ -1,0 +1,43 @@
+## what/built
+I built {thing}, {when}. It's still standing, I checked.
+{thing}. I built it {when}, and I still walk past it on purpose.
+
+## what/made
+I made {thing}, {when}. Nobody can say it was there before.
+{thing}. That was {when}. I didn't sleep, I was so pleased with myself.
+
+## what/taught
+I taught {who}. Now they do it better than me, and I tell everybody it was me.
+What {who} can do, they have from me. Some of it at least.
+
+## what/rescued
+I pulled {who} out of that crowd, {when}. My legs shook for days.
+{who} is alive. That was {when}, and I would do it again.
+
+## what/child
+{who}. I had help, but still.
+My {who}. Everything else I've made falls apart sooner or later.
+
+## what/learned
+I learned {thing}, {when}. I never thought my hands could do that.
+That I know about {thing} now. It took me long enough.
+
+## what/hunt
+I brought down {thing}, {when}. We ate for days, and I told it every evening.
+{thing}, {when}. It gets a little bigger every time I tell it.
+
+## what/none
+Nothing you'd carve into a stone. I'm still here, that's something.
+I once kept my mouth shut when I was right. Nobody noticed.
+
+## why
+Because nobody believed I could, and I was one of them.
+I did it myself. There isn't much here you can say that about.
+
+## is
+A little. I try to keep it off my face.
+Now and then. It goes away when I trip over something.
+
+## more
+I'd never tell the others. They'd want to see it done again.
+It's silly how often I think of it.

@@ -1,0 +1,19 @@
+## what/yes
+I'll look for poles. Straight ones, if there are any left on this island.
+All right. I'll begin. When it's finished I'd like to hear something nice.
+
+## what/no
+Not today. Wood and I aren't friends at the moment.
+
+## next/done
+I've been building, as you wanted. It stands. I leaned on it, very carefully.
+I've put my back into it. Look down, you can see it from there.
+
+## next/failed
+I'd hardly started, and then there was something missing. There's always something missing.
+
+## what/site
+Build what? Everything that we need is standing.
+There's nothing to build just now. I'd only be piling up wood.
+Everybody's got a roof over their head. I'd be building just for the sake of it.
+Not at the moment. When somebody starts something, I'll carry my share.

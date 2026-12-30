@@ -1,0 +1,11 @@
+## what
+Is there anything you're afraid of?
+
+## more/yes
+You, too. That makes it a bit lighter for me.
+
+## more/no
+Nothing at all? I'd like to borrow that for one night.
+
+## more/other
+I won't tell anybody. We've all got something.

@@ -1,0 +1,22 @@
+## what
+I'd like to see what's farther out. Should I go?
+There's a part of the land nobody talks about. Would you go and look?
+
+## more/yes
+Then I'm off. Tell nobody.
+I knew you'd say yes. My things are packed.
+
+## more/no
+Then I'll stay and wonder.
+Maybe you know something I don't.
+
+## more/other
+So you've never been there, either.
+
+## next/done
+I went and looked, as you said. There's more land than we need.
+I've been out there. I'd go again, and next time I'd take more water.
+
+## next/failed
+I set out, as you said, and turned back. It was too much for me.
+I didn't get far. The land's bigger than my legs.

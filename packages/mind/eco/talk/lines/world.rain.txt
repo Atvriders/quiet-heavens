@@ -1,0 +1,41 @@
+## what
+The sky letting go of something it's been holding for days.
+Free water, only badly aimed.
+
+## feel/like
+Yes, when I'm inside and somebody else isn't.
+I like the smell just before. The ground knows it first.
+
+## feel/plain
+You get wet, you get dry again. I don't make a fuss.
+
+## feel/fear
+When it doesn't stop I lie awake and listen to how high it is.
+
+## why/like
+Because afterwards everything looks as if it had been forgiven.
+Nobody can send you out for wood while it's raining.
+
+## why/plain
+It comes when it wants to. I've stopped asking it.
+
+## why/fear
+I've seen what the river does with it.
+
+## how
+The clouds get too heavy, like a basket, and the bottom gives way.
+You'd know that better than me. I thought it was you.
+
+## is
+You can smell it from here. Not long now, or not long ago.
+
+## next
+It'll stop when I've put my dry things on. It always does.
+
+## more
+The frogs always know before we do, and they never tell anybody.
+Children stand in it with their mouths open. I would, too, if nobody were looking.
+
+## why/because
+Because {event}, {when}. I've looked at rain differently ever since.
+{event}. That was {when}. You don't forget where it came from.

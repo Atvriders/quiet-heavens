@@ -1,0 +1,11 @@
+## what
+Do you talk to others the way you talk to me?
+
+## more/yes
+I thought so. Do they say funnier things?
+
+## more/no
+Only to me? I won't tell anybody. All right, one.
+
+## more/other
+I'm not jealous. A little.

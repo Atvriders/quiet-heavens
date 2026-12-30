@@ -1,0 +1,37 @@
+## what
+Something that's always hungry and is kind to you as long as you feed it.
+It's the middle. Wherever it is, that's where we sit.
+
+## feel/like
+Yes. You can look into it for a whole evening without anybody asking what you're doing.
+
+## feel/plain
+It keeps me warm. In return I fetch its wood.
+
+## feel/fear
+It only takes one spark and a dry day. I always sit where I can get out.
+
+## why/like
+Because everybody's nicer with that light on their faces.
+
+## why/plain
+It's a tool. A knife that's warm.
+
+## why/fear
+I've a mark on my arm from it. It didn't even mean to.
+
+## how
+It's asleep in the wood. You rub until it wakes up, and it wakes up in a bad temper.
+
+## is
+Follow the smoke. There's always somebody sitting there who knows better.
+
+## next
+If nobody puts wood on, it'll go out. That goes for a lot of things.
+
+## more
+The blue bit at the bottom is the hottest. Don't ask me how I know.
+
+## why/because
+Because {event}, {when}. We've had the evenings since then.
+{event}. That was {when}. I still like to think of it.

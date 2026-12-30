@@ -1,0 +1,46 @@
+## what
+A great deal of water that can't decide whether to come or go.
+It's where the land stops explaining itself.
+Salt, wind, and something moving underneath.
+
+## feel/like
+Yes. I could sit there until somebody fetches me.
+I like how it goes on talking when nobody answers.
+
+## feel/plain
+It's big, it's wet, it's there. I've got a river, that's enough for me.
+You can't drink it, and you can't build on it.
+
+## feel/fear
+I don't turn my back on it. It takes one more step each time.
+No. You can't see what's under you, and it can see you.
+
+## why/like
+Because it's the only thing here I'll never get to the end of.
+It washes things up. Every morning it's a different present.
+
+## why/plain
+I've never had anything to do with it. We greet each other from a distance.
+
+## why/fear
+Because it's stronger than everybody I know, all at once.
+It's quiet just before it isn't.
+
+## how
+All the rivers run in there, and nobody lets it out again. It must be full some day.
+I think it's the sweat of the world. Taste it.
+
+## is
+Of course I have. It's hard to miss, you keep running into it.
+You can hear it from here, if you hold your breath.
+
+## next
+It'll go out, and then it'll come back. It has never once forgotten.
+
+## more
+There are days when it glows at night. I put my hand in, and it was only water.
+Shells keep the sound of it. Hold one to your ear.
+
+## why/because
+You ask because you don't know. {event}. That was {when}, and since then I've seen it differently.
+Because {event}. I can't look at it without thinking of that.

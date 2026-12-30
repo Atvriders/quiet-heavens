@@ -15,6 +15,10 @@ async function newWorld(request: Parameters<typeof apiSession>[0], context: Para
 test.describe.serial('people', () => {
   test('creates two people, inspects needs, drinks, follows and auto-pauses on death', async ({ page, request, context }) => {
     const worldId = await newWorld(request, context, 'E2E people');
+    // Only a death may stop this world: any other news (a prayer, a discovery) could do so while the test waits for somebody to drink.
+    const { ui } = (await (await request.get(`${BASE}/api/settings`)).json()) as { ui: { autoPause: Record<string, boolean> } };
+    const onlyDeath = Object.fromEntries(Object.keys(ui.autoPause).map((trigger) => [trigger, trigger === 'death']));
+    expect((await request.put(`${BASE}/api/settings`, { headers: { origin: BASE }, data: { ui: { autoPause: onlyDeath } } })).ok()).toBeTruthy();
 
     // The map is exposed so the test can click a known land tile.
     const mapRes = await request.get(`${BASE}/api/worlds/${worldId}/map`);
@@ -60,11 +64,7 @@ test.describe.serial('people', () => {
     await page.getByRole('button', { name: 'Follow' }).click();
     await expect(page.getByRole('button', { name: 'Stop following' })).toBeVisible();
 
-    // Death auto-pauses the world and raises a toast. Only a death may do so here: anything else that is news
-    // (a prayer, a discovery) could stop the world a moment before it.
-    const { ui } = (await (await request.get(`${BASE}/api/settings`)).json()) as { ui: { autoPause: Record<string, boolean> } };
-    const onlyDeath = Object.fromEntries(Object.keys(ui.autoPause).map((trigger) => [trigger, trigger === 'death']));
-    expect((await request.put(`${BASE}/api/settings`, { headers: { origin: BASE }, data: { ui: { autoPause: onlyDeath } } })).ok()).toBeTruthy();
+    // Death auto-pauses the world and raises a toast.
     await request.post(`${BASE}/api/worlds/${worldId}/control`, { data: { speed: 5 } });
     const killed = await request.post(`${BASE}/api/test/worlds/${worldId}/kill/${ash.id}`);
     expect(killed.status()).toBe(204);

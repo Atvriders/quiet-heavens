@@ -1,0 +1,21 @@
+## what/yes
+I'll see where they've got to. Up on something, I expect.
+All right. I'll take something to eat with me, otherwise they'll eat my sleeve.
+
+## what/no
+One of them has a grudge against me. I'm staying here.
+
+## next/done
+They're all in. I counted, and it was one too many. I left it at that.
+I was with the goats. We talked about you.
+
+## next/failed
+They were gone. I stood in an empty meadow and clicked my tongue.
+
+## what/no_skill
+They don't listen to me. Nobody has told me what to say to them.
+
+## what/pen
+We don't keep any animals here. The ants do what they want.
+Which goats? The ones I know run away from me.
+Nobody here keeps any. They'd have to want to stay first.

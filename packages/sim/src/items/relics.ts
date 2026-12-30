@@ -4,6 +4,7 @@ import { emit } from '../core/events.js';
 import type { ArtifactState, WorldState } from '../core/state.js';
 import type { Human, InventorySlot } from '../humans/model.js';
 import { removeItem } from '../humans/items.js';
+import { wholeSlot } from '../core/shapes.js';
 
 /** C-RELICS constants. */
 export const STONE_CHIP_CHANCE = 0.9;
@@ -66,13 +67,13 @@ function makeRelicSlot(
   relic: RelicInfo,
 ): InventorySlot {
   const id = ++state.counters.relic!;
-  const slot: InventorySlot = {
+  const slot = wholeSlot({
     item,
     qty: 1,
     acquiredTick: state.tick,
     id,
     relic: { ...relic, holders: [...new Set(relic.holders)] },
-  };
+  });
   holder.inventory.push(slot);
   emit(state, 'relic.made', { itemId: id, holderId: holder.id, label: relic.label });
   return slot;
@@ -256,11 +257,11 @@ export function passRelicsAtDeath(state: WorldState, h: Human): InventorySlot[] 
   h.inventory = remaining;
   for (const slot of moving) {
     const relic = slot.relic!;
-    const next: InventorySlot = {
+    const next = wholeSlot({
       ...slot,
       acquiredTick: state.tick,
       relic: { ...relic, holders: [...new Set([...relic.holders, kin.id])] },
-    };
+    });
     kin.inventory.push(next);
     passed.push(next);
   }

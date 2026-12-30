@@ -1,0 +1,40 @@
+## what
+That needs more than my two hands. I'll ask round who's got a good back.
+A whole house for you? You haven't even got anything to put in it.
+
+## why
+Do you get rained on where you are?
+
+## what/yes
+I'll begin {thing} for you. Don't count the days. It takes many hands.
+{thing} it is. I'll look for good stones first, and then for people to carry them.
+Good. I'll start on {thing} and call the others.
+
+## what/no_skill
+I'd like to, but nobody here knows how to build {thing}.
+{thing}? We put mud on reeds here. Somebody would have to show us first.
+
+## what/busy
+We've begun something else. First that, then {thing}.
+Every hand is busy with what we've already started. Ask me again when it stands.
+
+## what/there
+There's {thing} here already. Haven't you seen it?
+We've got {thing}. One is enough to sweep.
+
+## what/no
+You want {thing}, and we carry the stones. No.
+Ask somebody who trusts you more than I do.
+
+## is/going
+It's growing. Every day there's a little more of it. {thing} takes time.
+Slowly. You asked for {thing}, but you didn't say how heavy the stones are.
+
+## next/done
+It's done. {thing} stands here now, and my back will never be the same.
+Come and look. {thing}, just as you asked.
+We laid the last stone today. Now you have {thing}.
+
+## next/failed
+I began {thing} for you, and it still isn't finished. I'm sorry.
+We couldn't finish {thing}. There were too few hands.

@@ -1,0 +1,9 @@
+## what/saw
+Have you heard? {event}. {when}, they say.
+{event}. I wasn't there, but I've had it from three people.
+Guess what. {event}, and nobody told us.
+
+## what/own
+You won't believe it. {event}.
+{event}, {when}. Go on, say something nice.
+Listen, {event}. I had to tell somebody.

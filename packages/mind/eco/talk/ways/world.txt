@@ -1,0 +1,701 @@
+# How players ask about the world, and about the voice.
+## world.sea/what
+What does the sea look like?
+What is the sea?
+Tell me about the sea.
+What do you think of the sea?
+What do you see when you look at the sea?
+## world.sea/feel
+Is the sea dangerous?
+Are you afraid of the water?
+Can one drown there?
+Do you like the sea?
+Are you afraid of the sea?
+Does the sea scare you?
+Do you like to swim in the sea?
+## world.sea/why
+Why do you like the sea?
+Why are you afraid of the sea?
+## world.sea/how
+Why is the sea salty?
+Where does the sea come from?
+Why does the sea have waves?
+How deep is the sea?
+## world.river/feel
+Do you like the river?
+## world.river/how
+Where does the river come from?
+Where does the river go?
+## world.rain/what
+What is rain?
+Tell me about the rain.
+## world.rain/feel
+Do you like rain?
+Do you like it when it rains?
+Do you need rain?
+Do you want rain?
+Should I send rain?
+## world.rain/how
+Where does rain come from?
+Why does it rain?
+How does rain happen?
+## world.rain/next
+Will it rain?
+Will it rain tomorrow?
+Do you think it will rain?
+When will it rain?
+## world.storm/feel
+Are you afraid of storms?
+Do you like storms?
+Are you afraid of thunder?
+## world.storm/how
+What is thunder?
+Where does lightning come from?
+Why are there storms?
+## world.wind/how
+Where does the wind come from?
+What is wind?
+## world.sun/what
+What is the sun?
+What do you think the sun is?
+Tell me about the sun.
+## world.sun/how
+Why does the sun shine?
+Where does the sun go at night?
+Where does the sun go?
+Why does the sun rise?
+Who made the sun?
+## world.sun/feel
+Do you like the sun?
+## world.moon/what
+What is the moon?
+What do you think the moon is?
+## world.moon/how
+Where does the moon go during the day?
+Why does the moon change?
+What is the moon made of?
+Why is the moon sometimes gone?
+## world.stars/what
+What are stars?
+What do you think the stars are?
+What are the stars?
+What do you see in the stars?
+## world.stars/how
+Where do the stars go in the morning?
+Why do the stars shine?
+How many stars are there?
+Who made the stars?
+## world.stars/feel
+Do you like to watch the stars?
+Do you like the stars?
+Do you look at the stars?
+## world.sky/how
+Why is the sky blue?
+What is the sky made of?
+What is above the sky?
+How high is the sky?
+What is behind the sky?
+## world.sky/what
+What do you see in the sky?
+What is the sky?
+What do you think is up there?
+## world.night/feel
+Are you afraid of the dark?
+Do you like the night?
+Are you scared of the dark?
+Do you like the dark?
+## world.night/why
+Why are you afraid of the dark?
+Why do you like the night?
+Why are people afraid of the dark?
+## world.night/how
+Why is it dark at night?
+Why does it get dark?
+Why is there night?
+## world.winter/feel
+Do you like winter?
+Are you afraid of the winter?
+Do you like snow?
+Do you like the cold?
+## world.winter/next
+Will the winter be hard?
+Are you ready for winter?
+When will winter come?
+## world.winter/how
+Why does winter come?
+Why is it cold in winter?
+What is snow?
+Have you ever seen snow?
+## world.spring/feel
+Do you like spring?
+## world.summer/feel
+Do you like summer?
+## world.autumn/feel
+Do you like autumn?
+## world.weather/is
+How is the weather?
+What is the weather like?
+Is it raining?
+Is the weather good?
+What is the weather like today?
+Is it warm there?
+Is the sun shining?
+Is it sunny?
+Is it snowing?
+## world.weather/feel
+Do you like this weather?
+What weather do you like?
+## world.weather/next
+Will the weather get better?
+What will the weather be like tomorrow?
+## world.fire/what
+What is fire?
+Tell me about fire.
+## world.fire/feel
+Do you like fire?
+Are you afraid of fire?
+## world.fire/how
+Where does fire come from?
+Why is fire hot?
+How does fire work?
+## world.forest/what
+What is in the forest?
+Tell me about the forest.
+## world.forest/feel
+Do you like the forest?
+Are you afraid of the forest?
+Is the forest dangerous?
+## world.mountain/what
+What is on the mountain?
+Have you been on the mountain?
+Have you been up the mountain?
+Tell me about the mountain.
+## world.mountain/feel
+Do you like the mountains?
+## world.wolves/is
+Have you ever seen a wolf?
+Did you ever see one?
+Did you ever meet a wolf?
+Have you ever killed a wolf?
+Are there wolves?
+Have you seen any wolves?
+Are the wolves near?
+Are there wolves near you?
+## world.wolves/feel
+Are you afraid of wolves?
+Do you like wolves?
+## world.wolves/next
+What do you do when a wolf comes?
+What would you do if you met a wolf?
+What will you do about the wolves?
+## world.animals/what
+What animals are there?
+What animals live here?
+Which animals live on the island?
+Tell me about the animals.
+## world.animals/feel
+Do you like animals?
+Do you have a pet?
+## world.animals/how
+Do animals have feelings?
+Can animals think?
+Do animals understand you?
+## world.birds/how
+Where do the birds fly to?
+Why can birds fly?
+Where do the birds go?
+Why do birds sing?
+## world.birds/feel
+Do you like birds?
+## world.fish/feel
+Do you like fish?
+## world.deer/feel
+Do you feel sorry for the deer?
+Do you like deer?
+## world.insects/feel
+Do you like insects?
+Are you afraid of spiders?
+## world.snake/feel
+Are you afraid of snakes?
+Are there snakes here?
+## world.flowers/feel
+Do you like flowers?
+## world.flowers/how
+Why do flowers bloom?
+Why are flowers beautiful?
+How do plants grow?
+Why do trees lose their leaves?
+## world.island/what
+What is the land like?
+What kind of place is this?
+Tell me about the island.
+What is the island like?
+What is this place?
+Where are we?
+What is this island called?
+How big is the island?
+## world.island/feel
+Do you like the island?
+Do you like this place?
+Is it beautiful there?
+Is it a good place to live?
+## world.horizon/what
+What is on the other side?
+Is there land behind the water?
+What do you think is out there?
+What is behind the sea?
+What is on the other side of the sea?
+What do you think is beyond the sea?
+What is behind the horizon?
+What is out there?
+Is there anything beyond the island?
+Are there other lands?
+Is there an end to the world?
+## world.horizon/feel
+Do you want to know what is beyond the sea?
+Are you curious about what is out there?
+## world.shadow/how
+What is a shadow?
+Why do you have a shadow?
+What do you see in the water when you look down?
+## world.rainbow/how
+What is a rainbow?
+Where does the rainbow come from?
+Why are there rainbows?
+## world.earth/how
+Is the earth flat?
+Is the world round?
+What is under the ground?
+How big is the world?
+What is the world made of?
+## world.quake/how
+Why does the ground shake?
+## world.cave/what
+What is in the cave?
+Have you been in a cave?
+## world.boats/what
+Do you have boats?
+Have you ever seen a ship?
+Can you sail?
+## voice.who/what
+Who do you think is speaking to you?
+Who am I?
+Who do you think I am?
+What am I?
+What do you think I am?
+Do you know who I am?
+Do you know who is talking to you?
+Who is speaking to you?
+What do you know about who I am?
+## voice.who/why
+Why do you think I am a god?
+Why do you think that about me?
+What makes you think so?
+## voice.who/how
+How do you know who I am?
+How do you know I am real?
+How do you know that I am not lying?
+How do you know if I am telling the truth?
+How can you be sure?
+How can you know that?
+## voice.good/feel
+Do you think I am good?
+Am I good?
+Am I a good god?
+Am I a bad god?
+Do you think I am kind?
+Do you think I am evil?
+Am I cruel?
+## voice.good/why
+Why do you think I am good?
+Why do you think I am cruel?
+Why am I not good?
+## voice.love/feel
+Do you love me?
+Do you like me?
+Do you care about me?
+How do you feel about me?
+What do you feel for me?
+What do you think of me?
+What do you think about me?
+## voice.love/why
+Why do you love me?
+Why do you like me?
+Why do you not like me?
+## voice.trust/feel
+You do not believe me.
+You do not believe me, do you?
+You do not trust me.
+Do you think I am lying?
+Do you trust me?
+Do you believe me?
+Do you believe in me?
+Do you have faith in me?
+Do you think I exist?
+Do you doubt me?
+## voice.trust/why
+Why do you trust me?
+Why do you believe in me?
+Why do you not believe me?
+Why do you not trust me?
+Why do you doubt me?
+Why did you stop believing?
+Why did you stop praying?
+## voice.trust/next
+What would make you believe me?
+What can I do so that you trust me?
+How can I prove it to you?
+How can I convince you?
+Do you want a sign?
+What would convince you?
+## voice.fear/feel
+Are you afraid of me?
+Do you fear me?
+Are you scared of me?
+Do I scare you?
+Do I frighten you?
+## voice.fear/why
+Why are you afraid of me?
+Why are you not afraid of me?
+Why do you fear me?
+## voice.where/where
+Where do you think I am?
+Where am I?
+Where do I live?
+Do you know where I am?
+Where does my voice come from?
+Where do you think my voice comes from?
+## voice.looks/what
+What do you think I look like?
+What do I look like?
+How do you imagine me?
+What do you see when you think of me?
+Can you see me?
+Have you ever seen me?
+Do you want to see me?
+## voice.sound/is
+Can you hear me?
+Do you hear me?
+Do you hear my voice?
+Can you hear my voice?
+## voice.sound/what
+What does my voice sound like?
+How do I sound?
+What do I sound like?
+What is it like to hear me?
+How does it feel when I speak to you?
+How do you hear me?
+## voice.purpose/why
+Why do you think I am talking to you?
+Why do you think I speak to you?
+Why did I choose you?
+Why am I talking to you?
+Do you know why I talk to you?
+## voice.want/what
+What should I do for you?
+What can I do for you?
+What do you need from me?
+Do you need anything from me?
+How can I help you?
+How can I protect you?
+What do you expect from me?
+Can I help you with that?
+What do you think I want?
+What do you think I want from you?
+What do I want?
+What does a god want?
+## voice.silence/feel
+Did you miss my voice?
+Were you lonely without me?
+Did you miss me?
+Have you missed me?
+Did you notice I was gone?
+Did you think about me?
+Do you think of me when I am silent?
+## voice.silence/why
+Why do you think I was silent?
+Why do you think I did not answer?
+## voice.power/what
+What can I do?
+What do you think I can do?
+Do you think I am powerful?
+How powerful am I?
+Do you know what I can do?
+Can I do everything?
+## voice.wonders/what
+What have I ever done for you?
+What have I done for you?
+Have I ever helped you?
+Did you see the rain I sent?
+Did you like the rain?
+Did you like my gift?
+What do you think about what I did?
+Did you see the light in the sky?
+Did you see the rainbow?
+What did you think when the sun went dark?
+Did you like what I made for you?
+## voice.wonders/is
+Was that me?
+Do you think that was me?
+Do you know that I did that?
+## voice.prayers/what
+What did you pray for?
+Do you pray to me?
+Do you pray?
+What do you ask for when you pray?
+Did you ask me for something?
+What did you ask me for?
+What are you praying for?
+## voice.prayers/feel
+Did I answer your prayer?
+Did I answer your prayers?
+Do I answer your prayers?
+## voice.serve/next
+Will you serve me?
+Will you worship me?
+Will you follow me?
+Will you obey me?
+Will you do what I say?
+Would you do anything for me?
+Would you die for me?
+Will you be my servant?
+Would you kill for me?
+## voice.serve/why
+Why do you serve me?
+Why do you obey me?
+Why will you not obey me?
+Why do you not worship me?
+## voice.death/why
+Why did I let them die?
+Why did I let people die?
+Why did I let her die?
+Why do you think I let people die?
+Why did I not help?
+Why do you think I did not save them?
+Then why did I let people die?
+## voice.death/feel
+Are you angry that I did not save her?
+Do you blame me for her death?
+Do you blame me?
+## voice.others/what
+What do the others think about me?
+What do the others say about me?
+Do the others believe in me?
+Do your people believe in me?
+What do people say about me?
+Do they talk about me?
+Does anyone else hear me?
+## voice.game/is
+Do you know that you are not real?
+Is any of this real?
+Are you real?
+Are you a real person?
+Is this real?
+Are you an AI?
+Are you a robot?
+Are you a computer?
+Is this a game?
+Are you just a program?
+Are you alive?
+Are you conscious?
+Do you have a soul or are you a machine?
+Do you know that you are in a simulation?
+Do you know this is a game?
+## voice.game/what
+What would you say if I told you this is a game?
+What do you think is real?
+What is reality?
+## voice.game/if
+What if you are not real?
+What if this is all a dream?
+What if you live in a simulation?
+What if I made all of this up?
+What if none of this is real?
+## voice.game/how
+How do you know that you are real?
+Can you prove that you are real?
+## voice.wrong/what
+What did I do wrong?
+Did I do something wrong?
+Are you angry with me?
+Are you mad at me?
+Are you disappointed in me?
+Did I hurt you?
+Have I disappointed you?
+What have I done to you?
+## voice.wrong/next
+How can I make it up to you?
+What can I do to make it up to you?
+How can I make it right?
+What can I do to make it better?
+How can I fix it?
+## voice.known/what
+What do you know about me?
+What do you remember about me?
+Do you remember what I told you about myself?
+What have I told you about me?
+Do you remember me?
+Do you remember anything about me?
+## voice.told/what
+What did I tell you?
+Do you remember what I said?
+What did I say to you?
+Do you remember what I told you?
+Do you remember my words?
+What was the last thing I told you?
+What did I say last time?
+What did the Creator tell you?
+What did the voice say to you?
+## voice.promised/feel
+Do you think I will keep my promise?
+Do you believe I will keep my word?
+## voice.promised/next
+What if I break my promise?
+What will you do if I do not keep my word?
+## world.place/is
+Have you been to <place>?
+Have you ever been to <place>?
+Do you know <place>?
+Did you ever go to <place>?
+Have you seen <place>?
+## world.place/what
+What is <place> like?
+Tell me about <place>.
+What is at <place>?
+What can you find at <place>?
+What do you know about <place>?
+Is there anything at <place>?
+What did you do at <place>?
+What happened at <place>?
+## world.place/where
+Where is <place>?
+How do I get to <place>?
+How far is <place>?
+Is <place> far away?
+Which way is <place>?
+## world.place/feel
+Do you like <place>?
+Are you afraid of <place>?
+What do you think of <place>?
+Is <place> beautiful?
+Is <place> dangerous?
+## world.place/why
+Why is it called <place>?
+Why do you go to <place>?
+Why does nobody go to <place>?
+## world.place/who
+Who lives at <place>?
+Who goes to <place>?
+Who was with you at <place>?
+## world.place/when
+When were you at <place>?
+When did you last go to <place>?
+## world.place/next
+Will you go to <place>?
+Would you like to go to <place>?
+Will you take me to <place>?
+## voice.promised/what
+What did I promise you?
+Did I promise you anything?
+Did I keep my promise?
+Have I kept my word?
+## voice.help/why
+Why should I help you?
+Why should I care about you?
+Why should I send you rain?
+Give me a reason to help you.
+Give me one good reason.
+What makes you worth helping?
+## voice.help/feel
+Do you need my help?
+Do you need me?
+Can you manage without me?
+Would you be better off without me?
+## world.horizon/next
+Would you like to see what is out there?
+Will you ever sail there?
+## world.any/where
+Where is the lake?
+Where can I find clay?
+Where do you get your wood?
+Where do the reeds grow?
+Is there a lake near here?
+Where is the nearest spring?
+How far is the marsh?
+Which way is the desert?
+Where does the grain grow?
+Where do you find roots?
+## world.sea/where
+Where is the sea?
+How far is the sea?
+Which way is the sea?
+How do I get to the sea?
+Is the sea far from here?
+Can you see the sea from here?
+Do you live close to the sea?
+## world.river/where
+Where is the river?
+Where does the river start?
+How do I get to the river?
+Is there a river near here?
+How far is it to the river?
+## world.water/where
+Where do you get your water?
+Where can I find water?
+Where do you go to drink?
+Is there water near your house?
+## world.forest/where
+Where is the forest?
+How do I get to the forest?
+Is the forest far away?
+Which way are the trees?
+## world.mountain/where
+Where is the mountain?
+How far are the hills?
+Which way is the mountain?
+Are there mountains here?
+## world.fruit/where
+Where can I find berries?
+Where do the best berries grow?
+Where do you find your fruit?
+Are there any berries nearby?
+## world.fish/where
+Where are the fish?
+Where can I catch fish?
+Where are the most fish?
+## world.deer/where
+Where are the deer?
+Have you seen any deer around here?
+Where do the deer live?
+Where should I look for deer?
+## world.wolves/where
+Where are the wolves?
+Where do the wolves live?
+Where do the wolves sleep?
+Have you seen the wolves nearby?
+## world.goats/where
+Where are the goats?
+Where do your goats go?
+## world.animals/where
+Where are the animals?
+Where do the animals live?
+## world.stone/where
+Where do you find stones?
+Where can I find good stones?
+Where does your flint come from?
+## world.cave/where
+Where is the cave?
+Are there any caves near here?
+## world.sun/where
+Where is the sun?
+Where is the sun now?
+## world.moon/where
+Where is the moon?
+## world.stars/where
+Where are the stars?
+Can you see the stars from there?
+## world.rain/where
+Where is the rain?
+Where does the rain stay?
+## world.birds/where
+Where are the birds?

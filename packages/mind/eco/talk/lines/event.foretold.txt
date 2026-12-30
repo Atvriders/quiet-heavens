@@ -1,0 +1,41 @@
+## next/came
+{event}, just as you told me.
+You were right. {event}. I stood there with my mouth open.
+It happened. {event}, and I thought of you at once.
+
+## next/not
+I waited for {thing}, the way you said. I waited for nothing.
+You promised me {thing}. I'm still standing here with empty hands.
+
+## next/spared
+You said {who} would die. {who} is alive. I've never been so glad that you were wrong.
+I watched over {who} every night, because of what you said. Nothing happened. Don't do that to me again.
+{who} still lives. Either you were wrong, or you changed your mind.
+
+## is/came
+You were right. {event}.
+Yes. {event}, and nobody but me had known.
+
+## is/not
+No. I looked out for {thing}, and nothing came.
+You weren't right about {thing}. It happens to all of us.
+
+## is/spared
+No. {who} is alive, and I'm glad of it.
+You weren't. {who} still lives.
+
+## is/open
+Not yet. I'm still looking out for {thing}.
+We'll see. I haven't given up on {thing}.
+
+## is/none
+You haven't told me about anything that was still to come.
+What did you say would happen? I'd remember that.
+
+## feel/came
+It frightens me a little that you knew.
+I'll listen better the next time.
+
+## feel/not
+I felt foolish, standing there and waiting.
+It's all right. Everybody's wrong now and then.

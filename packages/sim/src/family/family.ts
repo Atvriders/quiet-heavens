@@ -6,7 +6,8 @@ import { discoveryWords } from '../chronicle/text.js';
 import { emit } from '../core/events.js';
 import { humanById } from '../core/humansIndex.js';
 import { grant } from '../tech/discoveries.js';
-import { ensureTie, getRegardRaw, tieBetween } from '../social/relationships.js';
+import { natureChanged } from '../social/liking.js';
+import { ensureTie, getRegardRaw, setBond, tieBetween } from '../social/relationships.js';
 
 const YEAR_DAYS = Math.max(1, Math.round(TICKS_PER_YEAR / TICKS_PER_DAY));
 const YOUNG_DISCOVERIES = new Set<Discovery>([
@@ -345,6 +346,7 @@ export function familyEducationDaily(state: WorldState): number {
       }
     }
   }
+  natureChanged(state);
   return taught;
 }
 
@@ -458,6 +460,8 @@ export function householdsDaily(state: WorldState): void {
   }
 }
 
+const JEALOUS_APART = 6 * TICKS_PER_DAY;
+
 /** Friendships, rivalries, reconciliation and jealousy grow out of daily regard. */
 export function relationshipDramaDaily(state: WorldState): void {
   // Friendship and rivalry thresholds.
@@ -468,13 +472,16 @@ export function relationshipDramaDaily(state: WorldState): void {
     const ra = getRegardRaw(state, a.id, b.id);
     const rb = getRegardRaw(state, b.id, a.id);
     if (tie.bond === 'none' && tie.familiarity >= 30 && ra.affinity >= 45 && rb.affinity >= 45 && ra.trust >= 35 && rb.trust >= 35) {
-      tie.bond = 'friend';
+      setBond(state, tie, 'friend');
       emit(state, 'relationship.friends', { a: a.id, b: b.id, affinity: Math.min(ra.affinity, rb.affinity), familiarity: tie.familiarity });
+    } else if (tie.bond === 'friend' && Math.min(ra.affinity, rb.affinity) < 25 && Math.min(ra.affinity, rb.affinity) > -20) {
+      // r7 C-LIKING: friends who have drifted apart are no friends any more.
+      setBond(state, tie, 'none');
     } else if ((tie.bond === 'none' || tie.bond === 'friend') && (ra.affinity <= -20 || rb.affinity <= -20 || ra.trust <= 15 || rb.trust <= 15)) {
-      tie.bond = 'rival';
+      setBond(state, tie, 'rival');
       emit(state, 'relationship.rivals', { a: a.id, b: b.id, affinity: Math.min(ra.affinity, rb.affinity), trust: Math.min(ra.trust, rb.trust) });
     } else if (tie.bond === 'rival' && ra.affinity >= 0 && rb.affinity >= 0 && ra.trust >= 30 && rb.trust >= 30) {
-      tie.bond = 'friend';
+      setBond(state, tie, 'friend');
       remember(a, `You and ${b.name} have made peace.`);
       remember(b, `You and ${a.name} have made peace.`);
       emit(state, 'relationship.reconciled', { a: a.id, b: b.id, affinity: Math.min(ra.affinity, rb.affinity) });
@@ -486,6 +493,9 @@ export function relationshipDramaDaily(state: WorldState): void {
     if (!a.alive || a.partnerId === null) continue;
     const b = humanById(state, a.partnerId);
     if (!b || !b.alive || jealousToday.has(b.id)) continue;
+    // r7: up to 2.1.1 it was every day for as long as it lasted, and people thought of nothing else.
+    const couple = tieBetween(state, a.id, b.id);
+    if (couple?.pangTick !== undefined && state.tick - couple.pangTick < JEALOUS_APART) continue;
     const ab = getRegardRaw(state, a.id, b.id).affinity;
     let rival: Human | null = null;
     let best = ab + 30;
@@ -503,6 +513,7 @@ export function relationshipDramaDaily(state: WorldState): void {
     }
     if (rival) {
       jealousToday.add(b.id);
+      if (couple) couple.pangTick = state.tick;
       const ba = getRegardRaw(state, b.id, a.id);
       ba.affinity = Math.max(-100, round3(ba.affinity - 1.5));
       ba.trust = Math.max(0, round3(ba.trust - 1.5));

@@ -1,0 +1,3 @@
+# Many lines are written at the same time on different branches. Each is a line of its own, so both sides are kept.
+packages/mind/eco/talk/lines/*.txt merge=union
+packages/mind/eco/talk/ways/*.txt merge=union

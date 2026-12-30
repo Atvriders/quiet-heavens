@@ -1,0 +1,32 @@
+## what/seen
+{thing}, that was {when}. Was that you? I always thought so.
+You mean {thing}? I still tell people about it, {when} or not.
+
+## what/none
+What did you do? I must have been looking the other way.
+I haven't noticed anything. Was it something small?
+
+## feel/seen
+My knees went soft. {thing} isn't something you see every day.
+I was glad and frightened. {thing} was a bit much for one person.
+
+## feel/none
+I'd have liked to see it.
+
+## why/seen
+I think you were sorry for us. Or you wanted us to look up.
+You tell me. We've sat over {thing} for whole evenings, and everybody knows better.
+
+## why/none
+You'd have to tell me what for. I only see what's in front of my feet.
+
+## is/yes
+Yes. {thing}. I was there.
+I did, and I've got people who can swear to it.
+
+## is/no
+No. Next time say something beforehand, and I'll look up.
+I didn't see anything. I'm sorry. Was it good?
+
+## more
+Can you do it again? Smaller, though.

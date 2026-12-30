@@ -172,6 +172,21 @@ describe('P2.3 pathing', () => {
     expect(path?.cost).toBeCloseTo(9, 5);
   });
 
+  it('the way back is the same whether or not somebody asked for the way there first (a reloaded world has asked nobody)', () => {
+    const { size, biome, meadow: [mx, my] } = makeSim().state.map!;
+    const finder = () => new PathFinder(size, Uint8Array.from(biome), () => 0.3, new Set(), new Set());
+    const used = finder();
+    let other = 0;
+    for (let i = 0; i < 40; i++) {
+      const [a, b]: [[number, number], [number, number]] = [[mx + (i % 7) - 3, my + (i % 5) - 2], [mx + ((i * 5) % 23) - 11, my + ((i * 7) % 19) - 9]];
+      const there = used.find(a, b);
+      const back = used.find(b, a);
+      expect(back, `${b} to ${a}`).toEqual(finder().find(b, a));
+      if (there && back && JSON.stringify([...there.tiles.slice(0, -1)].reverse()) !== JSON.stringify(back.tiles.slice(0, -1))) other += 1;
+    }
+    expect(other).toBeGreaterThan(0); // some ways back are other ways, or this test proves nothing
+  });
+
   it('the path uses a ford and closes when the river floods', () => {
     const sim = makeSim();
     const size = sim.state.map!.size;

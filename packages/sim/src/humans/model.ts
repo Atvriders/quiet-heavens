@@ -14,6 +14,7 @@ import type {
   TraitName,
 } from '@qh/contracts';
 import { LIFE_STAGE_START_YEARS, NEEDS, SKILLS, TRAITS, TICKS_PER_YEAR } from '@qh/contracts';
+import { wholeBelief, wholeNeeds, wholeSkills, wholeTraits } from '../core/shapes.js';
 
 export type TargetRef =
   | { kind: 'human'; id?: number }
@@ -210,28 +211,34 @@ export interface Human {
   religiousAffiliation?: number | null;
   /** lines this person has said, so Eco never repeats one verbatim */
   recentLines: string[];
+  /** ext: r7 C-DIARY: what they remember of their days, and the strongest moments of their life */
+  diary?: import('../talk/diary.js').Diary;
+  /** ext: r7 C-MATTERS: how their talk with the voice stands; only the Eco engine writes it */
+  talk?: import('@qh/contracts').TalkState;
+  /** ext: r7 C-ERRAND: what the voice asked for and they agreed to do */
+  errand?: import('../talk/errands.js').Errand;
 }
 
 export function freshTraits(partial?: Partial<Traits>): Traits {
   const out = {} as Traits;
   for (const t of TRAITS) out[t] = partial?.[t] ?? 0.5;
-  return out;
+  return wholeTraits(out);
 }
 
 export function fullNeeds(): Needs {
   const out = {} as Needs;
   for (const n of NEEDS) out[n] = n === 'social' ? 70 : 100;
-  return out;
+  return wholeNeeds(out);
 }
 
 export function freshSkills(): Record<Skill, number> {
   const out = {} as Record<Skill, number>;
   for (const s of SKILLS) out[s] = 0;
-  return out;
+  return wholeSkills(out);
 }
 
 export function freshBelief(): BeliefState {
-  return {
+  return wholeBelief({
     heardVoice: false,
     firstHeardTick: null,
     conception: '',
@@ -247,7 +254,7 @@ export function freshBelief(): BeliefState {
     trustInVoice: 0,
     devotions: [],
     pendingFacts: [],
-  };
+  });
 }
 
 export function stageFor(ageYears: number): LifeStage {
@@ -316,10 +323,10 @@ export function moodWord(m: number): string {
 
 /** C-DAYS §8: they live here from now on. Every move for good goes through this, or they would walk back to their old home in the evening. */
 export function moveIn(h: Human, x: number, y: number): void {
-  h.x = x;
-  h.y = y;
-  h.homeX = x;
-  h.homeY = y;
+  h.x = x | 0;
+  h.y = y | 0;
+  h.homeX = h.x;
+  h.homeY = h.y;
   h.action = null;
   h.path = null;
   h.pathIndex = 0;

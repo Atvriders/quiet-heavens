@@ -4,6 +4,7 @@ import type { BeliefView } from './belief.js';
 import type { Discovery } from './culture.js';
 import type { ItemKind } from './culture.js';
 import type { HavenLink } from './world.js';
+import type { QuarrelCause } from './talk.js';
 
 export const TRAITS = ['curiosity', 'diligence', 'sociability', 'empathy', 'anxiety', 'pride', 'courage'] as const;
 export type TraitName = (typeof TRAITS)[number];
@@ -50,6 +51,8 @@ export interface RelationshipView {
   towardMe?: { affinity: number; trust: number; respect: number };
   /** ext: r5 C-FAMILY — deceased relationships remain visible with dates */
   alive?: boolean; deathTick?: number | null; deathCause?: DeathCause | null;
+  /** ext: r7 C-QUARREL — present while they have fallen out and not made up yet */
+  quarrel?: { cause: QuarrelCause; sinceTick: number };
 }
 export type Kin = 'none' | 'parent' | 'child' | 'sibling' | 'partner' | 'grandparent' | 'grandchild' | 'cousin' | 'other_kin';
 export type Bond = 'none' | 'friend' | 'partner' | 'rival';

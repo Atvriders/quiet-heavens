@@ -1,0 +1,11 @@
+## what
+Will you come back tomorrow?
+
+## more/yes
+Good. Then I'll save something up to tell you.
+
+## more/no
+Oh. Then I'll look up all the same, just from habit.
+
+## more/other
+I'll be here, either way.

@@ -1,6 +1,6 @@
 import { TICKS_PER_DAY, TICKS_PER_YEAR } from '@qh/contracts';
 import { describe, expect, it } from 'vitest';
-import { getRegardRaw, tieBetween } from '../social/relationships.js';
+import { getRegardRaw, setBond, tieBetween } from '../social/relationships.js';
 import { weatherDay } from '../weather/table.js';
 import { play, village } from '../../test/village.js';
 import { applySignatureTag, trySummitSighting } from './awareness.js';
@@ -54,7 +54,7 @@ describe('r6 C-SUMMIT §5: showing the sign', () => {
       familiarity: 50,
       bond: 'friend' as const,
     };
-    tie.bond = 'friend';
+    setBond(sim.state, tie, 'friend');
     if (!sim.state.ties.includes(tie)) sim.state.ties.push(tie);
 
     const taken = takeAlong(sim.state, leader, target);

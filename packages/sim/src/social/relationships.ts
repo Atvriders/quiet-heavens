@@ -1,10 +1,13 @@
-import { anyHumanWithin } from './spatial.js';
+import { humanById } from '../core/humansIndex.js';
 import { TICKS_PER_DAY, type RelationshipView } from '@qh/contracts';
 import type { WorldState, RegardState, TieState } from '../core/state.js';
 import type { Human } from '../humans/model.js';
 import { clamp100, round3 } from '../humans/model.js';
 import { emit } from '../core/events.js';
 import { tellOfWater } from '../flood/warned.js';
+import { between, drawnTo, drift, fewness, hearts, naturesOf, warmed } from './liking.js';
+import { forEachPairWithin } from './spatial.js';
+import { wholeRegard, wholeTie } from '../core/shapes.js';
 
 const PAIR_STRIDE = 10_000_000;
 function pairKey(from: number, to: number): number {
@@ -113,6 +116,21 @@ export function tieNeighbors(state: WorldState, id: number): TieState[] {
   return tieCacheOf(state).adj.get(id) ?? [];
 }
 
+const rivalIndex = new WeakMap<WorldState, { arr: TieState[]; by: Map<number, TieState[]> }>();
+export function setBond(state: WorldState, tie: TieState, bond: TieState['bond']): void {
+  if (tie.bond === 'rival' || bond === 'rival') rivalIndex.delete(state);
+  (tie as { bond: TieState['bond'] }).bond = bond;
+}
+/** Whom somebody has fallen out with. People have a hundred acquaintances and seldom a rival, and they are asked at every decision. */
+export function rivalsOf(state: WorldState, id: number): readonly TieState[] {
+  let known = rivalIndex.get(state);
+  if (known?.arr !== state.ties) {
+    rivalIndex.set(state, (known = { arr: state.ties, by: new Map() }));
+    for (const t of state.ties) if (t.bond === 'rival') for (const who of [t.a, t.b]) known.by.set(who, [...(known.by.get(who) ?? []), t]);
+  }
+  return known.by.get(id) ?? [];
+}
+
 const textVersions = new WeakMap<WorldState, Map<number, number>>();
 export function relationshipTextVersion(state: WorldState, id: number): number {
   return textVersions.get(state)?.get(id) ?? 0;
@@ -132,7 +150,7 @@ export function getRegardRaw(state: WorldState, from: number, to: number): Regar
   const key = pairKey(from, to);
   let r = cache.map.get(key);
   if (!r) {
-    r = { from, to, affinity: 0, trust: 50, respect: 0 };
+    r = wholeRegard({ from, to, affinity: 0, trust: 50, respect: 0 });
     addRegard(state, cache, r);
   }
   return r;
@@ -153,7 +171,7 @@ export function ensureTie(state: WorldState, a: number, b: number): TieState {
   const key = pairKey(x, y);
   let t = map.get(key);
   if (!t) {
-    t = { a: x, b: y, familiarity: 0, bond: 'none' };
+    t = wholeTie({ a: x, b: y, familiarity: 0, bond: 'none' });
     state.ties.push(t);
     map.set(key, t);
     const cache = tieCacheOf(state);
@@ -230,6 +248,15 @@ interface PairCombo {
   tie: TieState;
   ra: RegardState;
   rb: RegardState;
+  /** C-LIKING: what draws a to b and b to a ... */
+  toB: number;
+  toA: number;
+  /** ... worked out for this state of things, and worked out again as soon as any of it has changed */
+  times: number;
+  partnerA: number | null;
+  partnerB: number | null;
+  houseA: number | null;
+  houseB: number | null;
 }
 interface ComboStore {
   ties: TieState[];
@@ -274,13 +301,15 @@ export function socialHourly(state: WorldState): void {
       }
     }
   }
-  // Proximity: familiarity +1, affinity +0.5 both ways, household social +0.5.
+  // Proximity: familiarity +1, affinity towards what draws them together (C-LIKING), household social +0.5.
   const tieMap = tieMapOf(state);
   const rc = regardCacheOf(state);
   const rmap = rc.map;
   const store = comboStoreOf(state);
   const table = store.table;
   const stride = store.stride;
+  const few = fewness(living.length);
+  const times = naturesOf(state) * 32 + few;
   const update = (a: Human, b: Human) => {
     if (a.id > b.id) {
       const tmp = a;
@@ -293,29 +322,39 @@ export function socialHourly(state: WorldState): void {
     const cell = table ? lo * stride + hi : 0;
     let combo: PairCombo | undefined = table ? (table[cell] ?? undefined) : store.map.get(tk);
     if (!combo) {
-      let tie = tieMap.get(tk);
-      if (!tie) {
-        tie = { a: lo, b: hi, familiarity: 0, bond: 'none' };
-        state.ties.push(tie);
-        tieMap.set(tk, tie);
-      }
+      // r7: through ensureTie, so that tieNeighbors knows it as well; up to 2.1.1 only a reloaded world did.
+      const tie = tieMap.get(tk) ?? ensureTie(state, lo, hi);
       const ka = pairKey(a.id, b.id);
       let ra = rmap.get(ka);
       if (!ra) {
-        ra = { from: a.id, to: b.id, affinity: 0, trust: 50, respect: 0 };
+        ra = wholeRegard({ from: a.id, to: b.id, affinity: 0, trust: 50, respect: 0 });
         addRegard(state, rc, ra);
       }
       const kb = pairKey(b.id, a.id);
       let rb = rmap.get(kb);
       if (!rb) {
-        rb = { from: b.id, to: a.id, affinity: 0, trust: 50, respect: 0 };
+        rb = wholeRegard({ from: b.id, to: a.id, affinity: 0, trust: 50, respect: 0 });
         addRegard(state, rc, rb);
       }
-      combo = { tie, ra, rb };
+      combo = { tie, ra, rb, toB: 0, toA: 0, times: -1, partnerA: null, partnerB: null, houseA: null, houseB: null };
       if (table) table[cell] = combo;
       else store.map.set(tk, combo);
     }
-    if (combo.tie.familiarity >= 100 && combo.ra.affinity >= 100 && combo.rb.affinity >= 100) {
+    if (
+      combo.times !== times || combo.partnerA !== a.partnerId || combo.partnerB !== b.partnerId || combo.houseA !== a.householdId ||
+      combo.houseB !== b.householdId
+    ) {
+      const both = between(a, b, few);
+      combo.toB = drawnTo(a, b, both, hearts(state, lo, hi));
+      combo.toA = drawnTo(b, a, both, hearts(state, hi, lo));
+      combo.times = times;
+      combo.partnerA = a.partnerId;
+      combo.partnerB = b.partnerId;
+      combo.houseA = a.householdId;
+      combo.houseB = b.householdId;
+    }
+    const { toA, toB } = combo;
+    if (combo.tie.familiarity >= 100 && combo.ra.affinity === toB && combo.rb.affinity === toA) {
       if (a.householdId === null || a.householdId !== b.householdId || (a.needs.social >= 100 && b.needs.social >= 100)) return;
     }
     const fam = combo.tie.familiarity;
@@ -323,51 +362,14 @@ export function socialHourly(state: WorldState): void {
       const nf = fam + 1 > 100 ? 100 : fam + 1;
       combo.tie.familiarity = Math.round(nf * 1000) / 1000;
     }
-    const affA = combo.ra.affinity;
-    if (affA < 100) {
-      const na = affA + 0.5 > 100 ? 100 : affA + 0.5;
-      combo.ra.affinity = Math.round(na * 1000) / 1000;
-    }
-    const affB = combo.rb.affinity;
-    if (affB < 100) {
-      const nb = affB + 0.5 > 100 ? 100 : affB + 0.5;
-      combo.rb.affinity = Math.round(nb * 1000) / 1000;
-    }
+    if (combo.ra.affinity !== toB) combo.ra.affinity = round3(drift(combo.ra.affinity, toB));
+    if (combo.rb.affinity !== toA) combo.rb.affinity = round3(drift(combo.rb.affinity, toA));
     if (a.householdId !== null && a.householdId === b.householdId) {
       a.needs.social = clamp100(a.needs.social + 0.5);
       b.needs.social = clamp100(b.needs.social + 0.5);
     }
   };
-  const cells = new Map<number, Human[]>();
-  for (const h of living) {
-    const k = Math.floor(h.x / 3) * 4096 + Math.floor(h.y / 3);
-    const arr = cells.get(k);
-    if (arr) arr.push(h);
-    else cells.set(k, [h]);
-  }
-  for (const arr of cells.values()) {
-    // Same 3x3 cell: every pair is automatically within Chebyshev 3.
-    for (let i = 0; i < arr.length; i++) {
-      const a = arr[i]!;
-      for (let j = i + 1; j < arr.length; j++) {
-        update(a, arr[j]!);
-      }
-    }
-  }
-  const offsets: Array<[number, number]> = [[1, 0], [0, 1], [1, 1], [1, -1]];
-  for (const [k, arr] of cells) {
-    const cx = Math.floor(k / 4096);
-    const cy = k - cx * 4096;
-    for (const [dx, dy] of offsets) {
-      const other = cells.get((cx + dx) * 4096 + cy + dy);
-      if (!other) continue;
-      for (const a of arr) {
-        for (const b of other) {
-          if (Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= 3) update(a, b);
-        }
-      }
-    }
-  }
+  forEachPairWithin(state, living, 3, update);
 }
 
 /** C-DAYS §6: an hour in each other's company. What they say is the CONVERSE scene's. */
@@ -379,7 +381,7 @@ export function keepCompany(state: WorldState, a: Human, b: Human): void {
     one.needs.social = clamp100(one.needs.social + 15);
     const regard = getRegardRaw(state, one.id, other.id);
     // R5.5: reconciliation is slow but real; ordinary company also builds trust.
-    regard.affinity = round3(Math.min(100, regard.affinity + (rivals ? 4 : 2)));
+    regard.affinity = round3(rivals ? Math.min(100, regard.affinity + 4) : warmed(state, one, other, regard.affinity, 2));
     regard.trust = round3(Math.min(100, regard.trust + (rivals ? 3 : 0.5)));
     regard.lastTalkTick = state.tick;
   }
@@ -387,7 +389,7 @@ export function keepCompany(state: WorldState, a: Human, b: Human): void {
     const ra = getRegardRaw(state, a.id, b.id);
     const rb = getRegardRaw(state, b.id, a.id);
     if (ra.affinity >= 0 && rb.affinity >= 0 && ra.trust >= 30 && rb.trust >= 30) {
-      tie.bond = tie.familiarity >= 30 ? 'friend' : 'none';
+      setBond(state, tie, tie.familiarity >= 30 ? 'friend' : 'none');
       a.recentMoments = [...a.recentMoments, `You and ${b.name} have made peace.`].slice(-8);
       b.recentMoments = [...b.recentMoments, `You and ${a.name} have made peace.`].slice(-8);
       emit(state, 'relationship.reconciled', { a: a.id, b: b.id, affinity: Math.min(ra.affinity, rb.affinity) });
@@ -399,7 +401,11 @@ export function keepCompany(state: WorldState, a: Human, b: Human): void {
 
 /** R5.5: is a rival of this person standing nearby? Cooperation is cooler when one is. */
 export function hasRivalNear(state: WorldState, h: Human, radius = 3): boolean {
-  return anyHumanWithin(state,h,radius,o=>tieBetween(state,h.id,o.id)?.bond==='rival');
+  for (const tie of rivalsOf(state, h.id)) {
+    const o = humanById(state, tie.a === h.id ? tie.b : tie.a);
+    if (o?.alive && Math.abs(o.x - h.x) <= radius && Math.abs(o.y - h.y) <= radius) return true;
+  }
+  return false;
 }
 
 export function trustBetween(state: WorldState, from: number, to: number): number {

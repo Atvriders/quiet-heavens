@@ -244,7 +244,7 @@ export function gainSkill(h: Human, skill: keyof Human['skills']): void {
 
 /** What a household has put by: all that its members carry, since there is no storehouse yet. */
 function storesOf(state: WorldState, h: Human): number {
-  const members = state.households.find((x) => x.id === h.householdId)?.memberIds ?? [h.id];
+  const members = (h.householdId === null ? undefined : state.households.find((x) => x.id === h.householdId))?.memberIds ?? [h.id];
   let stored = 0;
   for (const id of members) {
     const m = id === h.id ? h : humanById(state, id);

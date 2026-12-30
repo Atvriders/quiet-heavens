@@ -1,0 +1,67 @@
+## why/hunger
+Because my belly has been talking to me since this morning.
+If I don't, there'll be nothing to eat tonight.
+
+## why/thirst
+I was thirsty. There's no more to it than that.
+My mouth was as dry as sand.
+
+## why/tired
+I couldn't keep my eyes open. They closed without asking me.
+My legs decided it. I only went along.
+
+## why/cold
+Because I was freezing, and shivering is no way to spend a day.
+To get some warmth back into my hands.
+
+## why/plan
+I told myself this morning that I'd do it. Now I can't get out of it.
+It was on my list for today. I'm trying to be somebody who does what they say.
+
+## why/voice
+Because of you, to be honest.
+You're part of the reason. I wanted to do something you'd see.
+
+## why/other
+Somebody has to, and I was looking the wrong way when they chose.
+I felt like it. That happens.
+It won't do itself. I waited to see, and it didn't.
+
+## why/idle
+I'm doing nothing. It took me all day to get round to it.
+There's no reason. I just stopped for a moment, and the moment got long.
+
+## who/some
+{who} is with me. We don't talk much, we work.
+With {who}. It goes faster, and it's louder.
+
+## who/alone
+Nobody. Only me and what I'm doing.
+I'm alone. Well, now you're here.
+
+## feel
+It's going. Not fast, but it's going.
+Better than yesterday. Yesterday I hit my thumb.
+You're watching, so I'm trying to look as if I know what I'm doing.
+
+## much
+Long enough that my back has noticed.
+Not long. Ask me when it's getting dark.
+
+## next/plan
+After this, {doing}. If nobody wants something from me first.
+{doing}, I think. In that order, or I'll never get to it.
+
+## next/none
+Nothing I know of yet. Something always turns up and it's always heavy.
+I'll see. I don't plan further than my next meal.
+
+## more
+It looks easy when other people do it.
+Don't tell anybody, but I'm making it up as I go.
+
+## why/step
+You asked me to {do}. This comes before it.
+One thing after the other. Without this I can't {do}.
+I need to see to this first. Then I'll {do}, as you wanted.
+It's part of what you asked for. Soon I'll {do}.

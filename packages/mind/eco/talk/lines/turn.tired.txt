@@ -1,0 +1,11 @@
+## what
+Do you ever get tired of us?
+
+## more/yes
+I can understand that. I get tired of us, too.
+
+## more/no
+That's kind of you. You haven't seen us at breakfast.
+
+## more/other
+Well, as long as you keep coming back.

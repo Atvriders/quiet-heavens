@@ -1,0 +1,22 @@
+## what
+{who} is hungry, and I've got a little left. Should I give it away?
+Should I share with {who}? There isn't much.
+
+## more/yes
+All right. {who} gets half of it.
+I thought so. I'll go before I change my mind.
+
+## more/no
+Then I'll keep it. {who} will manage.
+You're harder than I thought.
+
+## more/other
+I'm asking about food, and you give me riddles.
+
+## next/done
+I shared with {who}, as you said. You should've seen that face.
+{who} has eaten. I'm a bit hungry, and I don't mind.
+
+## next/failed
+I wanted to share with {who}. There was nothing left to share.
+{who} didn't take it. Too proud.

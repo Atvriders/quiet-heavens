@@ -1,6 +1,7 @@
 import type { ItemKind } from '@qh/contracts';
 import type { Human, InventorySlot } from './model.js';
 import type { WorldState } from '../core/state.js';
+import { wholeSlot } from '../core/shapes.js';
 
 export const NUTRITION: Partial<Record<ItemKind, number>> = {
   berries: 8, fruit: 10, grain: 6, porridge: 30, roots: 12, meat: 20, cooked_meat: 35,
@@ -75,7 +76,7 @@ export function addItem(state: WorldState, h: Human, item: ItemKind, gained: num
   if (carriedUnits(h) + qty > carryCapacity(h)) return false;
   const slot = h.inventory.find((i) => i.item === item);
   if (slot) slot.qty += qty;
-  else h.inventory.push({ item, qty, acquiredTick: state.tick });
+  else h.inventory.push(wholeSlot({ item, qty, acquiredTick: state.tick }));
   return true;
 }
 
@@ -85,7 +86,7 @@ export function addItemForce(state: WorldState, h: Human, item: ItemKind, gained
   if (qty <= 0) return;
   const slot = h.inventory.find((i) => i.item === item);
   if (slot) slot.qty += qty;
-  else h.inventory.push({ item, qty, acquiredTick: state.tick });
+  else h.inventory.push(wholeSlot({ item, qty, acquiredTick: state.tick }));
 }
 
 /** A relic is never used up or thrown away. */

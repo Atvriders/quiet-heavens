@@ -1,0 +1,51 @@
+## what/first
+Good. First I {do}, then I want to see {thing}.
+That's a fair trade. I'll {do}. Don't you forget {thing}.
+
+## what/after
+Show me {thing} first. Then I'll {do}.
+You begin. When I've seen {thing}, I'll {do}.
+
+## what/no
+No. I won't {do} for that.
+I don't trade like that, not even for {thing}.
+
+## what/cannot
+I'd say yes at once if I knew how to {do}.
+Nobody here knows how to {do}. Ask me for something else.
+
+## what/doubt
+You want to give me {thing}? I'd have to see that first.
+I've heard big words before. Show me something small, then we'll talk.
+
+## next/done
+I {deed}. Now it's your turn.
+My part's done, I {deed}. You remember what you said about {thing}?
+
+## next/failed
+I tried to {do}, and it came to nothing. So you owe me nothing.
+I couldn't do my part. I know what that means.
+
+## next/late
+I've done my part, and I'm still waiting for {thing}.
+You owe me {thing}. I haven't forgotten.
+
+## next/kept
+You've given us {thing}. So we're even, you and I.
+I've seen {thing}. You keep your word. Not many do.
+
+## is/open
+I said I'd {do}, and you said something about {thing}.
+We have a deal. I {do}, you give {thing}.
+
+## is/none
+We haven't agreed on anything, you and I.
+A deal? I'd remember that.
+
+## why/no
+It'd cost me more than it's worth.
+You pay twice for things like that.
+
+## more
+I like it when both sides have something to lose.
+A deal's a deal. Even with somebody I can't see.
