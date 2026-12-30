@@ -5,6 +5,7 @@ import type { Stage } from '../render/Stage.js';
 
 export const Village = createContext<{
   stage: Stage | null;
+  tick?: number;
   box?: import('./unread.js').Mailbox;
   people: readonly HumanView[];
 }>({

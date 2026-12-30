@@ -1,14 +1,10 @@
 import { useEffect, useState } from 'react';
 import { newsText, type SimEvent } from '@qh/contracts';
 
-type Tone = 'birth' | 'death' | 'discovery' | 'people';
-interface Toast {
-  id: number;
-  text: string;
-  tone: Tone;
-}
+import { collect, type Tone, type Toast } from './happened.js';
 
 const TONE_WORD: Record<Tone, string> = {
+  announcement: 'Your words',
   birth: 'A birth',
   death: 'A death',
   discovery: 'A discovery',
@@ -46,7 +42,13 @@ export function Notifications({
       const text = tone && newsText(e, nameOf);
       return tone && text ? [{ id: e.seq, text, tone }] : [];
     });
-    if (next.length > 0) setToasts((prev) => [...prev, ...next].slice(-4));
+    if (next.length || fresh.some((e) => e.type === 'foretold.resolved'))
+      setToasts((prev) =>
+        collect([...prev, ...next], fresh, (id) => {
+          const who = nameOf(id);
+          return who === 'Someone' ? undefined : who;
+        }).slice(-4),
+      );
   }, [events, seen, nameOf, muted]);
 
   useEffect(() => {

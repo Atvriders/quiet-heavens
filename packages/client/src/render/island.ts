@@ -76,6 +76,7 @@ export class Island {
   private refusals = new Map<number, { site: number; start: number }>();
   private occupants = new Map<number, HumanView>();
 
+  private exchanges = new Map<string, { a: number; b: number; peace: boolean; until: number }>();
   private sparks: Spark[] = [];
   private marks = new Map<number, Marks>();
   private lastUpdate = 0;
@@ -135,6 +136,17 @@ export class Island {
 
   event(event: SimEvent, now: number) {
     switch (event.type) {
+      case 'human.argued':
+      case 'relationship.reconciled': {
+        const { a, b } = event;
+        this.exchanges.set(Math.min(a, b) + '/' + Math.max(a, b), {
+          a,
+          b,
+          peace: event.type === 'relationship.reconciled',
+          until: now + 3000,
+        });
+        break;
+      }
       case 'speech':
         this.speak(event.speakerId, now);
         break;
@@ -631,13 +643,16 @@ export class Island {
                 ? this.land.map.landmarks.find((l) => l.id === aim.id)
                 : undefined;
       const person = aim?.kind === 'human' ? this.tracks.get(aim.id) : undefined;
-      const gaze: XY | undefined = details?.target
-        ? foot(...details.target)
-        : item
-          ? foot(item.x, item.y)
-          : person
-            ? [person.x, person.y]
-            : undefined;
+      const gaze: XY | undefined =
+        h.action === 'ARGUE' && person
+          ? [person.x, person.y]
+          : details?.target
+            ? foot(...details.target)
+            : item
+              ? foot(item.x, item.y)
+              : person
+                ? [person.x, person.y]
+                : undefined;
       const refusal = this.refusals.get(h.id);
       const facing =
         refusal && !reduced ? (now - refusal.start < 460 ? -1 : 1) : lookAt(x, gaze, orientation);
@@ -765,6 +780,33 @@ export class Island {
     c.fillStyle = '#122c3821';
     c.fill(contactShadow);
     this.depth.paint(c, layers, z * dpr);
+    for (const [key, exchange] of this.exchanges) {
+      if (now >= exchange.until) {
+        this.exchanges.delete(key);
+        continue;
+      }
+      const from = actors.find((a) => a.h.id === exchange.a),
+        to = actors.find((a) => a.h.id === exchange.b);
+      if (!from || !to || inside.has(exchange.a) || inside.has(exchange.b)) continue;
+      c.save();
+      const size = clamp(1.15 / z, 0.82, 2);
+      c.translate((from.x + to.x) / 2, Math.min(from.y, to.y) - 52 * size);
+      c.scale(size, size);
+      if (!reduced) {
+        c.globalAlpha = clamp((exchange.until - now) / 400);
+        c.translate(0, Math.sin(time * 6) * 1.5);
+      }
+      if (exchange.peace) {
+        oval(c, '#fff1ab', 0, 0, 12, 10);
+        line(c, '#ae5824', 2.4, -7, 0, -4, -3, 4, 3, 7, 0, 4, -3, -4, 3, -7, 0);
+        line(c, '#ffc745', 2, 0, -9, 0, -13);
+      } else {
+        const knot = [-11, 3, -4, -5, 5, 4, 8, -3, -5, 1, 0, 6, 11, -4];
+        line(c, '#ffefd4', 4, ...knot);
+        line(c, '#37232e', 2.3, ...knot);
+      }
+      c.restore();
+    }
     c.restore();
     if (weather)
       this.sky.paint(

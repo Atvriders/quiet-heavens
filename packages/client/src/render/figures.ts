@@ -140,7 +140,7 @@ const gathering = new Set([
   'INSPECT',
   'MARK_DOOR',
 ]);
-const combat = new Set(['FIGHT', 'DEFEND', 'ARGUE', 'THROW_STONE', 'INCITE', 'JOIN_MOB']);
+const combat = new Set(['FIGHT', 'DEFEND', 'THROW_STONE', 'INCITE', 'JOIN_MOB']);
 const reading = new Set(['WRITE', 'COPY', 'READ', 'CHECK_COPY']);
 const praying = new Set(['PRAY', 'WORSHIP', 'OFFER']);
 const speaking = new Set(['TALK', 'TEACH', 'PREACH', 'TELL_STORY', 'PROPHESY']);
@@ -150,7 +150,8 @@ export function figure(c: Brush, h: HumanView, pose: Pose) {
   const t = pose.time,
     step = pose.stride;
   const walking = Math.abs(step) > 0;
-  const talk = pose.speaking || speaking.has(action);
+  const arguing = action === 'ARGUE';
+  const talk = arguing || pose.speaking || speaking.has(action);
   const prayer = pose.prayer || praying.has(action);
   const sleep = action === 'SLEEP' && !talk && !prayer;
   const drink = action === 'DRINK',
@@ -222,6 +223,10 @@ export function figure(c: Brush, h: HumanView, pose: Pose) {
   } else if (prayer) {
     handX = 7;
     handY = -19;
+  } else if (arguing) {
+    // Both palms up. The near hand stays by the face, never lunging forward.
+    handX = -12 + lift * 1.5;
+    handY = -24 + lift * 3;
   } else if (fight) {
     handX = 10 + lift * 5;
     handY = -17;
@@ -243,8 +248,8 @@ export function figure(c: Brush, h: HumanView, pose: Pose) {
     -19,
     8,
     -14,
-    prayer || read ? 7 : play ? 13 : 9 + step * 4,
-    prayer ? -19 : read ? -14 : play ? -17 + lift * 4 : -10,
+    arguing ? 13 : prayer || read ? 7 : play ? 13 : 9 + step * 4,
+    arguing ? -21 - lift * 3 : prayer ? -19 : read ? -14 : play ? -17 + lift * 4 : -10,
   );
   const bottom = dress ? -3 : -7;
   poly(c, cloth(28), -6, -21, 5, -21, 8, bottom, 1, bottom + 1, -9, bottom);
@@ -331,6 +336,45 @@ export function figure(c: Brush, h: HumanView, pose: Pose) {
   line(c, skin, 3.7, -6, -18, Math.min(-5, handX - 1), -12, handX, handY);
   line(c, cloth(54), 5.1, -6, -18, -6, -15);
   oval(c, skin, handX, handY, 2.05);
+  if (arguing) {
+    line(c, skin, 1.7, handX - 2, handY - 3, handX, handY, handX + 2, handY - 2);
+    line(c, skin, 2, 12, -24 - lift * 3, 13, -21 - lift * 3, 16, -23 - lift * 3);
+    // Angular raised voices, distinct from the soft breath of an ordinary chat.
+    const retort = [8, -41, 13, -47, 15, -42, 21, -46];
+    line(c, '#ffe7b4', 4.5, ...retort);
+    line(c, '#682732', 2.4, ...retort);
+    line(c, '#9f3e26', 2, 11, -35, 17, -36 + lift);
+  } else if (action === 'FIGHT') {
+    const burst = lift * 1.5;
+    poly(
+      c,
+      '#952f24',
+      8,
+      -19,
+      13,
+      -22,
+      13,
+      -28 - burst,
+      17,
+      -24,
+      22,
+      -27,
+      19,
+      -21,
+      23,
+      -17,
+      16,
+      -18,
+      14,
+      -14,
+      13,
+      -18,
+    );
+    line(c, '#ffe3a2', 2, 12, -20, 16, -21, 18, -23);
+  } else if (action === 'TALK') {
+    oval(c, '#fffae8', 11, -38 + lift, 2.5);
+    oval(c, '#fffae8', 15, -42 + lift, 1.75);
+  }
   const item = carried(pose.holding);
   if (
     item &&

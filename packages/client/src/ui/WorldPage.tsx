@@ -551,7 +551,9 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const listenerId =
     selected ?? (addressMode === 'messenger' ? age?.messengerId : humans.find((h) => h.alive)?.id) ?? null;
   return (
-    <Village.Provider value={{ stage: stage.current, people: humans, box }}>
+    <Village.Provider
+      value={{ stage: stage.current, people: humans, tick: stats?.tick ?? world?.tick ?? 0, box }}
+    >
       {world?.fault && <Recovery key={world.id} world={world} />}
       <section className="qh-world" data-cinema={cinema} data-front={lastOpened.current} aria-label="World">
         {cinema && <CinemaExit leave={() => setCinema(false)} />}

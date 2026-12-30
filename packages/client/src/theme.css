@@ -800,3 +800,5 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 @media(min-width:1101px) and (min-height:591px){
  .qh-world:has(.qh-voice) .qh-autopause{left:calc(var(--dock) + 3 * var(--edge) + min(36vw,504px));transform:none;max-width:calc(100% - var(--dock) - 4 * var(--edge) - min(36vw,504px) - min(29vw,440px))}
 }
+.qh-connections [data-testid=tie-quarrel]{grid-column:1/-1;border-left:4px solid #8e412b;background:#ffedd6}
+.qh-connections [data-testid=tie-quarrel] small:first-of-type{font-weight:600;color:#783421}

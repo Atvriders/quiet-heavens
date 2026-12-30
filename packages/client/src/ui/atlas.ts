@@ -1,3 +1,4 @@
+import { about } from './happened.js';
 import { newsText, type PeopleView, type SimEvent } from '@qh/contracts';
 import { awareness, sentence } from './words.js';
 
@@ -15,6 +16,17 @@ export function understanding(source: Pick<PeopleView, 'id' | 'intelligibility'>
 
 export function caption(e: SimEvent, name: (id: number) => string) {
   switch (e.type) {
+    case 'human.argued':
+      return (
+        name(e.humanId) +
+        ' and ' +
+        name(e.otherId) +
+        ' have quarrelled' +
+        (e.cause ? ' ' + about(e.cause) : '') +
+        '.'
+      );
+    case 'relationship.reconciled':
+      return name(e.a) + ' and ' + name(e.b) + ' have made up.';
     case 'human.fought':
       return name(e.humanId) + ' fought with ' + name(e.otherId) + '.';
     case 'rescued':

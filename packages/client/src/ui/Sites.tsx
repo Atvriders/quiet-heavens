@@ -38,6 +38,7 @@ export function Sites({
     world,
     [
       current?.builderId ?? null,
+      current?.forVoice ?? null,
       herd?.ownerId ?? null,
       refuge?.ownerId ?? null,
       ...(refuge?.inside ?? []),
@@ -64,6 +65,12 @@ export function Sites({
       {current ? (
         <article data-testid="site-record">
           <h3>{title(current)}</h3>
+          {current.forVoice != null && (
+            <p data-testid="site-voice">
+              {link(current.forVoice)}{' '}
+              {current.progress < 100 ? 'is having it built for you.' : 'had it built for you.'}
+            </p>
+          )}
           {(current.great || current.kind === 'high_house') && (
             <section data-testid="site-refuge" className="qh-refuge">
               {refuge ? (
