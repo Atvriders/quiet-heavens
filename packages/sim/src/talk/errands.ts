@@ -1,7 +1,10 @@
-import { LACKS, TICKS_PER_DAY, thingText, type ActionKind, type ErrandAsked, type Lack } from '@qh/contracts';
+import { LACKS, Rng, TICKS_PER_DAY, thingText, type ActionKind, type ErrandAsked, type Lack } from '@qh/contracts';
+import { humanById } from '../core/humansIndex.js';
 import type { WorldState } from '../core/state.js';
 import type { ActionOutcome } from '../humans/actions.js';
 import type { Human, TargetRef } from '../humans/model.js';
+import { makePeace } from '../social/quarrel.js';
+import { tieBetween } from '../social/relationships.js';
 import { noteMoment } from './diary.js';
 import { nextStep } from './means.js';
 import { tellTheVoice } from './tell.js';
@@ -13,6 +16,8 @@ import { tellTheVoice } from './tell.js';
 export interface Errand {
   act: ActionKind;
   target: TargetRef | null;
+  /** what to do on arrival: end a quarrel, or give something to eat */
+  then?: 'peace' | 'gift' | null;
   askedTick: number;
   /** they do not start before this */
   fromTick: number;
@@ -59,7 +64,7 @@ const nextMorning = (tick: number): number => (Math.floor(tick / TICKS_PER_DAY) 
 export function takeErrand(state: WorldState, h: Human, asked: ErrandAsked, target: TargetRef | null, thread: { threadId: number; messageId: number }): void {
   const fromTick = asked.later ? nextMorning(state.tick) : state.tick;
   h.errand = {
-    act: asked.act, target, askedTick: state.tick, fromTick, dueTick: fromTick + (PATIENCE[asked.act] ?? 1) * TICKS_PER_DAY,
+    act: asked.act, target, then: asked.then ?? undefined, askedTick: state.tick, fromTick, dueTick: fromTick + (PATIENCE[asked.act] ?? 1) * TICKS_PER_DAY,
     step: null, lack: null, againTick: fromTick, steps: 0, tries: 0, empty: 0, siteId: null, ...thread, done: asked.done, failed: asked.failed, lacking: asked.lacking,
   };
   if (!asked.later) setOut(state, h);
@@ -105,6 +110,21 @@ export function errandStep(state: WorldState, h: Human, outcome: ActionOutcome |
   const e = h.errand;
   if (!e || state.tick < e.fromTick) return;
   const ended = outcome?.completed === true ? outcome.kind : null;
+  // C-QUARREL §4: when the talk ends beside the other one, they agree as their nature allows.
+  if (e.then === 'peace' && ended === 'TALK') {
+    const other = e.target?.kind === 'human' && typeof e.target.id === 'number' ? humanById(state, e.target.id) : undefined;
+    if (!other || !other.alive || Math.max(Math.abs(other.x - h.x), Math.abs(other.y - h.y)) > 3) return report(state, h, false);
+    const tie = tieBetween(state, h.id, other.id);
+    if (!tie?.quarrel) return report(state, h, true, 'it');
+    const rng = new Rng([...state.rng.social!] as [number, number, number, number]);
+    const r = rng.next();
+    state.rng.social = rng.s;
+    if (r < 0.4 + 0.5 * other.traits.empathy) {
+      makePeace(state, h, other);
+      return report(state, h, true, 'it');
+    }
+    return report(state, h, false);
+  }
   if (e.act === 'BUILD') {
     // Asked for a building, they come back to it until it stands, whoever lays the last stone.
     const at = outcome?.kind !== 'BUILD' ? null : outcome.target?.kind === 'structure' ? outcome.target.id : h.action?.data?.sid;

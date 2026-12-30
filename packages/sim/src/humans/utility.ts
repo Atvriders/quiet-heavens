@@ -352,9 +352,10 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   if (h.forcedAction) {
     const kind = h.forcedAction;
     const target = aimOf(state, h, kind, h.forcedTarget ?? null);
+    const peaceWalk = kind === 'TALK' && (h.peaceWith !== undefined || h.errand?.then === 'peace');
     h.forcedAction = null;
     h.forcedTarget = undefined;
-    if (!tooFarInTheCold(state, h, target) && startAction(state, h, kind, target)) return true;
+    if ((peaceWalk || !tooFarInTheCold(state, h, target)) && startAction(state, h, kind, target)) return true;
   }
 
   const emergency = (kind: Parameters<typeof tryEmergency>[2]) => tryEmergency(state, h, kind);

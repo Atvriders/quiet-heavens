@@ -287,9 +287,9 @@ export function recordMoments(state: WorldState, events: readonly SimEvent[]): v
       case 'human.explored': note(ev.humanId, { kind: 'explored', part: 'did', who: [], w: 2 }); break;
       case 'human.crossed': note(ev.humanId, { kind: 'crossed', part: 'did', who: [], w: 2 }); break;
       case 'human.migrated': note(ev.humanId, { kind: 'moved', part: 'did', who: [], w: 6 }); break;
-      case 'human.argued': pair(ev.humanId, ev.otherId, 'argued', 'argued', 4); break;
+      case 'human.argued': pair(ev.humanId, ev.otherId, 'argued', 'argued', 4, ev.cause); break;
       case 'human.fought':
-        pair(ev.humanId, ev.otherId, 'fought', 'fought', 7);
+        pair(ev.humanId, ev.otherId, 'fought', 'fought', 7, ev.cause);
         news(ev.humanId, { kind: 'fought', part: 'saw', who: [ev.otherId], w: 7 });
         break;
       case 'food.shared': pair(ev.fromId, ev.toId, 'fed', 'fed_me', (person(ev.toId)?.needs.satiety ?? 100) < 25 ? 5 : 2, ev.item); break;

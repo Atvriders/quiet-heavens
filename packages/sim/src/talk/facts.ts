@@ -11,7 +11,7 @@ import { kinOf } from '../humans/life.js';
 import { ageOf, stageFor, type Human } from '../humans/model.js';
 import { humanById } from '../core/humansIndex.js';
 import { waterFor } from '../mind/context.js';
-import { regardBetween, regardsFrom } from '../social/relationships.js';
+import { regardBetween, regardsFrom, tieBetween } from '../social/relationships.js';
 import { groupKnowledge } from '../tech/discoveries.js';
 import { weatherNow } from '../weather/now.js';
 import { WARMUP_START } from '../weather/table.js';
@@ -130,6 +130,7 @@ export function personKnown(state: WorldState, h: Human, o: Human, life: readonl
     because: heavy.find((m) => (liking >= 0 ? GOOD : BAD).has(m.kind)) ?? null,
     latest: between[0] ?? null,
     quarrel: between.find((m) => m.kind === 'argued' || m.kind === 'fought') ?? null,
+    open: tieBetween(state, h.id, o.id)?.quarrel !== undefined,
     death: o.alive ? null : { cause: o.deathCause ?? 'old_age', tick: o.deathTick ?? state.tick },
   };
 }

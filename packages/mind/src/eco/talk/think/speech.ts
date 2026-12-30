@@ -167,7 +167,7 @@ export const ASK: Record<string, Answerer> = {
   'ask.promise': (u, k) => [say({ ...u, facet: 'what' }, belief(k) === 'doubting' || thisDay(k, 'promise') < 0.25 ? 'no' : 'yes')],
   'ask.makeup': (u, k) => {
     const p = other(u, k);
-    const strife = p?.quarrel && daysAgo(k, p.quarrel.tick) < 60;
+    const strife = p?.open === true;
     return p && !strife && p.liking > -10 && u.facet === 'what' ? [say(u, 'none', { other: p.name }, { who: [p.id] }), ...ask(u, k)] : ask(u, k);
   },
 };

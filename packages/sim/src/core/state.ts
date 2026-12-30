@@ -265,6 +265,8 @@ export interface WorldState {
   tidings?: Record<number, import('../talk/diary.js').DiaryMoment[]>;
   /** ext: r7 C-TELL: who came to the voice unasked today */
   toldVoice?: { day: number; who: number[] };
+  /** ext: r7 C-QUARREL: the day of the last quarrel of each people, by people id */
+  quarrelDay?: Record<number, number>;
   /** first follower of the current age (C-PERSECUTION violence) */
   ageFirstFollowerId?: number | null;
   /** public preaching/follower records for target knowledge */
@@ -473,6 +475,12 @@ export interface TieState {
   readonly bond: 'none' | 'friend' | 'partner' | 'rival';
   /** ext: r7 C-LIKING: when one of a couple was last jealous */
   pangTick?: number;
+  /** ext: r7 C-QUARREL: the person the jealous one was jealous about */
+  pangOver?: number;
+  /** ext: r7 C-QUARREL: the quarrel that is open right now */
+  quarrel?: { tick: number; cause: import('@qh/contracts').QuarrelCause; by: number };
+  /** ext: r7 C-QUARREL: when the last quarrel between these two happened */
+  quarrelTick?: number;
 }
 
 export interface StoryState {

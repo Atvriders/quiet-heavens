@@ -110,7 +110,8 @@ function errandFor(t: Thought, k: Knowing, rng: Rng): ErrandAsked | null {
   const { act, target, later, ask } = t.errand;
   const words = (state: string): string => lineFor({ matter: ask, facet: 'next', state, slots: { ...t.slots, got: '{got}', why: '{why}' } }, k, rng)?.text ?? '';
   const [done, failed, lacking] = [words('done'), words('failed'), words('lacking')];
-  return done && failed ? { act, target, later, then: null, done, failed, lacking: lacking || failed } : null;
+  const then = t.errand.then ?? (ask === 'ask.makeup' ? 'peace' : null);
+  return done && failed ? { act, target, later, then, done, failed, lacking: lacking || failed } : null;
 }
 
 const NOTHING = new Set(['none', 'no', 'never', 'cannot', 'unknown', 'nobody', 'alone', 'nothing']);

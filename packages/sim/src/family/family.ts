@@ -469,6 +469,8 @@ export function relationshipDramaDaily(state: WorldState): void {
     const a = humanById(state, tie.a);
     const b = humanById(state, tie.b);
     if (!a || !b || !a.alive || !b.alive) continue;
+    // C-QUARREL §2: a tie with an open quarrel is left alone until it is made up or ends.
+    if (tie.quarrel) continue;
     const ra = getRegardRaw(state, a.id, b.id);
     const rb = getRegardRaw(state, b.id, a.id);
     if (tie.bond === 'none' && tie.familiarity >= 30 && ra.affinity >= 45 && rb.affinity >= 45 && ra.trust >= 35 && rb.trust >= 35) {
@@ -513,7 +515,10 @@ export function relationshipDramaDaily(state: WorldState): void {
     }
     if (rival) {
       jealousToday.add(b.id);
-      if (couple) couple.pangTick = state.tick;
+      if (couple) {
+        couple.pangTick = state.tick;
+        couple.pangOver = rival.id;
+      }
       const ba = getRegardRaw(state, b.id, a.id);
       ba.affinity = Math.max(-100, round3(ba.affinity - 1.5));
       ba.trust = Math.max(0, round3(ba.trust - 1.5));

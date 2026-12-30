@@ -34,7 +34,7 @@ import {
   copyableInscriptionNear,
   copyInscription,
 } from '../writing/copy.js';
-import type { ActionKind, Discovery, ItemKind, LifeStage } from '@qh/contracts';
+import type { ActionKind, Discovery, ItemKind, LifeStage, QuarrelCause } from '@qh/contracts';
 import { TICKS_PER_DAY } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { FOOD_NODE_KINDS, nodesWithinRadius } from '../core/nodesIndex.js';
@@ -52,6 +52,7 @@ import { craftBonusFor, craftTicksFor, dockNear } from '../build/effects.js';
 import { injure, makeIll } from './needs.js';
 import { grant, tryDiscover, tryTeach } from '../tech/discoveries.js';
 import { bumpRelationshipText, ensureTie, getRegardRaw, keepCompany, respectOf, setBond, tieBetween } from '../social/relationships.js';
+import { makePeace } from '../social/quarrel.js';
 import { coinBondWord } from '../lexicon/coin.js';
 import { armful, openGround, sleepsOn, standClear } from './days.js';
 import { biomeNameOf, forgetPaths, pathFinderFor } from './path.js';
@@ -1503,7 +1504,11 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       // C-DAYS §6: this is the company; the words come from the CONVERSE scene (C-SOCIAL).
       const other = personAt(state, h, target) ?? state.humans.find((o) => o.id !== h.id && o.alive && beside(h, o));
       if (!other) break;
-      keepCompany(state, h, other);
+      if (h.peaceWith === other.id) {
+        h.peaceWith = undefined;
+        if (tieBetween(state, h.id, other.id)?.quarrel) makePeace(state, h, other);
+        else keepCompany(state, h, other);
+      } else keepCompany(state, h, other);
       h.skills.speaking = Math.min(100, h.skills.speaking + 0.2);
       break;
     }
@@ -1518,13 +1523,20 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
     case 'FIGHT': {
       const other = personAt(state, h, target);
       if (!other) break;
+      const tie = ensureTie(state, h.id, other.id);
+      let cause: QuarrelCause | undefined;
+      if (h.grudge && h.grudge.id === other.id) {
+        cause = h.grudge.cause;
+        h.grudge = undefined;
+      } else if (tie.quarrel) cause = tie.quarrel.cause;
       let becameRivals = false;
+      // C-QUARREL §2: an ARGUE with a cause makes nobody a rival; a FIGHT and the old habit do so as before.
+      const mayRival = kind === 'FIGHT' || cause === undefined;
       for (const [a, b] of [[h, other], [other, h]] as const) {
         const regard = getRegardRaw(state, a.id, b.id);
         regard.affinity = round3(Math.max(-100, regard.affinity - 10));
         regard.trust = round3(Math.max(0, regard.trust - 6));
-        if (regard.affinity <= -20 || regard.trust <= 30) {
-          const tie = ensureTie(state, h.id, other.id);
+        if (mayRival && (regard.affinity <= -20 || regard.trust <= 30)) {
           if (tie.bond !== 'rival' && tie.bond !== 'partner') {
             setBond(state, tie, 'rival');
             becameRivals = true;
@@ -1539,6 +1551,13 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
           trust: Math.min(getRegardRaw(state, h.id, other.id).trust, getRegardRaw(state, other.id, h.id).trust),
         });
       }
+      if (cause !== undefined) {
+        tie.quarrel = { tick: state.tick, cause, by: h.id };
+        tie.quarrelTick = state.tick;
+        h.quarrelTick = state.tick;
+        other.quarrelTick = state.tick;
+        if (other.grudge?.id === h.id) other.grudge = undefined;
+      }
       // A quarrel hurts; it does not kill.
       let damage = 0;
       if (kind === 'FIGHT') {
@@ -1552,6 +1571,7 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
         humanId: h.id,
         otherId: other.id,
         damage,
+        ...(cause !== undefined ? { cause } : {}),
       });
       remember(h, kind === 'FIGHT' ? `You fought with ${other.name}.` : `You argued with ${other.name}.`);
       break;

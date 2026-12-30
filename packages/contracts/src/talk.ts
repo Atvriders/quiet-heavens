@@ -96,6 +96,8 @@ export interface PersonKnown extends NamedId {
   because: Moment | null;
   latest: Moment | null;
   quarrel: Moment | null;
+  /** C-QUARREL: true while a quarrel between these two is open */
+  open?: boolean;
   death: { cause: DeathCause; tick: number } | null;
 }
 

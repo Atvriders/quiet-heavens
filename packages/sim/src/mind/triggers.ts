@@ -305,6 +305,8 @@ function conversationTriggers(state: WorldState): void {
       if (!family) return;
     }
     if (busy.has(a.id) || busy.has(b.id)) return;
+    // C-QUARREL §2: two with an open quarrel have no small talk.
+    if (tieBetween(state, a.id, b.id)?.quarrel) return;
     if (a.action?.kind === 'SLEEP' || b.action?.kind === 'SLEEP') return;
     if (a.action?.kind === 'FLEE' || b.action?.kind === 'FLEE') return;
     const ra = getRegardRaw(state, a.id, b.id);

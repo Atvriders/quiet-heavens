@@ -19,6 +19,7 @@ import { pathFinderFor } from './path.js';
 import { weatherDay } from '../weather/table.js';
 
 import { socialHourly } from '../social/relationships.js';
+import { quarrelsDaily, quarrelsHourly } from '../social/quarrel.js';
 import { observeHourly, dailyTriggers, tryDiscover } from '../tech/discoveries.js';
 import { structureDecayDaily } from '../build/basic.js';
 import { abandonStaleSites } from '../build/sites.js';
@@ -189,6 +190,7 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
 /** Hourly: social drift, observation, vision. */
 export function humansHourly(state: WorldState): void {
   socialHourly(state);
+  quarrelsHourly(state);
   const night = isNightTick(state.tick);
   const day = dayOf(state);
   for (const h of state.humans) {
@@ -222,6 +224,7 @@ export function humansDaily(state: WorldState, season: 'spring' | 'summer' | 'au
   // C-FAMILY: households, remembrance, inherited beliefs, education, drama and
   // children's plans happen after the day's plan slots were cleared above.
   familyDaily(state);
+  quarrelsDaily(state);
   if (calendarAt(state.tick).dayIndex % 120 === 0) {
     for (const p of state.people) recomputePeopleLexicon(state, p.id);
   }

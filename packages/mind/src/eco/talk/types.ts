@@ -115,7 +115,7 @@ export interface Thought {
   /** what it is about, by name: a place, a strange word, the kind of relative they do not have */
   thing?: string | null;
   /** something they agree to do; `ask` is the matter of the request */
-  errand?: { act: ActionKind; target: string | null; later: boolean; ask: string } | null;
+  errand?: { act: ActionKind; target: string | null; later: boolean; ask: string; then?: 'peace' | 'gift' | null } | null;
   /** 'sad' and the like, when the matter itself has a mood */
   mood?: string;
   /** something the voice told about itself or a word it explained, to keep */

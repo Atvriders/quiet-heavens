@@ -340,6 +340,8 @@ export function socialHourly(state: WorldState): void {
       if (table) table[cell] = combo;
       else store.map.set(tk, combo);
     }
+    // C-QUARREL §2: while a quarrel is open, being near each other warms nobody.
+    if (combo.tie.quarrel) return;
     if (
       combo.times !== times || combo.partnerA !== a.partnerId || combo.partnerB !== b.partnerId || combo.houseA !== a.householdId ||
       combo.houseB !== b.householdId
@@ -435,6 +437,7 @@ export function relationshipsFor(state: WorldState, h: Human): RelationshipView[
         respect: ra.respect,
         familiarity: tie.familiarity,
         towardMe: { affinity: rb.affinity, trust: rb.trust, respect: rb.respect },
+        ...(tie.quarrel ? { quarrel: { cause: tie.quarrel.cause, sinceTick: tie.quarrel.tick } } : {}),
         alive: o.alive,
         deathTick: o.deathTick,
         deathCause: o.deathCause,
