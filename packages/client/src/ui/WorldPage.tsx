@@ -320,7 +320,9 @@ export function WorldPage({ worldId }: { worldId: string }) {
     s.onTileClick((x, y, siteId) => {
       if (moveModeRef.current) setMoveDest([x, y]);
       else {
-        const site = s.buildings.find((b) => (siteId === undefined ? b.x === x && b.y === y : b.id === siteId));
+        const site = s.buildings.find((b) =>
+          siteId === undefined ? b.x === x && b.y === y : b.id === siteId,
+        );
         if (s.covered(site?.x ?? x, site?.y ?? y) && !site?.floating) return;
         if (!site) {
           setCreateAt([x, y]);
@@ -861,6 +863,8 @@ export function WorldPage({ worldId }: { worldId: string }) {
                 humanId={listenerId}
                 messenger={addressMode === 'messenger' ? (age?.messengerId ?? null) : undefined}
                 murmur={voiceMurmur}
+                tick={stats?.tick ?? world?.tick ?? 0}
+                skipping={!!eraProgress}
                 typingDelay={typingDelay}
                 onClose={() => setPanel(null)}
               />

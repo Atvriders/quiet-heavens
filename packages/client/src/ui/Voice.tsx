@@ -1,14 +1,17 @@
+import { suggestions, errandText, openItems } from './talk.js';
 import { conversation } from './audience.js';
 import { Listeners } from './Listeners.js';
 import { Portrait, Village } from './Portrait.js';
 import { coveredRects } from './Drawer.js';
 import { actions, sentence } from './words.js';
 import { useContext, useLayoutEffect, useCallback, useEffect, useRef, useState } from 'react';
-import { MESSAGE_MAX, type MessageView, type ThreadView } from '@qh/contracts';
+import { MESSAGE_MAX, type TalkView, type MessageView, type ThreadView } from '@qh/contracts';
 import { api } from '../api/http.js';
 import { replyTypingDelayMs } from './typingDelay.js';
 
 interface VoiceProps {
+  tick: number;
+  skipping: boolean;
   audience?: number[];
   worldId: string;
   humanId: number | null;
@@ -28,6 +31,8 @@ export function Voice(props: VoiceProps) {
 
 function Conversation({
   worldId,
+  tick,
+  skipping,
   ids,
   choose,
   messenger,
@@ -41,15 +46,17 @@ function Conversation({
   const human = listeners[0];
   const shared = ids.length > 1;
   const restricted = messenger !== undefined && (shared || messenger === null || messenger !== human?.id);
-  const reason = murmur
-    ? null
-    : restricted
-      ? 'Only your chosen messenger can hear you.'
-      : !ids.length
-        ? 'Shape someone first.'
-        : listeners.some((p) => !p?.alive)
-          ? 'A listener is no longer here. Choose who should hear you.'
-          : null;
+  const reason = skipping
+    ? 'Wait for the years to pass.'
+    : murmur
+      ? null
+      : restricted
+        ? 'Only your chosen messenger can hear you.'
+        : !ids.length
+          ? 'Shape someone first.'
+          : listeners.some((p) => !p?.alive)
+            ? 'A listener is no longer here. Choose who should hear you.'
+            : null;
   const history = useRef<HTMLDivElement>(null);
   const heroId = human?.id;
   useLayoutEffect(() => {
@@ -86,16 +93,49 @@ function Conversation({
     return Math.max(Date.now(), base + replyTypingDelayMs(text));
   };
 
+  const [loaded, setLoaded] = useState(false);
+  const [talk, setTalk] = useState<TalkView | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  // Mobile browsers often shrink only the visual viewport when the keyboard opens.
+  const panel = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const view = window.visualViewport,
+      drawer = panel.current?.parentElement;
+    if (!view || !drawer) return;
+    const fit = () => {
+      const raised = view.scale === 1 && view.height + 100 < innerHeight;
+      drawer.toggleAttribute('data-keyboard', raised);
+      drawer.style.setProperty('--visible-top', view.offsetTop + 'px');
+      drawer.style.setProperty('--visible-height', view.height + 'px');
+    };
+    fit();
+    view.addEventListener('resize', fit);
+    view.addEventListener('scroll', fit);
+    return () => {
+      drawer.removeAttribute('data-keyboard');
+      drawer.style.removeProperty('--visible-top');
+      drawer.style.removeProperty('--visible-height');
+      view.removeEventListener('resize', fit);
+      view.removeEventListener('scroll', fit);
+    };
+  }, [editing]);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const generation = useRef(0);
   const load = useCallback(async () => {
     try {
+      const request = ++generation.current;
       const threads = await api.get<ThreadView[]>(`/worlds/${worldId}/threads`);
+      if (request !== generation.current) return;
       const mine = conversation(threads, ids, murmur) ?? null;
       setThread(mine);
       if (!mine) {
+        setLoaded(true);
         setMessages([]);
         return;
       }
       const list = await api.get<MessageView[]>(`/worlds/${worldId}/threads/${mine.id}/messages`);
+      if (request !== generation.current) return;
+      setLoaded(true);
       const threadChanged = currentThreadId.current !== mine.id;
       if (threadChanged) {
         currentThreadId.current = mine.id;
@@ -156,6 +196,7 @@ function Conversation({
 
   const send = async (line = text) => {
     if (!line.trim() || busy || reason) return;
+    generation.current++;
     setBusy(true);
     setHoldTyping(true);
     setError(null);
@@ -203,10 +244,52 @@ function Conversation({
     return () => clearInterval(timer);
   }, [pending, holdTyping, delaying]);
 
+  const thinking = busy || holdTyping || delaying || pending > 0;
+  const privateTalk =
+    !shared && !murmur && messenger === undefined && !reason && !commandment && !editing && !!human?.alive;
+  const latest = visibleMessages.at(-1)?.id;
+  // Never use the server's next suggestions to reveal a reply early.
+  useEffect(() => {
+    if (!privateTalk || !loaded || thinking || heroId == null) return;
+    let stale = false;
+    void api
+      .get<TalkView>('/worlds/' + worldId + '/humans/' + heroId + '/talk')
+      .then((view) => {
+        if (!stale) setTalk(view);
+      })
+      .catch(() => {
+        if (!stale) setTalk(null);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [worldId, heroId, privateTalk, loaded, thinking, latest]);
+  const open = privateTalk && talk ? openItems(talk.open, tick) : [];
+  const empty = !visibleMessages.length && !thinking;
+  const prompts = privateTalk && loaded ? suggestions(talk, empty) : [];
+  const trip = privateTalk && talk?.errand;
+  useLayoutEffect(() => {
+    const el = field.current;
+    if (!el) return;
+    const grow = () => {
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 2 + 'px';
+    };
+    grow();
+    window.addEventListener('resize', grow);
+    return () => window.removeEventListener('resize', grow);
+  }, [text, editing]);
   useLayoutEffect(() => {
     const el = history.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [visibleMessages.length, pending, delaying, holdTyping]);
+    if (!el) return;
+    const bottom = () => {
+      el.scrollTop = el.scrollHeight;
+    };
+    bottom();
+    const observer = new ResizeObserver(bottom);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [latest, thinking, editing]);
   if (editing)
     return (
       <Listeners
@@ -220,6 +303,7 @@ function Conversation({
     );
   return (
     <aside
+      ref={panel}
       className="qh-panel qh-voice"
       data-murmur={murmur}
       data-testid="voice-drawer"
@@ -247,7 +331,11 @@ function Conversation({
             <Portrait person={human} size={52} />
             <div>
               <h2>{human.name}</h2>
-              <p>{human.action ? sentence(actions[human.action]) : 'At ease'}</p>
+              {trip ? (
+                <p data-testid="talk-errand">{errandText(trip)}</p>
+              ) : (
+                <p>{human.action ? sentence(actions[human.action]) : 'At ease'}</p>
+              )}
             </div>
           </div>
         ) : (
@@ -269,40 +357,41 @@ function Conversation({
           </button>
         </div>
       </header>
-      <div ref={history} aria-live="polite" className="qh-voice-messages" data-testid="voice-messages">
-        {!visibleMessages.length &&
-          !pending &&
-          !busy &&
-          !delaying &&
-          !holdTyping &&
-          (reason ? (
-            <p>{reason}</p>
-          ) : human && !shared && !commandment ? (
-            <div className="qh-suggestions">
-              <p>Ask {human.name} a question or write your own.</p>
-              {[
-                'What is your name?',
-                'How are you?',
-                'What are you doing?',
-                'Are you hungry?',
-                'Where are you?',
-                'What do you need?',
-                'What are you afraid of?',
-              ].map((line) => (
-                <button type="button" key={line} onClick={() => void send(line)}>
-                  {line}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <p>
-              {murmur
-                ? 'Speak into the quiet to hear the Murmur.'
-                : commandment
-                  ? 'Give a commandment in your own words.'
-                  : 'Everyone above will hear you. What would you like to say?'}
-            </p>
+      {open.length > 0 && (
+        <div className="qh-talk-open" data-testid="talk-open" data-expanded={expanded}>
+          <button className="qh-open-toggle" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+            {expanded
+              ? 'Close'
+              : open.length + (open.length === 1 ? ' thing' : ' things') + ' open between you'}
+          </button>
+          {open.slice(0, expanded ? undefined : 2).map((line, i) => (
+            <p key={i}>{line}</p>
           ))}
+          {open.length > 2 && (
+            <button className="qh-open-more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+              {expanded ? 'Show less' : 'and ' + (open.length - 2) + ' more'}
+            </button>
+          )}
+        </div>
+      )}
+      <div ref={history} aria-live="polite" className="qh-voice-messages" data-testid="voice-messages">
+        {empty && loaded && (
+          <div className="qh-talk-greeting">
+            {privateTalk && human && <Portrait person={human} size={72} />}
+            <p className="qh-talk-welcome">
+              {reason ??
+                (privateTalk
+                  ? 'Ask ' + human?.name + ' a question or write your own.'
+                  : murmur
+                    ? 'Speak into the quiet to hear the Murmur.'
+                    : commandment
+                      ? 'Give a commandment in your own words.'
+                      : shared
+                        ? 'Everyone above will hear you. What would you like to say?'
+                        : 'What would you like to say?')}
+            </p>
+          </div>
+        )}
         {visibleMessages.map((m) => (
           <p
             key={m.id}
@@ -331,39 +420,48 @@ function Conversation({
           </p>
         ) : null}
       </div>
-      <label className="qh-check">
-        <input
-          type="checkbox"
-          checked={commandment}
-          onChange={(e) => setCommandment(e.target.checked)}
-          data-testid="voice-commandment"
-        />
-        As a commandment
-      </label>
-      <textarea
-        disabled={!!reason}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        maxLength={MESSAGE_MAX}
-        data-testid="voice-text"
-        rows={3}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-            e.preventDefault();
-            void send();
-          }
-        }}
-        placeholder="Speak, and it will be heard."
-        aria-label="Speak to them"
-      />
-      <button
-        type="button"
-        onClick={() => void send()}
-        disabled={busy || !text.trim() || !!reason}
-        data-testid="voice-send"
-      >
-        Send
-      </button>
+      <div className="qh-compose">
+        {prompts.length > 0 && <Suggestions lines={prompts} empty={empty} disabled={thinking} send={send} />}
+        <div className="qh-write">
+          <textarea
+            disabled={!!reason}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            maxLength={MESSAGE_MAX}
+            data-testid="voice-text"
+            ref={field}
+            rows={1}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                void send();
+              }
+            }}
+            placeholder="Speak, and it will be heard."
+            aria-label="Speak to them"
+          />
+          <button
+            type="button"
+            onClick={() => void send()}
+            disabled={busy || !text.trim() || !!reason}
+            data-testid="voice-send"
+          >
+            Send
+          </button>
+        </div>
+        <div className="qh-talk-tools">
+          <label className="qh-check">
+            <input
+              type="checkbox"
+              checked={commandment}
+              onChange={(e) => setCommandment(e.target.checked)}
+              data-testid="voice-commandment"
+            />
+            As a commandment
+          </label>
+          <small>{text.length > 0 && text.length + ' / ' + MESSAGE_MAX}</small>
+        </div>
+      </div>
       {reason && messages.length > 0 && <p role="status">{reason}</p>}
       {error ? (
         <p className="qh-error" data-testid="voice-error">
@@ -371,5 +469,56 @@ function Conversation({
         </p>
       ) : null}
     </aside>
+  );
+}
+
+function Suggestions({
+  lines,
+  empty,
+  disabled,
+  send,
+}: {
+  lines: string[];
+  empty: boolean;
+  disabled: boolean;
+  send: (line: string) => void;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const key = lines.join('\n');
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => {
+      let space = el.clientWidth;
+      for (const button of el.querySelectorAll('button')) {
+        button.hidden = false;
+        space -= button.offsetWidth;
+        button.hidden = !empty && space < 0;
+        space -= 6;
+      }
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [empty, key]);
+  return (
+    <div ref={box} className="qh-suggestions" data-empty={empty}>
+      {lines.map((line) => {
+        const yes = line === 'Yes.',
+          no = line === 'No.';
+        return (
+          <button
+            type="button"
+            key={line}
+            data-testid={yes ? 'talk-yes' : no ? 'talk-no' : 'talk-ask'}
+            disabled={disabled}
+            onClick={() => send(line)}
+          >
+            {yes ? 'Yes' : no ? 'No' : line}
+          </button>
+        );
+      })}
+    </div>
   );
 }

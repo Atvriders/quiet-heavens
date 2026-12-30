@@ -704,3 +704,57 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-refuge{border-left:3px solid #498375;padding:5px 11px;margin:10px 0;background:#f5eddb}
 .qh-refuge p{margin:6px 0}
 .qh-refuge button{margin:2px}
+
+/* Keep the letter and its reply together, with the pen always in reach. */
+.qh-drawer>.qh-voice{display:flex;flex-direction:column;gap:7px;padding:0 14px 9px}
+.qh-voice>*{flex:none;min-width:0}
+.qh-voice .qh-panel-head{padding:10px 2px;gap:6px}
+.qh-voice .qh-identity{gap:11px}
+.qh-voice .qh-identity p{margin:2px 0 0}
+.qh-identity [data-testid=talk-errand]{color:#15584d;font-weight:600}
+.qh-voice .qh-voice-messages{flex:1;gap:5px;padding:3px 2px}
+.qh-voice-messages>p[data-testid]{max-width:96%;padding:6px 10px;line-height:1.32}
+.qh-talk-welcome{margin:auto 4px 0!important;color:inherit;font:italic 18px/1.35 Georgia,serif}
+.qh-talk-open{font-size:13px;max-height:22%;overflow:auto;background:#f9efd5;border-left:3px solid #a5743a;padding:3px 8px}
+.qh-talk-open p{margin:2px 0}
+.qh-talk-open button{border:none;background:none;color:#25544b;text-decoration:underline;padding:3px 0;font:inherit}
+.qh-open-toggle{display:none}
+.qh-compose{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.qh-suggestions[data-empty=false]{flex-wrap:nowrap;overflow:hidden}
+.qh-suggestions button{flex:none;max-width:100%;text-align:left;line-height:1.25}
+.qh-suggestions button[hidden]{display:none}
+.qh-suggestions button:disabled{opacity:.72}
+.qh-suggestions button:hover:enabled,.qh-suggestions button:focus-visible{background:#245853;color:#fff9e0}
+.qh-write,.qh-talk-tools{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.qh-write{align-items:flex-end}
+.qh-write button{height:40px;padding:6px 15px}
+.qh-voice .qh-write textarea{min-width:0;resize:none;min-height:40px;max-height:126px}
+.qh-voice .qh-check,.qh-talk-tools small{font-size:13px}
+.qh-voice .qh-check input{margin:0}
+@media(max-width:760px),(max-height:590px){
+ .qh-world .qh-drawer:has(.qh-voice){height:min(65dvh,calc(100% - var(--top) - 134px))}
+ .qh-voice .qh-identity h2{font-size:20px}
+ .qh-voice .qh-portrait{width:38px;height:38px}
+ .qh-open-toggle{display:block}
+ .qh-talk-open[data-expanded=false] p,.qh-open-more{display:none}
+ .qh-voice .qh-panel-head{padding:7px 1px}
+ .qh-drawer>.qh-voice{padding:0 10px 7px;gap:5px}
+}
+.qh-world .qh-drawer[data-keyboard]:has(.qh-voice){top:var(--visible-top);height:var(--visible-height);bottom:auto;z-index:45}
+.qh-drawer[data-keyboard] .qh-voice .qh-panel-head{padding:4px}
+.qh-drawer[data-keyboard] .qh-suggestions[data-empty=true]{overflow:auto;max-height:calc(var(--visible-height) * .32)}
+.qh-drawer[data-keyboard] .qh-voice .qh-write textarea{max-height:min(126px,calc(var(--visible-height) * .22))}
+.qh-write button{white-space:nowrap;flex:none}
+.qh-voice-messages:has(.qh-talk-welcome){background:radial-gradient(ellipse at center,#fff6dd9e,transparent 72%)}
+.qh-talk-greeting{display:grid;place-items:center;align-content:center;gap:14px;margin:auto 0;padding:6px;text-align:center}
+.qh-talk-greeting .qh-portrait{width:72px;height:72px;box-shadow:0 0 0 3px #fcf4db,0 0 0 4px #af8952,0 7px 14px #79553433}
+@media(min-width:1101px) and (max-height:740px){
+ .qh-world .qh-drawer:has(.qh-voice){width:min(36vw,504px)}
+ .qh-voice .qh-panel-head{padding:6px 2px}
+ .qh-voice .qh-voice-messages{gap:3px}
+ .qh-voice-messages>p[data-testid]{font-size:14px;padding:4px 9px}
+ .qh-voice .qh-identity p{font-size:13px}
+ .qh-voice .qh-compose,.qh-drawer>.qh-voice{gap:5px}
+}
+.qh-voice-messages{container-type:size}
+@container (max-height:150px){.qh-talk-greeting .qh-portrait{display:none}}
