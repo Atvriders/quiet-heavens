@@ -3,7 +3,11 @@ import type { HumanView } from '@qh/contracts';
 import { portrait } from '../render/figures.js';
 import type { Stage } from '../render/Stage.js';
 
-export const Village = createContext<{ stage: Stage | null; people: readonly HumanView[] }>({
+export const Village = createContext<{
+  stage: Stage | null;
+  box?: import('./unread.js').Mailbox;
+  people: readonly HumanView[];
+}>({
   stage: null,
   people: [],
 });

@@ -22,6 +22,7 @@ const groups: [string, (keyof typeof labels)[]][] = [
   ['Remember', ['peoples', 'stories', 'ledger', 'charts', 'chronicle']],
 ];
 export function Dock({
+  unread,
   active,
   camera,
   open,
@@ -33,6 +34,7 @@ export function Dock({
   thoughts,
   toggle,
 }: {
+  unread: number;
   camera: ReactNode;
   active: Panel | null;
   open: (p: Panel) => void;
@@ -62,6 +64,7 @@ export function Dock({
             <button
               key={id}
               data-testid={'open-' + id}
+              aria-label={id === 'voice' && unread ? 'Voice, ' + unread + ' new' : undefined}
               aria-pressed={
                 active === id ||
                 (active === 'previously' && id === 'chronicle') ||
@@ -70,6 +73,11 @@ export function Dock({
               onClick={() => open(id)}
             >
               {labels[id]}
+              {id === 'voice' && unread > 0 && (
+                <b className="qh-mail-count" aria-hidden="true">
+                  {unread > 9 ? '9+' : unread}
+                </b>
+              )}
             </button>
           ))}
         </div>

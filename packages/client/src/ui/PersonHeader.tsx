@@ -1,6 +1,7 @@
+import { useContext } from 'react';
 import { calendarAt, DEATH_NEWS, type HumanDetail, type PeopleView } from '@qh/contracts';
 import { actions, roles, phrase, sentence } from './words.js';
-import { Portrait } from './Portrait.js';
+import { Portrait, Village } from './Portrait.js';
 
 export function feelings(mood: number) {
   return mood < 25
@@ -35,6 +36,13 @@ export function PersonHeader({
   onFollow: (id: number | null) => void;
   onTalk: () => void;
 }) {
+  const { box } = useContext(Village);
+  const unread =
+    box &&
+    [...box.threads.values()].some(
+      (t) => t.participants.length === 1 && t.participants[0]?.id === d.id && box.unread(t.id),
+    );
+
   const work = d.roles.map((id) => roles[id]);
   if (d.occupation && d.occupation !== 'generalist' && !work.includes(d.occupation))
     work.push(phrase(d.occupation));
@@ -76,7 +84,7 @@ export function PersonHeader({
       {d.alive && (
         <div className="qh-person-actions">
           <button type="button" data-testid="person-talk" onClick={onTalk}>
-            Talk
+            Talk {unread && <i className="qh-fresh" role="img" aria-label="New" />}
           </button>
           <button type="button" onClick={() => onFollow(following ? null : d.id)}>
             {following ? 'Stop following' : 'Follow'}

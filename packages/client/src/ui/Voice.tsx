@@ -1,3 +1,4 @@
+import type { Mailbox } from './unread.js';
 import { suggestions, errandText, openItems } from './talk.js';
 import { conversation } from './audience.js';
 import { Listeners } from './Listeners.js';
@@ -10,6 +11,8 @@ import { api } from '../api/http.js';
 import { replyTypingDelayMs } from './typingDelay.js';
 
 interface VoiceProps {
+  box: Mailbox;
+  list: () => void;
   tick: number;
   skipping: boolean;
   audience?: number[];
@@ -30,6 +33,8 @@ export function Voice(props: VoiceProps) {
 }
 
 function Conversation({
+  box,
+  list,
   worldId,
   tick,
   skipping,
@@ -124,7 +129,8 @@ function Conversation({
   const load = useCallback(async () => {
     try {
       const request = ++generation.current;
-      const threads = await api.get<ThreadView[]>(`/worlds/${worldId}/threads`);
+      if (!box.ready) return;
+      const threads = [...box.threads.values()];
       if (request !== generation.current) return;
       const mine = conversation(threads, ids, murmur) ?? null;
       setThread(mine);
@@ -135,6 +141,7 @@ function Conversation({
       }
       const list = await api.get<MessageView[]>(`/worlds/${worldId}/threads/${mine.id}/messages`);
       if (request !== generation.current) return;
+      setThread({ ...mine, pending: list.filter((m) => m.status === 'pending').length });
       setLoaded(true);
       const threadChanged = currentThreadId.current !== mine.id;
       if (threadChanged) {
@@ -170,11 +177,11 @@ function Conversation({
         ),
       );
     }
-  }, [worldId, ids, murmur, typingDelay]);
+  }, [worldId, ids, murmur, typingDelay, box]);
 
   useEffect(() => {
     void load();
-  }, [load]);
+  }, [load, box.revision]);
 
   // P8.6: if the setting arrives after the panel opened, release any reply
   // that was held under the default-on value immediately.
@@ -185,14 +192,12 @@ function Conversation({
     }
   }, [typingDelay]);
 
-  // Refresh while something is pending, so the typing line comes and goes.
-  // A pending reply polls faster so its reveal time lands close to the send
-  // time plus the configured typing delay.
-  useEffect(() => {
-    if (!thread) return;
-    const timer = setInterval(() => void load(), (thread.pending ?? 0) > 0 ? 250 : 700);
-    return () => clearInterval(timer);
-  }, [thread, load]);
+  const active = editing ? undefined : thread?.id;
+  useLayoutEffect(() => {
+    if (active == null) return;
+    box.open(active);
+    return () => box.close(active);
+  }, [active, box]);
 
   const send = async (line = text) => {
     if (!line.trim() || busy || reason) return;
@@ -210,6 +215,7 @@ function Conversation({
           : await api.post<ThreadView>(`/worlds/${worldId}/threads`, {
               humanIds: ids,
             });
+        box.threads.set(target.id, target);
         setThread(target);
       }
       await api.post<MessageView>(`/worlds/${worldId}/threads/${target.id}/messages`, {
@@ -248,6 +254,10 @@ function Conversation({
   const privateTalk =
     !shared && !murmur && messenger === undefined && !reason && !commandment && !editing && !!human?.alive;
   const latest = visibleMessages.at(-1)?.id;
+  const shown = visibleMessages.filter((m) => m.author.kind !== 'creator').at(-1)?.id;
+  useLayoutEffect(() => {
+    if (active != null && shown != null) box.shown(active, shown);
+  }, [active, box, shown]);
   // Never use the server's next suggestions to reveal a reply early.
   useEffect(() => {
     if (!privateTalk || !loaded || thinking || heroId == null) return;
@@ -342,6 +352,26 @@ function Conversation({
           <h2>{murmur ? 'The Murmur' : 'The Voice'}</h2>
         )}
         <div className="qh-audience-buttons">
+          <button
+            className="qh-small qh-list-button"
+            data-testid="voice-list"
+            aria-label="All conversations"
+            title="All conversations"
+            onClick={list}
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M3 5h1m4 0h9M3 10h1m4 0h9M3 15h1m4 0h9" />
+            </svg>
+          </button>
           {!murmur && messenger === undefined && people.some((p) => p.alive) && (
             <button
               className="qh-small"

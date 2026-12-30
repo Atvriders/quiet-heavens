@@ -1,3 +1,7 @@
+import { Mailbox } from './unread.js';
+import { VoiceInbox } from './VoiceInbox.js';
+import { Told } from './Told.js';
+import type { ThreadView, MessageView } from '@qh/contracts';
 import { damageLabel, FloodLosses } from './flood.js';
 import { FloodBar } from './FloodBar.js';
 import { WondersPanel } from './WondersPanel.js';
@@ -70,6 +74,15 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const [world, setWorld] = useState<WorldSummary | null>(null);
   const [flood, setFlood] = useState<FloodView | null>(null);
   const [losses] = useState(() => new FloodLosses());
+  const [, redrawMail] = useState(0);
+  const [box] = useState(() => new Mailbox(worldId, undefined, () => redrawMail((n) => n + 1)));
+  const [inbox, setInbox] = useState(false);
+  function listen(thread: ThreadView) {
+    setPanel('voice');
+    setVoiceMurmur(thread.kind === 'murmur');
+    tellAll(thread.kind === 'murmur' ? undefined : thread.participants.map((p) => p.id));
+    if (thread.participants.length === 1) setSelected(thread.participants[0]!.id);
+  }
   const [allListeners, tellAll] = useState<number[]>();
   const [acts, actChanged] = useState(0);
   const [stats, setStats] = useState<StatsView | null>(null);
@@ -123,6 +136,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
   }, [worldId]);
   const lastOpened = useRef<'card' | 'panel'>('card');
   function setPanel(next: Panel | null) {
+    setInbox(false);
     if (next !== 'voice') tellAll(undefined);
     if (next) setPassed(null);
     if (next === 'voice') setAuto(false);
@@ -177,9 +191,33 @@ export function WorldPage({ worldId }: { worldId: string }) {
       if (cancelled) return;
       const ws = new WorldSocket(worldId);
       socket.current = ws;
+      let refreshing: Promise<void> | undefined;
+      function refresh() {
+        if (!refreshing)
+          refreshing = api
+            .get<ThreadView[]>('/worlds/' + worldId + '/threads')
+            .then((rows) => {
+              if (!cancelled) box.sync(rows);
+            })
+            .catch(() => {
+              if (!cancelled && !box.ready) box.sync([]);
+            })
+            .finally(() => {
+              refreshing = undefined;
+            });
+        return refreshing;
+      }
       ws.subscribe((msg: WorldSocketMessage) => {
         s.receive(msg);
-        if (msg.t === 'hello') {
+        if (msg.t === 'chat') {
+          const m = msg.message as MessageView;
+          if (box.threads.has(m.threadId)) box.receive(m);
+          else
+            void refresh().then(() => {
+              if (!cancelled) box.receive(m);
+            });
+        } else if (msg.t === 'hello') {
+          void refresh();
           const hello = msg as unknown as {
             world: WorldSummary;
             map: StaticMap;
@@ -513,7 +551,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
   const listenerId =
     selected ?? (addressMode === 'messenger' ? age?.messengerId : humans.find((h) => h.alive)?.id) ?? null;
   return (
-    <Village.Provider value={{ stage: stage.current, people: humans }}>
+    <Village.Provider value={{ stage: stage.current, people: humans, box }}>
       {world?.fault && <Recovery key={world.id} world={world} />}
       <section className="qh-world" data-cinema={cinema} data-front={lastOpened.current} aria-label="World">
         {cinema && <CinemaExit leave={() => setCinema(false)} />}
@@ -673,6 +711,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
             {caption(shot, (id) => names.current.get(id) ?? 'Someone')}
           </div>
         )}
+        {!cinema && <Told box={box} listen={listen} />}
         <Notifications events={events} muted={auto} nameOf={(id) => names.current.get(id) ?? 'Someone'} />
         {pausedBy && speed === 0 ? (
           <PauseBanner
@@ -703,6 +742,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
             }
             inspect={inspect}
             onTalk={() => {
+              tellAll(undefined);
               setVoiceMurmur(false);
               setPanel('voice');
             }}
@@ -766,6 +806,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
           />
         ) : null}
         <Dock
+          unread={box.count}
           camera={
             <CameraControls
               stage={stage}
@@ -785,6 +826,7 @@ export function WorldPage({ worldId }: { worldId: string }) {
             if (next === 'voice') setVoiceMurmur(false);
             if (next === 'prayers') setPrayerId(null);
             setPanel(next);
+            if (next === 'voice' && selected == null && box.count > 0) setInbox(true);
           }}
           canShape={!!meadow || humans.length > 0}
           shape={() => {
@@ -855,10 +897,26 @@ export function WorldPage({ worldId }: { worldId: string }) {
                 }}
               />
             )}
-            {panel === 'voice' ? (
+            {panel === 'voice' && inbox ? (
+              <VoiceInbox
+                tick={stats?.tick ?? world?.tick ?? 0}
+                box={box}
+                listen={listen}
+                close={() => setPanel(null)}
+                back={() => setInbox(false)}
+              />
+            ) : panel === 'voice' ? (
               <Voice
+                box={box}
+                list={() => setInbox(true)}
                 audience={allListeners}
-                key={voiceMurmur ? 'murmur' : allListeners ? 'all' : (listenerId ?? 'empty')}
+                key={
+                  voiceMurmur
+                    ? 'murmur'
+                    : allListeners
+                      ? 'all:' + allListeners.join(',')
+                      : (listenerId ?? 'empty')
+                }
                 worldId={worldId}
                 humanId={listenerId}
                 messenger={addressMode === 'messenger' ? (age?.messengerId ?? null) : undefined}
