@@ -7,8 +7,23 @@ import {
   type WeatherNow,
 } from '@qh/contracts';
 import { contours, riverBand, type Landscape, type Tile } from './terrain.js';
-import { clamp, grad, line, oval, surface, type Brush } from './paint.js';
+import { clamp, grad, line, oval, sampler, surface, type Brush } from './paint.js';
 import type { Camera } from './camera.js';
+
+// Scramble the tile sequence before choosing a pool. Consecutive terrain
+// seeds have a regular stride that is visible when sampled with a modulus.
+export function puddleAt(seed: number) {
+  const r = sampler(seed);
+  if (r() > 0.135) return null;
+  return {
+    x: r() * 34 - 17,
+    y: r() * 16 - 8,
+    width: 8 + 13 * r(),
+    depth: 2.6 + 3.7 * r(),
+    tilt: (r() - 0.5) * 0.42,
+    side: r() < 0.5 ? -1 : 1,
+  };
+}
 
 export function covered(
   t: Pick<Tile, 'biome' | 'byte' | 'x' | 'y'>,
@@ -299,15 +314,29 @@ export class Water {
     c.fill(pools);
     for (const [i, t] of tiles.entries()) {
       if (!low(i) || !cam.visible(t.sx, t.sy, 35)) continue;
-      const x = t.sx,
-        y = t.sy;
-      if (t.seed % 7 === 0) {
-        c.globalAlpha = wet * 0.88;
-        oval(c, '#624931', x, y + 1, 18, 6);
-        oval(c, '#84b5ac', x, y, 17, 5);
-        line(c, '#d1ece1', 1, x - 10, y, x + 5, y - 1);
+      const pool = puddleAt(t.seed);
+      if (pool) {
+        const w = pool.width * (0.54 + 0.46 * wet),
+          h = pool.depth * (0.7 + 0.3 * wet);
+        c.save();
+        c.translate(t.sx + pool.x, t.sy + pool.y);
+        c.rotate(pool.tilt);
+        c.globalAlpha = wet * 0.8;
+        // A low muddy lip on the downslope side and a broken reflection.
+        oval(c, '#624931', 0, 1, w + 1, h + 0.8);
+        oval(c, '#679b97', 0, 0, w, h);
+        oval(c, '#85b9ae', pool.side * w * 0.43, -h * 0.36, w * 0.65, h * 0.69);
+        line(c, '#d1ece1', 1, -w * 0.56, 0, w * 0.14, -0.6);
+        if (w > 13) {
+          line(c, '#bfddd4', 0.8, w * 0.28, 0.6, w * 0.57, 0.4);
+          oval(c, '#78a99e', -pool.side * w * 0.86, h * 0.89, w * 0.23, h * 0.3);
+        }
+        c.restore();
       }
-      if (t.seed % 13 === 0) {
+      const drift = sampler(t.seed ^ 0x74ce);
+      if (drift() < 0.075) {
+        const x = t.sx + drift() * 30 - 15,
+          y = t.sy + drift() * 14 - 7;
         c.globalAlpha = wet;
         line(c, '#51382c', 4, x - 11, y - 4, x + 9, y + 3);
         line(c, '#bf9968', 1.5, x - 11, y - 5, x + 9, y + 2);

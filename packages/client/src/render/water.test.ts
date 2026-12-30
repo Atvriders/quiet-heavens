@@ -1,6 +1,6 @@
 import { it, expect, vi } from 'vitest';
 import { FLOOD_WATER_BIOMES } from '@qh/contracts';
-import { covered, band, WaterFrame } from './water.js';
+import { covered, band, WaterFrame, puddleAt } from './water.js';
 
 it('covered tiles are those that the rule says, without water biomes and without the way', () => {
   const tile = { biome: 'grass', x: 2, y: 3, byte: 65 } as const;
@@ -37,4 +37,15 @@ it('the picture is painted once for ten frames without a change', () => {
   expect(frame.blend(851)).toBe(1);
   frame.update('summit', 'village', 852, false, paint);
   expect(paint).toHaveBeenCalledTimes(4);
+});
+
+it('puddles are scattered across the silt and stay put when the camera moves', () => {
+  const seeds = Array.from({ length: 512 }, (_, i) => (Math.imul(i + 1, 0x9e3779b1) ^ 3) >>> 0);
+  const pools = seeds.flatMap((seed) => puddleAt(seed) ?? []);
+  expect(pools).toEqual(seeds.flatMap((seed) => puddleAt(seed) ?? []));
+  expect(pools.length).toBeGreaterThan(35);
+  expect(pools.length).toBeLessThan(100);
+  expect(new Set(pools.map((p) => Math.round(p.x))).size).toBeGreaterThan(12);
+  expect(new Set(pools.map((p) => Math.round(p.y))).size).toBeGreaterThan(6);
+  expect(new Set(pools.map((p) => Math.round(p.width))).size).toBeGreaterThan(5);
 });

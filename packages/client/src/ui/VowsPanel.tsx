@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { AgeState, WorldSummary } from '@qh/contracts';
+import { WONDER_IDS, type AgeState, type WorldSummary } from '@qh/contracts';
 import { api, ApiError } from '../api/http.js';
 
 /**
@@ -90,7 +90,7 @@ export function VowsPanel({
               disabled={busy}
               onChange={(e) => void setVow('noWonders', e.target.checked)}
             />{' '}
-            No wonders. Rain, calm, healing and harvest blessings are unavailable while you keep this vow.
+            No wonders. While you keep this vow, all {WONDER_IDS.length} wonders are unavailable.
           </label>
           {!noWonders ? (
             <p className="qh-hint" data-testid="vow-broken">
