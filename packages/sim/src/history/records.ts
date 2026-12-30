@@ -213,11 +213,24 @@ export function recordHistoryFromEvents(state: WorldState, events: readonly SimE
         const builder = structure?.builderId ?? null;
         const building = noun(String(ev.kind));
         const place = placeAt(state, ev.x, ev.y);
+        const forVoice = structure && typeof structure.data.forVoice === 'number' ? structure.data.forVoice : null;
+        if (forVoice !== null && structure && structure.data.faithGiven !== 1) {
+          structure.data.faithGiven = 1;
+          const patron = state.humans.find((h) => h.id === forVoice);
+          if (patron) patron.belief.faith = Math.min(100, patron.belief.faith + 5);
+        }
         push({
-          type: 'structure.built', tick: ev.tick, humanIds: builder !== null ? [builder] : [],
-          place, witnessIds: witnessesNear(state, ev.x, ev.y, builder !== null ? [builder] : []),
-          cause: 'planned work', consequences: [`${building[0]!.toUpperCase() + building.slice(1)} stood${place?.label ? ' near ' + place.label : ' here'}.`],
-          summary: structure?.kind === 'high_house' ? WATER_HISTORY.house : `${humanName(state, builder)} built ${building}.`,
+          type: 'structure.built', tick: ev.tick,
+          humanIds: forVoice !== null ? [forVoice] : builder !== null ? [builder] : [],
+          place, witnessIds: witnessesNear(state, ev.x, ev.y, forVoice !== null ? [forVoice] : builder !== null ? [builder] : []),
+          cause: forVoice !== null ? 'the voice asked' : 'planned work',
+          consequences: forVoice !== null
+            ? [`${building[0]!.toUpperCase() + building.slice(1)} was built for the voice.`]
+            : [`${building[0]!.toUpperCase() + building.slice(1)} stood${place?.label ? ' near ' + place.label : ' here'}.`],
+          ...(forVoice !== null ? { beliefEffects: [`${humanName(state, forVoice)} gave the voice a house.`] } : {}),
+          summary: forVoice !== null
+            ? `${humanName(state, forVoice)} had ${building} built for the voice.`
+            : structure?.kind === 'high_house' ? WATER_HISTORY.house : `${humanName(state, builder)} built ${building}.`,
         });
         break;
       }

@@ -1,4 +1,4 @@
-import { LACKS, type ActionKind, type Lack } from '@qh/contracts';
+import { LACKS, VOICE_WORKS, thingText, type ActionKind, type Lack, type VoiceWork } from '@qh/contracts';
 import { wordsOf } from '../../nlu/intent.js';
 import type { Thought, Understood } from '../types.js';
 import { deedText, doText, nameIn } from '../words.js';
@@ -121,6 +121,46 @@ export function willing(k: Knowing, act: ActionKind, skill: string | null, to = 
   return lack === 'late' || ((night(k) || k.facts?.doing?.act === 'SLEEP') && !NIGHT_WORK.has(act)) ? 'later' : 'yes';
 }
 const lackText = (state: string | undefined): string | null => (state !== undefined && state in LACKS ? LACKS[state as Lack] : null);
+
+type WorkOffer = { readonly kind: VoiceWork; readonly needs: readonly string[] };
+const isWork = (s: string | null | undefined): s is VoiceWork =>
+  typeof s === 'string' && Object.prototype.hasOwnProperty.call(VOICE_WORKS, s);
+/** C-WORKS: "Build me a temple" is ask.temple; a shrine is its own work, a ship or a raft is ask.boat. */
+const workAnswer: Answerer = (u, k) => {
+  if (k.me.stage !== 'adult' && k.me.stage !== 'elder') return [say({ ...u, matter: 'ask.any', facet: 'what' }, 'child', { do: doText('BUILD') })];
+  const lower = u.text.toLowerCase();
+  const requested: VoiceWork = u.matter === 'ask.boat'
+    ? (/\braft\b/.test(lower) ? 'raft' : 'ship')
+    : (/\b(?:shrine|altar|church|monument)\b/.test(lower) ? 'shrine' : 'temple');
+  const options = VOICE_WORKS[requested] as readonly WorkOffer[];
+  const known = new Set(k.talk.village.known);
+  const option = options.find((o) => o.needs.every((d) => known.has(d)));
+  const working = k.talk.errand?.act === 'BUILD' && isWork(k.talk.errand.thing)
+    ? k.talk.errand.thing
+    : isWork(k.talk.village.building) ? k.talk.village.building : null;
+  if (u.facet === 'is') {
+    if (working) {
+      const matter = working === 'temple' || working === 'shrine' ? 'ask.temple' : 'ask.boat';
+      return [say({ ...u, matter, facet: 'is' }, 'going', { thing: thingText(working) })];
+    }
+    return [say({ ...u, facet: 'what' }, 'no', { thing: thingText(option?.kind ?? requested) })];
+  }
+  const thing = thingText(option?.kind ?? requested);
+  const w = { ...u, facet: 'what' as const };
+  if (u.facet === 'why') return [say(u, 'any', { thing })];
+  if (u.facet !== 'what') return [say(u)];
+  const stands = new Set(k.talk.village.stands ?? []);
+  if (option && stands.has(option.kind)) return [say(w, 'there', { thing: thingText(option.kind) })];
+  if (!option && stands.has(requested)) return [say(w, 'there', { thing: thingText(requested) })];
+  if (!option) return [say(w, 'no_skill', { thing: thingText(requested) })];
+  const building = k.talk.village.building ?? null;
+  if (building && building !== option.kind) return [say(w, 'busy', { thing })];
+  const state = willing(k, 'BUILD', null, true);
+  if (state === 'yes' || state === 'later') return [say(w, 'yes', { thing }, { errand: { act: 'BUILD', target: option.kind, later: state === 'later', ask: u.matter } })];
+  if (state === 'busy') return [say(w, 'busy', { thing })];
+  if (state === 'no_skill') return [say(w, 'no_skill', { thing })];
+  return [say(w, 'no', { thing })];
+};
 const TARGETS: ReadonlyArray<readonly [RegExp, string]> = [[/\bsea|ocean|beach\b/, 'sea'], [/\briver|stream\b/, 'river'], [/\blake\b/, 'lake'], [/\bspring|well\b/, 'spring'], [/\bhut|house\b/, 'hut'], [/\bberr(?:y|ies)\b/, 'berry_bush'], [/\bfruit\b/, 'fruit_tree'], [/\broots?\b/, 'roots']];
 
 const ask: Answerer = (u, k) => {
@@ -152,6 +192,8 @@ const ask: Answerer = (u, k) => {
 
 export const ASK: Record<string, Answerer> = {
   ask,
+  'ask.temple': workAnswer,
+  'ask.boat': workAnswer,
   'ask.fight': (u, k) => [say(u, 'wrong', { other: other(u, k)?.name ?? '' }), say(u)],
   'ask.leave': (u, k) => [say({ ...u, facet: u.facet === 'why' ? 'why' : 'what' }, u.facet === 'why' ? 'any' : is(k, 'curiosity') && always(k, 'leave') < 0.5 ? 'maybe' : 'no')],
   'ask.marry': (u, k) => {

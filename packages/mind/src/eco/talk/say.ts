@@ -90,7 +90,8 @@ function within(limit: number, t: Thought, k: Knowing, after: string): Choice[] 
   const known = knownTo(k.me, namedIn(k.message, ...Object.values(t.slots)));
   const out: Choice[] = [];
   const own = k.data.lines(cellOf(t));
-  const shared = k.data.shared(cellOf(t));
+  // C-WORKS: what they answer about a temple or a boat is from that matter, not the shared request cells.
+  const shared = t.matter === 'ask.temple' || t.matter === 'ask.boat' ? null : k.data.shared(cellOf(t));
   for (const line of shared ? [...own, ...k.data.lines(shared.key)] : own) {
     if (line.tags.some((tag) => !tags.has(tag))) continue;
     if (known && line.needs.length > 0 && !canSpeakOf(line.needs, known)) continue;

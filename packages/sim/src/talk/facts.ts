@@ -166,6 +166,11 @@ function villageOf(state: WorldState, h: Human): VillageKnown {
   const met = new Set(regardsFrom(state, h.id).map((r) => humanById(state, r.to)?.peopleId));
   const messenger = state.messengerId === null ? undefined : humanById(state, state.messengerId);
   const gods = h.belief.devotions.filter((d) => d.devotion > 0.1).sort((a, b) => b.devotion - a.devotion).flatMap((d) => state.deities.find((g) => g.id === d.deityId)?.name ?? []);
+  const pending = state.structures
+    .filter((s) => s.builtTick === null && far(s, home) <= 18 && (s.progress > 0 || (s.delivered?.length ?? 0) > 0 || s.data.plannedTick !== undefined || s.data.forVoice !== undefined))
+    .sort((a, b) => far(a, home) - far(b, home) || a.id - b.id);
+  const building = pending[0]?.kind ?? null;
+  const stands = ['temple', 'shrine', 'ship', 'raft'].filter((kind) => state.structures.some((s) => s.kind === kind && s.builtTick !== null && s.condition > 0 && far(s, home) <= 18));
   return {
     people: people?.name ?? 'the people',
     village: settlement && settlement.name !== UNNAMED_SETTLEMENT && settlement.name !== people?.name ? settlement.name : null,
@@ -180,6 +185,8 @@ function villageOf(state: WorldState, h: Human): VillageKnown {
     rules: h.belief.knownRules.flatMap((k) => (state.rules as Array<{ id: number; text: string }>).find((r) => r.id === k.ruleId)?.text ?? []).slice(0, 6),
     gods: gods.slice(0, 4),
     temple: state.structures.some((s) => ((s.kind as string) === 'temple' || s.kind === 'shrine') && s.builtTick !== null && far(s, home) <= SOMEWHERE_HERE),
+    building,
+    stands,
     others: state.people.filter((p) => p.id !== h.peopleId && state.humans.some((o) => o.alive && o.peopleId === p.id)).map((p) => ({ name: p.name, met: met.has(p.id) })).slice(0, 4),
     known: groupKnowledge(state, h.peopleId),
     news: (state.tidings?.[h.peopleId] ?? []).filter((m) => state.tick - m.tick < NEWS_FRESH).slice(-8).reverse().map((m) => toMoment(state, m)),
@@ -289,12 +296,16 @@ export function talkFacts(state: WorldState, h: Human, message: string): TalkFac
   const near = state.structures.filter((s) => (s.kind === 'hut' || s.kind === 'lean_to') && s.builtTick !== null && far(s, { x: h.homeX, y: h.homeY }) <= 6)
     .sort((a, b) => far(a, { x: h.homeX, y: h.homeY }) - far(b, { x: h.homeX, y: h.homeY }))[0];
   const builder = near?.builderId === undefined || near.builderId === null ? undefined : humanById(state, near.builderId);
+  const buildKind = h.errand?.act === 'BUILD'
+    ? (h.errand.target?.kind === 'resourceKind' ? h.errand.target.id
+      : h.errand.siteId !== null ? state.structures.find((s) => s.id === h.errand!.siteId)?.kind ?? null : null)
+    : null;
   return {
     tick: state.tick, nature: natureOf(h), origin: h.parents.some((p) => p !== null) ? 'born' : 'made',
     things: h.inventory.map((s) => ({ thing: s.relic?.label ?? s.item, count: s.qty })),
     skills: (Object.entries(h.skills) as Array<[Skill, number]>).filter(([, v]) => v >= 3).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([s, v]) => ({ skill: SKILL_WORD[s], level: Math.round(v) })),
     builder: builder ? named(builder) : null, standing: standingOf(state, h),
-    errand: h.errand ? { act: h.errand.act, who: h.errand.target?.kind === 'human' && h.errand.target.id !== undefined ? humanById(state, h.errand.target.id)?.name ?? null : null, thing: null, step: h.errand.step } : null,
+    errand: h.errand ? { act: h.errand.act, who: h.errand.target?.kind === 'human' && h.errand.target.id !== undefined ? humanById(state, h.errand.target.id)?.name ?? null : null, thing: buildKind, step: h.errand.step } : null,
     lacks: lacksOf(state, h), deal: null, doubts: [],
     days: daysOf(state, h, life), night: { slept, dream: dream && state.tick - dream.tick < DREAM_FRESH ? dream.text : null },
     plans: h.planSteps.filter((s) => s.fate !== 'done' && s.fate !== 'dropped').slice(0, 3).map((s) => ({
