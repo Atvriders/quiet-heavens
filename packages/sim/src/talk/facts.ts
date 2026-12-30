@@ -245,7 +245,10 @@ function voiceOf(state: WorldState, h: Human, message: string, life: readonly Mo
     prayers: state.prayers.filter((p) => p.humanId === h.id).slice(-4).reverse().map((p) => ({ text: clipText(p.text, 120), tick: p.tick, open: p.status === 'open' })),
     wonders: life.filter((m) => m.kind === 'wonder'),
     promises: (state.creatorPromises ?? []).filter((p) => p.humanId === h.id).slice(-4).reverse().map((p) => ({ text: p.text, status: p.status, tick: p.madeTick })),
-    foretold: [],
+    foretold: [...(h.foretold ?? [])].reverse().sort((a, b) => b.tick - a.tick).map((f) => {
+      const who = f.who === null ? undefined : humanById(state, f.who);
+      return { what: f.what, who: who ? named(who) : null, tick: f.tick, dueTick: f.dueTick, status: f.status };
+    }),
   };
 }
 

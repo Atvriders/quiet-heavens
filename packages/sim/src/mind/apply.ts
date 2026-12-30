@@ -634,6 +634,13 @@ function applyReply(state: WorldState, h: Human, payload: Record<string, unknown
     h.talk = out.left.state;
     heardTone(h, out.left.tone);
     if (out.left.errand) takeErrand(state, h, out.left.errand, resolveTarget(state, h, out.left.errand.target), { threadId: Number(payload.threadId ?? 0), messageId: Number(payload.messageId ?? 0) });
+    if (out.left.foretold) {
+      const newest = [...(h.foretold ?? [])].filter((f) => f.status === 'open').sort((a, b) => b.tick - a.tick)[0];
+      if (newest) {
+        newest.came = out.left.foretold.came;
+        newest.not = out.left.foretold.not;
+      }
+    }
   }
   resolveTo(state, h, out.willDo);
   applyCoins(state, h, out.coin);

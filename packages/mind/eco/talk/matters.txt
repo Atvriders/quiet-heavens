@@ -1327,7 +1327,6 @@ next/did 4 {who}
 next/got 5 {who}
 
 = event.foretold: what you announced
-todo P15.3
 words come_true you_were_right was_i_right as_i_said
 next/came 20 {event!} | the voice had announced it and it came; they say so on their own: {event} is "it rained", "the storm came", "Bay died"
 next/not 16 {thing!} | the voice had announced it and it did not come: {thing} is "the rain", "the storm", "the wolves"; never put "is", "was" or "has" after it

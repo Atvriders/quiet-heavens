@@ -330,6 +330,9 @@ export function recordMoments(state: WorldState, events: readonly SimEvent[]): v
       case 'prophecy.resolved':
         if (ev.fulfilled) note(state.prophecies.find((p) => p.id === ev.prophecyId)?.claimantId, { kind: 'came_true', part: 'did', who: [], w: 8 });
         break;
+      case 'foretold.resolved':
+        if (ev.came) note(ev.humanId, { kind: 'came_true', part: 'did', who: ev.whoId === null ? [] : [ev.whoId], w: 8 });
+        break;
       case 'preaching.heard':
         note(ev.messengerId, { kind: 'preached', part: 'did', who: ev.listenerIds.slice(0, 3), w: 3 });
         for (const id of ev.listenerIds) note(id, { kind: 'preached', part: 'got', who: [ev.messengerId], w: 2 });

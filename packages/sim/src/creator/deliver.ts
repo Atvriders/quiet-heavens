@@ -9,6 +9,7 @@ import { talkFacts } from '../talk/facts.js';
 import { canReach } from './reach.js';
 import { murmurOnCreatorMessage } from '../murmur/wake.js';
 import { recordCreatorPromises } from './promises.js';
+import { noteForetold } from './foretold.js';
 import { recordHistoricalEvent } from '../history/records.js';
 import { phaseAt } from '../flood/level.js';
 import { voiceSure, warn } from '../flood/warned.js';
@@ -107,6 +108,7 @@ export function deliverCreatorMessage(
   originStory(state, m, recipients);
   recordCreatorPromises(state, m, recipients);
   for (const h of recipients) {
+    noteForetold(state, h, m);
     if (speaksOfFlood(m.text)) {
       const f = state.flood;
       if (f && (phaseAt(f, state.tick) === 'waiting' || phaseAt(f, state.tick) === 'rising')) {

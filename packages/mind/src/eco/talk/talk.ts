@@ -1,5 +1,5 @@
 import type { DealAsked, ErrandAsked, Facet, MindRequest, PersonFacts, TalkFacts, TalkLeft, TalkState } from '@qh/contracts';
-import { Rng, TICKS_PER_DAY } from '@qh/contracts';
+import { FORETOLD, Rng, TICKS_PER_DAY } from '@qh/contracts';
 import type { EcoPartRecord, EcoWorldView } from '../types.js';
 import { answersTo, asksIn, type Ask, type EcoAnswer } from '../ask.js';
 import { understandIntent } from '../nlu/intent.js';
@@ -104,6 +104,20 @@ function matterOfAsk({ ask, state }: EcoAnswer, k: Knowing, named: readonly numb
   }
 }
 
+/** C-FORETOLD §5: when this very message announces something, the two lines they will say later. */
+function foretoldWords(k: Knowing): TalkLeft['foretold'] {
+  const f = k.talk.voice.foretold[0];
+  if (!f || f.tick !== k.talk.tick) return null;
+  const form = FORETOLD[f.what];
+  const who = f.who?.name ?? 'somebody';
+  const event = form.came.replace('{who}', who);
+  const rng = Rng.fromSeed(k.view.worldSeed >>> 0, `eco-talk-foretold|${k.me.id}|${k.talk.tick}`);
+  const came = lineFor({ matter: 'event.foretold', facet: 'next', state: 'came', slots: { event, thing: form.thing, who } }, k, rng);
+  const state = f.what === 'death' ? 'spared' : 'not';
+  const not = lineFor({ matter: 'event.foretold', facet: 'next', state, slots: { thing: form.thing, who, event } }, k, rng);
+  return came && not ? { came: came.text, not: not.text } : null;
+}
+
 /** A request that is agreed to, with the words for when it is done or could not be done. */
 function errandFor(t: Thought, k: Knowing, rng: Rng): ErrandAsked | null {
   if (!t.errand) return null;
@@ -140,6 +154,7 @@ export function talkTo({ req, view, data, lent }: Asked): Answered | null {
   const facts = (req.payload.facts as PersonFacts | undefined) ?? null;
   const k: Knowing = { talk, me, facts, view, data, message };
   const rng = Rng.fromSeed(view.worldSeed >>> 0, `eco-talk|${req.id}`);
+  const foretold = foretoldWords(k);
   const whole = me.stage === 'adult' || me.stage === 'elder';
   let errand: ErrandAsked | null = null;
 
@@ -200,7 +215,7 @@ export function talkTo({ req, view, data, lent }: Asked): Answered | null {
   const tone = toneIn(k, matters);
   const hurt = hurtAfter(k, matters, tone);
   const stance = stanceAfter(k, tone, hurt?.times ?? 0);
-  const nothing: Answered = { text: '', parts: [], left: { state: { ...stateOf(talk), hurt }, errand: null, deal: null, foretold: null, tone }, stance };
+  const nothing: Answered = { text: '', parts: [], left: { state: { ...stateOf(talk), hurt }, errand: null, deal: null, foretold, tone }, stance };
   if (!main) return nothing;
   if (main.old.length === 0 && isStatement(main.u) && speaksToIntent(message)) return nothing;
 
@@ -245,7 +260,7 @@ export function talkTo({ req, view, data, lent }: Asked): Answered | null {
   const parts: EcoPartRecord[] = [...pieces].sort((a, b) => a.at - b.at).flatMap((p) => p.spoken.parts);
   const kept = pieces.map((p) => p.thought?.keep).find((x) => x) ?? null;
   const deal: DealAsked | null = null;
-  const left: TalkLeft = { state: { ...stateAfter(k, first, turn, kept, about), hurt }, errand, deal, foretold: null, tone };
+  const left: TalkLeft = { state: { ...stateAfter(k, first, turn, kept, about), hurt }, errand, deal, foretold, tone };
   return { text, parts, left, stance };
 }
 

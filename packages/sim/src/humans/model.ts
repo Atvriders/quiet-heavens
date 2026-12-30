@@ -224,6 +224,8 @@ export interface Human {
   grudge?: { id: number; cause: QuarrelCause; untilTick: number };
   /** ext: r7 C-QUARREL: whom they are walking to in order to make up */
   peaceWith?: number;
+  /** ext: r7 C-FORETOLD: what the voice announced, newest last */
+  foretold?: import('../creator/foretold.js').ForetoldState[];
 }
 
 export function freshTraits(partial?: Partial<Traits>): Traits {
