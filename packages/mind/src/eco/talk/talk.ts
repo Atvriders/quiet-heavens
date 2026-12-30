@@ -10,7 +10,7 @@ import { think, type Knowing } from './think/index.js';
 import { belief } from './think/core.js';
 import { askedTarget, dealDeed, dealDo, willingForDeal, workOption } from './think/deal.js';
 import { dealIn, type Deal } from './deals.js';
-import { askedWonder, doText } from './words.js';
+import { askedWonder, craftDoing, doText } from './words.js';
 import type { Answered, TalkData, Thought, Understood } from './types.js';
 
 /**
@@ -360,7 +360,7 @@ export function talkTo({ req, view, data, lent }: Asked): Answered | null {
   const before = talk.state?.asked.find((a) => a.about === about && talk.tick - a.tick < TICKS_PER_DAY / 2);
   const extra = (t: Thought, at: number): boolean => add(asPiece(lineFor(t, k, rng, at < 0 ? '' : line(), true), t), at);
   const main_ = NAMESPACE(first.matter);
-  let turn: string | null = null;
+  let turn: OwnQuestion | null = null;
   if (whole && talk.voice.times === 0 && !talk.state) { const s = lent.surprise(); if (s) add({ ...first, spoken: s }, -1); }
   else if (before && !CLOSED.has(main_) && main.u.by !== 'follow' && first.matter !== 'person.none') extra({ matter: 'act.again', facet: 'what', state: 'any', slots: {} }, -1);
   else if (whole && !CLOSED.has(main_) && main_ !== 'day' && first.thought && !NOTHING.has(first.state) && first.facet !== 'more' && rng.next() < 0.28) {
@@ -368,7 +368,7 @@ export function talkTo({ req, view, data, lent }: Asked): Answered | null {
     if (more) extra(more, 90);
   }
   if (whole && !errand && !NO_QUESTION_AFTER.has(first.matter) && talk.voice.times > 0 && !message.trim().endsWith('?') ? rng.next() < 0.3 : whole && !errand && rng.next() < 0.07) turn = ownQuestion(k, rng);
-  if (turn && !extra({ matter: turn, facet: 'what', state: 'any', slots: {} }, 99)) turn = null;
+  if (turn && !extra({ matter: turn.turn, facet: 'what', state: 'any', slots: { who: turn.name ?? '', thing: turn.thing ? craftDoing(turn.thing) : '' } }, 99)) turn = null;
 
   const text = line();
   const parts: EcoPartRecord[] = [...pieces].sort((a, b) => a.at - b.at).flatMap((p) => p.spoken.parts);
@@ -399,7 +399,14 @@ function speaksToIntent(message: string): boolean {
 /** A message can be 600 characters long; what is kept of it is not. */
 const clip = <T extends string | null>(text: T, most: number): T => (text === null ? text : (text.slice(0, most) as T));
 /** What the conversation stands at now. Thanks and a nod change nothing about it. */
-function stateAfter(k: Knowing, p: Piece, turn: string | null, keep: Thought['keep'] | null, about: string): TalkState {
+interface OwnQuestion {
+  turn: string;
+  who: number | null;
+  thing: string | null;
+  name: string | null;
+}
+
+function stateAfter(k: Knowing, p: Piece, turn: OwnQuestion | null, keep: Thought['keep'] | null, about: string): TalkState {
   const old = k.talk.state;
   const stay = p.polite && old;
   const m = p.thought?.moment ?? null;
@@ -407,8 +414,12 @@ function stateAfter(k: Knowing, p: Piece, turn: string | null, keep: Thought['ke
   return {
     tick: k.talk.tick, matter: stay ? old.matter : p.matter, facet: stay ? old.facet : p.facet, state: stay ? old.state : p.state, who: stay ? old.who : p.who.slice(0, 3),
     moment: stay ? old.moment : m ? { kind: m.kind, tick: m.tick } : null, day: stay ? old.day : p.thought?.day ?? null, thing: stay ? old.thing : clip(p.thing, 80),
-    waits: turn ? { turn, tick: k.talk.tick, who: null } : null,
-    asked: [{ about, tick: k.talk.tick }, ...(turn ? [{ about: turn, tick: k.talk.tick }] : []), ...(old?.asked ?? []).filter((a) => a.about !== about)].slice(0, 12),
+    waits: turn ? { turn: turn.turn, tick: k.talk.tick, who: turn.who } : null,
+    asked: [
+      ...(p.matter.startsWith('turn.') ? [] : [{ about, tick: k.talk.tick }]),
+      ...(turn ? [{ about: turn.turn, tick: k.talk.tick }] : []),
+      ...(p.matter.startsWith('turn.') ? (old?.asked ?? []) : (old?.asked ?? []).filter((a) => a.about !== about)),
+    ].slice(0, 12),
     name: keep?.name ?? old?.name ?? null,
     you: keep?.you ? [clip(keep.you, 200), ...(old?.you ?? []).filter((y) => y !== clip(keep.you!, 200))].slice(0, 6) : old?.you ?? [],
     words: word ? [word, ...(old?.words ?? []).filter((w) => w.word !== word.word)].slice(0, 12) : old?.words ?? [],
@@ -416,13 +427,24 @@ function stateAfter(k: Knowing, p: Piece, turn: string | null, keep: Thought['ke
   };
 }
 
-/** A question of their own that they have not asked lately. */
-function ownQuestion(k: Knowing, rng: Rng): string | null {
-  const asked = new Set(k.talk.state?.asked.map((a) => a.about) ?? []);
+/** A question of their own that they have not asked lately; every second one is about a real doubt. */
+function ownQuestion(k: Knowing, rng: Rng): OwnQuestion | null {
+  const state = k.talk.state;
+  const asked = new Set(state?.asked.map((a) => a.about) ?? []);
   // Whoever asks all the time does not listen.
-  if (k.talk.state?.asked.slice(0, 4).some((a) => a.about.startsWith('turn.'))) return null;
-  const open = [...k.data.matters.values()].filter((m) => NAMESPACE(m.id) === 'turn' && m.id !== 'turn.any' && !m.todo && !asked.has(m.id) && !(m.id === 'turn.name' && k.talk.state?.name) && k.data.count(`${m.id}/what/any`) > 0);
-  return open.length ? rng.pick(open).id : null;
+  if (state?.asked.slice(0, 2).some((a) => a.about.startsWith('turn.'))) return null;
+  const own = state?.asked.filter((a) => a.about.startsWith('turn.')) ?? [];
+  if (own.length % 2 === 0) {
+    for (const d of k.talk.doubts ?? []) {
+      const turn = `turn.advice_${d.what}`;
+      const matter = k.data.matters.get(turn);
+      if (!matter || matter.todo || !k.data.count(`${turn}/what/any`)) continue;
+      if (state?.asked.some((a) => a.about === turn && k.talk.tick - a.tick < 10 * TICKS_PER_DAY)) continue;
+      return { turn, who: d.who?.id ?? null, thing: d.thing, name: d.who?.name ?? null };
+    }
+  }
+  const open = [...k.data.matters.values()].filter((m) => NAMESPACE(m.id) === 'turn' && m.id !== 'turn.any' && !m.id.startsWith('turn.advice_') && !m.todo && !asked.has(m.id) && !(m.id === 'turn.name' && state?.name) && k.data.count(`${m.id}/what/any`) > 0);
+  return open.length ? { turn: rng.pick(open).id, who: null, thing: null, name: null } : null;
 }
 /** After an answer from the older lines the conversation goes on from where it was. */
 function stateOf({ state: old, tick }: TalkFacts): TalkState {

@@ -2983,7 +2983,6 @@ next/done 8 | they did it, and it was right; they come back and say so
 next/failed 6 | they did it, and it went wrong
 
 = turn.advice_makeup: whether I should make up with somebody
-todo P15.6
 shape advice
 what 10 {who!} | they have quarrelled with {who}
 more/yes 6 {who}
@@ -2992,7 +2991,6 @@ next/done 10 {who!}
 next/failed 6 {who!}
 
 = turn.advice_court: whether I should tell somebody that I like them
-todo P15.6
 shape advice
 what 10 {who!}
 more/yes 6 {who}
@@ -3001,7 +2999,6 @@ next/done 10 {who!}
 next/failed 6 {who!}
 
 = turn.advice_gift: whether I should give somebody some of my food
-todo P15.6
 shape advice
 what 10 {who!} | {who} is hungry, and they have a little
 more/yes 6 {who}
@@ -3010,7 +3007,6 @@ next/done 10 {who!}
 next/failed 6 {who!}
 
 = turn.advice_teach: whether I should teach somebody what I know
-todo P15.6
 shape advice
 what 10 {who!} {thing} | {thing} is "making fire", "fishing"
 more/yes 6 {who}
@@ -3019,19 +3015,15 @@ next/done 10 {who!} {thing}
 next/failed 6 {who!}
 
 = turn.advice_build: whether I should build a house
-todo P15.6
 shape advice
 
 = turn.advice_hunt: whether I should go hunting
-todo P15.6
 shape advice
 
 = turn.advice_rest: whether I should rest
-todo P15.6
 shape advice
 
 = turn.advice_explore: whether I should go and see what lies farther out
-todo P15.6
 shape advice
 
 # ---------------------------------------------------------------------------------------------------- bargains with the voice

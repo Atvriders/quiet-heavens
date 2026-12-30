@@ -1,9 +1,11 @@
-import { LACKS, Rng, TICKS_PER_DAY, VOICE_WORKS, thingText, type ActionKind, type ErrandAsked, type Lack, type VoiceWork } from '@qh/contracts';
+import { LACKS, Rng, TICKS_PER_DAY, VOICE_WORKS, thingText, type ActionKind, type ErrandAsked, type ItemKind, type Lack, type VoiceWork } from '@qh/contracts';
+import { emit } from '../core/events.js';
 import { humanById } from '../core/humansIndex.js';
 import type { WorldState } from '../core/state.js';
 import type { ActionOutcome } from '../humans/actions.js';
 import type { Human, TargetRef } from '../humans/model.js';
 import { planSite } from '../build/sites.js';
+import { addItemForce, NUTRITION, removeItem } from '../humans/items.js';
 import { makePeace } from '../social/quarrel.js';
 import { tieBetween } from '../social/relationships.js';
 import { noteMoment, diaryDay } from './diary.js';
@@ -196,6 +198,21 @@ export function errandStep(state: WorldState, h: Human, outcome: ActionOutcome |
       return report(state, h, true, 'it');
     }
     return report(state, h, false);
+  }
+  // C-ADVICE §3: a gift is one or two units of what they carry, eaten by the one who was hungry.
+  if (e.then === 'gift' && ended === 'TALK') {
+    const other = e.target?.kind === 'human' && typeof e.target.id === 'number' ? humanById(state, e.target.id) : undefined;
+    if (!other || !other.alive || Math.max(Math.abs(other.x - h.x), Math.abs(other.y - h.y)) > 3) return report(state, h, false);
+    const slot = h.inventory
+      .filter((s) => s.qty > 0 && (NUTRITION[s.item as ItemKind] ?? 0) > 0)
+      .sort((a, b) => (NUTRITION[b.item as ItemKind] ?? 0) - (NUTRITION[a.item as ItemKind] ?? 0) || a.item.localeCompare(b.item))[0];
+    const qty = Math.min(2, slot?.qty ?? 0);
+    if (!slot || qty <= 0) return report(state, h, false);
+    const item = slot.item as ItemKind;
+    removeItem(h, item, qty);
+    addItemForce(state, other, item, qty);
+    emit(state, 'food.shared', { fromId: h.id, toId: other.id, item, qty });
+    return report(state, h, true, 'it');
   }
   if (e.act === 'BUILD') {
     // Asked for a building, they come back to it until it stands, whoever lays the last stone.
