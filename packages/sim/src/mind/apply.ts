@@ -25,7 +25,7 @@ import { emit } from '../core/events.js';
 import type { Human, PlanStep, TargetRef } from '../humans/model.js';
 import { clamp01, clamp100, NAME_RE } from '../humans/model.js';
 import { bondPair } from '../humans/life.js';
-import { getRegard , invalidateRespect } from '../social/relationships.js';
+import { adjustRespect, getRegardRaw } from '../social/relationships.js';
 import { natureChanged, warmed } from '../social/liking.js';
 import { STRUCTURE_NAMES } from '../build/names.js';
 import { emitViolation, knowsRule, recordTest, targetKey } from '../covenant/checker.js';
@@ -259,13 +259,14 @@ function applyRelationships(state: WorldState, from: Human, changes: readonly Re
   for (const c of changes) {
     const other = livingByName(state, c.name);
     if (!other) continue;
-    const r = getRegard(state, from.id, other.id);
+    const r = getRegardRaw(state, from.id, other.id);
+    const before = r.respect;
     const change = Math.max(-15, Math.min(15, c.affinity));
     // r7 C-LIKING: up to 2.1.1 this ended at 0, so one friendly word wiped out every dislike.
     r.affinity = change > 0 ? warmed(state, from, other, r.affinity, change) : Math.max(-100, r.affinity + change);
     r.trust = clamp100(r.trust + Math.max(-15, Math.min(15, c.trust)));
     r.respect = clamp100(r.respect + Math.max(-10, Math.min(10, c.respect)));
-    invalidateRespect(state);
+    adjustRespect(state, r, before);
   }
 }
 

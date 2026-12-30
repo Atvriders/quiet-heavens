@@ -1,0 +1,233 @@
+{
+ "rows": [
+  {
+   "world": "S6-60",
+   "days": 200,
+   "personDays": 12815,
+   "argued": 95,
+   "causes": {
+    "food": 58,
+    "love": 29,
+    "work": 8
+   },
+   "old": 91,
+   "madeUp": 87,
+   "fought": 0,
+   "born": 11,
+   "died": 4,
+   "adults": 67,
+   "people": 110,
+   "friends": 560,
+   "rivals": 4
+  },
+  {
+   "world": "S8-60",
+   "days": 200,
+   "personDays": 17646,
+   "argued": 27,
+   "causes": {
+    "work": 8,
+    "food": 14,
+    "love": 5
+   },
+   "old": 25,
+   "madeUp": 21,
+   "fought": 0,
+   "born": 13,
+   "died": 3,
+   "adults": 93,
+   "people": 150,
+   "friends": 700,
+   "rivals": 3
+  },
+  {
+   "world": "M3-60",
+   "days": 200,
+   "personDays": 18054,
+   "argued": 36,
+   "causes": {
+    "work": 13,
+    "food": 20,
+    "love": 3
+   },
+   "old": 36,
+   "madeUp": 30,
+   "fought": 0,
+   "born": 20,
+   "died": 1,
+   "adults": 90,
+   "people": 189,
+   "friends": 1161,
+   "rivals": 3
+  },
+  {
+   "world": "M5-60",
+   "days": 200,
+   "personDays": 19386,
+   "argued": 49,
+   "causes": {
+    "work": 7,
+    "food": 36,
+    "love": 6
+   },
+   "old": 44,
+   "madeUp": 39,
+   "fought": 0,
+   "born": 19,
+   "died": 2,
+   "adults": 99,
+   "people": 183,
+   "friends": 849,
+   "rivals": 2
+  },
+  {
+   "world": "M6-60",
+   "days": 200,
+   "personDays": 13480,
+   "argued": 63,
+   "causes": {
+    "work": 6,
+    "food": 7,
+    "love": 50
+   },
+   "old": 60,
+   "madeUp": 54,
+   "fought": 0,
+   "born": 15,
+   "died": 0,
+   "adults": 68,
+   "people": 133,
+   "friends": 676,
+   "rivals": 3
+  },
+  {
+   "world": "S2-120",
+   "days": 200,
+   "personDays": 22416,
+   "argued": 57,
+   "causes": {
+    "work": 3,
+    "food": 12,
+    "love": 42
+   },
+   "old": 54,
+   "madeUp": 46,
+   "fought": 0,
+   "born": 12,
+   "died": 4,
+   "adults": 111,
+   "people": 150,
+   "friends": 440,
+   "rivals": 2
+  },
+  {
+   "world": "S3-120",
+   "days": 200,
+   "personDays": 26203,
+   "argued": 167,
+   "causes": {
+    "work": 6,
+    "food": 130,
+    "love": 31
+   },
+   "old": 152,
+   "madeUp": 126,
+   "fought": 0,
+   "born": 17,
+   "died": 5,
+   "adults": 131,
+   "people": 176,
+   "friends": 1245,
+   "rivals": 18
+  },
+  {
+   "world": "S12-120",
+   "days": 200,
+   "personDays": 22048,
+   "argued": 58,
+   "causes": {
+    "work": 7,
+    "food": 14,
+    "love": 37
+   },
+   "old": 54,
+   "madeUp": 52,
+   "fought": 0,
+   "born": 15,
+   "died": 3,
+   "adults": 111,
+   "people": 165,
+   "friends": 485,
+   "rivals": 1
+  },
+  {
+   "world": "small10",
+   "days": 200,
+   "personDays": 1200,
+   "argued": 6,
+   "causes": {
+    "food": 3,
+    "love": 3
+   },
+   "old": 6,
+   "madeUp": 6,
+   "fought": 0,
+   "born": 2,
+   "died": 0,
+   "adults": 6,
+   "people": 12,
+   "friends": 44,
+   "rivals": 0
+  },
+  {
+   "world": "small11",
+   "days": 200,
+   "personDays": 1200,
+   "argued": 1,
+   "causes": {
+    "food": 1
+   },
+   "old": 1,
+   "madeUp": 1,
+   "fought": 0,
+   "born": 2,
+   "died": 0,
+   "adults": 6,
+   "people": 13,
+   "friends": 45,
+   "rivals": 0
+  }
+ ],
+ "rules": [
+  {
+   "name": "3 to 8 quarrels for 100 grown people in 10 days",
+   "ok": true,
+   "said": "3.6"
+  },
+  {
+   "name": "at least 70 of 100 quarrels are made up within 20 days",
+   "ok": true,
+   "said": "462 of 523"
+  },
+  {
+   "name": "at most 1 fight for 100 grown people in 10 days",
+   "ok": true,
+   "said": "0.00"
+  },
+  {
+   "name": "at most 6 more rivals for 100 grown people",
+   "ok": true,
+   "said": "2.3"
+  },
+  {
+   "name": "at least nine tenths of the friendships",
+   "ok": true,
+   "said": "99 %"
+  },
+  {
+   "name": "as many people, within 5 of 100",
+   "ok": true,
+   "said": "101.3 %"
+  }
+ ]
+}

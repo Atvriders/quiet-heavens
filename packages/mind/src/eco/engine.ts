@@ -238,7 +238,7 @@ export class EcoEngine {
     const ofTheDecision = (f: EcoFragment): boolean => String(f.when.decision ?? '') === extra.decision;
     const fitting = own?.filter((f) => matches(f.when, feat)) ?? this.linesFor(key, feat);
     let pool = this.enough(fitting, [...(extra.decision ? [ofTheDecision] : []), ...(young ? [ofTheirAge] : []), ...(preferred ? [preferred] : [])], rng)
-      .filter((f) => this.slotsFor(f, view) !== null);
+      .filter((f) => this.slotsFit(f, view));
     const optional = how.optional ?? (own !== undefined || OPTIONAL.has(key));
     // C-ECO-R4 §7: nobody talks about a thing that their people have not worked out yet.
     const { known } = view;
@@ -275,14 +275,14 @@ export class EcoEngine {
       return this.renderFragment(oldest, view, rng);
     }
     const voice = voiceFor(view.personId, view.profile, view.voiceName);
-    const weight = (f: EcoFragment): number =>
-      (scoreFragment(f, feat, recent) ?? 0) *
-      (SPOKEN.has(key) ? speechWeight(this.wordsIn(f, view), f.tags.emotions ?? [], voice, view.profile) : 1);
-    const weights = new Map(fresh.map((f) => [f, weight(f)]));
+    const spoken = SPOKEN.has(key);
+    const weighted = fresh.map((f) => Math.max(0.0001,
+      (scoreFragment(f, feat, recent, true) ?? 0) *
+      (spoken ? speechWeight(this.wordsIn(f, view), f.tags.emotions ?? [], voice, view.profile) : 1)));
     const said = new Set(view.recentLines);
     let last: Chosen | null = null;
     for (let attempt = 0; attempt < 32; attempt++) {
-      const picked = select(fresh, (f) => weights.get(f)!, rng);
+      const picked = rng.weighted(fresh, weighted);
       const rendered = picked && this.renderFragment(picked, view, rng);
       if (!rendered || (SPOKEN.has(key) && rendered.text.length > MAX_LINE)) continue;
       if (!said.has(rendered.text)) return rendered;
@@ -301,6 +301,16 @@ export class EcoEngine {
       this.shapes.set(fragment, shape);
     }
     return shape;
+  }
+
+  private slotsFit(fragment: EcoFragment, view: EcoWorldView): boolean {
+    const { slots } = this.shapeOf(fragment);
+    const values = view.slots;
+    for (let i = 0; i < slots.length; i++) {
+      const raw = values[slots[i]!];
+      if (raw === undefined || raw === '') return false;
+    }
+    return true;
   }
 
   private wordsIn(fragment: EcoFragment, view: EcoWorldView): number {

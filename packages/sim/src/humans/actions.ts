@@ -636,6 +636,11 @@ function markPlan(h: Human, a: ActionInstance, done: boolean): void {
   if (step && step.fate === 'begun') step.fate = done ? 'done' : 'dropped';
 }
 
+/** Reused coordinate pairs for the per-tick destination work; they never leave this call. */
+const RAW_DEST: [number, number] = [0, 0];
+const REACH_DEST: [number, number] = [0, 0];
+const SITE_DEST: [number, number] = [0, 0];
+
 /** Advance the current action by one tick. */
 export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [number, number], state: WorldState) => boolean): ActionOutcome | null {
   const a = h.action;
@@ -655,23 +660,39 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
       emit(state, 'human.hunt_failed', { humanId: h.id, herdId: game?.id ?? null, kind: game?.kind ?? null });
       return notDone(a);
     }
-    rawDest = [Math.floor(game.x), Math.floor(game.y)];
+    RAW_DEST[0] = Math.floor(game.x);
+    RAW_DEST[1] = Math.floor(game.y);
+    rawDest = RAW_DEST;
   } else if (a.target && a.target.kind !== 'human' && typeof a.data?.destX === 'number' && typeof a.data?.destY === 'number') {
-    rawDest = [a.data.destX as number, a.data.destY as number];
+    RAW_DEST[0] = a.data.destX;
+    RAW_DEST[1] = a.data.destY;
+    rawDest = RAW_DEST;
   } else {
-    rawDest = targetTile(state, a.target, h);
-    if (rawDest && a.target && a.target.kind !== 'human') {
-      (a.data ??= {}).destX = rawDest[0];
-      (a.data ??= {}).destY = rawDest[1];
-    }
+    const found = targetTile(state, a.target, h);
+    if (found) {
+      RAW_DEST[0] = found[0];
+      RAW_DEST[1] = found[1];
+      if (a.target && a.target.kind !== 'human') {
+        (a.data ??= {}).destX = found[0];
+        (a.data ??= {}).destY = found[1];
+      }
+      rawDest = RAW_DEST;
+    } else rawDest = null;
   }
   const range = rule.range ?? 0;
   let dest: [number, number] | null = null;
   if (rawDest) {
     if (Math.max(Math.abs(rawDest[0] - h.x), Math.abs(rawDest[1] - h.y)) <= range && pathFinderFor(state).passable(rawDest[0], rawDest[1])) {
       dest = rawDest;
+    } else if (a.kind === 'MOVE') {
+      dest = rawDest;
     } else {
-      dest = a.kind === 'MOVE' ? rawDest : nearestPassable(state, rawDest, range);
+      const found = nearestPassable(state, rawDest, range);
+      if (found) {
+        REACH_DEST[0] = found[0];
+        REACH_DEST[1] = found[1];
+        dest = REACH_DEST;
+      }
     }
   }
   if (rawDest && !dest && Math.max(Math.abs(rawDest[0] - h.x), Math.abs(rawDest[1] - h.y)) > range) {
@@ -708,7 +729,11 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
   // C-DAYS §7: having got there, they take a place of their own beside whoever is there already.
   if (a.data?.settled !== 1 && a.kind !== 'MOVE' && a.kind !== 'FLEE') {
     const site = a.kind === 'BUILD' && !rawDest ? structureNeedingWork(state, h) : null;
-    standClear(state, h, site ? [site.x, site.y] : rawDest, range);
+    if (site) {
+      SITE_DEST[0] = site.x;
+      SITE_DEST[1] = site.y;
+    }
+    standClear(state, h, site ? SITE_DEST : rawDest, range);
     (a.data ??= {}).settled = 1;
   }
   // C-STRUCTURES: building accrues one builder-tick per tick worked.

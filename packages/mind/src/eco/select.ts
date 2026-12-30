@@ -4,11 +4,15 @@ import type { EcoFragment } from './types.js';
 
 /** How well a fragment's `when` conditions match the view (C-ECO step 2). */
 export function matches(when: EcoFragment['when'], features: Record<string, string | number | boolean>): boolean {
-  for (const [key, expected] of Object.entries(when)) {
+  for (const key in when) {
+    const expected = when[key];
     const actual = features[key];
     if (actual === undefined) return false;
     if (Array.isArray(expected)) {
-      if (!expected.some((v) => String(v) === String(actual))) return false;
+      const wanted = String(actual);
+      let found = false;
+      for (let i = 0; i < expected.length; i++) if (String(expected[i]) === wanted) { found = true; break; }
+      if (!found) return false;
     } else if (String(expected) !== String(actual)) {
       return false;
     }
@@ -30,8 +34,9 @@ export function scoreFragment(
   fragment: EcoFragment,
   features: Record<string, string | number | boolean>,
   recent: RecentLines,
+  alreadyMatched = false,
 ): number | null {
-  if (!matches(fragment.when, features)) return null;
+  if (!alreadyMatched && !matches(fragment.when, features)) return null;
   return (fragment.weight || 1) * specificity(fragment.when) * freshness(fragment, recent);
 }
 

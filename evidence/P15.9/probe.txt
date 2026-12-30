@@ -1,0 +1,246 @@
+
+talk
+ok   [S6-60] whoever agrees to a request does it and comes back to say how it went
+       9 of 16 agreed, 9 of them came back to say how it went · 6 s
+ok   [M6-60] whoever agrees to a request does it and comes back to say how it went
+       9 of 16 agreed, 9 of them came back to say how it went · 6 s
+ok   [S2-120] whoever agrees to a request does it and comes back to say how it went
+       15 of 16 agreed, 15 of them came back to say how it went · 6 s
+ok   [S6-60] they fetch what it takes and get it done, and what cannot be done they do not promise
+       25 agreed and 25 of them did it; 8 times it could not be done and nobody promised it (40 could have) · 7 s
+ok   [M3-60] they fetch what it takes and get it done, and what cannot be done they do not promise
+       23 agreed and 23 of them did it; 8 times it could not be done and nobody promised it (40 could have) · 8 s
+ok   [S3-120] they fetch what it takes and get it done, and what cannot be done they do not promise
+       24 agreed and 24 of them did it; 8 times it could not be done and nobody promised it (40 could have) · 8 s
+ok   [S6-60] friendly questions win people over, and insults lose them
+       after five days of questions: stance 0.47, 84 of 100 requests agreed to; after five days of insults: stance -0.97, 16 of 100 requests agreed to · 17 s
+ok   [M6-60] friendly questions win people over, and insults lose them
+       after five days of questions: stance 0.47, 83 of 100 requests agreed to; after five days of insults: stance -1.00, 17 of 100 requests agreed to · 18 s
+ok   [S6-60] opened again every three days, a world goes on exactly as if it had run on, with all that the voice has said in it
+       the same after nine days, opened again after three, six and nine · 19 s
+ok   [M6-60] opened again every three days, a world goes on exactly as if it had run on, with all that the voice has said in it
+       the same after nine days, opened again after three, six and nine · 21 s
+ok   [S3-120] opened again every three days, a world goes on exactly as if it had run on, with all that the voice has said in it
+       the same after nine days, opened again after three, six and nine · 27 s
+ok   [S6-60] guiding light: more people come to it than to the same spot without it
+       89 hours spent there in six days, 6 without the light · 11 s
+ok   [M6-60] guiding light: more people come to it than to the same spot without it
+       82 hours spent there in six days, 0 without the light · 14 s
+ok   [S3-120] guiding light: more people come to it than to the same spot without it
+       163 hours spent there in six days, 5 without the light · 16 s
+ok   [S3-120] a world that has run on for 150 days is as fast as it was at the beginning
+       a day costs 708 ms at the beginning and 503 ms after 150 days (at most twice as much) · 105 s
+ok   [S6-60] a world that has run on for 150 days is as fast as it was at the beginning
+       a day costs 474 ms at the beginning and 337 ms after 150 days (at most twice as much) · 80 s
+
+quarrel
+ok   [S6-60] people fall out for a reason, not often, and most make up
+       3.2 quarrels for 100 grown people in 10 days, {"food":1,"love":2,"work":6}; 1 of 1 made up; 0 times the same two again within 10 days · 26 s
+ok   [S8-60] people fall out for a reason, not often, and most make up
+       1.6 quarrels for 100 grown people in 10 days, {"work":6}; 2 of 3 made up; 0 times the same two again within 10 days · 28 s
+ok   [S3-120] people fall out for a reason, not often, and most make up
+       4.5 quarrels for 100 grown people in 10 days, {"work":6,"food":15,"love":6}; 7 of 9 made up; 0 times the same two again within 10 days · 33 s
+ok   [M3-60] people fall out for a reason, not often, and most make up
+       3.2 quarrels for 100 grown people in 10 days, {"work":8,"food":5}; 4 of 4 made up; 0 times the same two again within 10 days · 31 s
+ok   [S8-60] they can say what it was about
+       5 quarrels with a cause, 8 of 8 spoke of it when they were asked · 27 s
+ok   [S3-120] they can say what it was about
+       6 quarrels with a cause, 8 of 8 spoke of it when they were asked · 17 s
+
+foretold
+ok   [S6-60] rain was announced and comes: they notice, trust the voice more, and some come to say so
+       8 of 8 keep it in mind, for 8 it has come true, 8 trust the voice more, 6 came to say so · 6 s
+ok   [M6-60] rain was announced and comes: they notice, trust the voice more, and some come to say so
+       8 of 8 keep it in mind, for 8 it has come true, 8 trust the voice more, 6 came to say so · 7 s
+ok   [S6-60] rain was announced and does not come: that costs trust
+       for 8 of 8 it has not come, 8 trust the voice less · 6 s
+ok   [S8-60] rain was announced and does not come: that costs trust
+       for 8 of 8 it has not come, 8 trust the voice less · 7 s
+ok   [S6-60] a question, a wish and a condition announce nothing; the same thing twice counts once
+       6 of 6 expect nothing, 3 of 3 expect one storm · 4 s
+
+works
+ok   [S8-60] a temple for the voice: begun, built with the others, and told
+       begun at once; it stands after 1 days; said to the voice: "Come and look. A temple, just as you asked." · 5 s
+ok   [M3-60] a temple for the voice: begun, built with the others, and told
+       begun at once; it stands after 1 days; said to the voice: "It's done. A temple stands here now, and my back will never be the same." · 5 s
+ok   [M6-60] a ship where they know how, a shrine where they do not know more, and an honest no
+       Bouthe Rowan agreed to a ship · 4 s
+ok   [S6-60] a ship where they know how, a shrine where they do not know more, and an honest no
+       Kothou Heron agreed to a shrine · 3 s
+ok   [S12-120] a ship where they know how, a shrine where they do not know more, and an honest no
+       6 of 6 say that nobody here knows how · 4 s
+
+deal
+ok   [M6-60] they begin: they go fishing, the voice sends rain, and they say that it kept its word
+       they did their part; "My part's done, I went fishing. You remember what you said about the rain?" "I've seen the rain. You keep your word. Not many do."; trust 0.85, then 0.95 · 6 s
+ok   [S2-120] they begin: they go fishing, the voice sends rain, and they say that it kept its word
+       they did their part; "I went fishing. Now it's your turn." "I've seen the rain. You keep your word. Not many do."; trust 0.85, then 0.95 · 7 s
+ok   [M6-60] the voice lets them wait: they say so once, and in the end it has broken its word
+       1 reminder in five days; after twelve the deal is over, trust 0.85, then 0.67 · 11 s
+ok   [S2-120] the voice lets them wait: they say so once, and in the end it has broken its word
+       1 reminder in five days; after twelve the deal is over, trust 0.85, then 0.73 · 12 s
+ok   [S6-60] the voice begins: rain first, then their part
+       before the rain 0 words, after it "I gathered wood, as you wanted. Did you see?"; the deal is done · 7 s
+ok   [M6-60] the voice begins: rain first, then their part
+       before the rain 0 words, after it "You asked me for something. It's done, I gathered wood."; the deal is done · 7 s
+ok   [small10] the voice begins: rain first, then their part
+       before the rain 0 words, after it "It's lying there. I didn't look back to see if you took it."; the deal is done · 5 s
+
+advice
+ok   [S6-60] they ask what they really are unsure about, and do what they are told
+       22 of 60 are unsure about something, 8 asked (build, explore), 8 went to do it, 8 came back to say how it went · 9 s
+ok   [S3-120] they ask what they really are unsure about, and do what they are told
+       13 of 60 are unsure about something, 5 asked (explore), 5 went to do it, 5 came back to say how it went · 11 s
+ok   [M3-60] they ask what they really are unsure about, and do what they are told
+       23 of 60 are unsure about something, 13 asked (build, explore), 13 went to do it, 13 came back to say how it went · 10 s
+
+gossip
+ok   [S8-60] news goes from mouth to mouth, and whoever heard it knows it
+       316 of 1396 talks carry news, 0 of them stale, light or about the listener; 40 of 40 listeners of the last two days know it now · 12 s
+ok   [S3-120] news goes from mouth to mouth, and whoever heard it knows it
+       248 of 1515 talks carry news, 0 of them stale, light or about the listener; 24 of 24 listeners of the last two days know it now · 13 s
+ok   [M3-60] news goes from mouth to mouth, and whoever heard it knows it
+       288 of 1422 talks carry news, 0 of them stale, light or about the listener; 26 of 26 listeners of the last two days know it now · 13 s
+
+wonders
+ok   [S6-60] rain: it rains tomorrow, and people speak of it when it rains, not before
+       the next day: rain, 15 mm; asked to think: 0 on the first day, 12 when it rains · 3 s
+ok   [S6-60] storm, then calm: two days of storm, and it ends at a word
+       storm 3, storm, then cloudy 0 · 3 s
+ok   [S8-60] dry spell: 30 days without rain, and the riverbed can be read within 12
+       river below 0.25 after 5 days, 0 days with rain · 25 s
+ok   [S8-60] dark noon: dark at noon, not at ten; somebody sees the sign in the sky
+       dark at 10:00 false, 12:30 true, 15:00 false; 5 of 140 people saw the sign · 3 s
+ok   [M6-60] dark noon: dark at noon, not at ten; somebody sees the sign in the sky
+       dark at 10:00 false, 12:30 true, 15:00 false; 6 of 118 people saw the sign · 3 s
+ok   [S3-120] dark noon: dark at noon, not at ten; somebody sees the sign in the sky
+       dark at 10:00 false, 12:30 true, 15:00 false; 24 of 164 people saw the sign · 3 s
+ok   [M6-60] rainbow: people outside feel better
+       feelings 14.2 instead of 3.8 · 3 s
+ok   [S6-60] spring: people drink there
+       12 people drank within a tile of it in five days · 6 s
+ok   [S8-60] spring: people drink there
+       22 people drank within a tile of it in five days · 7 s
+ok   [S6-60] dry way: the river can be crossed anywhere for a day, not after it
+       river tile at 21, 30: before false, then true, a day later false · 3 s
+ok   [M6-60] plenty: everything wild within eight tiles is full, in winter too
+       21 places, 37 % before, 100 % after · 56 s
+ok   [S6-60] fruit tree: it bears in winter, and people pick from it
+       12 fruit at first, 27 picked in ten winter days · 62 s
+ok   [S6-60] call a herd: it comes and stays five days
+       herds within 6 tiles on days 1 to 5: 1 1 2 2 2 · 6 s
+ok   [M6-60] call a herd: it comes and stays five days
+       herds within 6 tiles on days 1 to 5: 1 1 1 1 1 · 6 s
+ok   [S6-60] turn the wolves: no pack near a home for twenty days
+       nearest pack to a home: 1 tiles before, then 23 25 24 23 25 24 23 25 24 23 25 24 23 25 24 23 25 24 23 (at least 19 from day 4; the island allows 27) · 13 s
+ok   [M6-60] turn the wolves: no pack near a home for twenty days
+       nearest pack to a home: 1 tiles before, then 28 26 28 25 26 26 25 26 28 26 26 27 28 28 25 25 26 27 26 (at least 20 from day 4; the island allows 42) · 15 s
+ok   [S6-60] lightning: a hut is struck, nobody is hurt by it
+       condition 100 to 40, 0 people hurt · 2 s
+ok   [S6-60] the earth shakes: buildings crack, stone and clay come up
+       8 buildings lost 21 to 40, 1 stone and 1 clay · 2 s
+ok   [S8-60] heal, bless with a child, open the eyes, shield: the person really has it
+       healed true, with child true, learned true, shielded: ill false, warmth at least 98 · 10 s
+ok   [S6-60] dream: it comes in the morning, and "high ground" makes them climb
+       dreamt 1 times (0 at once), at the summit after 1 days · 7 s
+ok   [M6-60] dream: it comes in the morning, and "high ground" makes them climb
+       dreamt 1 times (0 at once), at the summit after 1 days · 8 s
+ok   [S3-120] not more than twelve people are asked to think, everybody else remembers; the second time half
+       asked 12, then 6; 152 of 164 hold the memory · 4 s
+
+refusals
+ok   [S6-60] a refused wonder has the right name and changes nothing
+       14 refusals · 2 s
+
+counter
+ok   [S6-60] counted by kind; the same after saving; faith is written ten days later
+       total 0 + 5, rain 2, after saving 5, rows 5, faith later 4 · 10 s
+
+sign
+ok   [islands] the summit can be reached on foot on every island
+       72 of 72 islands · 3 s
+ok   [S6-60] within a year somebody climbs and sees the sign from the summit
+       after 23 days 5 climbs, 3 people saw it · 15 s
+ok   [S8-60] within a year somebody climbs and sees the sign from the summit
+       after 29 days 5 climbs, 2 people saw it · 22 s
+ok   [M6-60] within a year somebody climbs and sees the sign from the summit
+       after 58 days 5 climbs, 1 people saw it · 37 s
+ok   [M3-60] within a year somebody climbs and sees the sign from the summit
+       after 28 days 5 climbs, 1 people saw it · 24 s
+
+flood
+ok   [S6-60] everything but the heights, nobody warned: a hard time, but most live
+       77 of 100 live (103 people), died of {"starvation":22,"dehydration":1,"illness":1}; 0.00 % of the time in deep water; 100 % have their old home again · 40 s
+ok   [S8-60] everything but the heights, nobody warned: a hard time, but most live
+       76 of 100 live (139 people), died of {"starvation":31,"illness":2}; 0.00 % of the time in deep water; 23 % have their old home again (some left for a new one afterwards) · 48 s
+ok   [M6-60] everything but the heights, nobody warned: a hard time, but most live
+       84 of 100 live (118 people), died of {"starvation":17,"illness":2}; 0.00 % of the time in deep water; 99 % have their old home again · 45 s
+ok   [M5-60] everything but the heights, nobody warned: a hard time, but most live
+       83 of 100 live (166 people), died of {"starvation":26,"illness":3}; 0.00 % of the time in deep water; 99 % have their old home again · 56 s
+ok   [S2-120] everything but the heights, nobody warned: a hard time, but most live
+       56 of 100 live (142 people), died of {"dehydration":2,"starvation":58,"illness":3}; 0.02 % of the time in deep water; 99 % have their old home again · 48 s
+ok   [M3-60] everything but the heights, nobody warned: a hard time, but most live
+       78 of 100 live (170 people), died of {"starvation":35,"illness":2}; 0.00 % of the time in deep water; 95 % have their old home again · 54 s
+ok   [S6-60] the lowlands: nine of ten live
+       100 of 100 live (103 people), died of {} · 28 s
+ok   [M6-60] the lowlands: nine of ten live
+       100 of 100 live (118 people), died of {} · 31 s
+ok   [S8-60] the shores: nearly everybody lives
+       100 of 100 live (139 people), died of {} · 29 s
+ok   [small10] a village of ten or eleven lives through everything
+       100 of 100 live (10 people), died of {} · 17 s
+ok   [small11] a village of ten or eleven lives through everything
+       100 of 100 live (11 people), died of {} · 11 s
+ok   [S6-60] the water covers as much land as it says, rises evenly, and goes away completely
+       18, 35, 53, 70 % after 1 to 4 days, then gone · 21 s
+ok   [S6-60] animals: no kind dies out
+       {"deer":27,"goat":16,"wolf":5} before, {"deer":6,"goat":18,"wolf":5} after · 28 s
+ok   [M6-60] animals: no kind dies out
+       {"deer":60,"goat":30,"wolf":9} before, {"deer":53,"goat":29,"wolf":12} after · 32 s
+ok   [S6-60] sent back: called off while it waits, gone after three days when it is there
+       called off: true; height 114, two days later 31, after three days gone · 14 s
+ok   [M6-60] a way through the water: open for a day, and it leads to more land
+       not_possible, 1 pieces · 14 s
+ok   [S6-60] saved in the middle of it and opened again, it goes on in the same way
+       the same after three more days · 15 s
+ok   [M5-60] it is not slow
+       a tick costs 8.1 ms in the flood and 4.6 ms without it (at most twice as much) · 33 s
+
+refuge
+ok   [S6-60] the voice warns: those who heard it know, whether it spoke before or after the calling
+       told before the calling 20 of 20, after it 20 of 20, told something else 0 of 10 · 5 s
+ok   [M6-60] the voice warns: those who heard it know, whether it spoke before or after the calling
+       told before the calling 20 of 20, after it 20 of 20, told something else 1 of 10 · 5 s
+ok   [S6-60] word goes round: one person is told, others hear it from them
+       102 people heard of it from others within 30 days · 22 s
+ok   [M6-60] word goes round: one person is told, others hear it from them
+       40 people heard of it from others within 30 days · 22 s
+ok   [S2-120] word goes round: one person is told, others hear it from them
+       138 people heard of it from others within 30 days · 25 s
+ok   [S8-60] warned forty days ahead: they decide, build, carry food up, and more of them live
+       99 of 100 live (139 people); chose {"stay":54,"build_ship":13,"carry_up":6,"build_house":13}; built ship, high_house, high_house, high_house, ship, ship, ship; asked at most 12 a day · 51 s
+ok   [S2-120] warned forty days ahead: they decide, build, carry food up, and more of them live
+       99 of 100 live (142 people); chose {"stay":87,"build_house":5,"build_ship":8,"carry_up":13}; built ship, high_house, ship, ship, high_house; asked at most 12 a day · 51 s
+ok   [M3-60] warned forty days ahead: they decide, build, carry food up, and more of them live
+       98 of 100 live (169 people); chose {"stay":59,"carry_up":8,"build_house":9,"build_ship":14}; built ship, ship, high_house, high_house, ship, high_house, ship, ship; asked at most 12 a day · 55 s
+ok   [S8-60] the door of a ship for everyone: who may come in is inside, the others were sent away once
+       30 inside (0 who should not be), 60 sent away (0 twice, 0 children or family) · 15 s
+ok   [S8-60] the door of a ship for helpers: who may come in is inside, the others were sent away once
+       28 inside (0 who should not be), 56 sent away (0 twice, 0 children or family) · 16 s
+ok   [S8-60] the door of a high_house for own_people: who may come in is inside, the others were sent away once
+       26 inside (0 who should not be), 71 sent away (0 twice, 0 children or family) · 15 s
+ok   [S8-60] the door of a high_house for helpers: who may come in is inside, the others were sent away once
+       30 inside (0 who should not be), 74 sent away (0 twice, 0 children or family) · 15 s
+ok   [S6-60] a ship floats, drifts over covered land only, lands, and everybody goes ashore
+       30 aboard, 8 different places (0 ticks on dry land), landed 1 times 6 tiles from home, 0 still aboard two days later · 22 s
+ok   [M6-60] a ship floats, drifts over covered land only, lands, and everybody goes ashore
+       30 aboard, 44 different places (0 ticks on dry land), landed 1 times 27 tiles from home, 0 still aboard two days later · 23 s
+ok   [S2-120] those aboard live, and the store feeds them
+       30 of 30 aboard are alive at the end · 26 s
+ok   [S6-60] a promise that it will not come again is broken by the next one
+       10 of 10 promises broken, 10 trust the voice less · 3 s
+ok   [S8-60] saved with people aboard and opened again, they are still aboard
+       30 aboard, 30 after opening · 13 s
+
+109 of 109 checks hold · 188 s

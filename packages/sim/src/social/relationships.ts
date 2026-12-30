@@ -29,7 +29,10 @@ interface RegardCache {
   byTo: Map<number, RegardState[]>;
 }
 const regardIndex = new WeakMap<WorldState, RegardCache>();
+let lastRegardState: WorldState | undefined;
+let lastRegardCache: RegardCache | undefined;
 function regardCacheOf(state: WorldState): RegardCache {
+  if (lastRegardState === state && lastRegardCache && lastRegardCache.arr === state.regards) return lastRegardCache;
   const hit = regardIndex.get(state);
   if (hit && hit.arr === state.regards) return hit;
   const map = new Map<number, RegardState>();
@@ -46,6 +49,8 @@ function regardCacheOf(state: WorldState): RegardCache {
   }
   const cache: RegardCache = { arr: state.regards, map, byFrom, byTo };
   regardIndex.set(state, cache);
+  lastRegardState = state;
+  lastRegardCache = cache;
   return cache;
 }
 
@@ -91,7 +96,10 @@ export function addRegardFor(state: WorldState, from: number, to: number): Regar
 }
 
 const tieIndex = new WeakMap<WorldState, { arr: TieState[]; map: Map<number, TieState>; adj: Map<number, TieState[]> }>();
+let lastTieState: WorldState | undefined;
+let lastTieCache: { arr: TieState[]; map: Map<number, TieState>; adj: Map<number, TieState[]> } | undefined;
 function tieCacheOf(state: WorldState): { arr: TieState[]; map: Map<number, TieState>; adj: Map<number, TieState[]> } {
+  if (lastTieState === state && lastTieCache && lastTieCache.arr === state.ties) return lastTieCache;
   const hit = tieIndex.get(state);
   if (hit && hit.arr === state.ties) return hit;
   const map = new Map<number, TieState>();
@@ -107,6 +115,8 @@ function tieCacheOf(state: WorldState): { arr: TieState[]; map: Map<number, TieS
   }
   const cache = { arr: state.ties, map, adj };
   tieIndex.set(state, cache);
+  lastTieState = state;
+  lastTieCache = cache;
   return cache;
 }
 function tieMapOf(state: WorldState): Map<number, TieState> {
@@ -211,6 +221,14 @@ const respectIndex = new WeakMap<WorldState, RespectCache>();
 /** Respect changes are rare (prophecies, mind relationship changes): drop the cache. */
 export function invalidateRespect(state: WorldState): void {
   respectIndex.delete(state);
+}
+
+/** After a raw lookup's respect is changed in place, keep a valid respect cache true without a rebuild. */
+export function adjustRespect(state: WorldState, r: RegardState, before: number): void {
+  const hit = respectIndex.get(state);
+  if (!hit || hit.arr !== state.regards || hit.len !== state.regards.length) return;
+  if (r.to < 0 || r.to >= hit.counts.length) return;
+  hit.sums[r.to] = (hit.sums[r.to] ?? 0) + (r.respect - before);
 }
 
 export function respectOf(state: WorldState, id: number): number {
@@ -318,10 +336,10 @@ export function socialHourly(state: WorldState): void {
     }
     const lo = a.id;
     const hi = b.id;
-    const tk = pairKey(lo, hi);
     const cell = table ? lo * stride + hi : 0;
-    let combo: PairCombo | undefined = table ? (table[cell] ?? undefined) : store.map.get(tk);
+    let combo: PairCombo | undefined = table ? (table[cell] ?? undefined) : store.map.get(pairKey(lo, hi));
     if (!combo) {
+      const tk = pairKey(lo, hi);
       // r7: through ensureTie, so that tieNeighbors knows it as well; up to 2.1.1 only a reloaded world did.
       const tie = tieMap.get(tk) ?? ensureTie(state, lo, hi);
       const ka = pairKey(a.id, b.id);
@@ -341,7 +359,8 @@ export function socialHourly(state: WorldState): void {
       else store.map.set(tk, combo);
     }
     // C-QUARREL §2: while a quarrel is open, being near each other warms nobody.
-    if (combo.tie.quarrel) return;
+    const tie = combo.tie;
+    if (tie.quarrel) return;
     if (
       combo.times !== times || combo.partnerA !== a.partnerId || combo.partnerB !== b.partnerId || combo.houseA !== a.householdId ||
       combo.houseB !== b.householdId
@@ -356,16 +375,18 @@ export function socialHourly(state: WorldState): void {
       combo.houseB = b.householdId;
     }
     const { toA, toB } = combo;
-    if (combo.tie.familiarity >= 100 && combo.ra.affinity === toB && combo.rb.affinity === toA) {
+    const ra = combo.ra;
+    const rb = combo.rb;
+    if (tie.familiarity >= 100 && ra.affinity === toB && rb.affinity === toA) {
       if (a.householdId === null || a.householdId !== b.householdId || (a.needs.social >= 100 && b.needs.social >= 100)) return;
     }
-    const fam = combo.tie.familiarity;
+    const fam = tie.familiarity;
     if (fam < 100) {
       const nf = fam + 1 > 100 ? 100 : fam + 1;
-      combo.tie.familiarity = Math.round(nf * 1000) / 1000;
+      tie.familiarity = Math.round(nf * 1000) / 1000;
     }
-    if (combo.ra.affinity !== toB) combo.ra.affinity = round3(drift(combo.ra.affinity, toB));
-    if (combo.rb.affinity !== toA) combo.rb.affinity = round3(drift(combo.rb.affinity, toA));
+    if (ra.affinity !== toB) ra.affinity = round3(drift(ra.affinity, toB));
+    if (rb.affinity !== toA) rb.affinity = round3(drift(rb.affinity, toA));
     if (a.householdId !== null && a.householdId === b.householdId) {
       a.needs.social = clamp100(a.needs.social + 0.5);
       b.needs.social = clamp100(b.needs.social + 0.5);
@@ -419,8 +440,8 @@ export function relationshipsFor(state: WorldState, h: Human): RelationshipView[
   return state.humans
     .filter((o) => o.id !== h.id && (regardBetween(state, h.id, o.id) !== undefined || o.parents.includes(h.id) || h.parents.includes(o.id) || h.partnerId === o.id))
     .map((o) => {
-      const ra = getRegard(state, h.id, o.id);
-      const rb = getRegard(state, o.id, h.id);
+      const ra = getRegardRaw(state, h.id, o.id);
+      const rb = getRegardRaw(state, o.id, h.id);
       const tie = getTie(state, h.id, o.id);
       let kin: RelationshipView['kin'] = 'none';
       if (h.partnerId === o.id) kin = 'partner';

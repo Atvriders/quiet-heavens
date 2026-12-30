@@ -2746,3 +2746,21 @@ The habit `quarrel` needs a dislike below −20, and nothing brings that about: 
 2. In Eco mode a talk of two people (CONVERSE_SCENE) can carry `payload.news` (`NewsKnown`): something that one of them knows and that happened in the last 5 days, of weight 4 or more, not about the listener. There is one in four of ten talks for which there is something to tell. What happened to somebody else goes before what happened to the teller, then the heaviest, then the freshest; nobody tells the same kind of thing twice in two days. (More than nine of ten talks have something to tell, and in most of them it would otherwise be "I learned to …".)
 3. **In the scene** it is one of the topics: `gossip.tell` (`saw` or `own`), then the other one's `gossip.react` by what it is and whom it is about: `knew`, `glad`, `sorry`, `spite`, `envy`, `plain`; sometimes `gossip.more`, and `gossip.end` instead of a goodbye. `{event}` is the same small true sentence that is told to the voice (`momentText`), but there "you" is the voice. Among themselves they say "the voice kept its word", "I heard the voice for the first time". The answer has `told: true`.
 4. **Then the other one knows it,** too: the moment goes into their diary with `part: 'saw'` and 2 less weight, and nobody tells them again. Because it is real knowledge, somebody can answer the voice with it, and news dies out by itself.
+
+## P15.9: all of it together (added 2026-12-30)
+
+No rule, shape, number or limit in the contracts above changed in P15.9. The
+work of P15.9 is that all of Round 7 is played together in ten worlds over
+200 days, and that the quarantine implementation is faster without changing
+any outcome: the two directions of a work quarrel, free-love ties, the social
+random draws and the order of the quarrel rolls were checked against HEAD on
+the 300-person, M6-60 and S3-120 worlds and match exactly (`evidence/P15.9/
+notes.md`). Measured over those worlds: balance **IN BALANCE** (142 s;
+3.6 quarrels per 100 grown in 10 days, 462 of 523 made up in 20 days, 0.00
+fights, 2.3 more rivals, 99 % friendships, 101.3 % people); active worlds:
+400 announcements per grown world, deals kept/broken 59/120 in S6-60, 66–80
+kept of 113–147 in the grown worlds, no sentence over 1.52 % of answers;
+probe 109 of 109; old worlds 1.0.0–2.1.1 load, run 20 days, restore with
+`ok: true` and no missing fields. Speed in the latest run: 300 people
+3180 ms vs 2859 ms (+11 %, over the 8 % limit and recorded as known and not
+solved), M6-60 +1 % and S3-120 +7 % (both ok).

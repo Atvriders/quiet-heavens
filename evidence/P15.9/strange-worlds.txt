@@ -1,0 +1,25 @@
+
+ RUN  v3.2.7 quiet-heavens-simulation
+
+stdout | src/strange-p159.test.ts > P15.9 small and strange worlds > four people live, answer and reopen without an error
+P159 four {"alive":4,"events":2213,"a":"Can anyone hear what you're saying to me? Let me think. I went hunting and came ","b":"I have not stopped. I still pray. Should I go hunting, or is that asking for tro","reopened":4}
+
+ ✓ |@qh/sim| src/strange-p159.test.ts > P15.9 small and strange worlds > four people live, answer and reopen without an error 2396ms
+stdout | src/strange-p159.test.ts > P15.9 small and strange worlds > only children live and answer without an error
+P159 children {"humans":4,"alive":4,"events":1005,"reply":"Pip. I can say it backwards."}
+
+ ✓ |@qh/sim| src/strange-p159.test.ts > P15.9 small and strange worlds > only children live and answer without an error 513ms
+stdout | src/strange-p159.test.ts > P15.9 small and strange worlds > a haven and an empty world run and reopen without an error
+P159 haven-empty {"havenAlive":4,"havenEvents":1567,"havenAgain":4,"emptyHumans":0,"emptyEvents":41,"emptyTick":2880}
+
+ ✓ |@qh/sim| src/strange-p159.test.ts > P15.9 small and strange worlds > a haven and an empty world run and reopen without an error 570ms
+stdout | src/strange-p159.test.ts > P15.9 small and strange worlds > a time skip with a quarrel, deal, announcement and half-built temple open ends quietly
+P159 time-skip {"tieOpen":true,"dealTaken":true,"announced":"I can hear you, and I can't see you. If that's true, I'll st","foretoldOpen":1,"templeProgress":40,"skipEvents":38,"afterEvents":4225,"tick":20160,"reopened":22,"alive":12}
+
+ ✓ |@qh/sim| src/strange-p159.test.ts > P15.9 small and strange worlds > a time skip with a quarrel, deal, announcement and half-built temple open ends quietly 1676ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  15:31:55
+   Duration  9.33s (transform 2.57s, setup 34ms, collect 3.76s, tests 5.16s, environment 0ms, prepare 105ms)
+

@@ -339,14 +339,15 @@ export class Sim {
       mobTick(this.state);
       mindTick(this.state);
       if (this.state.eventBuffer.length > 0) {
-        const tickEvents = this.state.eventBuffer.splice(0);
+        const tickEvents = this.state.eventBuffer;
+        this.state.eventBuffer = [];
         // P6.2: the public record the Murmur reads (never private thoughts).
         recordPublicEvents(this.state, tickEvents);
         // r7 C-DIARY: what the people in them remember, and the news of each people.
         recordMoments(this.state, tickEvents);
         // r5 C-HISTORY: keep structured evidence of significant events.
         recordHistoryFromEvents(this.state, tickEvents);
-        out.push(...tickEvents);
+        for (let e = 0; e < tickEvents.length; e++) out.push(tickEvents[e]!);
       }
     }
     return out;

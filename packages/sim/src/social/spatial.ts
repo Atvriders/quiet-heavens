@@ -72,10 +72,16 @@ interface Grid {
 const GRID_CELL = 3;
 const grids = new WeakMap<WorldState, Grid>();
 const isNow = (grid: Grid, state: WorldState): boolean => grid.tick === state.tick && grid.arr === state.humans && grid.len === state.humans.length;
+let lastGridState: WorldState | undefined;
+let lastGrid: Grid | undefined;
 
 function gridOf(state: WorldState): Grid {
-  let grid = grids.get(state);
-  if (grid !== undefined && isNow(grid, state)) return grid;
+  let grid = lastGridState === state ? lastGrid : grids.get(state);
+  if (grid !== undefined && isNow(grid, state)) {
+    lastGridState = state;
+    lastGrid = grid;
+    return grid;
+  }
   if (grid === undefined) grids.set(state, (grid = { tick: 0, arr: state.humans, len: 0, row: 0, by: new Squares() }));
   const { humans } = state;
   const row = rowOf(state, GRID_CELL);
@@ -88,6 +94,8 @@ function gridOf(state: WorldState): Grid {
     const o = humans[i]!;
     if (o.alive) grid.by.add(squareAt(o.x, GRID_CELL, row) * row + squareAt(o.y, GRID_CELL, row), i);
   }
+  lastGridState = state;
+  lastGrid = grid;
   return grid;
 }
 
@@ -120,7 +128,9 @@ export function forEachHumanWithin(
       for (let i = by.first[cx * row + cy]!; i >= 0; i = by.next[i]!) {
         const o = arr[i]!;
         if (o.id === h.id || !o.alive) continue;
-        if (Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= radius) fn(o);
+        const dx = o.x - h.x;
+        const dy = o.y - h.y;
+        if ((dx < 0 ? -dx : dx) <= radius && (dy < 0 ? -dy : dy) <= radius) fn(o);
       }
     }
   }
@@ -166,7 +176,9 @@ export function anyHumanWithin(
       for (let i = by.first[cx * row + cy]!; i >= 0; i = by.next[i]!) {
         const o = arr[i]!;
         if (o.id === h.id || !o.alive) continue;
-        if (Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) <= radius && pred(o)) return true;
+        const dx = o.x - h.x;
+        const dy = o.y - h.y;
+        if ((dx < 0 ? -dx : dx) <= radius && (dy < 0 ? -dy : dy) <= radius && pred(o)) return true;
       }
     }
   }
@@ -196,7 +208,9 @@ export function forEachPairWithin(state: WorldState, humans: readonly Human[], r
       const a = humans[i]!;
       for (let j = next[i]!; j >= 0; j = next[j]!) {
         const b = humans[j]!;
-        if (Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= radius) fn(a, b);
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        if ((dx < 0 ? -dx : dx) <= radius && (dy < 0 ? -dy : dy) <= radius) fn(a, b);
       }
     }
   }
@@ -216,7 +230,9 @@ export function forEachPairWithin(state: WorldState, humans: readonly Human[], r
         const a = humans[i]!;
         for (let j = other; j >= 0; j = next[j]!) {
           const b = humans[j]!;
-          if (Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= radius) fn(a, b);
+          const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        if ((dx < 0 ? -dx : dx) <= radius && (dy < 0 ? -dy : dy) <= radius) fn(a, b);
         }
       }
     }

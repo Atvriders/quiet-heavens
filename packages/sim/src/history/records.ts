@@ -1,5 +1,6 @@
 import { WATER_HISTORY, WONDERS, calendarAt, clipText, type HistoricalEventView, type SimEvent, type WonderId } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
+import { humanById } from '../core/humansIndex.js';
 
 /** ext: r5 C-HISTORY — a significant event kept with who/what/where/when, witnesses, cause and effects. */
 export type HistoricalEventState = HistoricalEventView & { discovery?: string };
@@ -26,13 +27,13 @@ const far = (a: { x: number; y: number }, x: number, y: number): number => Math.
 
 export function humanName(state: WorldState, id: number | null | undefined): string {
   if (id === null || id === undefined) return 'someone';
-  return state.humans.find((h) => h.id === id)?.name ?? 'someone';
+  return humanById(state, id)?.name ?? 'someone';
 }
 
 function peopleIdsOf(state: WorldState, humanIds: readonly number[]): number[] {
   const ids = new Set<number>();
   for (const id of humanIds) {
-    const h = state.humans.find((x) => x.id === id);
+    const h = humanById(state, id);
     if (h) ids.add(h.peopleId);
   }
   return [...ids].sort((a, b) => a - b);
@@ -54,7 +55,7 @@ function placeAt(state: WorldState, x: number, y: number): HistoricalEventState[
 }
 
 function placeOfHuman(state: WorldState, id: number | null | undefined): HistoricalEventState['place'] {
-  const h = id === null || id === undefined ? undefined : state.humans.find((x) => x.id === id);
+  const h = id === null || id === undefined ? undefined : humanById(state, id);
   return h ? placeAt(state, h.x, h.y) : null;
 }
 

@@ -6,7 +6,7 @@ import { countItem, removeItem } from '../humans/items.js';
 import { emit } from '../core/events.js';
 import { fidelity as fidelityOf } from '../story/fidelity.js';
 import { receiveStory, versionOf } from '../story/stories.js';
-import { getRegard } from '../social/relationships.js';
+import { adjustRespect, getRegardRaw } from '../social/relationships.js';
 
 /** ext: r3 C-CANON: copy drift and checking constants. */
 export const COPY_FIDELITY_BASE = 0.03;
@@ -151,8 +151,10 @@ export function checkCopy(
   for (const o of state.humans) {
     if (!o.alive || o.id === h.id) continue;
     if (maxDist(o.x, o.y, h.x, h.y) > CHECK_COPY_WITNESS_TILES) continue;
-    const r = getRegard(state, o.id, h.id);
+    const r = getRegardRaw(state, o.id, h.id);
+    const before = r.respect;
     r.respect = Math.min(100, (r.respect ?? 0) + 5);
+    adjustRespect(state, r, before);
     witnessIds.push(o.id);
   }
   (state.copyCheckLog ??= []).push({

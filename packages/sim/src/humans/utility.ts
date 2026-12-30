@@ -665,9 +665,22 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     const begun = () => state.humans.some((o) => o.alive && o.id !== h.id && o.peopleId === h.peopleId && o.action?.kind === 'CARVE');
     if (!hasGod && !begun()) push('CARVE', null, workBonus + 2);
   }
-  const corpse = !unburied(state) || night || stage==='child' || stage==='infant' ? undefined : state.humans
-    .filter((o) => !o.alive && !o.laidToRest && o.deathCause !== null && !state.structures.some((st) => st.kind === 'grave' && st.data.bodyId === o.id))
-    .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)))[0];
+  let corpse: Human | undefined;
+  if (!night && stage !== 'child' && stage !== 'infant' && unburied(state)) {
+    let near = Infinity;
+    for (let ci = 0; ci < state.humans.length; ci++) {
+      const o = state.humans[ci]!;
+      if (o.alive || o.laidToRest || o.deathCause === null) continue;
+      let grave = false;
+      for (let si = 0; si < state.structures.length; si++) {
+        const st = state.structures[si]!;
+        if (st.kind === 'grave' && st.data.bodyId === o.id) { grave = true; break; }
+      }
+      if (grave) continue;
+      const d = Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y));
+      if (d < near) { near = d; corpse = o; }
+    }
+  }
   if (!night && corpse && stage !== 'child' && stage !== 'infant') {
     push('BURY', { kind: 'tile', x: corpse.x, y: corpse.y }, workBonus + 18 - Math.max(Math.abs(corpse.x - h.x), Math.abs(corpse.y - h.y)));
   }

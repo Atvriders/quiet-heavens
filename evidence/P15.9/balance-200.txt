@@ -1,0 +1,22 @@
+
+| World | grown | quarrels per 100 in 10 days | about | made up in 20 days | fights | friendships (start) | rivals (start) | people (start) |
+|---|---|---|---|---|---|---|---|---|
+| S6-60 | 67 | 7.4 | food 58, love 29, work 8 | 87 of 91 | 0 | 560 (497) | 4 (1) | 110 (110) |
+| S8-60 | 93 | 1.5 | work 8, food 14, love 5 | 21 of 25 | 0 | 700 (795) | 3 (1) | 150 (152) |
+| M3-60 | 90 | 2.0 | work 13, food 20, love 3 | 30 of 36 | 0 | 1161 (1889) | 3 (5) | 189 (182) |
+| M5-60 | 99 | 2.5 | work 7, food 36, love 6 | 39 of 44 | 0 | 849 (855) | 2 (0) | 183 (183) |
+| M6-60 | 68 | 4.7 | work 6, food 7, love 50 | 54 of 60 | 0 | 676 (655) | 3 (3) | 133 (130) |
+| S2-120 | 111 | 2.5 | work 3, food 12, love 42 | 46 of 54 | 0 | 440 (446) | 2 (1) | 150 (150) |
+| S3-120 | 131 | 6.4 | work 6, food 130, love 31 | 126 of 152 | 0 | 1245 (1197) | 18 (5) | 176 (168) |
+| S12-120 | 111 | 2.6 | work 7, food 14, love 37 | 52 of 54 | 0 | 485 (507) | 1 (2) | 165 (166) |
+| small10 | 6 | 5.0 | food 3, love 3 | 6 of 6 | 0 | 44 (44) | 0 (0) | 12 (12) |
+| small11 | 6 | 0.8 | food 1 | 1 of 1 | 0 | 45 (41) | 0 (0) | 13 (12) |
+
+ok    3 to 8 quarrels for 100 grown people in 10 days: 3.6
+ok    at least 70 of 100 quarrels are made up within 20 days: 462 of 523
+ok    at most 1 fight for 100 grown people in 10 days: 0.00
+ok    at most 6 more rivals for 100 grown people: 2.3
+ok    at least nine tenths of the friendships: 99 %
+ok    as many people, within 5 of 100: 101.3 %
+
+IN BALANCE · 200 days in ten worlds, 142 s

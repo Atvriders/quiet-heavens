@@ -118,7 +118,7 @@ function reasonOf(state: WorldState, h: Human, act: ActionKind): Reason | undefi
 /** Today's page, a new one if there is none yet; the oldest go. */
 function pageOf(diary: Diary, day: number): DiaryDay {
   const { days } = diary;
-  let page = days.at(-1);
+  let page = days.length > 0 ? days[days.length - 1] : undefined;
   if (page?.day !== day) {
     days.push((page = { day, deeds: [] }));
     while (days[0]!.day <= day - DIARY_DAYS) days.shift();

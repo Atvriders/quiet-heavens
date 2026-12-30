@@ -5,7 +5,7 @@ import type { WorldState } from '../core/state.js';
 import { addItemForce, foodUnits, NUTRITION, removeItem } from '../humans/items.js';
 import { ageOf, type Human } from '../humans/model.js';
 import { forEachPairWithin } from './spatial.js';
-import { getRegardRaw, regardBetween, setBond, tieBetween, tieNeighbors } from './relationships.js';
+import { getRegardRaw, regardBetween, regardsFrom, setBond, tieBetween } from './relationships.js';
 
 /**
  * C-QUARREL (round 7): people fall out for a reason, make up, and sometimes
@@ -42,18 +42,44 @@ const roll = (state: WorldState): number => {
 const did = (h: Human, from: number, acts: ReadonlySet<ActionKind>): boolean =>
   (h.diary?.days ?? []).some((d) => d.day >= from && d.deeds.some((x) => acts.has(x.act)));
 
+/** Per-hour cache of whom each free person likes enough for jealousy. */
+type FondCache = Map<number, readonly number[]>;
+const NO_FOND: readonly number[] = [];
+function fondOf(state: WorldState, x: Human, cache: FondCache): readonly number[] {
+  if (cache.has(x.id)) return cache.get(x.id)!;
+  const list: number[] = [];
+  for (const r of regardsFrom(state, x.id)) {
+    if (r.affinity < 25) continue;
+    const z = humanById(state, r.to);
+    if (!z?.alive || z.id === x.id || z.sex === x.sex || z.partnerId !== null || ageOf(z, state.tick) < 16 || !tieBetween(state, x.id, z.id)) continue;
+    list.push(z.id);
+  }
+  const out = list.length ? list : NO_FOND;
+  cache.set(x.id, out);
+  return out;
+}
+
 /** What `x` could be angry with `y` about right now, or null. The first true cause counts. */
-export function causeOf(state: WorldState, x: Human, y: Human): QuarrelCause | null {
+export function causeOf(state: WorldState, x: Human, y: Human, cache?: FondCache): QuarrelCause | null {
   if (x.needs.satiety < 50 && foodUnits(x) === 0 && foodUnits(y) >= 4) return 'food';
   if (x.partnerId !== null && x.partnerId !== y.id) {
     const own = tieBetween(state, x.id, x.partnerId);
     if (own?.pangTick !== undefined && own.pangOver === y.id && state.tick - own.pangTick < THREE_DAYS) return 'love';
   }
   if (x.partnerId === null && y.partnerId === null && x.sex === y.sex) {
-    for (const t of tieNeighbors(state, x.id)) {
-      const z = humanById(state, t.a === x.id ? t.b : t.a);
-      if (!z?.alive || z.id === y.id || z.id === x.id || z.sex === x.sex || z.partnerId !== null || ageOf(z, state.tick) < 16) continue;
-      if ((regardBetween(state, x.id, z.id)?.affinity ?? 0) >= 25 && (regardBetween(state, y.id, z.id)?.affinity ?? 0) >= 25) return 'love';
+    if (cache) {
+      const xs = fondOf(state, x, cache);
+      const ys = fondOf(state, y, cache);
+      const [small, big] = xs.length <= ys.length ? [xs, ys] : [ys, xs];
+      for (const z of small) if (big.includes(z) && z !== y.id && z !== x.id) return 'love';
+    } else {
+      for (const r of regardsFrom(state, x.id)) {
+        if (r.affinity < 25) continue;
+        const z = humanById(state, r.to);
+        if (!z?.alive || z.id === y.id || z.id === x.id || z.sex === x.sex || z.partnerId !== null || ageOf(z, state.tick) < 16) continue;
+        if (!tieBetween(state, x.id, z.id)) continue;
+        if ((regardBetween(state, y.id, z.id)?.affinity ?? 0) >= 25) return 'love';
+      }
     }
   }
   const minute = ((state.tick + 36) % TICKS_PER_DAY) * 10;
@@ -74,27 +100,154 @@ export function causeOf(state: WorldState, x: Human, y: Human): QuarrelCause | n
   return null;
 }
 
+interface HourFacts {
+  today: number;
+  minute: number;
+  foodNo: Uint8Array;
+  foodYes: Uint8Array;
+  pangTo: Int32Array;
+  /** bit 0: worked out; bit 1: built yesterday; bit 2: no building work in three days; bit 3: no work today */
+  did: Uint8Array;
+  fond: Array<readonly number[] | undefined>;
+}
+
+function didFactOf(h: Human, today: number): number {
+  let built = false, forBuilding = false, worked = false;
+  for (const d of h.diary?.days ?? []) {
+    if (d.day < today - 3) continue;
+    const buildDay = d.day >= today - 1;
+    const todayPage = d.day >= today;
+    const deeds = d.deeds;
+    for (let i = 0; i < deeds.length; i++) {
+      const act = deeds[i]!.act;
+      if (!built && buildDay && act === 'BUILD') built = true;
+      if (!forBuilding && FOR_BUILDING.has(act)) forBuilding = true;
+      if (!worked && todayPage && WORK.has(act)) worked = true;
+      if (built && forBuilding && worked) break;
+    }
+  }
+  return 1 | (built ? 2 : 0) | (forBuilding ? 0 : 4) | (worked ? 0 : 8);
+}
+
+function factOf(f: HourFacts, state: WorldState, h: Human): number {
+  let fact = f.did[h.id]!;
+  if ((fact & 1) === 0) {
+    fact = didFactOf(h, f.today);
+    f.did[h.id] = fact;
+  }
+  return fact;
+}
+
+function fondOfMemo(state: WorldState, x: Human, memo: Array<readonly number[] | undefined>): readonly number[] {
+  const hit = memo[x.id];
+  if (hit !== undefined) return hit;
+  const list: number[] = [];
+  const rs = regardsFrom(state, x.id);
+  for (let i = 0; i < rs.length; i++) {
+    const r = rs[i]!;
+    if (r.affinity < 25) continue;
+    const z = humanById(state, r.to);
+    if (!z?.alive || z.id === x.id || z.sex === x.sex || z.partnerId !== null || ageOf(z, state.tick) < 16 || !tieBetween(state, x.id, z.id)) continue;
+    list.push(z.id);
+  }
+  const out = list.length ? list : NO_FOND;
+  memo[x.id] = out;
+  return out;
+}
+
+function causeFast(state: WorldState, x: Human, y: Human, f: HourFacts): QuarrelCause | null {
+  if (f.foodNo[x.id] && f.foodYes[y.id]) return 'food';
+  if (x.partnerId !== null && x.partnerId !== y.id && f.pangTo[x.id] === y.id) return 'love';
+  if (x.partnerId === null && y.partnerId === null && x.sex === y.sex) {
+    const xs = fondOfMemo(state, x, f.fond);
+    for (let i = 0; i < xs.length; i++) {
+      const z = xs[i]!;
+      if (z === y.id || z === x.id) continue;
+      if ((regardBetween(state, y.id, z)?.affinity ?? 0) >= 25) return 'love';
+    }
+  }
+  if (
+    f.minute >= NOON && x.peopleId === y.peopleId && healthy(state, y) && y.needs.energy > 40 &&
+    !(y.action && WORK.has(y.action.kind))
+  ) {
+    if ((factOf(f, state, x) & 2) !== 0 && (factOf(f, state, y) & 12) === 12) return 'work';
+  }
+  if (x.belief.heardVoice) {
+    const trust = [x.belief.trustInVoice, y.belief.trustInVoice];
+    if (Math.max(...trust) >= 0.7 && Math.min(...trust) <= 0.25) {
+      const last = Math.max(
+        regardBetween(state, x.id, y.id)?.lastTalkTick ?? -Infinity,
+        regardBetween(state, y.id, x.id)?.lastTalkTick ?? -Infinity,
+      );
+      if (state.tick - last <= AN_HOUR) return 'voice';
+    }
+  }
+  return null;
+}
+
+let qCap = 0;
+let qFoodNo = new Uint8Array(0);
+let qFoodYes = new Uint8Array(0);
+let qPangTo = new Int32Array(0);
+let qDid = new Uint8Array(0);
+let qFond: Array<readonly number[] | undefined> = [];
+
 /** Once an hour: who falls out now, with a grudge that sends them to say it. */
 export function quarrelsHourly(state: WorldState): void {
   const now = state.tick;
   const today = dayOf(now);
+  const minute = ((now + 36) % TICKS_PER_DAY) * 10;
   const calm = (h: Human): boolean => now - (h.quarrelTick ?? -Infinity) >= FIVE_DAYS;
   const grown = state.humans.filter((h) =>
-    h.alive && ageOf(h, now) >= 16 && !(h.action && LEFT_ALONE.has(h.action.kind)) && !h.forcedAction && calm(h),
+    h.alive && ageOf(h, now) >= 16 && !(h.action && LEFT_ALONE.has(h.action.kind)) && !h.forcedAction && calm(h) &&
+    state.quarrelDay?.[h.peopleId] !== today,
   );
-  const pairs: Array<[Human, Human]> = [];
-  forEachPairWithin(state, grown, 3, (a, b) => pairs.push(a.id < b.id ? [a, b] : [b, a]));
+  if (grown.length < 2) return;
+  const size = (state.counters.human ?? 0) + 1;
+  if (qCap < size) {
+    qCap = Math.max(size, qCap * 2 + 64);
+    qFoodNo = new Uint8Array(qCap);
+    qFoodYes = new Uint8Array(qCap);
+    qPangTo = new Int32Array(qCap);
+    qDid = new Uint8Array(qCap);
+    qFond = new Array(qCap);
+  } else {
+    qFoodNo.fill(0, 0, size);
+    qFoodYes.fill(0, 0, size);
+    qPangTo.fill(0, 0, size);
+    qDid.fill(0, 0, size);
+    qFond.fill(undefined, 0, size);
+  }
+  qPangTo.fill(-1, 0, size);
+  let anyFoodNo = false;
+  for (const h of grown) {
+    if (h.needs.satiety < 50 && foodUnits(h) === 0) { qFoodNo[h.id] = 1; anyFoodNo = true; }
+    if (h.partnerId !== null) {
+      const own = tieBetween(state, h.id, h.partnerId);
+      if (own?.pangTick !== undefined && now - own.pangTick < THREE_DAYS && own.pangOver !== undefined) qPangTo[h.id] = own.pangOver;
+    }
+  }
+  if (anyFoodNo) {
+    for (const h of grown) if (foodUnits(h) >= 4) qFoodYes[h.id] = 1;
+  }
+  const pairs: Array<[Human, Human, NonNullable<ReturnType<typeof tieBetween>>]> = [];
+  forEachPairWithin(state, grown, 3, (a0, b0) => {
+    const a = a0.id < b0.id ? a0 : b0;
+    const b = a0.id < b0.id ? b0 : a0;
+    const tie = tieBetween(state, a.id, b.id);
+    if (tie && tie.familiarity >= 10) pairs.push([a, b, tie]);
+  });
   pairs.sort((p, q) => p[0].id - q[0].id || p[1].id - q[1].id);
-  for (const [a, b] of pairs) {
+  const facts: HourFacts = { today, minute, foodNo: qFoodNo, foodYes: qFoodYes, pangTo: qPangTo, did: qDid, fond: qFond };
+  for (const [a, b, tie] of pairs) {
     // Cheap to dear: the people's day, the five days of each, the ten days of the tie, then the cause.
     if (state.quarrelDay?.[a.peopleId] === today || state.quarrelDay?.[b.peopleId] === today) continue;
     if (!calm(a) || !calm(b)) continue;
     if (a.forcedAction || b.forcedAction) continue;
-    const tie = tieBetween(state, a.id, b.id);
-    if (!tie || tie.familiarity < 10 || tie.quarrel) continue;
+    if (tie.quarrel) continue;
     if (tie.quarrelTick !== undefined && now - tie.quarrelTick < TEN_DAYS) continue;
     for (const [x, y] of [[a, b], [b, a]] as const) {
-      const cause = causeOf(state, x, y);
+      const cause = causeFast(state, x, y, facts);
       if (!cause) continue;
       const chance = CHANCE[cause] * (1.2 - x.traits.empathy) * (x.mood < 40 ? 2 : 1);
       if (roll(state) >= chance) continue;
