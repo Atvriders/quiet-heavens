@@ -263,6 +263,8 @@ export interface WorldState {
   persecutionWitnesses?: Array<{ humanId: number; tick: number; kind: 'marking' | 'burning'; targetId?: number }>;
   /** ext: r7 C-DIARY: the news of each people, by people id, newest last */
   tidings?: Record<number, import('../talk/diary.js').DiaryMoment[]>;
+  /** ext: r7 C-GOSSIP: what each person told lately, so nobody tells the same kind twice in two days */
+  gossipTold?: Array<{ teller: number; kind: import('@qh/contracts').MomentKind; tick: number }>;
   /** ext: r7 C-TELL: who came to the voice unasked today */
   toldVoice?: { day: number; who: number[] };
   /** ext: r7 C-QUARREL: the day of the last quarrel of each people, by people id */

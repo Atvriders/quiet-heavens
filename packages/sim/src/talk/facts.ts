@@ -55,7 +55,9 @@ function toMoment(state: WorldState, m: DiaryMoment): Moment {
   return {
     kind: m.kind, tick: m.tick, part: m.part, weight: m.w,
     who: m.who.flatMap((id) => { const o = humanById(state, id); return o ? [named(o)] : []; }),
-    where: whereWords(state, m.x, m.y), thing: m.thing ?? null, count: m.qty ?? null,
+    // What was seen or heard of others is remembered without a place of its own.
+    where: m.part === 'saw' && m.who.length >= 2 ? null : whereWords(state, m.x, m.y),
+    thing: m.thing ?? null, count: m.qty ?? null,
   };
 }
 
@@ -98,7 +100,7 @@ function daysOf(state: WorldState, h: Human, life: readonly Moment[]): DayKnown[
     .map((page) => ({
       ago: today - page.day,
       did: [...page.deeds].sort((a, b) => (TELLING[b.act] ?? 1) - (TELLING[a.act] ?? 1)).filter((d, i) => i === 0 || (TELLING[d.act] ?? 1) > 0).slice(0, 4).map(deed),
-      told: life.filter((m) => diaryDay(m.tick) === page.day && m.weight >= 3 && m.kind !== 'voice').sort((a, b) => b.weight - a.weight)[0] ?? null,
+      told: life.filter((m) => diaryDay(m.tick) === page.day && m.weight >= 3 && m.kind !== 'voice' && m.part !== 'saw').sort((a, b) => b.weight - a.weight)[0] ?? null,
     }))
     .filter((d) => d.ago >= 0 && d.ago < 8)
     .sort((a, b) => a.ago - b.ago);
@@ -111,7 +113,9 @@ export function personKnown(state: WorldState, h: Human, o: Human, life: readonl
   const tie = tieTo(state, h, o);
   const kin = kinOf(state, h, o) !== 'none';
   const regard = regardBetween(state, h.id, o.id);
-  const between = life.filter((m) => m.who.some((w) => w.id === o.id));
+  // What somebody only saw or heard is knowledge of them, not what passed between
+  // the speaker and them.
+  const between = life.filter((m) => m.who.some((w) => w.id === o.id) && m.part !== 'saw');
   const liking = Math.round(regard?.affinity ?? (kin ? 40 : 0));
   const heavy = [...between].sort((a, b) => b.weight - a.weight || b.tick - a.tick);
   const near = o.alive && far(o, h) <= IN_SIGHT;

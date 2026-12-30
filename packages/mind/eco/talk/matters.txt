@@ -3047,12 +3047,10 @@ more 5
 # ---------------------------------------------------------------------------------------------------- what they say to each other
 
 = gossip.tell: news for somebody else
-todo P15.7
 what/saw 40 {event!} {when} | one villager tells another what happened to somebody: {event} is "Bay and Ash quarrelled", {when} is "yesterday"; the voice is not there
 what/own 30 {event!} {when} | what happened to themselves: "I caught three fish"
 
 = gossip.react: what somebody says to news
-todo P15.7
 what/glad 24 {who} | glad for {who}
 what/sorry 24 {who} | sorry for {who}
 what/spite 20 {who} | they cannot stand {who} and do not hide it
@@ -3061,10 +3059,8 @@ what/plain 24 | it does not touch them much
 what/knew 14 | they have heard it already
 
 = gossip.more: talking on about news
-todo P15.7
 what/guess 20 {who} | what may come of it
 what/ask 20 {who} | a question about it to the one who told it
 
 = gossip.end: the end of a talk
-todo P15.7
 what 20 | they part; back to work, home, to bed

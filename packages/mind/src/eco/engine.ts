@@ -1,4 +1,4 @@
-import { CRUEL, Rng, fitsAsName, type MemoryItem, type MindRequest, type PersonContext, type Role } from '@qh/contracts';
+import { CRUEL, Rng, fitsAsName, type MemoryItem, type MindRequest, type NewsKnown, type PersonContext, type Role } from '@qh/contracts';
 import { loadCorpus } from './corpus.js';
 import { eraOf, faithBandOf, moodBandOf, needOf, ownSlots, relationshipOf } from './features.js';
 import { canSpeakOf, knownTo, needsOf } from './known.js';
@@ -18,6 +18,7 @@ import { ecoMurmurChat, ecoMurmurPlan, type EcoMurmurPlanInput, type EcoMurmurCh
 import type { EcoCorpus, EcoFragment, EcoPart, EcoPartRecord, EcoWorldView } from './types.js';
 import { loadTalk } from './talk/data.js';
 import { prepare, talkTo } from './talk/talk.js';
+import { gossipEnd, gossipKnowing, gossipMore, gossipReact, gossipTell } from './talk/gossip.js';
 import type { TalkData } from './talk/types.js';
 
 type FeatureRecord = Record<string, string | number | boolean>;
@@ -461,7 +462,42 @@ export class EcoEngine {
     // C-ECO-R3 §5b: people often just start or stop — opener p 0.6, closer p 0.5.
     const greeting = rng.next() < 0.6 ? say(a, 'opener', { relationship: relationshipIn(req, a, b) }) : null;
     if (greeting && (greeting.text.endsWith('?') || rng.next() < 0.5)) answer(b, greeting);
+    // C-GOSSIP: one topic may be news that one of them has for the other.
+    const news = req.payload.news as NewsKnown | undefined;
+    const newsTeller = news && typeof news.teller === 'number' ? people.find((p) => p.id === news.teller) : undefined;
+    const newsListener = newsTeller ? otherThan(newsTeller) : undefined;
+    const gossipData = (this.talkData ??= this.loadTalkData());
+    let told = false;
+    let gossipDone = false;
+    const saySpoken = (speaker: PersonContext, spoken: ReturnType<typeof gossipTell>): boolean => {
+      if (!spoken) return false;
+      for (const part of spoken.parts) used.add(part.fragmentId);
+      lines.push({
+        speaker: speaker.name,
+        text: spoken.text,
+        gesture: null,
+        mentionsCreator: /voice/i.test(spoken.text),
+        stance: Math.max(-1, Math.min(1, views.get(speaker)!.stance)),
+        parts: spoken.parts,
+      });
+      last = speaker;
+      return true;
+    };
+    if (news && newsTeller && newsListener) {
+      const tellerKnowing = gossipKnowing(req, views.get(newsTeller)!, newsTeller, gossipData);
+      if (saySpoken(newsTeller, gossipTell(tellerKnowing, news, rng))) {
+        told = true;
+        gossipDone = true;
+        const subject = news.moment.who[0] ?? { id: newsTeller.id, name: newsTeller.name };
+        const subjectPerson = req.persons.find((p) => p.id === subject.id || p.name === subject.name);
+        const him = subjectPerson?.sex === 'F' ? 'her' : subjectPerson?.sex === 'M' ? 'him' : 'them';
+        const listenerKnowing = gossipKnowing(req, views.get(newsListener)!, newsListener, gossipData);
+        saySpoken(newsListener, gossipReact(listenerKnowing, news, rng, subject.name, him));
+        if (rng.next() < 1 / 3) saySpoken(newsListener, gossipMore(listenerKnowing, news, rng, subject.name, him));
+      }
+    }
     let topicsLeft = rng.next() < 0.5 ? 1 : 2;
+    if (gossipDone) topicsLeft = Math.max(0, topicsLeft - 1);
     let firstTopic = '';
     const topics = topicsAvailable(view, rng, this.topics);
     // Whoever has said all they have to say about one thing this month speaks of another, and only then says something again.
@@ -482,7 +518,14 @@ export class EcoEngine {
       firstTopic ||= topic;
       topicsLeft--;
     }
-    if (rng.next() < 0.5) say(last ? otherThan(last) : a, 'closer', {});
+    if (rng.next() < 0.5) {
+      if (gossipDone && rng.next() < 0.5) {
+        const closer = last ? otherThan(last) : a;
+        saySpoken(closer, gossipEnd(gossipKnowing(req, views.get(closer)!, closer, gossipData), rng));
+      } else {
+        say(last ? otherThan(last) : a, 'closer', {});
+      }
+    }
     const outcomes = people.map((p) => {
       const theirs = views.get(p)!;
       const mem = this.choose('CONVERSE_SCENE', 'memory', theirs, rng, { topic: firstTopic }, { optional: true, preferred: (f) => !used.has(f.id) });
@@ -499,7 +542,7 @@ export class EcoEngine {
         tags: tagsFor(mem ? [mem.fragment] : [], theirs, rng),
       };
     });
-    return { lines: lines.slice(0, 8), coined: [], outcomes };
+    return { lines: lines.slice(0, 8), coined: [], outcomes, ...(told ? { told: true } : {}) };
   }
 
   private turn(req: MindRequest, view: EcoWorldView, rng: Rng): unknown {

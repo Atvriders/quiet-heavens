@@ -30,6 +30,7 @@ import { takeIntrusiveWhisper } from '../murmur/inject.js';
 import { murmurPlanDue, murmurPlanPayload } from '../murmur/plan.js';
 import { takeProxyIdea } from '../murmur/proxy.js';
 import { forEachPairWithin } from '../social/spatial.js';
+import { gossipDue, newsFor } from '../talk/gossip.js';
 
 const BASE_DAYS: Record<Lod, number> = { FOCAL: 1, ACTIVE: 2, BACKGROUND: 4 };
 
@@ -334,11 +335,16 @@ function conversationTriggers(state: WorldState): void {
     } else {
       if (!watched) remaining--;
       const hotTopics = [...new Set([...hotTopicsFor(state, a), ...hotTopicsFor(state, b)])];
-      createMindRequest(state, 'CONVERSE_SCENE', [a, b], {
+      const payload: Record<string, unknown> = {
         ...(hotTopics.length > 0 ? { hotTopics } : {}),
         tie: tieTo(state, a, b),
         littleOnes: [littleOneOf(state, a), littleOneOf(state, b)],
-      }, watched ? { priority: 2 } : {});
+      };
+      if (gossipDue(state, a, b)) {
+        const news = newsFor(state, a, b);
+        if (news) payload.news = news;
+      }
+      createMindRequest(state, 'CONVERSE_SCENE', [a, b], payload, watched ? { priority: 2 } : {});
     }
   });
 }

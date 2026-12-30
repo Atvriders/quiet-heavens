@@ -117,7 +117,7 @@ const CAUSE: Record<DeathCause, readonly [of: string, died: string]> = {
 export const causeOf = (cause: string | null): string => CAUSE[cause as DeathCause]?.[0] ?? 'and nobody knows why';
 
 /** Something that happened, as a small sentence in the words of `me`: "Bay and I quarrelled", "Rowan built a hut". */
-export function momentText(m: Moment, me: string): string {
+export function momentText(m: Moment, me: string, to: 'voice' | 'neighbour' = 'voice'): string {
   const [first, second] = m.who.map((w) => w.name);
   const who = first ?? 'somebody';
   const thing = thingWord(m.thing, m.count);
@@ -167,22 +167,27 @@ export function momentText(m: Moment, me: string): string {
     case 'flood': return 'the great water came';
     case 'aboard': return 'I found a place the water could not reach';
     case 'turned_away': return m.part === 'got' ? `${who} sent me away from the door` : `I sent ${who} away from the door`;
-    case 'voice': return 'I heard you for the first time';
+    case 'voice': return to === 'neighbour' ? 'I heard the voice for the first time' : 'I heard you for the first time';
     case 'wonder': return m.thing === 'heal' && first ? `${who} was made well` : WONDER[m.thing ?? '']?.[1] ?? 'we saw a wonder';
     case 'prayer': return 'I prayed';
     case 'answered': return 'my prayer was answered';
-    case 'kept': return 'you kept your word';
-    case 'broken': return 'you did not keep your word';
-    case 'came_true': return 'what I had foretold came true';
+    case 'kept': return to === 'neighbour' ? 'the voice kept its word' : 'you kept your word';
+    case 'broken': return to === 'neighbour' ? 'the voice did not keep its word' : 'you did not keep your word';
+    case 'came_true': return to === 'neighbour' ? 'what the voice had foretold came true' : 'what I had foretold came true';
     case 'sign': return `I saw the shape${m.thing ? ` ${SIGHT[m.thing] ?? ''}`.trimEnd() : ''}`;
     case 'prophecy': return by('said what would come', 'said what would come');
-    case 'preached': return m.part === 'got' ? `${who} told us about you` : 'I told the others about you';
+    case 'preached': return m.part === 'got'
+      ? `${who} told us about ${to === 'neighbour' ? 'the voice' : 'you'}`
+      : `I told the others about ${to === 'neighbour' ? 'the voice' : 'you'}`;
     case 'mob': return m.part === 'got' ? 'the crowd came for me' : m.part === 'did' ? `I stood in the crowd against ${who}` : `a crowd came for ${who}`;
     case 'rescued': return m.part === 'got' ? `${who} pulled me out of the crowd` : m.part === 'did' ? `I pulled ${who} out of the crowd` : `${second ?? 'somebody'} pulled ${who} out of the crowd`;
     case 'story': return m.part === 'got' ? `${who} told me a story` : `I told ${who} a story`;
     case 'split': return 'we left and became a people of our own';
     case 'visitor': return 'a stranger came to us';
-    case 'errand': return m.count === 0 ? 'I could not do what you asked' : 'I did what you asked';
+    case 'errand': {
+      const asked = to === 'neighbour' ? 'the voice' : 'you';
+      return m.count === 0 ? `I could not do what ${asked} asked` : `I did what ${asked} asked`;
+    }
   }
 }
 /** where a sign was seen (the event's `where`) */

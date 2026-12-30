@@ -8,6 +8,7 @@ import {
   type Concept,
   type DeityDomain,
   type MindResult,
+  type NewsKnown,
   type SimEvent,
   type TalkLeft,
 } from '@qh/contracts';
@@ -37,6 +38,8 @@ import { applyRetellText, bestStoryForListener, tellStoryDirect } from '../story
 import { ideaWarns, warn } from '../flood/warned.js';
 import { takeDeal } from '../talk/deals.js';
 import { takeErrand } from '../talk/errands.js';
+import { noteMoment } from '../talk/diary.js';
+import { recordGossipTold } from '../talk/gossip.js';
 import { resolveGreatWater } from '../flood/decide.js';
 import { resolveDoor } from '../flood/door.js';
 import { createDeity, ecoDeityDomain } from '../religion/deities.js';
@@ -102,6 +105,8 @@ interface ReactOutput {
 interface SceneOutput {
   lines: Array<{ speaker: string; text: string; gesture: string | null; mentionsCreator: boolean; stance: number }>;
   coined: Array<{ concept: string; by: string }>;
+  /** C-GOSSIP: payload.news was told in this scene */
+  told?: boolean;
   outcomes: Array<{
     name: string;
     memory: MemoryOut;
@@ -396,7 +401,7 @@ function applyReact(state: WorldState, h: Human, out: ReactOutput): void {
   applyTags(state, h, out.tags);
 }
 
-function applyScene(state: WorldState, req: { subjects: number[] }, out: SceneOutput, source: MindResult['source']): void {
+function applyScene(state: WorldState, req: { subjects: number[]; payload?: Record<string, unknown> }, out: SceneOutput, source: MindResult['source']): void {
   const names = out.lines.map((l) => l.speaker);
   const people = req.subjects
     .map((id) => state.humans.find((h) => h.id === id))
@@ -405,6 +410,30 @@ function applyScene(state: WorldState, req: { subjects: number[] }, out: SceneOu
     const speaker = livingByName(state, line.speaker);
     if (!speaker) continue;
     say(state, speaker, names.filter((n) => n !== line.speaker), line.text);
+  }
+  // C-GOSSIP §4-5: whoever heard it knows it, too, with two less weight, once.
+  const news = out.told ? (req.payload?.news as NewsKnown | undefined) : undefined;
+  if (news && typeof news === 'object' && news.moment && typeof news.teller === 'number') {
+    const listenerId = req.subjects.find((id) => id !== news.teller);
+    const listener = listenerId === undefined ? undefined : state.humans.find((h) => h.id === listenerId);
+    if (listener?.alive) {
+      const m = news.moment;
+      const already = listener.diary?.life.some((x) => x.kind === m.kind && Math.abs(x.tick - m.tick) <= 1) ?? false;
+      if (!already) {
+        const ids = m.who.map((w) => w.id);
+        const own = m.part !== 'saw';
+        const who = own ? [news.teller, ...ids.filter((id) => id !== news.teller)] : ids;
+        noteMoment(state, listener, m.tick, {
+          kind: m.kind,
+          part: 'saw',
+          who,
+          w: Math.max(0, m.weight - 2),
+          ...(m.thing !== null ? { thing: m.thing } : {}),
+          ...(m.count !== null ? { qty: m.count } : {}),
+        });
+      }
+      recordGossipTold(state, news.teller, m.kind);
+    }
   }
   for (const o of out.outcomes) {
     const person = livingByName(state, o.name);

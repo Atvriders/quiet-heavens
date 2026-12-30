@@ -6,7 +6,7 @@ import { kinOf } from '../humans/life.js';
 import type { ActionOutcome } from '../humans/actions.js';
 import type { Gained } from './errands.js';
 import { WARMUP_START } from '../weather/table.js';
-import type { Human } from '../humans/model.js';
+import { ageOf, type Human } from '../humans/model.js';
 import { regardBetween } from '../social/relationships.js';
 import { lookAround } from '../social/spatial.js';
 import type { Whole } from '../core/shapes.js';
@@ -242,6 +242,29 @@ export function recordMoments(state: WorldState, events: readonly SimEvent[]): v
     note(from, { kind: did, part: 'did', who: [to], w, thing });
     note(to, { kind: got, part: 'got', who: [from], w: Math.min(10, w + 1), thing });
   };
+  /** C-GOSSIP §1: the awake people from 6 years on within 6 tiles see it too. */
+  const witnesses = (aId: number | undefined, bId: number | undefined, kind: MomentKind, thing?: string): void => {
+    if (typeof aId !== 'number' || typeof bId !== 'number' || aId === bId) return;
+    const a = person(aId);
+    const b = person(bId);
+    if (!a || !b) return;
+    const seen = new Set<number>();
+    const look = (center: Human): void => {
+      lookAround(state, center, 6, (o) => {
+        if (seen.has(o.id) || o.id === aId || o.id === bId) return;
+        if (!o.alive || ageOf(o, tick) < 6) return;
+        if (o.action?.kind === 'SLEEP') return;
+        seen.add(o.id);
+        noteMoment(state, o, tick, {
+          kind, part: 'saw', who: [aId, bId], w: 4,
+          ...(thing !== undefined ? { thing } : {}),
+          x: a.x, y: a.y,
+        });
+      });
+    };
+    look(a);
+    look(b);
+  };
   for (const ev of events) {
     tick = ev.tick;
     switch (ev.type) {
@@ -270,6 +293,7 @@ export function recordMoments(state: WorldState, events: readonly SimEvent[]): v
       case 'human.bonded':
         both(ev.a, ev.b, 'bond', 9);
         news(ev.a, { kind: 'bond', part: 'saw', who: [ev.b], w: 9 });
+        witnesses(ev.a, ev.b, 'bond');
         break;
       case 'human.discovered':
         note(ev.humanId, { kind: 'learned', part: 'did', who: [], thing: ev.discovery, w: ev.first ? 8 : 5 });
@@ -287,10 +311,14 @@ export function recordMoments(state: WorldState, events: readonly SimEvent[]): v
       case 'human.explored': note(ev.humanId, { kind: 'explored', part: 'did', who: [], w: 2 }); break;
       case 'human.crossed': note(ev.humanId, { kind: 'crossed', part: 'did', who: [], w: 2 }); break;
       case 'human.migrated': note(ev.humanId, { kind: 'moved', part: 'did', who: [], w: 6 }); break;
-      case 'human.argued': pair(ev.humanId, ev.otherId, 'argued', 'argued', 4, ev.cause); break;
+      case 'human.argued':
+        pair(ev.humanId, ev.otherId, 'argued', 'argued', 4, ev.cause);
+        witnesses(ev.humanId, ev.otherId, 'argued', ev.cause);
+        break;
       case 'human.fought':
         pair(ev.humanId, ev.otherId, 'fought', 'fought', 7, ev.cause);
         news(ev.humanId, { kind: 'fought', part: 'saw', who: [ev.otherId], w: 7 });
+        witnesses(ev.humanId, ev.otherId, 'fought', ev.cause);
         break;
       case 'food.shared': pair(ev.fromId, ev.toId, 'fed', 'fed_me', (person(ev.toId)?.needs.satiety ?? 100) < 25 ? 5 : 2, ev.item); break;
       case 'trade.exchange': {
@@ -304,7 +332,10 @@ export function recordMoments(state: WorldState, events: readonly SimEvent[]): v
       }
       case 'relationship.friends': both(ev.a, ev.b, 'friends', 5); break;
       case 'relationship.rivals': both(ev.a, ev.b, 'rivals', 5); break;
-      case 'relationship.reconciled': both(ev.a, ev.b, 'made_up', 5); break;
+      case 'relationship.reconciled':
+        both(ev.a, ev.b, 'made_up', 5);
+        witnesses(ev.a, ev.b, 'made_up');
+        break;
       case 'structure.built': {
         const s = state.structures.find((x) => x.id === ev.structureId);
         const w = BUILT_WEIGHT[ev.kind] ?? 4;
