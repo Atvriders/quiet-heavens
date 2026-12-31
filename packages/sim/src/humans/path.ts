@@ -2,7 +2,7 @@ import { calendarAt } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { coverOf } from '../flood/level.js';
 import { weatherDay } from '../weather/table.js';
-import { finders, walkFinders } from './pathCache.js';
+import { finders, walkFinders, pathCacheRevision } from './pathCache.js';
 export { forgetPaths } from './pathCache.js';
 export interface PathResult {
   tiles: Array<[number, number]>;
@@ -14,6 +14,10 @@ const BIOME_MOVE_COST: Record<string, number | null> = {
   ocean: null, shallows: null, beach: 1.2, grass: 1, forest: 1.4, dense_forest: 1.8, scrub: 1.2,
   desert: 1.5, hills: 1.6, mountain: 2.5, peak: 4, river: null, ford: 2, lake: null, marsh: 2.2,
 };
+
+const STEP_DX = [-1, 0, 1, -1, 1, -1, 0, 1] as const;
+const STEP_DY = [-1, -1, -1, 0, 0, 1, 1, 1] as const;
+const STEP_DIAG = [true, false, true, false, false, true, false, true] as const;
 
 /** 8-direction A* with C-WORLDGEN move costs; fords close above the flood level. */
 export class PathFinder {
@@ -30,6 +34,9 @@ export class PathFinder {
   private passForRaf = -1;
   private heapN: Int32Array;
   private heapF: Float32Array;
+  private offsets: Int32Array;
+  private xs: Uint32Array;
+  private ys: Uint32Array;
   private blockedMask: Uint8Array;
   // Reusable A* workspaces with a generation stamp (no per-call clearing).
   private g: Float32Array;
@@ -91,6 +98,16 @@ export class PathFinder {
     this.closedGen = new Uint32Array(n);
     this.heapN = new Int32Array(Math.max(64, n * 2));
     this.heapF = new Float32Array(Math.max(64, n * 2));
+    this.offsets = new Int32Array([-size - 1, -size, -size + 1, -1, 1, size - 1, size, size + 1]);
+    this.xs = new Uint32Array(n);
+    this.ys = new Uint32Array(n);
+    for (let y = 0; y < size; y++) {
+      const base = y * size;
+      for (let x = 0; x < size; x++) {
+        this.xs[base + x] = x;
+        this.ys[base + x] = y;
+      }
+    }
   }
 
   private cacheKey(from: [number, number], to: [number, number]): number {
@@ -181,37 +198,29 @@ export class PathFinder {
     const pass = this.passGridFor(flood);
     const costGrid = this.costGrid;
     const diagGrid = this.diagGrid;
+    const xs = this.xs;
+    const ys = this.ys;
+    const offsets = this.offsets;
 
     let heapN = this.heapN;
     let heapF = this.heapF;
     let heapLen = 0;
-    const growHeap = () => {
-      const nn = new Int32Array(heapN.length * 2);
-      nn.set(heapN);
-      const nf = new Float32Array(heapF.length * 2);
-      nf.set(heapF);
-      heapN = nn;
-      heapF = nf;
-      this.heapN = nn;
-      this.heapF = nf;
-    };
-    const push = (node: number, f: number) => {
-      if (heapLen >= heapN.length) growHeap();
-      let i = heapLen++;
-      heapN[i] = node;
-      heapF[i] = f;
-      while (i > 0) {
-        const p = (i - 1) >> 1;
-        if (heapF[p]! <= f) break;
-        heapN[i] = heapN[p]!;
-        heapF[i] = heapF[p]!;
-        i = p;
-      }
-      heapN[i] = node;
-      heapF[i] = f;
-    };
-    const pop = (): number => {
-      const top = heapN[0]!;
+    let heapCap = heapN.length;
+    seen[start] = gen;
+    g[start] = 0;
+    came[start] = -1;
+    const SQ = Math.SQRT2;
+    const fx = from[0] > tx ? from[0] - tx : tx - from[0];
+    const fy = from[1] > ty ? from[1] - ty : ty - from[1];
+    {
+      const hi = heapLen++;
+      heapN[hi] = start;
+      heapF[hi] = fx > fy ? fy * SQ + (fx - fy) : fx * SQ + (fy - fx);
+      // A fresh search heap has only the start, so it is already a heap.
+    }
+
+    while (heapLen > 0) {
+      const cur = heapN[0]!;
       heapLen--;
       if (heapLen > 0) {
         const lastN = heapN[heapLen]!;
@@ -230,18 +239,6 @@ export class PathFinder {
         heapN[i] = lastN;
         heapF[i] = lastF;
       }
-      return top;
-    };
-    seen[start] = gen;
-    g[start] = 0;
-    came[start] = -1;
-    const SQ = Math.SQRT2;
-    const fx = from[0] > tx ? from[0] - tx : tx - from[0];
-    const fy = from[1] > ty ? from[1] - ty : ty - from[1];
-    push(start, fx > fy ? fy * SQ + (fx - fy) : fx * SQ + (fy - fx));
-
-    while (heapLen > 0) {
-      const cur = pop();
       if (closed[cur] === gen) continue;
       if (cur === goal) {
         const tiles: Array<[number, number]> = [];
@@ -255,29 +252,48 @@ export class PathFinder {
         return { tiles, cost: g[goal]! };
       }
       closed[cur] = gen;
-      const cx = cur % size;
-      const cy = (cur - cx) / size;
+      const cx = xs[cur]!;
+      const cy = ys[cur]!;
       const curG = g[cur]!;
-      for (let dy = -1; dy <= 1; dy++) {
-        const ny = cy + dy;
-        if (ny < 0 || ny >= size) continue;
-        for (let dx = -1; dx <= 1; dx++) {
-          if (dx === 0 && dy === 0) continue;
-          const nx = cx + dx;
-          if (nx < 0 || nx >= size) continue;
-          const ni = ny * size + nx;
-          if (pass[ni] === 0 || closed[ni] === gen) continue;
-          const step = dx !== 0 && dy !== 0 ? diagGrid[ni]! : costGrid[ni]!;
-          const tentative = curG + step;
-          if (seen[ni] !== gen || tentative < g[ni]!) {
-            seen[ni] = gen;
-            g[ni] = tentative;
-            came[ni] = cur;
-            const ddx = nx > tx ? nx - tx : tx - nx;
-            const ddy = ny > ty ? ny - ty : ty - ny;
-            const h = ddx > ddy ? ddy * SQ + (ddx - ddy) : ddx * SQ + (ddy - ddx);
-            push(ni, tentative + h);
+      const interior = cx > 0 && cy > 0 && cx < size - 1 && cy < size - 1;
+      for (let k = 0; k < 8; k++) {
+        const nx = cx + STEP_DX[k]!;
+        const ny = cy + STEP_DY[k]!;
+        if (!interior && (nx < 0 || ny < 0 || nx >= size || ny >= size)) continue;
+        const ni = interior ? cur + offsets[k]! : ny * size + nx;
+        if (closed[ni] === gen || pass[ni] === 0) continue;
+        const step = STEP_DIAG[k] ? diagGrid[ni]! : costGrid[ni]!;
+        const tentative = curG + step;
+        if (seen[ni] !== gen || tentative < g[ni]!) {
+          seen[ni] = gen;
+          g[ni] = tentative;
+          came[ni] = cur;
+          const ddx = nx > tx ? nx - tx : tx - nx;
+          const ddy = ny > ty ? ny - ty : ty - ny;
+          const f = tentative + (ddx > ddy ? ddy * SQ + (ddx - ddy) : ddx * SQ + (ddy - ddx));
+          if (heapLen >= heapCap) {
+            const nn = new Int32Array(heapN.length * 2);
+            nn.set(heapN);
+            const nf = new Float32Array(heapF.length * 2);
+            nf.set(heapF);
+            heapN = nn;
+            heapF = nf;
+            heapCap = nn.length;
+            this.heapN = nn;
+            this.heapF = nf;
           }
+          let i = heapLen++;
+          heapN[i] = ni;
+          heapF[i] = f;
+          while (i > 0) {
+            const p = (i - 1) >> 1;
+            if (heapF[p]! <= f) break;
+            heapN[i] = heapN[p]!;
+            heapF[i] = heapF[p]!;
+            i = p;
+          }
+          heapN[i] = ni;
+          heapF[i] = f;
         }
       }
     }
@@ -302,7 +318,11 @@ function riverToday(state: WorldState): number {
 }
 
 /** One finder per world (and map layout), so path results stay warm between callers. */
+let lastFinderState: WorldState | undefined;
+let lastFinder: PathFinder | undefined;
+let lastFinderRevision = -1;
 export function pathFinderFor(state: WorldState): PathFinder {
+  if (state === lastFinderState && lastFinder !== undefined && lastFinderRevision === pathCacheRevision) return lastFinder;
   const map = state.map!;
   let f = finders.get(state);
   if (!f) {
@@ -318,11 +338,18 @@ export function pathFinderFor(state: WorldState): PathFinder {
     );
     finders.set(state, f);
   }
+  lastFinderState = state;
+  lastFinder = f;
+  lastFinderRevision = pathCacheRevision;
   return f;
 }
 
 /** Door walkers may cross land the water has reached; old water still stops them. */
+let lastDoorState: WorldState | undefined;
+let lastDoorFinder: PathFinder | undefined;
+let lastDoorRevision = -1;
 export function doorPathFinderFor(state: WorldState): PathFinder {
+  if (state === lastDoorState && lastDoorFinder !== undefined && lastDoorRevision === pathCacheRevision) return lastDoorFinder;
   const map = state.map!;
   let f = walkFinders.get(state);
   if (!f) {
@@ -337,5 +364,8 @@ export function doorPathFinderFor(state: WorldState): PathFinder {
     );
     walkFinders.set(state, f);
   }
+  lastDoorState = state;
+  lastDoorFinder = f;
+  lastDoorRevision = pathCacheRevision;
   return f;
 }

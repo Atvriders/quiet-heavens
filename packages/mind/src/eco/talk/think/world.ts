@@ -1,4 +1,4 @@
-import type { Moment, MomentKind } from '@qh/contracts';
+import { FORETOLD, type Moment, type MomentKind } from '@qh/contracts';
 import { wordsOf } from '../../nlu/intent.js';
 import { AROUND, TOO_HARD, asksTheWay, landIn } from '../picks.js';
 import type { Thought, Understood } from '../types.js';
@@ -162,6 +162,28 @@ export const VOICE: Record<string, Answerer> = {
     const last = k.talk.voice.told[u.facet === 'more' ? 1 : 0];
     if (!last) return [say({ ...u, facet: 'what' }, 'none')];
     return u.facet === 'when' ? [say(u, 'any', { when: when(k, last.tick) })] : [say({ ...u, facet: 'what' }, 'some', { told: inOne(last.text), when: when(k, last.tick) })];
+  },
+  // C-FORETOLD §5: the newest decided announcement, else the newest open one.
+  'event.foretold': (u, k) => {
+    const list = k.talk.voice.foretold;
+    const f = list.find((x) => x.status !== 'open') ?? list[0];
+    if (!f) return [say({ ...u, facet: 'is' }, 'none')];
+    const form = FORETOLD[f.what];
+    const who = f.who?.name ?? 'somebody';
+    const event = form.came.replace('{who}', who);
+    const slots = { event, thing: form.thing, who };
+    if (u.facet === 'feel') {
+      if (f.status === 'came') return [say(u, 'came', slots)];
+      if (f.status === 'not') return [say(u, 'not', slots)];
+      return [say({ ...u, facet: 'is' }, 'open', slots)];
+    }
+    if (f.status === 'came') return [say({ ...u, facet: 'is' }, 'came', slots)];
+    if (f.status === 'not') {
+      return f.what === 'death'
+        ? [say({ ...u, facet: 'is' }, 'spared', { who })]
+        : [say({ ...u, facet: 'is' }, 'not', { thing: form.thing })];
+    }
+    return [say({ ...u, facet: 'is' }, 'open', { thing: form.thing })];
   },
 };
 

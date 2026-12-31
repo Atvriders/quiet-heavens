@@ -1,0 +1,16 @@
+| World | announced | quarrels (causes) | made up | rivals (new/end) | announcements came/didn't | deals kept/broken | news told max/day | answers | most common sentence |
+|---|---|---|---|---|---|---|---|---|---|
+| S6-60 | 400 | 56 (work 2, food 14, love 40) | 49 | 4/4 | 80/300 | 59/120 | 25 (total 2807, days 200) | 62558 | is that so (564, 0.90%) |
+| S8-60 | 400 | 36 (work 5, food 25, love 6) | 26 | 3/3 | 80/300 | 78/142 | 27 (total 2805, days 200) | 63766 | is that so (568, 0.89%) |
+| M3-60 | 400 | 36 (work 4, food 32) | 29 | 3/2 | 120/259 | 77/126 | 25 (total 2485, days 200) | 58882 | it was about time (700, 1.19%) |
+| M5-60 | 400 | 68 (work 12, food 45, love 11) | 52 | 5/4 | 60/320 | 78/139 | 28 (total 2490, days 200) | 63871 | and that's all that happened (546, 0.85%) |
+| M6-60 | 400 | 58 (love 37, work 2, food 19) | 48 | 4/3 | 80/300 | 66/127 | 27 (total 2597, days 200) | 58829 | it was about time (621, 1.06%) |
+| S2-120 | 400 | 79 (work 1, food 38, love 40) | 63 | 9/9 | 20/360 | 80/147 | 32 (total 3052, days 200) | 65862 | and that's all that happened (748, 1.14%) |
+| S3-120 | 400 | 183 (food 136, love 44, work 3) | 160 | 13/13 | 60/320 | 77/113 | 36 (total 4402, days 200) | 81511 | have you heard (1238, 1.52%) |
+| S12-120 | 400 | 55 (work 6, food 22, love 27) | 52 | 3/3 | 20/360 | 78/147 | 26 (total 2961, days 200) | 69822 | and that's all that happened (742, 1.06%) |
+| small10 | 120 | 3 (food 3) | 3 | 0/0 | 6/108 | 3/8 | 11 (total 638, days 188) | 23708 | it was about time (236, 1.00%) |
+| small11 | 120 | 1 (food 1) | 1 | 0/0 | 18/96 | 2/12 | 10 (total 484, days 173) | 17482 | it was about time (172, 0.98%) |
+
+No sentence stands in more than one in fifty answers: true (worst 1.52% of answers; 1.18% of sentences).
+
+265 s

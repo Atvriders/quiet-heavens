@@ -126,12 +126,17 @@ export interface DiscoverContext {
  * Roll every discovery that this trigger can produce.
  * Chance is multiplied by (0.5 + trait) unless the def's trait is null.
  */
+const DEFS_BY_TRIGGER = new Map<TriggerKind, typeof DISCOVERY_DEFS[number][]>();
+for (const def of DISCOVERY_DEFS) {
+  const list = DEFS_BY_TRIGGER.get(def.trigger);
+  if (list) list.push(def);
+  else DEFS_BY_TRIGGER.set(def.trigger, [def]);
+}
 export function tryDiscover(state: WorldState, h: Human, trigger: TriggerKind, ctx: DiscoverContext): Discovery | null {
   const rng = new Rng([...state.rng.discovery!] as [number, number, number, number]);
   const multiplier = state.discoveryChanceMultiplier ?? 1;
   let found: Discovery | null = null;
-  for (const def of DISCOVERY_DEFS) {
-    if (def.trigger !== trigger) continue;
+  for (const def of DEFS_BY_TRIGGER.get(trigger) ?? []) {
     if (h.knowledge.includes(def.discovery)) continue;
     if (!meetsPrerequisites(def, h.knowledge)) continue;
     let p = def.chance * (def.trait ? 0.5 + h.traits[def.trait] : 1);
@@ -248,7 +253,13 @@ function storesOf(state: WorldState, h: Human): number {
   let stored = 0;
   for (const id of members) {
     const m = id === h.id ? h : humanById(state, id);
-    if (m?.alive) for (const i of m.inventory) stored += i.qty;
+    if (m?.alive) {
+      const inv = m.inventory;
+      for (let k = 0; k < inv.length; k++) {
+        stored += inv[k]!.qty;
+        if (stored >= 20) return stored;
+      }
+    }
   }
   return stored;
 }

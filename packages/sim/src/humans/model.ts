@@ -7,6 +7,7 @@ import type {
   Lod,
   NeedName,
   Needs,
+  QuarrelCause,
   Role,
   Sex,
   Skill,
@@ -217,6 +218,16 @@ export interface Human {
   talk?: import('@qh/contracts').TalkState;
   /** ext: r7 C-ERRAND: what the voice asked for and they agreed to do */
   errand?: import('../talk/errands.js').Errand;
+  /** ext: r7 C-QUARREL: the day this person was last in a quarrel */
+  quarrelTick?: number;
+  /** ext: r7 C-QUARREL: a cause they are about to take to somebody */
+  grudge?: { id: number; cause: QuarrelCause; untilTick: number };
+  /** ext: r7 C-QUARREL: whom they are walking to in order to make up */
+  peaceWith?: number;
+  /** ext: r7 C-FORETOLD: what the voice announced, newest last */
+  foretold?: import('../creator/foretold.js').ForetoldState[];
+  /** ext: r7 C-DEAL: the one deal with the voice that is still open */
+  deal?: import('../talk/deals.js').DealState;
 }
 
 export function freshTraits(partial?: Partial<Traits>): Traits {

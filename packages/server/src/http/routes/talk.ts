@@ -5,11 +5,16 @@ import { canReach, talkFacts } from '@qh/sim';
 import { requireSession } from '../security.js';
 
 /** What stands between the two: a promise in the voice's own words, a deal as "rain for building", an announcement as "the rain". */
-const openBetween = ({ voice, deal }: TalkFacts): TalkView['open'] => [
-  ...voice.promises.filter((p) => p.status === 'open').map((p) => ({ kind: 'promise' as const, text: p.text, sinceTick: p.tick })),
-  ...(deal ? [{ kind: 'deal' as const, text: `${WONDERS[deal.wonder as keyof typeof WONDERS]?.noun ?? deal.wonder} for ${doingText({ act: deal.act, who: deal.who })}`, sinceTick: deal.tick }] : []),
-  ...voice.foretold.filter((f) => f.status === 'open').map((f) => ({ kind: 'foretold' as const, text: f.who ? `${f.what === 'birth' ? 'a child for' : 'the death of'} ${f.who.name}` : FORETOLD[f.what].thing, sinceTick: f.tick })),
-];
+const openBetween = ({ voice, deal }: TalkFacts): TalkView['open'] => {
+  const promised = voice.promises.filter((p) => p.status === 'open');
+  // One word that is both a promise and an announcement stands once: as the promise.
+  const promisedAt = new Set(promised.map((p) => p.tick));
+  return [
+    ...promised.map((p) => ({ kind: 'promise' as const, text: p.text, sinceTick: p.tick })),
+    ...(deal ? [{ kind: 'deal' as const, text: `${WONDERS[deal.wonder as keyof typeof WONDERS]?.noun ?? deal.wonder} for ${doingText({ act: deal.act, who: deal.who })}`, sinceTick: deal.tick }] : []),
+    ...voice.foretold.filter((f) => f.status === 'open' && !promisedAt.has(f.tick)).map((f) => ({ kind: 'foretold' as const, text: f.who ? `${f.what === 'birth' ? 'a child for' : 'the death of'} ${f.who.name}` : FORETOLD[f.what].thing, sinceTick: f.tick })),
+  ];
+};
 
 /** r7 C-TALK-PAGE: what the page shows beside a conversation. It is asked for when a conversation opens and after each message. */
 export async function registerTalkRoutes(app: FastifyInstance): Promise<void> {

@@ -90,7 +90,8 @@ function within(limit: number, t: Thought, k: Knowing, after: string): Choice[] 
   const known = knownTo(k.me, namedIn(k.message, ...Object.values(t.slots)));
   const out: Choice[] = [];
   const own = k.data.lines(cellOf(t));
-  const shared = k.data.shared(cellOf(t));
+  // C-WORKS: what they answer about a temple or a boat is from that matter, not the shared request cells.
+  const shared = t.matter === 'ask.temple' || t.matter === 'ask.boat' || t.matter.startsWith('turn.advice_') ? null : k.data.shared(cellOf(t));
   for (const line of shared ? [...own, ...k.data.lines(shared.key)] : own) {
     if (line.tags.some((tag) => !tags.has(tag))) continue;
     if (known && line.needs.length > 0 && !canSpeakOf(line.needs, known)) continue;
@@ -111,7 +112,11 @@ export function lineFor(t: Thought, k: Knowing, rng: Rng, after = '', freshOnly 
   const own = (c: Choice): number | undefined => k.view.recent.own(k.me.id, c.line.id);
   const fresh = all.filter((c) => own(c) === undefined);
   let pick: Choice | undefined;
-  if (fresh.length > 0) pick = rng.weighted(fresh, fresh.map((c) => c.weight * (k.view.recent.air(c.line.id) ? 0.2 : 1)));
+  if (fresh.length > 0) {
+    const quiet = fresh.filter((c) => !k.view.recent.air(c.line.id));
+    const pool = quiet.length > 0 ? quiet : fresh;
+    pick = rng.weighted(pool, pool.map((c) => c.weight));
+  }
   else if (!freshOnly) pick = [...all].sort((a, b) => own(a)! - own(b)!)[0];
   if (!pick) return null;
   const values = { ...commonSlots(k), ...pronouns(t, k), ...t.slots };

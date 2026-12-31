@@ -103,6 +103,8 @@ import { exodusDaily, exodusTravelTick } from './groups/exodus.js';
 import { murmurPressure } from './murmur/pressure.js';
 import { expiredAt } from './mind/expire.js';
 import { deliverCreatorMessage, type CreatorMessageInput } from './creator/deliver.js';
+import { foretoldHourly } from './creator/foretold.js';
+import { dealsHourly } from './talk/deals.js';
 import { runEraYears } from './era/run.js';
 import { seasonChronicleDaily } from './chronicle/season.js';
 import { recordHistoryFromEvents } from './history/records.js';
@@ -329,18 +331,23 @@ export class Sim {
       }
       wondersTick(this.state);
       heraldTick(this.state);
-      if (this.state.tick % 6 === 0) humansHourly(this.state);
+      if (this.state.tick % 6 === 0) {
+        humansHourly(this.state);
+        foretoldHourly(this.state);
+        dealsHourly(this.state);
+      }
       mobTick(this.state);
       mindTick(this.state);
       if (this.state.eventBuffer.length > 0) {
-        const tickEvents = this.state.eventBuffer.splice(0);
+        const tickEvents = this.state.eventBuffer;
+        this.state.eventBuffer = [];
         // P6.2: the public record the Murmur reads (never private thoughts).
         recordPublicEvents(this.state, tickEvents);
         // r7 C-DIARY: what the people in them remember, and the news of each people.
         recordMoments(this.state, tickEvents);
         // r5 C-HISTORY: keep structured evidence of significant events.
         recordHistoryFromEvents(this.state, tickEvents);
-        out.push(...tickEvents);
+        for (let e = 0; e < tickEvents.length; e++) out.push(tickEvents[e]!);
       }
     }
     return out;

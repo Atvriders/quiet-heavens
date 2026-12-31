@@ -5,9 +5,12 @@ import { DAY, SELF, WORK } from './own.js';
 import { EVENT, PERSON, VILLAGE } from './others.js';
 import { BIG, PLAY, VOICE, WORLD } from './world.js';
 import { ACT, ASK, CLAIM, TURN, YOU } from './speech.js';
+import { DEAL } from './deal.js';
+import { ADVICE_TURN } from './advice.js';
+import { MISHEARD } from './misheard.js';
 
 /** Who answers what: by the whole name of the matter first ("self.mood"), then by its first part ("world"). */
-export const ANSWERERS: Readonly<Record<string, Answerer>> = { ...SELF, ...DAY, ...WORK, ...PERSON, ...VILLAGE, ...EVENT, ...WORLD, ...VOICE, ...BIG, ...PLAY, ...ACT, ...YOU, ...CLAIM, ...ASK, ...TURN };
+export const ANSWERERS: Readonly<Record<string, Answerer>> = { ...SELF, ...DAY, ...WORK, ...PERSON, ...VILLAGE, ...EVENT, ...WORLD, ...VOICE, ...BIG, ...PLAY, ...ACT, ...YOU, ...CLAIM, ...ASK, ...DEAL, ...ADVICE_TURN, ...TURN, ...MISHEARD };
 const answererOf = (matter: string): Answerer | null => ANSWERERS[matter] ?? ANSWERERS[matter.split('.')[0]!] ?? null;
 
 /** When a matter has nothing for the side that was asked for, a side that still answers the question. */

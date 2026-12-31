@@ -1,6 +1,21 @@
 ## what/glad
 Good for {who}. It was about time.
 I'm glad. I'll go over and say so.
+Wonderful news about {who}. I am pleased.
+That is good to hear. {who} deserves it.
+I could not be happier for {who}.
+Splendid. {who} has had a fine turn.
+I am glad for {who}. Truly.
+What a fine thing for {who}.
+{who} has earned this good news.
+That lifts my spirits. Good for {who}.
+I am happy to hear about {who}.
+This is the best news yet. {who} must be delighted.
+Fine news. I will pass it on for {who}.
+I smile for {who}. That is a bright thing.
+Nothing better could happen to {who}.
+Good fortune has found {who} today.
+I am delighted about {who}. Send my best.
 
 ## what/sorry
 Poor {who}. I'll bring something round later.

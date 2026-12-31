@@ -34,7 +34,7 @@ import {
   copyableInscriptionNear,
   copyInscription,
 } from '../writing/copy.js';
-import type { ActionKind, Discovery, ItemKind, LifeStage } from '@qh/contracts';
+import type { ActionKind, Discovery, ItemKind, LifeStage, QuarrelCause } from '@qh/contracts';
 import { TICKS_PER_DAY } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
 import { FOOD_NODE_KINDS, nodesWithinRadius } from '../core/nodesIndex.js';
@@ -52,6 +52,7 @@ import { craftBonusFor, craftTicksFor, dockNear } from '../build/effects.js';
 import { injure, makeIll } from './needs.js';
 import { grant, tryDiscover, tryTeach } from '../tech/discoveries.js';
 import { bumpRelationshipText, ensureTie, getRegardRaw, keepCompany, respectOf, setBond, tieBetween } from '../social/relationships.js';
+import { makePeace } from '../social/quarrel.js';
 import { coinBondWord } from '../lexicon/coin.js';
 import { armful, openGround, sleepsOn, standClear } from './days.js';
 import { biomeNameOf, forgetPaths, pathFinderFor } from './path.js';
@@ -635,6 +636,11 @@ function markPlan(h: Human, a: ActionInstance, done: boolean): void {
   if (step && step.fate === 'begun') step.fate = done ? 'done' : 'dropped';
 }
 
+/** Reused coordinate pairs for the per-tick destination work; they never leave this call. */
+const RAW_DEST: [number, number] = [0, 0];
+const REACH_DEST: [number, number] = [0, 0];
+const SITE_DEST: [number, number] = [0, 0];
+
 /** Advance the current action by one tick. */
 export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [number, number], state: WorldState) => boolean): ActionOutcome | null {
   const a = h.action;
@@ -654,23 +660,39 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
       emit(state, 'human.hunt_failed', { humanId: h.id, herdId: game?.id ?? null, kind: game?.kind ?? null });
       return notDone(a);
     }
-    rawDest = [Math.floor(game.x), Math.floor(game.y)];
+    RAW_DEST[0] = Math.floor(game.x);
+    RAW_DEST[1] = Math.floor(game.y);
+    rawDest = RAW_DEST;
   } else if (a.target && a.target.kind !== 'human' && typeof a.data?.destX === 'number' && typeof a.data?.destY === 'number') {
-    rawDest = [a.data.destX as number, a.data.destY as number];
+    RAW_DEST[0] = a.data.destX;
+    RAW_DEST[1] = a.data.destY;
+    rawDest = RAW_DEST;
   } else {
-    rawDest = targetTile(state, a.target, h);
-    if (rawDest && a.target && a.target.kind !== 'human') {
-      (a.data ??= {}).destX = rawDest[0];
-      (a.data ??= {}).destY = rawDest[1];
-    }
+    const found = targetTile(state, a.target, h);
+    if (found) {
+      RAW_DEST[0] = found[0];
+      RAW_DEST[1] = found[1];
+      if (a.target && a.target.kind !== 'human') {
+        (a.data ??= {}).destX = found[0];
+        (a.data ??= {}).destY = found[1];
+      }
+      rawDest = RAW_DEST;
+    } else rawDest = null;
   }
   const range = rule.range ?? 0;
   let dest: [number, number] | null = null;
   if (rawDest) {
     if (Math.max(Math.abs(rawDest[0] - h.x), Math.abs(rawDest[1] - h.y)) <= range && pathFinderFor(state).passable(rawDest[0], rawDest[1])) {
       dest = rawDest;
+    } else if (a.kind === 'MOVE') {
+      dest = rawDest;
     } else {
-      dest = a.kind === 'MOVE' ? rawDest : nearestPassable(state, rawDest, range);
+      const found = nearestPassable(state, rawDest, range);
+      if (found) {
+        REACH_DEST[0] = found[0];
+        REACH_DEST[1] = found[1];
+        dest = REACH_DEST;
+      }
     }
   }
   if (rawDest && !dest && Math.max(Math.abs(rawDest[0] - h.x), Math.abs(rawDest[1] - h.y)) > range) {
@@ -707,7 +729,11 @@ export function tickAction(state: WorldState, h: Human, walk: (h: Human, to: [nu
   // C-DAYS §7: having got there, they take a place of their own beside whoever is there already.
   if (a.data?.settled !== 1 && a.kind !== 'MOVE' && a.kind !== 'FLEE') {
     const site = a.kind === 'BUILD' && !rawDest ? structureNeedingWork(state, h) : null;
-    standClear(state, h, site ? [site.x, site.y] : rawDest, range);
+    if (site) {
+      SITE_DEST[0] = site.x;
+      SITE_DEST[1] = site.y;
+    }
+    standClear(state, h, site ? SITE_DEST : rawDest, range);
     (a.data ??= {}).settled = 1;
   }
   // C-STRUCTURES: building accrues one builder-tick per tick worked.
@@ -1503,7 +1529,11 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
       // C-DAYS §6: this is the company; the words come from the CONVERSE scene (C-SOCIAL).
       const other = personAt(state, h, target) ?? state.humans.find((o) => o.id !== h.id && o.alive && beside(h, o));
       if (!other) break;
-      keepCompany(state, h, other);
+      if (h.peaceWith === other.id) {
+        h.peaceWith = undefined;
+        if (tieBetween(state, h.id, other.id)?.quarrel) makePeace(state, h, other);
+        else keepCompany(state, h, other);
+      } else keepCompany(state, h, other);
       h.skills.speaking = Math.min(100, h.skills.speaking + 0.2);
       break;
     }
@@ -1518,13 +1548,20 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
     case 'FIGHT': {
       const other = personAt(state, h, target);
       if (!other) break;
+      const tie = ensureTie(state, h.id, other.id);
+      let cause: QuarrelCause | undefined;
+      if (h.grudge && h.grudge.id === other.id) {
+        cause = h.grudge.cause;
+        h.grudge = undefined;
+      } else if (tie.quarrel) cause = tie.quarrel.cause;
       let becameRivals = false;
+      // C-QUARREL §2: an ARGUE with a cause makes nobody a rival; a FIGHT and the old habit do so as before.
+      const mayRival = kind === 'FIGHT' || cause === undefined;
       for (const [a, b] of [[h, other], [other, h]] as const) {
         const regard = getRegardRaw(state, a.id, b.id);
         regard.affinity = round3(Math.max(-100, regard.affinity - 10));
         regard.trust = round3(Math.max(0, regard.trust - 6));
-        if (regard.affinity <= -20 || regard.trust <= 30) {
-          const tie = ensureTie(state, h.id, other.id);
+        if (mayRival && (regard.affinity <= -20 || regard.trust <= 30)) {
           if (tie.bond !== 'rival' && tie.bond !== 'partner') {
             setBond(state, tie, 'rival');
             becameRivals = true;
@@ -1539,6 +1576,13 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
           trust: Math.min(getRegardRaw(state, h.id, other.id).trust, getRegardRaw(state, other.id, h.id).trust),
         });
       }
+      if (cause !== undefined) {
+        tie.quarrel = { tick: state.tick, cause, by: h.id };
+        tie.quarrelTick = state.tick;
+        h.quarrelTick = state.tick;
+        other.quarrelTick = state.tick;
+        if (other.grudge?.id === h.id) other.grudge = undefined;
+      }
       // A quarrel hurts; it does not kill.
       let damage = 0;
       if (kind === 'FIGHT') {
@@ -1552,6 +1596,7 @@ export function completeAction(state: WorldState, h: Human, kind: ActionKind, ta
         humanId: h.id,
         otherId: other.id,
         damage,
+        ...(cause !== undefined ? { cause } : {}),
       });
       remember(h, kind === 'FIGHT' ? `You fought with ${other.name}.` : `You argued with ${other.name}.`);
       break;

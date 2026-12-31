@@ -49,3 +49,7 @@ You pay twice for things like that.
 ## more
 I like it when both sides have something to lose.
 A deal's a deal. Even with somebody I can't see.
+
+## what/not
+Then no {thing}, and I do not {do}.
+Then the deal is off. I won't {do}, and I keep {thing}.

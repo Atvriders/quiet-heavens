@@ -3,8 +3,9 @@
 You mean {thing}? I still tell people about it, {when} or not.
 
 ## what/none
-What did you do? I must have been looking the other way.
-I haven't noticed anything. Was it something small?
+What did you do? I must have been looking the other way. I saw nothing.
+I haven't noticed anything. Nothing at all.
+Not yet. I haven't seen anything from you yet.
 
 ## feel/seen
 My knees went soft. {thing} isn't something you see every day.
@@ -30,3 +31,19 @@ I didn't see anything. I'm sorry. Was it good?
 
 ## more
 Can you do it again? Smaller, though.
+
+## what/promise
+You kept your word. {promise}.
+You promised and you did it. {promise}.
+
+## what/deal
+We made a deal and you kept it. {thing}.
+You gave me what we agreed on. {thing}.
+
+## what/foretold
+You said {thing} would come, and it came.
+You told us what would come. {thing}.
+
+## what/prayer
+You answered my prayer. {prayer}.
+You heard me when I asked. {prayer}.

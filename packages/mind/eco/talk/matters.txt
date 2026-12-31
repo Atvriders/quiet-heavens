@@ -367,6 +367,7 @@ more 5
 = self.gone: leaving the island
 words leave_the_island leaving leave_here escape other_island go_away somewhere_else sail_away
 what 10
+who/alone 8 | nobody goes with them
 feel/stay 14 | they do not want to
 feel/go 14 | they think of it
 why/stay 10
@@ -374,6 +375,13 @@ why/go 10
 how 10 | how one would do it
 if 8 | if they could
 more 8
+
+= self.trust: whether I trust myself
+words trust_myself trust_yourself believe_in_yourself
+what 12 | they know their own worth
+is/yes 6 | they do trust themselves
+is/no 6 | they do not
+more 5
 
 = fav.food: what I like to eat
 words favourite_food best_food like_to_eat tasty delicious taste
@@ -763,6 +771,7 @@ more 5
 = person.talk: what we talk about
 words talk_about talk_to speak_with conversation chat
 what 20 {other} | what they talk about
+what/none 10 | there is nobody to talk with just now
 when 5 {other}
 feel 6 {other}
 why 5 {other}
@@ -1327,7 +1336,6 @@ next/did 4 {who}
 next/got 5 {who}
 
 = event.foretold: what you announced
-todo P15.3
 words come_true you_were_right was_i_right as_i_said
 next/came 20 {event!} | the voice had announced it and it came; they say so on their own: {event} is "it rained", "the storm came", "Bay died"
 next/not 16 {thing!} | the voice had announced it and it did not come: {thing} is "the rain", "the storm", "the wolves"; never put "is", "was" or "has" after it
@@ -1658,6 +1666,8 @@ why/promise 10 {promise!} | they do not, because the voice did not keep its word
 why/devoted 12
 why/unsure 12
 why/doubting 14
+why/still 10 | they still pray
+why/stopped 12 | they really prayed and stopped
 next 10 | what would make them believe
 more 8
 
@@ -1721,6 +1731,10 @@ more 6
 = voice.wonders: what you did
 words did_you_see_the like_the_rain my_wonder the_wonder i_sent wonders miracles
 what/seen 14 {thing!} {when}
+what/promise 10 {promise!}
+what/deal 10 {thing!}
+what/foretold 10 {thing!}
+what/prayer 10 {prayer!}
 what/none 10
 feel/seen 12 {thing}
 feel/none 5
@@ -1814,6 +1828,8 @@ more 5
 
 = voice.help: why you should help us
 words help_us care_about_us why_should_i
+what/some 12 {deed!} | what the voice has done for them
+what/none 10 | nothing yet, honestly
 why 16 | "Why should I help you?"
 feel 8 | whether they need the voice at all
 more 6
@@ -2984,7 +3000,6 @@ next/done 8 | they did it, and it was right; they come back and say so
 next/failed 6 | they did it, and it went wrong
 
 = turn.advice_makeup: whether I should make up with somebody
-todo P15.6
 shape advice
 what 10 {who!} | they have quarrelled with {who}
 more/yes 6 {who}
@@ -2993,7 +3008,6 @@ next/done 10 {who!}
 next/failed 6 {who!}
 
 = turn.advice_court: whether I should tell somebody that I like them
-todo P15.6
 shape advice
 what 10 {who!}
 more/yes 6 {who}
@@ -3002,7 +3016,6 @@ next/done 10 {who!}
 next/failed 6 {who!}
 
 = turn.advice_gift: whether I should give somebody some of my food
-todo P15.6
 shape advice
 what 10 {who!} | {who} is hungry, and they have a little
 more/yes 6 {who}
@@ -3011,7 +3024,6 @@ next/done 10 {who!}
 next/failed 6 {who!}
 
 = turn.advice_teach: whether I should teach somebody what I know
-todo P15.6
 shape advice
 what 10 {who!} {thing} | {thing} is "making fire", "fishing"
 more/yes 6 {who}
@@ -3020,25 +3032,20 @@ next/done 10 {who!} {thing}
 next/failed 6 {who!}
 
 = turn.advice_build: whether I should build a house
-todo P15.6
 shape advice
 
 = turn.advice_hunt: whether I should go hunting
-todo P15.6
 shape advice
 
 = turn.advice_rest: whether I should rest
-todo P15.6
 shape advice
 
 = turn.advice_explore: whether I should go and see what lies farther out
-todo P15.6
 shape advice
 
 # ---------------------------------------------------------------------------------------------------- bargains with the voice
 
 = deal: what we have agreed on
-todo P15.5
 words deal bargain agreement our_deal in_return in_exchange
 what/first 16 {do!} {thing!} | "If you build a hut, I will send rain.": they agree and do their part first. {do} is "build a hut"; {thing} is "the rain"
 what/after 16 {do!} {thing!} | they agree, but they want to see {thing} first
@@ -3050,6 +3057,7 @@ next/failed 10 {do} | they could not do their part
 next/late 14 {thing!} | they did their part days ago and are still waiting
 next/kept 14 {thing!} | the voice has given what it had promised
 is/open 10 {do} {thing} | "Do we have a deal?", "What did we agree on?"
+what/not 12 {do!} {thing!} | what happens if the voice does not do its part
 is/none 6 | there is none
 why/no 8 | why they do not want to
 more 5
@@ -3057,12 +3065,10 @@ more 5
 # ---------------------------------------------------------------------------------------------------- what they say to each other
 
 = gossip.tell: news for somebody else
-todo P15.7
 what/saw 40 {event!} {when} | one villager tells another what happened to somebody: {event} is "Bay and Ash quarrelled", {when} is "yesterday"; the voice is not there
 what/own 30 {event!} {when} | what happened to themselves: "I caught three fish"
 
 = gossip.react: what somebody says to news
-todo P15.7
 what/glad 24 {who} | glad for {who}
 what/sorry 24 {who} | sorry for {who}
 what/spite 20 {who} | they cannot stand {who} and do not hide it
@@ -3071,10 +3077,8 @@ what/plain 24 | it does not touch them much
 what/knew 14 | they have heard it already
 
 = gossip.more: talking on about news
-todo P15.7
 what/guess 20 {who} | what may come of it
 what/ask 20 {who} | a question about it to the one who told it
 
 = gossip.end: the end of a talk
-todo P15.7
 what 20 | they part; back to work, home, to bed

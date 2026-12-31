@@ -1,4 +1,4 @@
-import { TICK_MINUTES, type ActionKind, type ItemKind, type Lack } from '@qh/contracts';
+import { TICK_MINUTES, VOICE_WORKS, type ActionKind, type ItemKind, type Lack, type VoiceWork } from '@qh/contracts';
 import { siteMissing } from '../build/basic.js';
 import { activeSiteFor, desiredConstruction, ensureDesiredSite } from '../build/sites.js';
 import type { WorldState } from '../core/state.js';
@@ -110,6 +110,19 @@ function toCook(state: WorldState, h: Human): Step | Lack {
 /** `look`: only find out; nobody begins to build because somebody asked whether there is anything to build. */
 function toBuild(state: WorldState, h: Human, look: boolean): Step | Lack {
   if (!grown(state, h)) return 'young';
+  // C-WORKS: a building asked for by the voice has its own site, kept in Errand.siteId.
+  const voiceKind = h.errand?.act === 'BUILD' && h.errand.target?.kind === 'resourceKind'
+    && Object.prototype.hasOwnProperty.call(VOICE_WORKS, h.errand.target.id) ? h.errand.target.id as VoiceWork : null;
+  if (voiceKind) {
+    const here = h.errand!.siteId !== null ? state.structures.find((s) => s.id === h.errand!.siteId) : undefined;
+    const site = here ?? state.structures.find((s) => s.kind === voiceKind && s.builtTick === null
+      && Math.max(Math.abs(s.x - h.homeX), Math.abs(s.y - h.homeY)) <= 18);
+    if (!site) return 'site';
+    if (site.builtTick !== null || site.progress >= 100) return { act: 'BUILD', target: structure(site) };
+    const missing = siteMissing(site);
+    if (missing.length === 0 || missing.some((m) => countItem(h, m.item as ItemKind) > 0)) return go(state, h, 'BUILD', structure(site));
+    return fetch(state, h, missing.map((m) => m.item));
+  }
   let site = activeSiteFor(state, h);
   if (!site && desiredConstruction(state, h) !== null) {
     if (look) return { act: 'BUILD', target: null };

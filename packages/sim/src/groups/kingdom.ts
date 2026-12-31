@@ -8,7 +8,7 @@ import { sampleWords } from '../lexicon/coin.js';
 import { createMindRequest } from '../mind/triggers.js';
 import { emitMemoryWrite } from '../mind/memoryEvents.js';
 import { influenceFor } from '../roles/influence.js';
-import { getRegard, getRegardRaw } from '../social/relationships.js';
+import { getRegardRaw } from '../social/relationships.js';
 import { maxDevotion } from '../religion/devotion.js';
 import { PREACH_RADIUS, setFollowerStatus } from '../ages/follow.js';
 import { receiveStory } from '../story/stories.js';
@@ -329,7 +329,7 @@ export function makeServants(state: WorldState, king: Human, servantPeopleId: nu
     subject.statusSinceTick = state.tick;
     subject.servantUntilTick = undefined;
     for (const member of kingdomPeople) {
-      const r = getRegard(state, subject.id, member.id);
+      const r = getRegardRaw(state, subject.id, member.id);
       r.affinity = Math.max(-100, r.affinity - SERVANT_AFFINITY_DROP);
     }
   }

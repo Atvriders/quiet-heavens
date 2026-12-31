@@ -1,0 +1,16 @@
+
+ RUN  v3.2.7 quiet-heavens-simulation
+
+ ↓ |@qh/server| src/r6/flood.test.ts > P14.17 the server and the great water > the new flood events reach the archive, Ledger and page feed once each
+ ↓ |@qh/server| src/r6/flood.test.ts > P14.17 the server and the great water > pauses the world when the water begins to rise and when it is gone, with the right reason in the banner
+ ↓ |@qh/server| src/r6/flood.test.ts > P14.17 the server and the great water > a flood world is exported and imported, duplicated, saved as a haven, restored after a hard stop and goes on
+ ↓ |@qh/server| src/r6/flood.test.ts > P14.17 the server and the great water > refuses a time skip while the water stands and allows it right after, keeping the counter
+ ✓ |@qh/server| src/r6/flood.test.ts > P14.17 the server and the great water > worlds from versions 1.0.0 to 2.0.0 open with no flood and an empty tally with the right uncounted 1249ms
+ ↓ |@qh/server| src/r6/flood.test.ts > P14.17 the server and the great water > a message that warns works while the world is paused and people know as soon as it runs
+ ↓ |@qh/server| src/r6/flood.test.ts > P14.17 the server and the great water > a haven, an empty world and a world of children answer every wonder without a 500
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 6 skipped (7)
+   Start at  15:32:20
+   Duration  6.16s (transform 3.05s, setup 0ms, collect 4.55s, tests 1.25s, environment 0ms, prepare 95ms)
+

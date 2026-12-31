@@ -1,5 +1,6 @@
 import { WATER_HISTORY, WONDERS, calendarAt, clipText, type HistoricalEventView, type SimEvent, type WonderId } from '@qh/contracts';
 import type { WorldState } from '../core/state.js';
+import { humanById } from '../core/humansIndex.js';
 
 /** ext: r5 C-HISTORY — a significant event kept with who/what/where/when, witnesses, cause and effects. */
 export type HistoricalEventState = HistoricalEventView & { discovery?: string };
@@ -26,13 +27,13 @@ const far = (a: { x: number; y: number }, x: number, y: number): number => Math.
 
 export function humanName(state: WorldState, id: number | null | undefined): string {
   if (id === null || id === undefined) return 'someone';
-  return state.humans.find((h) => h.id === id)?.name ?? 'someone';
+  return humanById(state, id)?.name ?? 'someone';
 }
 
 function peopleIdsOf(state: WorldState, humanIds: readonly number[]): number[] {
   const ids = new Set<number>();
   for (const id of humanIds) {
-    const h = state.humans.find((x) => x.id === id);
+    const h = humanById(state, id);
     if (h) ids.add(h.peopleId);
   }
   return [...ids].sort((a, b) => a - b);
@@ -54,7 +55,7 @@ function placeAt(state: WorldState, x: number, y: number): HistoricalEventState[
 }
 
 function placeOfHuman(state: WorldState, id: number | null | undefined): HistoricalEventState['place'] {
-  const h = id === null || id === undefined ? undefined : state.humans.find((x) => x.id === id);
+  const h = id === null || id === undefined ? undefined : humanById(state, id);
   return h ? placeAt(state, h.x, h.y) : null;
 }
 
@@ -213,11 +214,24 @@ export function recordHistoryFromEvents(state: WorldState, events: readonly SimE
         const builder = structure?.builderId ?? null;
         const building = noun(String(ev.kind));
         const place = placeAt(state, ev.x, ev.y);
+        const forVoice = structure && typeof structure.data.forVoice === 'number' ? structure.data.forVoice : null;
+        if (forVoice !== null && structure && structure.data.faithGiven !== 1) {
+          structure.data.faithGiven = 1;
+          const patron = state.humans.find((h) => h.id === forVoice);
+          if (patron) patron.belief.faith = Math.min(100, patron.belief.faith + 5);
+        }
         push({
-          type: 'structure.built', tick: ev.tick, humanIds: builder !== null ? [builder] : [],
-          place, witnessIds: witnessesNear(state, ev.x, ev.y, builder !== null ? [builder] : []),
-          cause: 'planned work', consequences: [`${building[0]!.toUpperCase() + building.slice(1)} stood${place?.label ? ' near ' + place.label : ' here'}.`],
-          summary: structure?.kind === 'high_house' ? WATER_HISTORY.house : `${humanName(state, builder)} built ${building}.`,
+          type: 'structure.built', tick: ev.tick,
+          humanIds: forVoice !== null ? [forVoice] : builder !== null ? [builder] : [],
+          place, witnessIds: witnessesNear(state, ev.x, ev.y, forVoice !== null ? [forVoice] : builder !== null ? [builder] : []),
+          cause: forVoice !== null ? 'the voice asked' : 'planned work',
+          consequences: forVoice !== null
+            ? [`${building[0]!.toUpperCase() + building.slice(1)} was built for the voice.`]
+            : [`${building[0]!.toUpperCase() + building.slice(1)} stood${place?.label ? ' near ' + place.label : ' here'}.`],
+          ...(forVoice !== null ? { beliefEffects: [`${humanName(state, forVoice)} gave the voice a house.`] } : {}),
+          summary: forVoice !== null
+            ? `${humanName(state, forVoice)} had ${building} built for the voice.`
+            : structure?.kind === 'high_house' ? WATER_HISTORY.house : `${humanName(state, builder)} built ${building}.`,
         });
         break;
       }

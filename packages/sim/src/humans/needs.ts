@@ -147,22 +147,81 @@ interface EnvGrid {
   tick: number;
   structLen: number;
   size: number;
+  mapRef: WorldState['map'];
+  features: number[];
   shelter: Uint8Array;
   fire: Uint8Array;
   spring: Uint8Array;
 }
 const envGrids = new WeakMap<WorldState, EnvGrid>();
+let lastEnvState: WorldState | undefined;
+let lastEnvGrid: EnvGrid | undefined;
 function envGridOf(state: WorldState): EnvGrid {
   const size = state.map?.size ?? 1;
-  let g = envGrids.get(state);
-  if (g && g.tick === state.tick && g.structLen === state.structures.length && g.size === size) return g;
+  let g = lastEnvState === state ? lastEnvGrid : envGrids.get(state);
+  if (g && g.tick === state.tick && g.structLen === state.structures.length && g.size === size) {
+    lastEnvState = state;
+    lastEnvGrid = g;
+    return g;
+  }
+  // Work out cheaply whether anything that marks the grid is different from
+  // what was marked last time (the grids are large, and most ticks change nothing).
+  const landmarks = state.map?.landmarks ?? [];
+  let same = g !== undefined && g.size === size && g.mapRef === state.map;
+  if (same) {
+    const prev = g!.features;
+    let at = 0;
+    for (let i = 0; i < state.structures.length; i++) {
+      const s = state.structures[i]!;
+      if ((s.kind === 'lean_to' || s.kind === 'hut') && s.condition > 0) {
+        if (prev[at] !== 1 || prev[at + 1] !== s.x || prev[at + 2] !== s.y) { same = false; break; }
+        at += 3;
+      } else if (s.kind === 'fire_pit' && s.litUntilTick !== null && s.litUntilTick > state.tick) {
+        if (prev[at] !== 2 || prev[at + 1] !== s.x || prev[at + 2] !== s.y) { same = false; break; }
+        at += 3;
+      }
+    }
+    if (same) {
+      for (let i = 0; i < landmarks.length; i++) {
+        const l = landmarks[i]!;
+        if (l.kind === 'echo_cave') {
+          if (prev[at] !== 3 || prev[at + 1] !== l.x || prev[at + 2] !== l.y) { same = false; break; }
+          at += 3;
+        } else if (l.kind === 'hot_spring') {
+          if (prev[at] !== 4 || prev[at + 1] !== l.x || prev[at + 2] !== l.y) { same = false; break; }
+          at += 3;
+        }
+      }
+    }
+    if (same && at !== prev.length) same = false;
+  }
+  if (g && same) {
+    g.tick = state.tick;
+    g.structLen = state.structures.length;
+    lastEnvState = state;
+    lastEnvGrid = g;
+    return g;
+  }
+  const features: number[] = [];
+  for (let i = 0; i < state.structures.length; i++) {
+    const s = state.structures[i]!;
+    if ((s.kind === 'lean_to' || s.kind === 'hut') && s.condition > 0) features.push(1, s.x, s.y);
+    else if (s.kind === 'fire_pit' && s.litUntilTick !== null && s.litUntilTick > state.tick) features.push(2, s.x, s.y);
+  }
+  for (let i = 0; i < landmarks.length; i++) {
+    const l = landmarks[i]!;
+    if (l.kind === 'echo_cave') features.push(3, l.x, l.y);
+    else if (l.kind === 'hot_spring') features.push(4, l.x, l.y);
+  }
   const n = size * size;
   if (!g || g.size !== size) {
-    g = { tick: state.tick, structLen: state.structures.length, size, shelter: new Uint8Array(n), fire: new Uint8Array(n), spring: new Uint8Array(n) };
+    g = { tick: state.tick, structLen: state.structures.length, size, mapRef: state.map, features, shelter: new Uint8Array(n), fire: new Uint8Array(n), spring: new Uint8Array(n) };
     envGrids.set(state, g);
   } else {
     g.tick = state.tick;
     g.structLen = state.structures.length;
+    g.mapRef = state.map;
+    g.features = features;
     g.shelter.fill(0);
     g.fire.fill(0);
     g.spring.fill(0);
@@ -195,6 +254,8 @@ function envGridOf(state: WorldState): EnvGrid {
     if (l.kind === 'echo_cave') markCircle(g.shelter, l.x, l.y, 2);
     if (l.kind === 'hot_spring') markCircle(g.spring, l.x, l.y, 2);
   }
+  lastEnvState = state;
+  lastEnvGrid = g;
   return g;
 }
 /** P8.3: one combined environment lookup per tile per tick, pre-marked into
@@ -215,7 +276,8 @@ export function tileEnvAt(state: WorldState, x: number, y: number): TileEnv {
 }
 
 export function hasCloak(h: Human): boolean {
-  for (const i of h.inventory) if (i.item === 'cloak' && i.qty > 0) return true; // asked by everybody at every tick
+  const inv = h.inventory;
+  for (let i = 0; i < inv.length; i++) if (inv[i]!.item === 'cloak' && inv[i]!.qty > 0) return true; // asked by everybody at every tick
   return false;
 }
 

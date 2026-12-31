@@ -61,7 +61,7 @@ export function wholeHuman(h: Human): Whole<Human> {
     recentMoments: h.recentMoments, mind: h.mind, lexicon: h.lexicon, heardWords: h.heardWords, privateWords: h.privateWords,
     lexiconLearned: h.lexiconLearned, devotionInherited: h.devotionInherited, beliefsInherited: h.beliefsInherited,
     discoveryTeachers: h.discoveryTeachers, religiousAffiliation: h.religiousAffiliation, recentLines: h.recentLines, diary: h.diary, talk: h.talk,
-    errand: h.errand,
+    errand: h.errand, quarrelTick: h.quarrelTick, grudge: h.grudge, peaceWith: h.peaceWith, foretold: h.foretold, deal: h.deal,
   };
 }
 
@@ -75,6 +75,6 @@ export function wholeStructure(s: StructureState): Whole<StructureState> {
 
 export const wholeNode = (n: ResourceNodeState): Whole<ResourceNodeState> =>
   ({ id: n.id, kind: n.kind, x: n.x | 0, y: n.y | 0, qty: n.qty, max: n.max, burnedUntilDay: n.burnedUntilDay });
-export const wholeTie = (t: TieState): Whole<TieState> => ({ a: t.a, b: t.b, familiarity: t.familiarity, bond: t.bond, pangTick: t.pangTick });
+export const wholeTie = (t: TieState): Whole<TieState> => ({ a: t.a, b: t.b, familiarity: t.familiarity, bond: t.bond, pangTick: t.pangTick, pangOver: t.pangOver, quarrel: t.quarrel, quarrelTick: t.quarrelTick });
 export const wholeRegard = (r: RegardState): Whole<RegardState> =>
   ({ from: r.from, to: r.to, affinity: r.affinity, trust: r.trust, respect: r.respect, lastTalkTick: r.lastTalkTick });

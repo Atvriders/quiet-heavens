@@ -341,6 +341,13 @@ function routine(state: WorldState, h: Human, night: boolean, minute: number): b
  * Layer 1 (C-UTILITY). Returns true when an action was started.
  * Emergencies are checked first, in contract order, and only they interrupt.
  */
+interface ActionCandidate {
+  kind: Parameters<typeof startAction>[2];
+  target: TargetRef | null | (() => TargetRef | null);
+  score: number;
+}
+const actionCandidatePool: ActionCandidate[] = [];
+
 export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): boolean {
   if (!h.alive || h.action) return false;
   const n = h.needs;
@@ -352,9 +359,10 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   if (h.forcedAction) {
     const kind = h.forcedAction;
     const target = aimOf(state, h, kind, h.forcedTarget ?? null);
+    const peaceWalk = kind === 'TALK' && (h.peaceWith !== undefined || h.errand?.then === 'peace');
     h.forcedAction = null;
     h.forcedTarget = undefined;
-    if (!tooFarInTheCold(state, h, target) && startAction(state, h, kind, target)) return true;
+    if ((peaceWalk || !tooFarInTheCold(state, h, target)) && startAction(state, h, kind, target)) return true;
   }
 
   const emergency = (kind: Parameters<typeof tryEmergency>[2]) => tryEmergency(state, h, kind);
@@ -452,14 +460,19 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   const evening = !night && minute >= 17 * 60;
   const done = doneToday(state, h);
   type Kind = Parameters<typeof startAction>[2];
-  const candidates: Array<{ kind: Kind; target: TargetRef | null | (() => TargetRef | null); score: number }> = [];
+  const candidates: ActionCandidate[] = [];
   /** A target that takes some looking for is a function, called only when this is what they would do next; null means there is none. */
   const push = (kind: Kind, target: TargetRef | null | (() => TargetRef | null), score: number) => {
     // startAction checks the chosen candidate, including its resolved target.
     const again = evening && kind === 'SIT' ? 0 : (kind === 'EXPLORE' ? ANOTHER_WALK : SAME_AGAIN) * (done[kind] ?? 0);
     // Reachability is checked lazily in the selection loop (startAction), so
     // an idle person pays for one path search instead of one per candidate.
-    candidates.push({ kind, target, score: score - again + requireBonus(state, h, kind) });
+    let candidate = actionCandidatePool[candidates.length];
+    if (candidate === undefined) candidate = actionCandidatePool[candidates.length] = { kind, target: null, score: 0 };
+    candidate.kind = kind;
+    candidate.target = target;
+    candidate.score = score - again + requireBonus(state, h, kind);
+    candidates.push(candidate);
   };
 
   const weightOf = (kind: string, extra = 0): number => {
@@ -664,9 +677,22 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
     const begun = () => state.humans.some((o) => o.alive && o.id !== h.id && o.peopleId === h.peopleId && o.action?.kind === 'CARVE');
     if (!hasGod && !begun()) push('CARVE', null, workBonus + 2);
   }
-  const corpse = !unburied(state) || night || stage==='child' || stage==='infant' ? undefined : state.humans
-    .filter((o) => !o.alive && !o.laidToRest && o.deathCause !== null && !state.structures.some((st) => st.kind === 'grave' && st.data.bodyId === o.id))
-    .sort((a, b) => Math.max(Math.abs(a.x - h.x), Math.abs(a.y - h.y)) - Math.max(Math.abs(b.x - h.x), Math.abs(b.y - h.y)))[0];
+  let corpse: Human | undefined;
+  if (!night && stage !== 'child' && stage !== 'infant' && unburied(state)) {
+    let near = Infinity;
+    for (let ci = 0; ci < state.humans.length; ci++) {
+      const o = state.humans[ci]!;
+      if (o.alive || o.laidToRest || o.deathCause === null) continue;
+      let grave = false;
+      for (let si = 0; si < state.structures.length; si++) {
+        const st = state.structures[si]!;
+        if (st.kind === 'grave' && st.data.bodyId === o.id) { grave = true; break; }
+      }
+      if (grave) continue;
+      const d = Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y));
+      if (d < near) { near = d; corpse = o; }
+    }
+  }
   if (!night && corpse && stage !== 'child' && stage !== 'infant') {
     push('BURY', { kind: 'tile', x: corpse.x, y: corpse.y }, workBonus + 18 - Math.max(Math.abs(corpse.x - h.x), Math.abs(corpse.y - h.y)));
   }

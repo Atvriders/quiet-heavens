@@ -1,0 +1,46 @@
+[
+ {
+  "version": "1.0.0",
+  "ok": true,
+  "days": 20,
+  "ticks": 2898,
+  "requests": 2530,
+  "missing": [],
+  "oldHumans": 109,
+  "living": 103,
+  "restoredTick": 1039842
+ },
+ {
+  "version": "1.5.0",
+  "ok": true,
+  "days": 20,
+  "ticks": 2898,
+  "requests": 2554,
+  "missing": [],
+  "oldHumans": 109,
+  "living": 103,
+  "restoredTick": 1039842
+ },
+ {
+  "version": "2.0.0",
+  "ok": true,
+  "days": 20,
+  "ticks": 2898,
+  "requests": 2554,
+  "missing": [],
+  "oldHumans": 109,
+  "living": 103,
+  "restoredTick": 1039842
+ },
+ {
+  "version": "2.1.1",
+  "ok": true,
+  "days": 20,
+  "ticks": 2898,
+  "requests": 2554,
+  "missing": [],
+  "oldHumans": 109,
+  "living": 103,
+  "restoredTick": 1039842
+ }
+]

@@ -96,6 +96,8 @@ export interface PersonKnown extends NamedId {
   because: Moment | null;
   latest: Moment | null;
   quarrel: Moment | null;
+  /** C-QUARREL: true while a quarrel between these two is open */
+  open?: boolean;
   death: { cause: DeathCause; tick: number } | null;
 }
 
@@ -120,6 +122,10 @@ export interface VillageKnown {
   rules: string[];
   gods: string[];
   temple: boolean;
+  /** what stands half built near their home, if anything */
+  building?: string | null;
+  /** which of the four voice works stand within 18 tiles of their home */
+  stands?: string[];
   others: Array<{ name: string; met: boolean }>;
   /** what they can do as a people, and what nobody has found out yet */
   known: string[];
@@ -182,6 +188,21 @@ export const LACKS = {
   cold: 'it is too cold to go that far', way: 'there is no way to get there', late: 'it is too late in the day to go that far',
 } as const;
 export type Lack = keyof typeof LACKS;
+
+/** C-WORKS: what may be asked for, and in order what the people can offer for it, with the discoveries it needs. */
+export const VOICE_WORKS = {
+  temple: [
+    { kind: 'temple', needs: ['MASONRY'] },
+    { kind: 'shrine', needs: ['CARVING'] },
+  ],
+  shrine: [{ kind: 'shrine', needs: ['CARVING'] }],
+  ship: [
+    { kind: 'ship', needs: ['CARVING', 'RAFT'] },
+    { kind: 'raft', needs: ['RAFT'] },
+  ],
+  raft: [{ kind: 'raft', needs: ['RAFT'] }],
+} as const;
+export type VoiceWork = keyof typeof VOICE_WORKS;
 
 /** C-DEAL: what this person and the voice have agreed on. */
 export interface DealKnown {

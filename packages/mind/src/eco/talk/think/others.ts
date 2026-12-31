@@ -208,7 +208,18 @@ export const VILLAGE: Record<string, Answerer> = {
     const state = god ? 'some' : 'none';
     return u.facet === 'who' || u.facet === 'what' || u.facet === 'is' ? [say(u, state, { god: god ?? '' })] : [say(u)];
   },
-  'village.temple': (u, k) => (u.facet === 'is' || u.facet === 'where' ? [say({ ...u, facet: 'is' }, k.talk.village.temple ? 'yes' : 'no')] : [say(u)]),
+  'village.temple': (u, k) => {
+    if (u.facet === 'where' || /\bhow far\b/i.test(u.text)) {
+      const building = k.talk.errand?.act === 'BUILD' && k.talk.errand.thing
+        ? k.talk.errand.thing
+        : k.talk.village.building ?? null;
+      if (building && ['temple', 'shrine', 'ship', 'raft'].includes(building)) {
+        const matter = building === 'temple' || building === 'shrine' ? 'ask.temple' : 'ask.boat';
+        return [{ matter, facet: 'is', state: 'going', slots: { thing: thingText(building) } }];
+      }
+    }
+    return u.facet === 'is' || u.facet === 'where' ? [say({ ...u, facet: 'is' }, k.talk.village.temple ? 'yes' : 'no')] : [say(u)];
+  },
   'village.others': (u, k) => {
     const met = k.talk.village.others.filter((o) => o.met).map((o) => o.name);
     const heard = k.talk.village.others.map((o) => o.name);

@@ -11,3 +11,11 @@ On some days, yes. On the others I forget to look up, I admit it.
 
 ## more
 You needn't do much. A bit of rain at the right moment, and somebody who listens.
+
+## what/some
+You have done something for me. {deed}.
+I remember it. {deed}.
+
+## what/none
+Not yet. Nothing from you has reached me.
+Nothing yet. I would remember.

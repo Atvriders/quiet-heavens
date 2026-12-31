@@ -13,6 +13,8 @@ export interface CreatorPromiseState {
   text: string;
   madeTick: number;
   status: 'open' | 'kept' | 'broken';
+  /** the message that made it, so a foretold from the same words is not counted twice */
+  messageId?: number;
 }
 
 /** How long an open promise may stand before silence turns it into a broken promise. */
@@ -76,7 +78,7 @@ export function recordCreatorPromises(
       if (existing.some((p) => p.text === sentence && p.status === 'open')) continue;
       state.counters.creatorPromise = (state.counters.creatorPromise ?? 0) + 1;
       const id = state.counters.creatorPromise;
-      state.creatorPromises.push({ id, humanId: h.id, text: sentence, madeTick: state.tick, status: 'open' });
+      state.creatorPromises.push({ id, humanId: h.id, text: sentence, madeTick: state.tick, status: 'open', messageId: m.messageId });
       emit(state, 'promise.made', { promiseId: id, humanId: h.id, text: sentence });
       const mine: CreatorPromiseState[] = state.creatorPromises.filter((p) => p.humanId === h.id);
       if (mine.length > MAX_PROMISES_PER_PERSON) {
@@ -143,8 +145,12 @@ export function updateCreatorPromisesDaily(state: WorldState): void {
     }
     p.status = 'broken';
     emit(state, 'promise.broken', { promiseId: p.id, humanId: p.humanId, text: p.text });
-    h.belief.doubts.push('A promise was not kept.');
-    if (h.belief.doubts.length > 8) h.belief.doubts.splice(0, h.belief.doubts.length - 8);
+    const alreadyPaid = (h.foretold ?? []).some((f) => f.status === 'not'
+      && (p.messageId === undefined ? f.tick === p.madeTick : f.messageId === p.messageId));
+    if (!alreadyPaid) {
+      h.belief.doubts.push('A promise was not kept.');
+      if (h.belief.doubts.length > 8) h.belief.doubts.splice(0, h.belief.doubts.length - 8);
+    }
     emitMemoryWrite(state, p.humanId, {
       kind: 'revelation',
       text: `The voice promised "${clipText(p.text, 120)}" and the promise was not kept.`,

@@ -8,26 +8,41 @@ interface NodeRef {
 interface NodeGrid {
   arr: WorldState['nodes'];
   len: number;
-  cells: Map<number, NodeRef[]>;
+  side: number;
+  cells: Array<NodeRef[] | undefined>;
 }
 const NODE_CELL = 8;
 const grids = new WeakMap<WorldState, NodeGrid>();
-const cellKey = (cx: number, cy: number) => cx * 4096 + cy;
+let lastNodeGridState: WorldState | undefined;
+let lastNodeGrid: NodeGrid | undefined;
 
 function nodeGridOf(state: WorldState): NodeGrid {
-  let hit = grids.get(state);
+  let hit = lastNodeGridState === state ? lastNodeGrid : grids.get(state);
   if (hit && hit.arr === state.nodes && hit.len === state.nodes.length) return hit;
-  const cells = new Map<number, NodeRef[]>();
+  const size = state.map?.size ?? 128;
+  let side = Math.ceil(size / NODE_CELL) + 1;
+  for (let i = 0; i < state.nodes.length; i++) {
+    const n = state.nodes[i]!;
+    const cx = Math.floor(n.x / NODE_CELL);
+    const cy = Math.floor(n.y / NODE_CELL);
+    if (cx >= 0 && cy >= 0 && (cx + 1 > side || cy + 1 > side)) side = Math.max(cx, cy) + 1;
+  }
+  const cells: Array<NodeRef[] | undefined> = new Array(side * side);
   for (let order = 0; order < state.nodes.length; order++) {
     const n = state.nodes[order]!;
-    const k = cellKey(Math.floor(n.x / NODE_CELL), Math.floor(n.y / NODE_CELL));
-    const arr = cells.get(k);
+    const cx = Math.floor(n.x / NODE_CELL);
+    const cy = Math.floor(n.y / NODE_CELL);
+    if (cx < 0 || cy < 0 || cx >= side || cy >= side) continue;
+    const k = cx * side + cy;
+    const arr = cells[k];
     const ref = { n, order };
     if (arr) arr.push(ref);
-    else cells.set(k, [ref]);
+    else cells[k] = [ref];
   }
-  hit = { arr: state.nodes, len: state.nodes.length, cells };
+  hit = { arr: state.nodes, len: state.nodes.length, side, cells };
   grids.set(state, hit);
+  lastNodeGridState = state;
+  lastNodeGrid = hit;
   return hit;
 }
 
@@ -41,12 +56,15 @@ export function nearestNodeIn(
   fits: ((n: NodeRec) => boolean) | null = null,
 ): NodeRec | null {
   const grid = nodeGridOf(state);
+  const oneKind = kinds.length === 1;
   let best: NodeRec | null = null;
   let bestD = maxDist;
   let bestOrder = Infinity;
   const cx = Math.floor(x / NODE_CELL);
   const cy = Math.floor(y / NODE_CELL);
   const size = state.map?.size ?? 128;
+  const side = grid.side;
+  const cells = grid.cells;
   const maxRing = maxDist === Infinity ? Math.ceil(size / NODE_CELL) + 3 : Math.ceil(maxDist / NODE_CELL) + 2;
   for (let ring = 0; ring <= maxRing; ring++) {
     if (best && ring > 0 && (ring - 1) * NODE_CELL >= bestD) break;
@@ -55,15 +73,18 @@ export function nearestNodeIn(
     const y0 = cy - ring;
     const y1 = cy + ring;
     for (let gx = x0; gx <= x1; gx++) {
+      if (gx < 0 || gx >= side) continue;
       // only the squares of the ring itself: whole columns at its two ends, else the top and the bottom one
       const step = ring === 0 || gx === x0 || gx === x1 ? 1 : 2 * ring;
+      const base = gx * side;
       for (let gy = y0; gy <= y1; gy += step) {
-        const arr = grid.cells.get(cellKey(gx, gy));
+        if (gy < 0 || gy >= side) continue;
+        const arr = cells[base + gy];
         if (!arr) continue;
         for (let i = 0; i < arr.length; i++) {
           const ref = arr[i]!;
           const n = ref.n;
-          if (n.qty <= 0 || !kinds.includes(n.kind)) continue;
+          if (n.qty <= 0 || (oneKind ? n.kind !== kinds[0] : !kinds.includes(n.kind))) continue;
           const d = Math.max(Math.abs(n.x - x), Math.abs(n.y - y));
           if (d < bestD || (best !== null && d === bestD && ref.order < bestOrder)) {
             if (fits !== null && !fits(n)) continue;
@@ -87,18 +108,23 @@ export function nodesWithinRadius(
   kinds: readonly string[],
 ): NodeRec[] {
   const grid = nodeGridOf(state);
+  const oneKind = kinds.length === 1;
   const out: NodeRef[] = [];
-  const x0 = Math.floor((x - radius) / NODE_CELL);
-  const x1 = Math.floor((x + radius) / NODE_CELL);
-  const y0 = Math.floor((y - radius) / NODE_CELL);
-  const y1 = Math.floor((y + radius) / NODE_CELL);
+  const side = grid.side;
+  const cells = grid.cells;
+  const x0 = Math.max(0, Math.floor((x - radius) / NODE_CELL));
+  const x1 = Math.min(side - 1, Math.floor((x + radius) / NODE_CELL));
+  const y0 = Math.max(0, Math.floor((y - radius) / NODE_CELL));
+  const y1 = Math.min(side - 1, Math.floor((y + radius) / NODE_CELL));
   for (let gx = x0; gx <= x1; gx++) {
+    const base = gx * side;
     for (let gy = y0; gy <= y1; gy++) {
-      const arr = grid.cells.get(cellKey(gx, gy));
+      const arr = cells[base + gy];
       if (!arr) continue;
-      for (const ref of arr) {
+      for (let i = 0; i < arr.length; i++) {
+        const ref = arr[i]!;
         const n = ref.n;
-        if (n.qty <= 0 || !kinds.includes(n.kind)) continue;
+        if (n.qty <= 0 || (oneKind ? n.kind !== kinds[0] : !kinds.includes(n.kind))) continue;
         if (Math.max(Math.abs(n.x - x), Math.abs(n.y - y)) <= radius) out.push(ref);
       }
     }

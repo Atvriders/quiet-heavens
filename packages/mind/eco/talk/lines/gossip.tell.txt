@@ -7,3 +7,19 @@ Guess what. {event}, and nobody told us.
 You won't believe it. {event}.
 {event}, {when}. Go on, say something nice.
 Listen, {event}. I had to tell somebody.
+{event}. I still cannot quite believe it.
+{event}, {when}. I wanted you to hear it from me.
+Guess what happened. {event}.
+{event}. You are the first one I have told.
+It is true. {event}, {when}.
+{event}. I keep turning it over in my mind.
+Listen to this. {event}, {when}.
+{event}. It happened right before my eyes.
+Can you believe it? {event}, {when}.
+{event}. I have been waiting to tell somebody.
+{event}, {when}. It made my whole day.
+You will not credit this. {event}.
+{event}. I saw it myself, {when}.
+There is news. {event}, {when}.
+{event}. I have thought about little else since.
+{event}, {when}. Tell me what you make of it.

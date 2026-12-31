@@ -19,6 +19,7 @@ import { pathFinderFor } from './path.js';
 import { weatherDay } from '../weather/table.js';
 
 import { socialHourly } from '../social/relationships.js';
+import { quarrelsDaily, quarrelsHourly } from '../social/quarrel.js';
 import { observeHourly, dailyTriggers, tryDiscover } from '../tech/discoveries.js';
 import { structureDecayDaily } from '../build/basic.js';
 import { abandonStaleSites } from '../build/sites.js';
@@ -55,17 +56,28 @@ function walk(h: Human, dest: [number, number], state: WorldState): boolean {
 }
 
 const dayCache = new WeakMap<WorldState, { tick: number; day: ReturnType<typeof weatherDay> }>();
+let lastDayState: WorldState | undefined;
+let lastDayHit: { tick: number; day: ReturnType<typeof weatherDay> } | undefined;
 function dayOf(state: WorldState) {
-  const hit = dayCache.get(state);
-  if (hit && hit.tick === state.tick) return hit.day;
+  const hit = lastDayState === state ? lastDayHit : dayCache.get(state);
+  if (hit && hit.tick === state.tick) {
+    lastDayState = state;
+    lastDayHit = hit;
+    return hit.day;
+  }
   const day = weatherDay(state, calendarAt(state.tick).dayIndex);
-  dayCache.set(state, { tick: state.tick, day });
+  const made = { tick: state.tick, day };
+  dayCache.set(state, made);
+  lastDayState = state;
+  lastDayHit = made;
   return day;
 }
-interface TempCache { tick: number; mean: number; meadowElev: number; size: number; phase: number; }
+interface TempCache { tick: number; mean: number; meadowElev: number; size: number; phase: number; lastIdx: number; lastTemp: number; }
 const tempCaches = new WeakMap<WorldState, TempCache>();
+let lastTempState: WorldState | undefined;
+let lastTempCache: TempCache | undefined;
 function tempAt(state: WorldState, x: number, y: number): number {
-  let cache = tempCaches.get(state);
+  let cache = lastTempState === state ? lastTempCache : tempCaches.get(state);
   if (!cache || cache.tick !== state.tick) {
     const cal = calendarAt(state.tick);
     const day = weatherDay(state, cal.dayIndex);
@@ -73,14 +85,20 @@ function tempAt(state: WorldState, x: number, y: number): number {
     const size = map?.size ?? 1;
     const meadowElev = map ? (map.elevation[map.meadow[1] * size + map.meadow[0]] ?? 0.3) : 0.3;
     const phase = Math.cos(((cal.minuteOfDay - 900) / 1440) * 2 * Math.PI) * 4.5;
-    cache = { tick: state.tick, mean: (day.tMinC + day.tMaxC) / 2, meadowElev, size, phase };
+    cache = { tick: state.tick, mean: (day.tMinC + day.tMaxC) / 2, meadowElev, size, phase, lastIdx: -1, lastTemp: 0 };
     tempCaches.set(state, cache);
   }
-  const map = state.map;
+  lastTempState = state;
+  lastTempCache = cache;
   const idx = Math.round(y) * cache.size + Math.round(x);
+  if (cache.lastIdx === idx) return cache.lastTemp;
+  const map = state.map;
   const elev = map ? (map.elevation[idx] ?? 0) : 0;
   const atTile = cache.mean - 10 * Math.max(0, elev - cache.meadowElev) - 4 * cache.meadowElev;
-  return Math.round((atTile + cache.phase) * 10) / 10;
+  const value = Math.round((atTile + cache.phase) * 10) / 10;
+  cache.lastIdx = idx;
+  cache.lastTemp = value;
+  return value;
 }
 const sharedNeedCtx: NeedContext = {
   tempC: 0, inShelter: false, nearFire: false, nearHotSpring: false, hasCloak: false, asleep: false, isNight: false, storm: false,
@@ -88,14 +106,26 @@ const sharedNeedCtx: NeedContext = {
 
 /** One tick of one human (ascending-id iteration is the caller's job). */
 const EMPTY_EVENTS: SimEvent[] = [];
+let tickFlagsAt = -1;
+let tickIsHour = false;
+let tickIsDay = false;
+let tickIsMinute60 = false;
+let tickIsNight = false;
 
 export function humanTick(state: WorldState, h: Human): SimEvent[] {
   if (!h.alive) return EMPTY_EVENTS;
+  if (state.tick !== tickFlagsAt) {
+    tickFlagsAt = state.tick;
+    tickIsHour = state.tick % 6 === 0;
+    tickIsDay = state.tick % TICKS_PER_DAY === 0;
+    tickIsMinute60 = state.tick % 60 === 0;
+    tickIsNight = isNightTick(state.tick);
+  }
   if (h.cameForLight && calendarAt(state.tick).minuteOfDay === 0) h.cameForLight = undefined;
   if (h.shownBy !== undefined && calendarAt(state.tick).minuteOfDay === 0) h.shownBy = undefined;
   const day = dayOf(state);
   const tempC = tempAt(state, h.x, h.y);
-  const night = isNightTick(state.tick);
+  const night = tickIsNight;
   const env = tileEnvAt(state, h.x, h.y);
   const ctx = sharedNeedCtx;
   ctx.tempC = tempC;
@@ -138,7 +168,7 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
     return EMPTY_EVENTS;
   }
   // C-ACTIONS: only an emergency wakes a sleeper.
-  if (h.action?.kind === 'SLEEP' && state.tick % 6 === 0) wakeInEmergency(state, h);
+  if (h.action?.kind === 'SLEEP' && tickIsHour) wakeInEmergency(state, h);
 
   if(!h.action) chooseAction(state,h);
   const sleepingSince = h.action?.kind === 'SLEEP' ? h.action.startedTick : null;
@@ -152,7 +182,7 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
   if (outcome?.completed && outcome.kind === 'EXPLORE') inspectAfterLight(state, h);
   if (outcome?.completed && outcome.kind === 'INSPECT') h.cameForLight = undefined;
   // C-AWARE: the two quiet chances — the dry riverbed and the peak.
-  if (state.tick % 6 === 0) {
+  if (tickIsHour) {
     trySummitSighting(state, h);
     tryRiverbedSighting(state, h);
   }
@@ -160,14 +190,14 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
 
 
   // illness daily roll (the crowdedness scan only matters on the daily tick)
-  if (state.tick % TICKS_PER_DAY === 0) {
+  if (tickIsDay) {
     let crowd = 0;
     for (const o of state.humans) if (o.alive && Math.abs(o.x - h.x) <= 3 && Math.abs(o.y - h.y) <= 3) crowd += 1;
     const rng = new Rng([...state.rng.life!] as [number, number, number, number]);
     illnessDaily(state, h, day, crowd, false, rng.next());
     state.rng.life = rng.s;
   }
-  if (state.tick % 60 === 0 && state.config.kind !== 'haven') {
+  if (tickIsMinute60 && state.config.kind !== 'haven') {
     lightningFire(state, day, new Rng([...state.rng.weather!] as [number, number, number, number]).next(), h.x, h.y);
   }
 
@@ -189,6 +219,7 @@ export function humanTick(state: WorldState, h: Human): SimEvent[] {
 /** Hourly: social drift, observation, vision. */
 export function humansHourly(state: WorldState): void {
   socialHourly(state);
+  quarrelsHourly(state);
   const night = isNightTick(state.tick);
   const day = dayOf(state);
   for (const h of state.humans) {
@@ -222,6 +253,7 @@ export function humansDaily(state: WorldState, season: 'spring' | 'summer' | 'au
   // C-FAMILY: households, remembrance, inherited beliefs, education, drama and
   // children's plans happen after the day's plan slots were cleared above.
   familyDaily(state);
+  quarrelsDaily(state);
   if (calendarAt(state.tick).dayIndex % 120 === 0) {
     for (const p of state.people) recomputePeopleLexicon(state, p.id);
   }

@@ -855,3 +855,68 @@ C-COUNTER, C-FLOOD, C-REFUGE, C-ECO-R6.
   average, and no told world did worse than its untold twin. In a year with a wonder
   every ten days, the measured average of every need was equal or better, faith moved,
   and no kind of sentence took more than a tenth of all thoughts (`evidence/P14.18/notes.md`).
+
+
+---
+
+## 23. Round 7: people who answer (added 2026-12-30)
+
+Round 7 gives people reasons among themselves and with the voice. They quarrel over
+something real and make up, notice when an announcement comes true, build a temple or
+a ship because the voice asked, strike a deal and keep or break it, ask the voice what
+to do, and pass the news from mouth to mouth. Contracts: C-MATTERS, C-TALKFACTS,
+C-DIARY, C-ERRAND, C-ATTITUDE, C-TELL, C-TALK-PAGE, C-LIKING, C-GROUNDWORK, C-LINES,
+C-QUARREL, C-FORETOLD, C-WORKS, C-DEAL, C-ADVICE, C-GOSSIP.
+
+- **They answer what you ask.** A question is read as a matter and a side of it, such
+  as what somebody did yesterday, how they feel, what the voice has done for them, or
+  whether they trust themselves. The answer comes from what is true in the world, and
+  "I do not know" or "not yet" is a real answer. A short "Why?", "Who?" or "And then?"
+  asks about the same thing from another side, and a nod changes nothing.
+- **They remember days and keep count.** Each person remembers the last seven days,
+  what they did, with whom, where, what they brought home and why, along with the
+  strongest moments of their life, the village news and what the voice has told them.
+  All answers are drawn from those facts.
+- **They do what you ask, and tell you how it went.** A request becomes an errand.
+  They fetch what it needs first, go, and come back to say what they brought, what
+  went wrong or why it could not be done. People only promise what they can do.
+- **What the voice says and does decides how they stand to it.** Kind words, cruelty,
+  answered prayers, kept or broken promises, wonders seen and announcements that came
+  true all count. Flattery alone wins nobody.
+- **They fall out and make up.** A quarrel needs a reason: food carried past somebody
+  who is hungry, jealousy or a rival in love, one person working while another does
+  not, or disagreement about the voice. The two argue, stay cool to each other while
+  the quarrel is open, and may make up the next morning. Some quarrels end without
+  words and leave rivals.
+- **They notice what the voice announces.** A prediction about rain, a storm, a birth,
+  a death, the water or the herds is remembered and judged by what the world does.
+  People gain trust when it comes true and lose trust when it does not, and they come
+  to tell the voice what became of it.
+- **A temple for the voice.** The voice can ask for a temple, a shrine, a ship or a
+  raft. One agreeable person begins it; others help when it is within reach; the
+  building belongs to the voice and the one who agreed gains faith. A village can only
+  build what it knows how to build.
+- **Deals.** A person and the voice can agree that one does a task and the other sends
+  a wonder. Either side may go first. They keep their part, wait, complain when the
+  other is late, and remember a kept or a broken word.
+- **Advice.** When somebody really is unsure about a quarrel, a gift, a courtship, a
+  child's teaching, a roof, food, rest or the sea, they may ask the voice what to do.
+  "Yes" sends them off to do it; "no" is respected.
+- **News by word of mouth.** People who stand near a quarrel, a fight, a make-up or a
+  new partnership remember having seen it. In conversation one may tell another the
+  freshest heavy news, and the listener reacts according to what it is and whom they
+  like; then the listener knows it too. News dies out when nobody passes it on.
+- **What the player sees.** A conversation shows what is still open between the
+  voice and that person and offers questions that are known to be understood. People's
+  pages, the history and the feed carry quarrels, reconciliations, temples, deals,
+  advice and announcements.
+- **A measured result.** In ten grown worlds played over 200 days
+  (`evidence/P15.9/notes.md`, `balance-200.txt`, `worlds-200.txt`) the rules
+  held: 3.6 quarrels per 100 grown people in 10 days, 462 of 523 made up
+  within 20 days, 0.00 fights, 2.3 more rivals per 100, 99 % of friendships
+  and 101.3 % of people against the start. In the active ten worlds every
+  grown world carried 400 announcements; people came to say whether they came
+  true (80 came / 300 did not in S6-60; 120 / 259 in M3-60), they kept 59 of
+  120 deals in S6-60 (66–80 kept of 113–147 in the grown worlds), news reached
+  at most 36 people a day, and no sentence stood in more than 1.52 % of
+  answers (limit 2 %).

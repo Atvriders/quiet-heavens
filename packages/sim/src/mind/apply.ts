@@ -8,6 +8,7 @@ import {
   type Concept,
   type DeityDomain,
   type MindResult,
+  type NewsKnown,
   type SimEvent,
   type TalkLeft,
 } from '@qh/contracts';
@@ -24,7 +25,7 @@ import { emit } from '../core/events.js';
 import type { Human, PlanStep, TargetRef } from '../humans/model.js';
 import { clamp01, clamp100, NAME_RE } from '../humans/model.js';
 import { bondPair } from '../humans/life.js';
-import { getRegard , invalidateRespect } from '../social/relationships.js';
+import { adjustRespect, getRegardRaw } from '../social/relationships.js';
 import { natureChanged, warmed } from '../social/liking.js';
 import { STRUCTURE_NAMES } from '../build/names.js';
 import { emitViolation, knowsRule, recordTest, targetKey } from '../covenant/checker.js';
@@ -35,7 +36,10 @@ import { renderNative } from '../lexicon/render.js';
 import { emitMemoryWrite, type MemoryWrite } from './memoryEvents.js';
 import { applyRetellText, bestStoryForListener, tellStoryDirect } from '../story/stories.js';
 import { ideaWarns, warn } from '../flood/warned.js';
+import { takeDeal } from '../talk/deals.js';
 import { takeErrand } from '../talk/errands.js';
+import { noteMoment } from '../talk/diary.js';
+import { recordGossipTold } from '../talk/gossip.js';
 import { resolveGreatWater } from '../flood/decide.js';
 import { resolveDoor } from '../flood/door.js';
 import { createDeity, ecoDeityDomain } from '../religion/deities.js';
@@ -101,6 +105,8 @@ interface ReactOutput {
 interface SceneOutput {
   lines: Array<{ speaker: string; text: string; gesture: string | null; mentionsCreator: boolean; stance: number }>;
   coined: Array<{ concept: string; by: string }>;
+  /** C-GOSSIP: payload.news was told in this scene */
+  told?: boolean;
   outcomes: Array<{
     name: string;
     memory: MemoryOut;
@@ -253,13 +259,14 @@ function applyRelationships(state: WorldState, from: Human, changes: readonly Re
   for (const c of changes) {
     const other = livingByName(state, c.name);
     if (!other) continue;
-    const r = getRegard(state, from.id, other.id);
+    const r = getRegardRaw(state, from.id, other.id);
+    const before = r.respect;
     const change = Math.max(-15, Math.min(15, c.affinity));
     // r7 C-LIKING: up to 2.1.1 this ended at 0, so one friendly word wiped out every dislike.
     r.affinity = change > 0 ? warmed(state, from, other, r.affinity, change) : Math.max(-100, r.affinity + change);
     r.trust = clamp100(r.trust + Math.max(-15, Math.min(15, c.trust)));
     r.respect = clamp100(r.respect + Math.max(-10, Math.min(10, c.respect)));
-    invalidateRespect(state);
+    adjustRespect(state, r, before);
   }
 }
 
@@ -395,7 +402,7 @@ function applyReact(state: WorldState, h: Human, out: ReactOutput): void {
   applyTags(state, h, out.tags);
 }
 
-function applyScene(state: WorldState, req: { subjects: number[] }, out: SceneOutput, source: MindResult['source']): void {
+function applyScene(state: WorldState, req: { subjects: number[]; payload?: Record<string, unknown> }, out: SceneOutput, source: MindResult['source']): void {
   const names = out.lines.map((l) => l.speaker);
   const people = req.subjects
     .map((id) => state.humans.find((h) => h.id === id))
@@ -404,6 +411,30 @@ function applyScene(state: WorldState, req: { subjects: number[] }, out: SceneOu
     const speaker = livingByName(state, line.speaker);
     if (!speaker) continue;
     say(state, speaker, names.filter((n) => n !== line.speaker), line.text);
+  }
+  // C-GOSSIP §4-5: whoever heard it knows it, too, with two less weight, once.
+  const news = out.told ? (req.payload?.news as NewsKnown | undefined) : undefined;
+  if (news && typeof news === 'object' && news.moment && typeof news.teller === 'number') {
+    const listenerId = req.subjects.find((id) => id !== news.teller);
+    const listener = listenerId === undefined ? undefined : state.humans.find((h) => h.id === listenerId);
+    if (listener?.alive) {
+      const m = news.moment;
+      const already = listener.diary?.life.some((x) => x.kind === m.kind && Math.abs(x.tick - m.tick) <= 1) ?? false;
+      if (!already) {
+        const ids = m.who.map((w) => w.id);
+        const own = m.part !== 'saw';
+        const who = own ? [news.teller, ...ids.filter((id) => id !== news.teller)] : ids;
+        noteMoment(state, listener, m.tick, {
+          kind: m.kind,
+          part: 'saw',
+          who,
+          w: Math.max(0, m.weight - 2),
+          ...(m.thing !== null ? { thing: m.thing } : {}),
+          ...(m.count !== null ? { qty: m.count } : {}),
+        });
+      }
+      recordGossipTold(state, news.teller, m.kind);
+    }
   }
   for (const o of out.outcomes) {
     const person = livingByName(state, o.name);
@@ -634,6 +665,14 @@ function applyReply(state: WorldState, h: Human, payload: Record<string, unknown
     h.talk = out.left.state;
     heardTone(h, out.left.tone);
     if (out.left.errand) takeErrand(state, h, out.left.errand, resolveTarget(state, h, out.left.errand.target), { threadId: Number(payload.threadId ?? 0), messageId: Number(payload.messageId ?? 0) });
+    if (out.left.deal) takeDeal(state, h, out.left.deal, resolveTarget(state, h, out.left.deal.target), { threadId: Number(payload.threadId ?? 0), messageId: Number(payload.messageId ?? 0) });
+    if (out.left.foretold) {
+      const newest = [...(h.foretold ?? [])].filter((f) => f.status === 'open').sort((a, b) => b.tick - a.tick)[0];
+      if (newest) {
+        newest.came = out.left.foretold.came;
+        newest.not = out.left.foretold.not;
+      }
+    }
   }
   resolveTo(state, h, out.willDo);
   applyCoins(state, h, out.coin);
