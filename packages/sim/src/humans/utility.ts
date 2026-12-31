@@ -341,6 +341,13 @@ function routine(state: WorldState, h: Human, night: boolean, minute: number): b
  * Layer 1 (C-UTILITY). Returns true when an action was started.
  * Emergencies are checked first, in contract order, and only they interrupt.
  */
+interface ActionCandidate {
+  kind: Parameters<typeof startAction>[2];
+  target: TargetRef | null | (() => TargetRef | null);
+  score: number;
+}
+const actionCandidatePool: ActionCandidate[] = [];
+
 export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): boolean {
   if (!h.alive || h.action) return false;
   const n = h.needs;
@@ -453,14 +460,19 @@ export function decide(state: WorldState, h: Human, opts: DecideOptions = {}): b
   const evening = !night && minute >= 17 * 60;
   const done = doneToday(state, h);
   type Kind = Parameters<typeof startAction>[2];
-  const candidates: Array<{ kind: Kind; target: TargetRef | null | (() => TargetRef | null); score: number }> = [];
+  const candidates: ActionCandidate[] = [];
   /** A target that takes some looking for is a function, called only when this is what they would do next; null means there is none. */
   const push = (kind: Kind, target: TargetRef | null | (() => TargetRef | null), score: number) => {
     // startAction checks the chosen candidate, including its resolved target.
     const again = evening && kind === 'SIT' ? 0 : (kind === 'EXPLORE' ? ANOTHER_WALK : SAME_AGAIN) * (done[kind] ?? 0);
     // Reachability is checked lazily in the selection loop (startAction), so
     // an idle person pays for one path search instead of one per candidate.
-    candidates.push({ kind, target, score: score - again + requireBonus(state, h, kind) });
+    let candidate = actionCandidatePool[candidates.length];
+    if (candidate === undefined) candidate = actionCandidatePool[candidates.length] = { kind, target: null, score: 0 };
+    candidate.kind = kind;
+    candidate.target = target;
+    candidate.score = score - again + requireBonus(state, h, kind);
+    candidates.push(candidate);
   };
 
   const weightOf = (kind: string, extra = 0): number => {
