@@ -1,7 +1,7 @@
 import { FORETOLD } from '@qh/contracts';
 import type { TalkFacts } from '@qh/contracts';
 import { askedWonder, namesOf, thingWord } from '../words.js';
-import { belief, heShe, other, say, thisDay, when, type Answerer, type Knowing } from './core.js';
+import { belief, daysAgo, heShe, other, say, thisDay, when, type Answerer, type Knowing } from './core.js';
 import { DAY, SELF } from './own.js';
 import { VOICE } from './world.js';
 import { DEAL, dealDo } from './deal.js';
@@ -112,6 +112,11 @@ const gone: Answerer = (u, k) => {
 const SELF_GONE = SELF['self.gone']!;
 
 const aloneDay = (ago: number, base: Answerer): Answerer => (u, k) => {
+  // No place, companion or reason can predate the world. Keep the day for follow-ups.
+  const before = u.day ?? k.talk.state?.day ?? ago;
+  if (ago > 0 && before > daysAgo(k, 0)) {
+    return [say({ ...u, facet: 'why' }, 'none', {}, { day: before })];
+  }
   if (/^\s*(?:all\s+)?alone\s*[.!?]*\s*$/i.test(k.message) || /^\s*were you alone\s*[.!?]*\s*$/i.test(k.message)) {
     const day = k.talk.days.find((d) => d.ago === ago);
     const withThem = day?.did[0]?.with ?? [];

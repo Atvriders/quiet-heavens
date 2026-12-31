@@ -3,7 +3,7 @@ import type { EcoPartRecord } from '../types.js';
 import { capitalizeSentences, fillSlots, fixDoubledArticles } from '../grammar.js';
 import { stageLimit } from '../voice.js';
 import { canSpeakOf, knownTo, namedIn } from '../known.js';
-import { always, belief, heShe, is, living, mood, needs, whoIs, type Knowing } from './think/core.js';
+import { always, belief, daysAgo, heShe, is, living, mood, needs, whoIs, type Knowing } from './think/core.js';
 import { cellOf } from './think/index.js';
 import type { Line, Thought } from './types.js';
 
@@ -90,9 +90,12 @@ function within(limit: number, t: Thought, k: Knowing, after: string): Choice[] 
   const known = knownTo(k.me, namedIn(k.message, ...Object.values(t.slots)));
   const out: Choice[] = [];
   const own = k.data.lines(cellOf(t));
+  const beforeWorld = t.matter === 'day.before' && (t.day ?? 0) > daysAgo(k, 0);
   // C-WORKS: what they answer about a temple or a boat is from that matter, not the shared request cells.
   const shared = t.matter === 'ask.temple' || t.matter === 'ask.boat' || t.matter.startsWith('turn.advice_') ? null : k.data.shared(cellOf(t));
   for (const line of shared ? [...own, ...k.data.lines(shared.key)] : own) {
+    // Only a line admitting ignorance fits. Even an uneventful day would be invented.
+    if (beforeWorld && !/^(I don.t know|I can.t remember)\b/i.test(line.text)) continue;
     if (line.tags.some((tag) => !tags.has(tag))) continue;
     if (known && line.needs.length > 0 && !canSpeakOf(line.needs, known)) continue;
     if (line.words > limit + (line.tags.includes('child') ? CHILD_LINE : 0)) continue;
