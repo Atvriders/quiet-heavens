@@ -123,6 +123,7 @@ const QUESTIONS: ReadonlyArray<readonly [Question, readonly string[]]> = [
     'is it (?:cold|warm|freezing)(?: here| there| where you are)?',
   ]],
   ['ill', [
+    'have you (?:just )?been (?:hurt|injured|wounded)',
     'are you (?:not )?(?:feeling )?(?:ill|sick|hurt|injured|wounded|unwell|healthy|in pain|in good health|hurting|suffering)',
     `do you (?:hurt|suffer|have (?:any )?pain|have a fever|feel (?:any )?pain|feel (?:ill|sick|unwell|healthy))`,
     `does (?:it|${THING}|your body) hurt(?: you)?`, `is ${THING} hurting(?: you)?`, 'how is your (?:health|body)', 'what hurts(?: you)?', 'where (?:does it hurt|are you hurt)',

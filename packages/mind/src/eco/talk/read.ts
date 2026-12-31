@@ -480,6 +480,20 @@ export function readSentence(raw: string, named: Named, talk: TalkFacts, data: T
   const facet = facetOf(shaped);
   const more = { who: named.who, day, ...(named.place ? { place: named.place } : {}) };
   const answerable = (matter: string): boolean => { const m = data.matters.get(matter); return m !== undefined && !m.todo; };
+  // Short questions often arrive without punctuation. Resolve the verb before
+  // "have" is read as possession, or "got" as a request for an object.
+  if (/^(?:(?:have you )?got |have you |heard )?any news$/.test(line)) {
+    return understood('words', 'village.news', 'what', 0.95, raw, more);
+  }
+  const conflict = /^(?:have you (?:ever )?(fought|argued|quarrelled|quarreled)|did you (fight|argue|quarrel))(?: (?:with )?(?:anyone|anybody|someone|somebody))?$/.exec(line);
+  if (conflict) {
+    const fight = /^(?:fight|fought)$/.test(conflict[1] ?? conflict[2]!);
+    return understood('words', fight ? 'event.fought' : 'event.argued', 'what', 0.95, raw, more);
+  }
+  // Distinguish an offer of help from a question about the voice's own wishes.
+  if (/^(?:(?:how )?can i help(?: you)?|what (?:would you like|do you want) me to do(?: for you)?|what (?:should|can) i do for you)$/.test(line)) {
+    return understood('words', 'self.wish', 'what', 0.95, raw, more);
+  }
   // P15.8: a nod is no question, and what was talked about stays.
   if (/^(?:hm+|hmm+|mm+|i see|i understand|really|is that so|ah+|oh+|ok|okay|alright|fine|got it|cool|nice|interesting|never mind|nevermind|forget it)[\s.!?]*$/i.test(raw.trim())) {
     return understood('words', 'act.ok', 'what', 0.95, raw, more);

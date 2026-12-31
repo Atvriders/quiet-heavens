@@ -151,6 +151,7 @@ export const VOICE: Record<string, Answerer> = {
     const { lastTick } = k.talk.voice;
     return [
       ...(broken ? [say(w, 'promise', { promise: broken.text.replace(/[.!…]+$/, '') })] : []), ...(harm ? [say(w, 'harm', { thing: thingWord(harm.thing) }, { moment: harm })] : []),
+      ...(hurting(k) > 0 ? [say({ ...u, matter: 'voice.trust', facet: 'why' }, 'hurt', { when: when(k, k.talk.state!.hurt!.tick) })] : []),
       ...(lastTick !== null && daysAgo(k, lastTick) > 40 ? [say(w, 'silence')] : []), say(w, 'none'),
     ];
   },
