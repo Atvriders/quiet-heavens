@@ -230,7 +230,14 @@ export const SELF: Record<string, Answerer> = {
 // ---- their days -----------------------------------------------------------------------------------------------------
 
 /** Which of the deeds of that day the talk is about: "What else?" goes on to the second one. */
-const deedOf = (day: DayKnown | undefined, u: Understood, k: Knowing): Deed | undefined => {
+export const deedOf = (day: DayKnown | undefined, u: Understood, k: Knowing): Deed | undefined => {
+  // A place answer retains the people from the deed it described. A second
+  // follow-up should still name them, even after "Tell me more" changed deeds.
+  const last = k.talk.state;
+  if (day && last?.day === day.ago && last.facet === 'where' && last.who.length && goesOn(u, k) && u.facet === 'who') {
+    const same = day.did.find((d) => last.who.every((id) => d.with.some((p) => p.id === id)));
+    if (same) return same;
+  }
   const second = goesOn(u, k) && k.talk.state?.facet === 'more' && k.talk.state.state === 'did';
   return u.facet === 'more' ? day?.did[1] : (second ? day?.did[1] : undefined) ?? day?.did[0];
 };

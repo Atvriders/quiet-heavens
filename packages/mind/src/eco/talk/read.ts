@@ -480,6 +480,7 @@ export function readSentence(raw: string, named: Named, talk: TalkFacts, data: T
   const facet = facetOf(shaped);
   const more = { who: named.who, day, ...(named.place ? { place: named.place } : {}) };
   const answerable = (matter: string): boolean => { const m = data.matters.get(matter); return m !== undefined && !m.todo; };
+  if (/^good ?night$/.test(line)) return understood('words', 'act.bye', 'what', 0.95, raw, more);
   // Short questions often arrive without punctuation. Resolve the verb before
   // "have" is read as possession, or "got" as a request for an object.
   if (/^(?:(?:have you )?got |have you |heard )?any news$/.test(line)) {
@@ -491,7 +492,7 @@ export function readSentence(raw: string, named: Named, talk: TalkFacts, data: T
     return understood('words', fight ? 'event.fought' : 'event.argued', 'what', 0.95, raw, more);
   }
   // Distinguish an offer of help from a question about the voice's own wishes.
-  if (/^(?:(?:how )?can i help(?: you)?|what (?:would you like|do you want) me to do(?: for you)?|what (?:should|can) i do for you)$/.test(line)) {
+  if (/^(?:(?:how )?can i help(?: you)?|what do (?:u|you) need|what (?:would you like|do you want) me to do(?: for you)?|what (?:should|can) i do for you)$/.test(line)) {
     return understood('words', 'self.wish', 'what', 0.95, raw, more);
   }
   // P15.8: a nod is no question, and what was talked about stays.

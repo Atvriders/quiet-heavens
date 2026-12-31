@@ -2,7 +2,7 @@ import { FORETOLD } from '@qh/contracts';
 import type { TalkFacts } from '@qh/contracts';
 import { askedWonder, namesOf, thingWord } from '../words.js';
 import { belief, daysAgo, heShe, other, say, thisDay, when, type Answerer, type Knowing } from './core.js';
-import { DAY, SELF } from './own.js';
+import { DAY, SELF, deedOf } from './own.js';
 import { VOICE } from './world.js';
 import { DEAL, dealDo } from './deal.js';
 
@@ -118,9 +118,11 @@ const aloneDay = (ago: number, base: Answerer): Answerer => (u, k) => {
     return [say({ ...u, facet: 'why' }, 'none', {}, { day: before })];
   }
   if (/^\s*(?:all\s+)?alone\s*[.!?]*\s*$/i.test(k.message) || /^\s*were you alone\s*[.!?]*\s*$/i.test(k.message)) {
-    const day = k.talk.days.find((d) => d.ago === ago);
-    const withThem = day?.did[0]?.with ?? [];
-    return withThem.length ? [say(u, 'some', { names: namesOf(withThem) })] : [say(u, 'alone')];
+    const day = ago > 0 ? before : 0;
+    const deed = deedOf(k.talk.days.find((d) => d.ago === day), { ...u, facet: 'who' }, k);
+    const withThem = deed?.with ?? [];
+    const at = { day, who: withThem.map((p) => p.id) };
+    return withThem.length ? [say(u, 'some', { names: namesOf(withThem) }, at)] : [say(u, 'alone', {}, at)];
   }
   return base(u, k);
 };

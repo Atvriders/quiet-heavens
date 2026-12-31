@@ -48,3 +48,24 @@ it.each(['field', 'ship'])('checks for an unfinished field or existing ship befo
   expect(reply.left.deal).toBeNull();
   expect(reply.ids.some((id) => id.includes(kind === 'ship' ? 'what/there' : 'what/busy'))).toBe(true);
 });
+
+it('keeps the companions of the second deed when asked where and then who', () => {
+  const person = people()[0]!;
+  const talk = factsOf(person);
+  const friend = talk.people.find((p) => p.alive)!;
+  talk.days = [{ ago: 1, told: null, did: [
+    { act: 'GATHER_WOOD', times: 2, with: [], where: 'by the river', got: null, why: null },
+    { act: 'TALK', times: 1, with: [friend], where: 'near home', got: null, why: null },
+  ] }];
+  const p = talkWith(person);
+  p.say('What happened yesterday?');
+  expect(p.say('Tell me more').text).toContain(friend.name);
+  expect(p.say('Where were you?').text).toContain('near home');
+  expect(p.say('Were you alone?').text).toContain(friend.name);
+});
+
+it('understands a farewell and an abbreviated question about needs', () => {
+  const p = talkWith(people()[0]!);
+  expect(p.say('what do u need').ids.join()).not.toContain('voice.want');
+  expect(p.say('goodnight').ids.join()).toContain('act.bye');
+});
