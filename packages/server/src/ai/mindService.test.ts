@@ -268,6 +268,24 @@ function createRequest(sim: Sim, humanId: number) {
 }
 
 describe('P3.5 determinism and replay', () => {
+  it('answers each copy of the same save once, even with matching request IDs', async () => {
+    const t = await makeTestApp({ adapters: () => ecoAdapters() });
+    try {
+      const original = t.worlds.create({ seed: 6, size: 'S' });
+      const copy = t.worlds.create({ seed: 6, size: 'S' });
+      // Imports keep the simulation id and sequence of the source snapshot.
+      const req = createRequest(original.sim, 1);
+      for (const world of [original, copy]) {
+        t.mind.submit(world.id, [req, req]);
+        expect(t.mind.drainResults(world.id)).toMatchObject([
+          { worldId: world.id, requestId: req.id },
+        ]);
+      }
+    } finally {
+      await t.close();
+    }
+  });
+
   async function ecoLoop(steps: number[]): Promise<string> {
     const t = await makeTestApp({ adapters: () => ecoAdapters() });
     try {

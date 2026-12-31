@@ -67,6 +67,12 @@ export function inSlices(work: Iterator<unknown>): void {
   setTimeout(turn, 5).unref();
 }
 
+// A restored snapshot retains its original simulation id. Two copies can
+// produce the same request id, but each running world needs its own answer.
+// Keep the original id in the result and replay log.
+const queueId = (worldId: string, req: MindRequest): string =>
+  req.worldId === worldId ? req.id : `${worldId}:${req.id}`;
+
 interface Pending {
   worldId: string;
   req: MindRequest;
@@ -162,8 +168,9 @@ export class MindService {
   }
 
   private finish(worldId: string, req: MindRequest, result: MindResult): void {
-    if (this.finished.has(req.id)) return;
-    this.finished.add(req.id);
+    const key = queueId(worldId, req);
+    if (this.finished.has(key)) return;
+    this.finished.add(key);
     this.queue(worldId).push(result);
   }
 
@@ -309,17 +316,18 @@ export class MindService {
     const intrusive = typeof req.payload.intrusive === 'string' ? req.payload.intrusive : null;
     const heraldIdea = typeof req.payload.heraldIdea === 'string' ? req.payload.heraldIdea : null;
     const completion = renderRequest(req, memories, { model: route.model, intrusive, heraldIdea });
-    this.pending.set(req.id, { worldId, req, memories });
+    const id = queueId(worldId, req);
+    this.pending.set(id, { worldId, req, memories });
 
     const provider = route.provider;
-    this.governor.submit({ ...req, model: route.model, provider }, async () => {
+    this.governor.submit({ ...req, worldId, id, model: route.model, provider }, async () => {
       let usage = ZERO_USAGE;
       let lastRefusal = false;
       let first: CompletionResult;
       try {
         first = await adapter.complete(completion, new AbortController().signal);
       } catch (err) {
-        this.pending.delete(req.id);
+        this.pending.delete(id);
         this.pushEco(worldId, req, memories);
         throw err;
       }
@@ -342,7 +350,7 @@ export class MindService {
           return repaired.text;
         },
       });
-      this.pending.delete(req.id);
+      this.pending.delete(id);
       if (outcome.ok) {
         this.pushResult(worldId, req, outcome.value, 'llm');
         return { ok: true, usage, model: route.model, provider };
