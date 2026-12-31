@@ -198,14 +198,14 @@ export class ThreadService {
       before !== null && Number.isFinite(before)
         ? this.db
             .prepare(
-              'SELECT * FROM messages WHERE world_id = ? AND thread_id = ? AND id < ? ORDER BY id ASC LIMIT ?',
+              'SELECT * FROM messages WHERE world_id = ? AND thread_id = ? AND id < ? ORDER BY id DESC LIMIT ?',
             )
             .all(worldId, threadId, before, limit)
         : this.db
-            .prepare('SELECT * FROM messages WHERE world_id = ? AND thread_id = ? ORDER BY id ASC LIMIT ?')
+            .prepare('SELECT * FROM messages WHERE world_id = ? AND thread_id = ? ORDER BY id DESC LIMIT ?')
             .all(worldId, threadId, limit)
     ) as unknown as MessageRow[];
-    return rows.map((r) => this.messageView(worldId, r));
+    return rows.reverse().map((r) => this.messageView(worldId, r));
   }
 
   messageView(worldId: string, row: MessageRow): MessageView {

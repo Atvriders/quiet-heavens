@@ -80,6 +80,20 @@ async function runUntilReply(t: TestApp, world: World, now: { ms: number }, maxP
 }
 
 describe('P4.1 threads and replies', () => {
+  it('shows the most recent page in order, including the replies just before a cursor', async () => {
+    const t = await makeTestApp({ adapters: () => ecoAdapters() });
+    try {
+      const { id, a } = await boot(t);
+      const thread = t.threads.create(id, { humanIds: [a] });
+      for (const text of ['One', 'Two', 'Three', 'Four']) t.threads.post(id, thread.id, { text });
+      const page = (before: number | null) => t.threads.messages(id, thread.id, before, 2).map((m) => m.text);
+      expect(page(null)).toEqual(['Three', 'Four']);
+      expect(page(4)).toEqual(['Two', 'Three']);
+    } finally {
+      await t.close();
+    }
+  });
+
   it('delivers a message and lands the reply as a message and a Ledger row (S2)', async () => {
     const now = { ms: 1_700_000_000_000 };
     const t = await makeTestApp({ now: () => now.ms, adapters: () => ecoAdapters() });
