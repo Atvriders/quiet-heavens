@@ -1,5 +1,12 @@
 import { expect, test, vi } from 'vitest';
-import { FORETOLD, QUARREL_CAUSES, type EventOf, type ForetoldKind, type HumanView } from '@qh/contracts';
+import {
+  PAGE_EVENT_TYPES,
+  FORETOLD,
+  QUARREL_CAUSES,
+  type EventOf,
+  type ForetoldKind,
+  type HumanView,
+} from '@qh/contracts';
 import { announcement, collect } from './happened.js';
 import { caption } from './atlas.js';
 import { subject } from '../render/director.js';
@@ -95,4 +102,10 @@ test('two who argue are not drawn like two who fight', ({ onTestFinished }) => {
   }
   expect(drawing('ARGUE')).not.toEqual(drawing('FIGHT'));
   expect(drawing('ARGUE')).not.toEqual(drawing('TALK'));
+});
+
+test('the socket carries both changes of a bond and the outcome of an announcement', () => {
+  expect(PAGE_EVENT_TYPES).toEqual(
+    expect.arrayContaining(['human.argued', 'relationship.reconciled', 'foretold.resolved']),
+  );
 });

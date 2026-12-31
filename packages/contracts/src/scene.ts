@@ -101,4 +101,6 @@ export const PAGE_EVENT_TYPES = [
   'trade.exchange', 'territory.dispute', 'territory.resolved', 'labour.changed', 'culture.identity',
   // ext: r6 C-FLOOD / C-REFUGE
   'flood.called', 'flood.phase', 'flood.over', 'refuge.rule', 'refuge.entered', 'refuge.turned_away', 'ship.landed',
+  // Round 7: the page gathers the recipients into a single notice.
+  'foretold.resolved',
 ] as const satisfies readonly SimEventType[];
