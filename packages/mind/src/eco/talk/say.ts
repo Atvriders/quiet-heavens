@@ -15,8 +15,9 @@ export const ROOM = { chars: 200, sentences: 3 } as const;
 export const LONG_LINE = 20;
 /** Children speak in short sentences; a line that is written for them may be a little longer. */
 const CHILD_LINE = 5;
-/** ... and so may any line when there is no short one: a child would sooner say something long than something vague. */
+/** ... and so may any line when there is no short one: a child would sooner say something long than something vague. What nobody says in few words, a story for example, may be this long at most. */
 const AT_A_STRETCH = 1.7;
+const AT_MOST = 3;
 
 export interface Spoken {
   /** the answer of a riddle */
@@ -78,8 +79,11 @@ interface Choice {
 /** Every line of the cell that this person could say now. */
 function choices(t: Thought, k: Knowing, after: string): Choice[] {
   const limit = stageLimit(k.me.stage);
-  const short = within(limit, t, k, after);
-  return short.length > 0 || limit === Infinity ? short : within(Math.round(limit * AT_A_STRETCH), t, k, after);
+  for (const more of limit === Infinity ? [1] : k.me.stage === 'infant' ? [1, AT_A_STRETCH] : [1, AT_A_STRETCH, AT_MOST]) {
+    const found = within(Math.round(limit * more), t, k, after);
+    if (found.length > 0) return found;
+  }
+  return [];
 }
 /** Is there anything that this person could say to it? */
 export const canSay = (t: Thought, k: Knowing): boolean => choices(t, k, '').length > 0;
