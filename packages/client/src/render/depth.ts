@@ -139,7 +139,7 @@ export class DepthCache {
     }
     // Readbacks force queued canvas work to finish. Reuse any sprites we
     // already have, but warm a new scale over several frames after stopping.
-    const until = moving ? 0 : performance.now() + 4;
+    let remaining = 32;
     for (const layer of sorted) {
       if (!stable || res > 1.85 || !layer.key || layer.x === undefined) {
         layer.draw(c);
@@ -153,7 +153,7 @@ export class DepthCache {
       const x = layer.x - r,
         y = layer.y - r * 1.6;
       if (!image) {
-        if (moving || performance.now() >= until) {
+        if (moving || remaining-- <= 0) {
           layer.draw(c);
           continue;
         }

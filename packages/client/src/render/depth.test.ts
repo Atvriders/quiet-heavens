@@ -103,3 +103,36 @@ it('does not read pixels back for temporary zoom levels', () => {
   cache.paint(c, layers, 1.5, true);
   expect(draw).toHaveBeenCalledTimes(2);
 });
+
+it('makes bounded progress through a crowded view even when painting is slow', () => {
+  const cache = new DepthCache();
+  const pixels = vi.fn(() => ({ data: new Uint8ClampedArray(16) }));
+  const createElement = () => {
+    const canvas = {
+      width: 2,
+      height: 2,
+      getContext: () => ({ canvas, scale() {}, translate() {}, getImageData: pixels }),
+    };
+    return canvas;
+  };
+  const ctx = {
+    getTransform: () => ({ e: 0, f: 0 }),
+    setTransform() {},
+    drawImage() {},
+  } as unknown as CanvasRenderingContext2D;
+  const layers = Array.from({ length: 50 }, (_, i) => ({ x: 0, y: i, radius: 1, key: String(i), draw() {} }));
+  let at = 0;
+  const clock = vi.spyOn(performance, 'now').mockImplementation(() => (at += 7));
+  vi.stubGlobal('document', { createElement });
+  try {
+    cache.paint(ctx, layers, 1, true);
+    cache.paint(ctx, layers, 1);
+    expect(pixels.mock.calls.length).toBeGreaterThan(0);
+    expect(pixels.mock.calls.length).toBeLessThan(layers.length);
+    for (let i = 0; i < 4; i++) cache.paint(ctx, layers, 1);
+    expect(pixels).toHaveBeenCalledTimes(layers.length);
+  } finally {
+    clock.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
