@@ -186,14 +186,11 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
         }
         if (ev.type === 'murmur.reply') {
           send({ t: 'typing', threadId: ev.threadId, humanId: 'murmur', on: false });
-          const row = app.qhDeps.db
-            .prepare('SELECT id FROM messages WHERE world_id = ? AND thread_id = ? ORDER BY id DESC LIMIT 1')
-            .get(runner.id, ev.threadId) as { id: number } | undefined;
           send({
             t: 'chat',
             threadId: ev.threadId,
             message: {
-              id: row?.id ?? 0,
+              id: runner.replyId(ev),
               threadId: ev.threadId,
               tick: ev.tick,
               author: { kind: 'murmur' },
@@ -208,15 +205,11 @@ export async function registerWsHub(app: FastifyInstance): Promise<void> {
         if (ev.type === 'creator.reply') {
           const human = runner.sim.state.humans.find((h) => h.id === ev.humanId);
           send({ t: 'typing', threadId: ev.threadId, humanId: ev.humanId, on: false });
-          // The runner wrote the row before it called us; send its real id.
-          const row = app.qhDeps.db
-            .prepare('SELECT id FROM messages WHERE world_id = ? AND thread_id = ? ORDER BY id DESC LIMIT 1')
-            .get(runner.id, ev.threadId) as { id: number } | undefined;
           send({
             t: 'chat',
             threadId: ev.threadId,
             message: {
-              id: row?.id ?? 0,
+              id: runner.replyId(ev),
               threadId: ev.threadId,
               tick: ev.tick,
               author: { kind: 'human', humanId: ev.humanId, name: human?.name ?? 'someone' },

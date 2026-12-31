@@ -24,6 +24,43 @@ function collect(url: string, cookie: string, ms: number, origin: string = TEST_
 }
 
 describe('websocket hub', () => {
+  it('keeps the saved id of each group reply when several arrive in the same tick', async () => {
+    const t = await makeTestApp();
+    const origin = await t.app.listen({ port: 0, host: '127.0.0.1' });
+    let ws: WebSocket | undefined;
+    try {
+      const cookie = await doSetup(t);
+      const world = t.worlds.create({ seed: 6, size: 'S' });
+      const [x, y] = world.sim.state.map!.meadow;
+      const people = ['Ash', 'Birch'].map((name) =>
+        world.sim.createHuman({ x, y, name, sex: 'F', surprise: true }).humanId,
+      );
+      const thread = await t.app.inject({
+        method: 'POST',
+        url: `/api/worlds/${world.id}/threads`,
+        headers: { cookie, origin: TEST_ORIGIN },
+        payload: { humanIds: people },
+      });
+      const threadId = thread.json().id as number;
+      const received: Msg[] = [];
+      ws = new WebSocket(origin.replace('http:', 'ws:') + '/ws?world=' + world.id, { headers: { cookie, origin } });
+      ws.on('message', (data) => received.push(JSON.parse(String(data)) as Msg));
+      await expect.poll(() => received[0]?.t).toBe('hello');
+      world.recordEvents(people.map((humanId, i) => ({
+        type: 'creator.reply', tick: world.sim.tick, seq: 100 + i,
+        humanId, threadId, messageId: 0, text: String(humanId), native: '',
+      })));
+      const rows = t.db.prepare('SELECT id, text FROM messages WHERE world_id = ? ORDER BY id').all(world.id);
+      expect(rows).toHaveLength(2);
+      const answers = () => received.filter((m) => m.t === 'chat').map((m) => m.message);
+      await expect.poll(() => answers().length).toBe(2);
+      expect(answers()).toMatchObject(rows);
+    } finally {
+      ws?.close();
+      await t.close();
+    }
+  });
+
   it('sends hello with the map, then at most 16 deltas in 3 s at max speed', async () => {
     const t = await makeTestApp();
     await t.app.listen({ port: 0, host: '127.0.0.1' });

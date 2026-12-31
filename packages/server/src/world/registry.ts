@@ -78,6 +78,14 @@ export class WorldRunner {
   sim: Sim;
   speed: SpeedIndex = 0;
   private lastPumpMs: number;
+  // The event's messageId names the question. Keep each answer's own row id
+  // until every subscriber has seen this batch, without changing replay data.
+  private readonly replyIds = new WeakMap<SimEvent, number>();
+
+  replyId(event: SimEvent): number {
+    return this.replyIds.get(event) ?? 0;
+  }
+
   private listeners: Array<(events: SimEvent[]) => void> = [];
   private eraListeners: Array<(fraction: number, year: number) => void> = [];
   private speedListeners: Array<(speed: SpeedIndex, pausedBy: PauseNews | null) => void> = [];
@@ -769,6 +777,7 @@ export class WorldRunner {
           db.prepare(
             'INSERT INTO messages (world_id, id, thread_id, tick, author, kind, text, native, fact_id, status, delivered_tick) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)',
           ).run(this.id, id, p.threadId, tick, `human:${p.humanId}`, 'reply', p.text, p.native, 'delivered', tick);
+          this.replyIds.set(ev, id);
           db.prepare('UPDATE messages SET status = ?, delivered_tick = ? WHERE world_id = ? AND id = ?').run(
             'delivered',
             tick,
@@ -818,6 +827,7 @@ export class WorldRunner {
           db.prepare(
             'INSERT INTO messages (world_id, id, thread_id, tick, author, kind, text, native, fact_id, status, delivered_tick) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?)',
           ).run(this.id, id, p.threadId, tick, 'murmur', 'reply', p.text, 'delivered', tick);
+          this.replyIds.set(ev, id);
           db.prepare('UPDATE messages SET status = ?, delivered_tick = ? WHERE world_id = ? AND id = ?').run(
             'delivered',
             tick,
