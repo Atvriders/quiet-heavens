@@ -15,7 +15,7 @@ import {
   type StructureView,
   type WeatherNow,
 } from '@qh/contracts';
-import { Camera, foot, cameraSeat } from './camera.js';
+import { Camera, foot, cameraSeat, motionResolution } from './camera.js';
 import { Island } from './island.js';
 import { prefersReducedMotion } from './murmur.js';
 import { interpolate } from './scene.js';
@@ -199,7 +199,15 @@ export class Stage {
         cam.x += shakeX;
         cam.y += shakeY;
         try {
-          this.island.draw(ctx, cam, now, this.reduced, calendarAt(this.tick), dpr);
+          this.island.draw(
+            ctx,
+            cam,
+            now,
+            this.reduced,
+            calendarAt(this.tick),
+            dpr,
+            this.writingTimer != null,
+          );
         } finally {
           cam.x = x;
           cam.y = y;
@@ -215,6 +223,20 @@ export class Stage {
       },
       { signal },
     );
+    // Resize before the render pass, at most once down and once up per gesture.
+    const native = this.app.renderer.resolution;
+    let slowFrames = 0;
+    this.app.ticker.add((ticker) => {
+      const cam = this.camera;
+      if (!cam.moving || this.reduced) slowFrames = 0;
+      else if (ticker.elapsedMS >= 30) slowFrames++;
+      const res = motionResolution(native, cam.moving, slowFrames);
+      if (this.app.renderer.resolution !== res) {
+        this.app.renderer.resize(cam.width, cam.height, res);
+        canvas.style.width = cam.width + 'px';
+        canvas.style.height = cam.height + 'px';
+      }
+    });
     this.controls(canvas, signal);
     this.app.start();
   }
@@ -411,7 +433,17 @@ export class Stage {
   }
   setMap(map: StaticMap) {
     const fresh = !this.island || this.island.land.map.seed !== map.seed || this.camera.size !== map.size;
+    this.island?.land.dispose();
     this.island = new Island(map);
+    if (typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined') {
+      try {
+        this.island.land.prepareWith(
+          new Worker(new URL('./ground.worker.ts', import.meta.url), { type: 'module' }),
+        );
+      } catch {
+        // The same ground can be painted synchronously in older webviews.
+      }
+    }
     this.waterTiles = this.island.land.water
       .filter((t) => t.biome === 'river' || t.biome === 'ford')
       .map((t) => [t.sx, t.sy]);
@@ -470,7 +502,7 @@ export class Stage {
   private writingTimer?: number;
   writing() {
     if (!this.ready) return;
-    if (this.writingTimer == null) this.app.ticker.maxFPS = 24;
+    if (this.writingTimer == null) this.app.ticker.maxFPS = 16;
     window.clearTimeout(this.writingTimer);
     this.writingTimer = window.setTimeout(() => {
       this.writingTimer = undefined;
@@ -648,6 +680,7 @@ export class Stage {
     this.resize?.disconnect();
     if (this.ready) this.app.destroy(true, { children: true });
     this.ready = false;
+    this.island?.land.dispose();
     this.island = undefined;
   }
 }

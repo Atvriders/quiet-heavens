@@ -196,8 +196,9 @@ export class Island {
     });
     c.restore();
   }
-  draw(c: Brush, cam: Camera, now: number, reduced: boolean, cal: Calendar, dpr: number) {
+  draw(c: Brush, cam: Camera, now: number, reduced: boolean, cal: Calendar, dpr: number, writing = false) {
     const time = reduced ? 0 : now / 1000;
+    const interactive = cam.moving || writing;
     const z = cam.scale,
       season = cal.season;
     const weather = this.weather;
@@ -612,7 +613,7 @@ export class Island {
             c.translate(x, y);
             c.scale(pos.facing * 0.86, 0.86);
             c.globalAlpha = pos.alpha;
-            if (z > 2) animal(c, a, time + i * 0.4, pos.step);
+            if (z > 2 && !interactive) animal(c, a, time + i * 0.4, pos.step);
             else {
               const phase = reduced ? 0 : Math.floor(time * 4 + i * 1.6) % 10;
               const stride = Math.round(pos.step * 2) / 2;
@@ -743,7 +744,7 @@ export class Island {
                   ? Math.floor(pose.time * 2) % 2
                   : 0;
           if (depth >= 0) swim(c, depth, time, scale, () => figure(c, { ...h, action: null }, pose));
-          else if (!focus && z < 2.15) {
+          else if (!focus && (z < 2.15 || interactive)) {
             const res = overview || z <= 1.25 ? 1 : 2;
             const key = [
               'person',
@@ -787,7 +788,7 @@ export class Island {
     c.fill(castShadow);
     c.fillStyle = '#122c3821';
     c.fill(contactShadow);
-    this.depth.paint(c, layers, z * dpr);
+    this.depth.paint(c, layers, z * dpr, cam.moving);
     for (const [key, exchange] of this.exchanges) {
       if (now >= exchange.until) {
         this.exchanges.delete(key);

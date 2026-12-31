@@ -1,6 +1,6 @@
 import { calendarAt, type HumanView, type WeatherNow } from '@qh/contracts';
 import { describe, expect, it } from 'vitest';
-import { Camera, foot, iso } from './camera.js';
+import { Camera, foot, iso, motionResolution } from './camera.js';
 import { interpolate, Scene, spread, trackTo } from './scene.js';
 import { sampler } from './paint.js';
 import { sunlight } from './atmosphere.js';
@@ -152,4 +152,13 @@ it('reuses moving scenery until the camera settles, even between wheel events', 
   expect(c.moving).toBe(true);
   for (let i = 0; i < 70; i++) c.update(16, false);
   expect(c.moving).toBe(false);
+});
+
+it('adjusts pixel cost only on slow movement and restores the full view at rest', () => {
+  expect(motionResolution(2, false, 2)).toBe(2);
+  expect(motionResolution(1, true, 1)).toBe(1);
+  expect(motionResolution(2, true, 1)).toBe(2);
+  expect(motionResolution(2, true, 2)).toBeLessThan(2);
+  expect(motionResolution(1, true, 2)).toBeGreaterThanOrEqual(0.75);
+  expect(motionResolution(1, true, 2)).toBeLessThan(1);
 });

@@ -152,6 +152,20 @@ export function riverBand(level: number) {
   return level < 0.25 ? 'dry' : level > FORD_FLOOD_LEVEL ? 'flood' : 'flow';
 }
 
+export interface GroundStyle {
+  key: string;
+  band: ReturnType<typeof riverBand>;
+  season: string;
+  drought: boolean;
+  snow: boolean;
+}
+export function groundSize(size: number) {
+  const h = size * 32,
+    span = 2 * h + 160;
+  const scale = Math.min(1, 2560 / span);
+  return { width: Math.ceil(span * scale), height: Math.ceil((h + 160) * scale), scale, x: -h - 80, y: -80 };
+}
+
 export class Landscape {
   readonly tiles: Tile[];
   readonly water: Tile[];
@@ -162,7 +176,7 @@ export class Landscape {
   private sand: Path2D;
   private scrub: Path2D;
   readonly stream: Path2D;
-  private overview?: { key: string; image: HTMLCanvasElement; scale: number };
+  private overview?: { key: string; image: HTMLCanvasElement | ImageBitmap; scale: number };
   private cache?: { ctx: Brush; scale: number; x: number; y: number; key: string };
 
   constructor(readonly map: StaticMap) {
@@ -179,13 +193,52 @@ export class Landscape {
     this.water = tiles.filter((t) => ['river', 'ford', 'lake', 'ocean', 'shallows'].includes(t.biome));
   }
 
+  private worker?: Worker;
+  private requested?: string;
+  prepareWith(worker: Worker) {
+    this.worker = worker;
+    worker.onmessage = ({ data }: { data: { key: string; image: ImageBitmap } }) => {
+      if (data.key !== this.requested || this.overview?.key === data.key) {
+        data.image.close();
+        return;
+      }
+      this.dropOverview();
+      this.overview = { ...data, scale: groundSize(this.map.size).scale };
+    };
+    worker.onerror = () => {
+      worker.terminate();
+      this.worker = undefined;
+    };
+    worker.postMessage(this.map);
+  }
+  private dropOverview() {
+    if (this.overview && 'close' in this.overview.image) this.overview.image.close();
+    this.overview = undefined;
+  }
+  dispose() {
+    this.worker?.terminate();
+    this.worker = undefined;
+    this.requested = undefined;
+    this.dropOverview();
+  }
+  drawOverview(c: Brush, style: GroundStyle) {
+    const { x, y, scale } = groundSize(this.map.size);
+    c.scale(scale, scale);
+    c.translate(-x, -y);
+    this.paint(c, style.band, style.season, style.drought, style.snow, x, y, scale);
+  }
+
   /** Viewport cache instead of an island-sized high-DPI bitmap. A pan or a
    * small zoom reuses the margin. The final detail is sharp at close range. */
   draw(c: Brush, cam: Camera, weather: WeatherNow | null, season: string, dpr: number) {
     const band = riverBand(weather?.day.riverLevel ?? 0.5);
     const drought = weather?.day.regime === 'drought';
     const snow = weather?.day.sky === 'snow';
-    const key = [band, season, drought, snow, dpr].join();
+    const key = [band, season, drought, snow].join();
+    if (this.worker && key !== this.requested) {
+      this.requested = key;
+      this.worker.postMessage({ key, band, season, drought, snow } satisfies GroundStyle);
+    }
     const left = -cam.x / cam.scale,
       top = -cam.y / cam.scale;
     const ratio = Math.min(dpr, 1.5),
@@ -206,13 +259,11 @@ export class Landscape {
       // Only bare terrain belongs here. The river, season and snow can change it.
       if (cam.moving) {
         const h = this.map.size * 32;
-        const span = 2 * h + 160;
-        if (!this.overview || this.overview.key !== key) {
-          const scale = Math.min(1, 2560 / span);
-          const b = surface(span * scale, (h + 160) * scale);
-          b.scale(scale, scale);
-          b.translate(h + 80, 80);
-          this.paint(b, band, season, drought, snow, -h - 80, -80, scale);
+        if (this.overview?.key !== key) {
+          const { width, height, scale } = groundSize(this.map.size);
+          const b = surface(width, height);
+          this.drawOverview(b, { key, band, season, drought, snow });
+          this.dropOverview();
           this.overview = { key, scale, image: b.canvas };
         }
         const { image, scale } = this.overview;

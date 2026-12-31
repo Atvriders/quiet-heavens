@@ -37,8 +37,11 @@ it('trims only transparent pixels and preserves the original anchor of a cached 
   dot(2, 6);
   const box = visibleBounds(pixels, 9, 7)!;
   expect(box).toEqual({ x: 2, y: 3, width: 6, height: 4 });
-  for (const [x, y] of [[7, 3], [2, 6]] as const) {
-    const index = ((y - box.y) * box.width + x - box.x);
+  for (const [x, y] of [
+    [7, 3],
+    [2, 6],
+  ] as const) {
+    const index = (y - box.y) * box.width + x - box.x;
     expect(index).toBeGreaterThanOrEqual(0);
     expect(index).toBeLessThan(box.width * box.height);
   }
@@ -57,7 +60,13 @@ it('blits trimmed scenery at its original pixel position on first use and on cac
       const canvas = {
         width: 0,
         height: 0,
-        getContext: (): unknown => ({ canvas, getImageData: raster, drawImage: crop, scale() {}, translate() {} }),
+        getContext: (): unknown => ({
+          canvas,
+          getImageData: raster,
+          drawImage: crop,
+          scale() {},
+          translate() {},
+        }),
       };
       return canvas;
     },
@@ -65,7 +74,11 @@ it('blits trimmed scenery at its original pixel position on first use and on cac
   try {
     const depth = new DepthCache();
     const drawImage = vi.fn();
-    const c = { getTransform: () => ({ e: 1, f: 2 }), setTransform() {}, drawImage } as unknown as CanvasRenderingContext2D;
+    const c = {
+      getTransform: () => ({ e: 1, f: 2 }),
+      setTransform() {},
+      drawImage,
+    } as unknown as CanvasRenderingContext2D;
     const layer = { x: 15, y: 28, radius: 5, key: 'oak', draw: vi.fn() };
     depth.paint(c, [], 1);
     depth.paint(c, [layer], 1);
@@ -73,9 +86,20 @@ it('blits trimmed scenery at its original pixel position on first use and on cac
     expect(raster).toHaveBeenCalledTimes(1);
     expect(crop).toHaveBeenCalledWith(expect.anything(), -3, -2);
     expect(drawImage.mock.calls.map(([image, x, y]) => [image.width, image.height, x, y])).toEqual([
-      [1, 1, 14, 24], [1, 1, 14, 24],
+      [1, 1, 14, 24],
+      [1, 1, 14, 24],
     ]);
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+it('does not read pixels back for temporary zoom levels', () => {
+  const cache = new DepthCache();
+  const draw = vi.fn();
+  const c = { getTransform: () => ({ e: 0, f: 0 }) } as unknown as CanvasRenderingContext2D;
+  const layers = [{ key: 'tree', y: 20, x: 10, draw }];
+  cache.paint(c, layers, 1.5, true);
+  cache.paint(c, layers, 1.5, true);
+  expect(draw).toHaveBeenCalledTimes(2);
 });

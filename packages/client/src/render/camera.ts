@@ -120,3 +120,10 @@ export function cameraSeat(
     }
   return seat;
 }
+
+// CSS coordinates never change. On a slow device, spend fewer pixels on
+// intermediate views and put back the native resolution once the view settles.
+export function motionResolution(native: number, moving: boolean, slowFrames: number) {
+  if (!moving || slowFrames < 2) return native;
+  return Math.min(native, native > 1 ? 1 : 0.75);
+}

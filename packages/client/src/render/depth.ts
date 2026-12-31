@@ -67,7 +67,10 @@ export function landscapeRuns<T extends Depth>(sorted: T[]) {
 // Cached plants and buildings are drawn on generously padded square canvases.
 // Find the exact occupied rectangle once, including faint antialiased edges.
 export function visibleBounds(data: Uint8ClampedArray, width: number, height: number) {
-  let left = width, top = height, right = -1, bottom = -1;
+  let left = width,
+    top = height,
+    right = -1,
+    bottom = -1;
   for (let y = 0, alpha = 3; y < height; y++) {
     for (let x = 0; x < width; x++, alpha += 4) {
       if (!data[alpha]) continue;
@@ -122,7 +125,7 @@ export class DepthCache {
 
   private cache = new PixelCache(12_000_000);
   private scale = 0;
-  paint(c: Brush, layers: Layer[], res: number) {
+  paint(c: Brush, layers: Layer[], res: number, moving = false) {
     const stable = res === this.scale;
     this.scale = res;
     const { e, f } = c.getTransform();
@@ -134,6 +137,9 @@ export class DepthCache {
       }
       return;
     }
+    // Readbacks force queued canvas work to finish. Reuse any sprites we
+    // already have, but warm a new scale over several frames after stopping.
+    const until = moving ? 0 : performance.now() + 4;
     for (const layer of sorted) {
       if (!stable || res > 1.85 || !layer.key || layer.x === undefined) {
         layer.draw(c);
@@ -147,6 +153,10 @@ export class DepthCache {
       const x = layer.x - r,
         y = layer.y - r * 1.6;
       if (!image) {
+        if (moving || performance.now() >= until) {
+          layer.draw(c);
+          continue;
+        }
         const b = surface(2 * r * res, 2 * r * res, { willReadFrequently: true });
         b.scale(res, res);
         b.translate(-x, -y);
@@ -156,7 +166,11 @@ export class DepthCache {
       }
       c.setTransform(1, 0, 0, 1, 0, 0);
       const offset = this.offsets.get(image);
-      c.drawImage(image, Math.round(x * res + e) + (offset?.x ?? 0), Math.round(y * res + f) + (offset?.y ?? 0));
+      c.drawImage(
+        image,
+        Math.round(x * res + e) + (offset?.x ?? 0),
+        Math.round(y * res + f) + (offset?.y ?? 0),
+      );
       c.setTransform(res, 0, 0, res, e, f);
     }
   }
