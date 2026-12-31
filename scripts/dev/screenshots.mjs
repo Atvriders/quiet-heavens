@@ -36,11 +36,11 @@ function stripPngMetadata(png) {
   return Buffer.concat(out);
 }
 
-function freePort() {
+function freePort(preferred = 0) {
   return new Promise((resolve, reject) => {
     const srv = net.createServer();
     srv.on('error', reject);
-    srv.listen(0, '127.0.0.1', () => {
+    srv.listen(preferred, '127.0.0.1', () => {
       const addr = srv.address();
       const port = typeof addr === 'object' && addr ? addr.port : 0;
       srv.close(() => resolve(port));
@@ -82,9 +82,9 @@ async function shot(page, name) {
   console.log(`wrote docs/img/${name}`);
 }
 
-// Run with --wonders for just the four pictures of a grown island. Use an
+// Use --wonders or --talk to capture only that set of pictures. Use an
 // ordinary game with a repeatable seed. All decisions and guests are its own.
-async function wonderShots(page, base) {
+async function islandShots(page, base, talk = false) {
   const api = async (route, data, method = data ? 'POST' : 'GET') => {
     const response = await page.request.fetch(base + '/api/' + route, {
       method, data, headers: { origin: base }, timeout: 180_000,
@@ -129,6 +129,10 @@ async function wonderShots(page, base) {
     await ui('human-count').waitFor();
     await page.keyboard.press('Escape');
   };
+  if (talk) {
+    await api('settings', { ai: { preset: 'eco', eco: { everyoneFocal: true, typingDelay: false } } }, 'PUT');
+    return conversationShots(page, base, world, api, humanIds, control, photograph);
+  }
   await visit(humanIds[0]);
   await ui('open-wonders').click();
   await ui('miracle-rain').waitFor();
@@ -164,10 +168,83 @@ async function wonderShots(page, base) {
   await photograph('16-ship.png');
 }
 
+// Play an ordinary errand and wait for a real dispute. Never add people, notices
+// or relationship states to the page for a picture.
+async function conversationShots(page, base, world, api, humanIds, control, photograph) {
+  const ui = (key) => page.getByTestId(key);
+  const open = async (id) => {
+    await page.goto(base + '/' + world + '?human=' + id);
+    await ui('person-talk').waitFor();
+  };
+  const listeners = (await api(world + '/humans')).filter((p) => p.alive && p.ageYears >= 18);
+  if (!listeners.length) throw new Error('No adult listeners on the island');
+  await open(listeners[0].id);
+  await ui('person-talk').click();
+  await ui('talk-ask').first().waitFor();
+  await ui('voice-text').fill('How are you?');
+  await ui('voice-send').click();
+  await ui('voice-message').nth(1).waitFor();
+  await ui('talk-ask').first().waitFor();
+  await photograph('17-conversation.png');
+  await ui('voice-close').click();
+
+  let helper;
+  for (const id of humanIds) {
+    const thread = await api(world + '/threads', { humanIds: [id] });
+    await api(world + '/threads/' + thread.id + '/messages', {
+      kind: 'speech', text: 'Gather some wood for me, please.',
+    });
+    const deadline = Date.now() + 20_000;
+    while ((await api(world + '/threads')).some((t) => t.id === thread.id && t.pending)) {
+      if (Date.now() > deadline) throw new Error('No reply to the request');
+      await page.waitForTimeout(80);
+    }
+    if ((await api(world + '/humans/' + id + '/talk')).errand?.act === 'GATHER_WOOD') {
+      helper = id;
+      break;
+    }
+  }
+  if (!helper) throw new Error('No one agreed to gather wood');
+  await open(helper);
+  await ui('person-talk').click();
+  await ui('talk-errand').waitFor();
+  await ui('voice-message').last().waitFor();
+  await ui('voice-close').click();
+  await control({ speed: 2 });
+  await ui('told').first().waitFor({ timeout: 60_000 });
+  await control({ speed: 0 });
+  await photograph('18-return.png');
+
+  // At high speed a quarrel can end before the next poll. Stop as soon as
+  // the server sends the argument, then open that person's relationships.
+  let pair;
+  page.on('websocket', (socket) => {
+    socket.on('framereceived', ({ payload }) => {
+      if (typeof payload !== 'string' || !payload.includes('human.argued')) return;
+      const msg = JSON.parse(payload);
+      if (msg.t === 'event' && msg.event.type === 'human.argued' && msg.event.cause) pair ??= msg.event;
+    });
+  });
+  await page.goto(base + '/' + world);
+  await ui('human-count').waitFor();
+  await control({ speed: 4 });
+  const end = Date.now() + 180_000;
+  while (!pair && Date.now() < end) await page.waitForTimeout(60);
+  await control({ speed: 0 });
+  if (!pair) throw new Error('No quarrel during the observation period');
+  await open(pair.a);
+  const dispute = ui('tie-quarrel').first();
+  await dispute.waitFor();
+  await ui('camera-person').click();
+  await dispute.scrollIntoViewIfNeeded();
+  await photograph('19-quarrel.png');
+}
+
 async function main() {
   mkdirSync(OUT, { recursive: true });
   const dataDir = mkdtempSync(path.join(tmpdir(), 'qh-shots-'));
-  const port = await freePort();
+  const talkOnly = process.argv.includes('--talk');
+  const port = await freePort(talkOnly ? 3189 : 0);
   const base = `http://127.0.0.1:${port}`;
   const logs = [];
   const server = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 'packages/server/dist/main.js'], {
@@ -198,13 +275,13 @@ async function main() {
     await page.goto(`${base}/login`);
     await page.getByLabel('Passphrase').waitFor({ timeout: 15_000 });
     const wondersOnly = process.argv.includes('--wonders');
-    if (!wondersOnly) await shot(page, '01-login.png');
+    if (!wondersOnly && !talkOnly) await shot(page, '01-login.png');
     await page.getByLabel('Passphrase').fill(PASSPHRASE);
     await page.getByRole('button', { name: 'Enter' }).click();
     await page.waitForURL(/\/worlds$/, { timeout: 15_000 });
 
-    if (wondersOnly) {
-      await wonderShots(page, base);
+    if (wondersOnly || talkOnly) {
+      await islandShots(page, base, talkOnly);
       return;
     }
 
@@ -354,7 +431,8 @@ async function main() {
     await page.getByRole('heading', { name: 'Network' }).scrollIntoViewIfNeeded();
     await page.waitForTimeout(200);
     await shot(page, '12-settings-network.png');
-    await wonderShots(page, base);
+    await islandShots(page, base);
+    await islandShots(page, base, true);
   } finally {
     if (browser) await browser.close().catch(() => undefined);
     server.kill('SIGTERM');

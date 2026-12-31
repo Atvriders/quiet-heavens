@@ -236,30 +236,90 @@ records under **Remember**. **View** holds the translation and thought switches.
 
 ### Voice
 
-Choose **Talk** on a person's card or select someone and open **Voice**. Check the portrait
-to see who will hear you. At the start of a conversation, choose a suggested question to send
-it straight away, or type up to 2,000 characters. **Enter** sends and **Shift+Enter** starts a
-new line. You can also use the **Send** button.
+Open a person's card and choose **Talk**. Check the portrait and name before you speak.
+Choose a suggested question to send it, or write your own. **Enter** sends, **Shift+Enter**
+starts a new line and **Send** works on a phone. You can write up to 2,000 characters.
+People hear the meaning of your words. They can answer even while the island is paused.
 
-For a shared thread, select **Group**, check the people you want to hear you and open the
-conversation. **Listeners** lets you change the group. Choose just one listener to return to a
-private conversation. Each combination has its own message history. Changing listeners clears the
-draft. In messenger mode only your chosen messenger can hear you.
+Try **What are you doing?** and follow up with **Why?**. The next suggestions change with
+the answer. If you ask about yesterday, try **Who was with you?** or **Where was that?**
+You can ask about a person by name, too. A child may know very little about a neighbour,
+and someone on the first day has nothing to tell you about yesterday. If an answer misses the
+point, ask one thing at a time and use the person's name in place of “them”.
 
-Your message arrives as meaning. Tick **As a commandment** to give a divine commandment.
-People can answer while time stands still. Their replies appear in the thread with the original
-phrasing when a translation is available.
+![A private conversation with questions to try next](img/17-conversation.png)
 
-![The Voice and the person listening](img/04-voice.png)
+#### Things to try
 
-People answer what they understood. If somebody says that they can't follow you, write it in other words
-and ask one thing at a time.
+Use the names of people on your own island.
 
-Plain questions get plain answers: a name, an age, how they feel, what they need, what they are doing, where
-they live, their family and friends, or how they get on with somebody you name. Short ones are fine, too:
-"Hungry?" or "Need anything?" In Eco the answer is always what is true in the world, and an AI mind is told the
-same facts.
+| You could say | What to listen for |
+| --- | --- |
+| How old are you? | A child's answer sounds different from an elder's. |
+| Hungry? | Find out how they feel right now. |
+| Who are your parents? | Try asking about one of them by name. |
+| What did you do yesterday? | A day's work or an event they remember. |
+| Why? | The reason behind the last answer, when they know it. |
+| Who did you argue with? | Find out which neighbour to ask next. |
+| Make up with Elm, please. | See whether both people will agree. |
+| Gather some wood for me, please. | Watch for a report when they get back. |
+| Go fishing, please. | They might tell you they never learned how. |
+| Build me a temple. | Find out what the builders know and what is already under way. |
+| A storm is coming. | People who heard you will watch the sky. |
+| I promise I will send rain. | Look above the conversation for your promise. |
+| If I send rain, will you build a boat? | Wait for an agreement before you send the rain. |
+| If you go fishing, I will send rain. | Listen for their return, then keep your end of the deal. |
+| Do you trust me? | Ask why. They may remember something you said or did. |
 
+#### When someone goes for you
+
+Read their answer before you close the conversation. They can refuse, agree to go now,
+or tell you they'll go tomorrow. The line below their name shows the errand. **Start time
+again** so they can do the work. Others may help with a building. Its card tells you who
+began it for you.
+
+Go on exploring. When someone reports back, choose **Listen** beside their portrait to
+open the conversation. They can tell you what stopped them, too. The number on **Voice**
+counts conversations with something new. Open **All conversations** to catch up, even
+if the notice has gone. Each browser remembers what you've read there.
+
+![Someone has returned with news while the conversation is closed](img/18-return.png)
+
+People sometimes ask you for advice. If someone asks whether to share food or go and
+make peace, **Yes** encourages them to try it. **No** leaves it alone. These choices are
+available for a day. If they go, they'll come back to tell you how it went.
+
+#### Warnings, promises and deals
+
+“A storm is coming” gives people a warning. To bring the storm yourself, open
+[Wonders](#wonders) and choose **Storm**. A storm that comes on its own also counts.
+Weather already under way when you spoke doesn't count. If you say “tomorrow”, they
+wait through tomorrow. Watch for one notice saying what happened and how many heard you.
+
+“I promise I will send rain” gives your word. In a deal, listen for who agreed to go
+first. Someone who doubts you may ask you to begin. Look above the messages to see
+what is still open between you. Keeping your word can win trust. Breaking it or speaking
+cruelly can cost you that trust, and an apology may matter later.
+
+#### Making peace
+
+When two people fall out, look for the dark scribble between them. Open either person's
+card and look under **Family and bonds** to find the other person's name, when it started and
+what it was about. Ask one of them to make up with the other by name. Give them time
+to meet. The other person can say no. They may also make peace on their own.
+
+![A quarrel and its cause on a person's card](img/19-quarrel.png)
+
+#### Speaking to more than one person
+
+Choose **Group**, check the listeners and open the conversation. Use **Listeners** to
+change the group or pick one person to speak privately. Each group has its own history.
+Changing listeners clears your draft. A warning to the whole village can bring many
+replies, so check **All conversations** if you miss one.
+
+Tick **As a commandment** when you mean to give a rule. Under the messenger vow, only
+your messenger can hear you. For a conversation with the tempter, open [Murmur](#murmur)
+and choose **Open thread**.
 ### Prayers
 
 **Prayers** is an inbox of open prayers. Each prayer shows the person's need and place context.

@@ -2,6 +2,23 @@
 
 All notable releases of Quiet Heavens are recorded here.
 
+## 2.2.0
+
+Back up before upgrading. Keep playing worlds and exports from 1.0.0 through 2.1.1.
+
+- Talk to someone about their day, their family or what they think of you. Follow up
+  with “Why?” or try one of the questions that appears with the reply. Eco has over
+  5,300 lines and more than 3,200 ways to ask.
+- Ask for help with a job. People can decline, set out now or go tomorrow. Look under
+  their name to see what they're doing for you. They'll tell you how it went.
+- Catch up through **Listen** and **All conversations**. Long conversations show the
+  latest replies, even when the whole village answers together.
+- Give advice, warn people about the weather, keep a promise or strike a deal.
+  Your words and actions change how much people trust you.
+- See what started a quarrel and ask the two people to make peace.
+- Typing, zooming out and moving across a busy island run more smoothly. Imported
+  copies of the same world can now answer independently.
+
 ## 2.1.1
 
 Back up before upgrading. Keep playing your worlds from 1.0.0 through 2.1.0.

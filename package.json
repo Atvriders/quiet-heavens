@@ -1,6 +1,6 @@
 {
   "name": "quiet-heavens",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "description": "Quiet Heavens: a self-hosted browser god-game. The player is an unseen maker who can reach their people only by text.",
