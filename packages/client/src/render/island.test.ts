@@ -1,6 +1,6 @@
 import { calendarAt, type HumanView, type WeatherNow } from '@qh/contracts';
 import { describe, expect, it } from 'vitest';
-import { Camera, foot, iso, motionResolution } from './camera.js';
+import { Camera, foot, iso, motionResolution, writingRate } from './camera.js';
 import { interpolate, Scene, spread, trackTo } from './scene.js';
 import { sampler } from './paint.js';
 import { sunlight } from './atmosphere.js';
@@ -161,4 +161,10 @@ it('adjusts pixel cost only on slow movement and restores the full view at rest'
   expect(motionResolution(2, true, 2)).toBeLessThan(2);
   expect(motionResolution(1, true, 2)).toBeGreaterThanOrEqual(0.75);
   expect(motionResolution(1, true, 2)).toBeLessThan(1);
+});
+
+it('gives a burst of keystrokes more room without throttling a slow writer', () => {
+  expect(writingRate(0, undefined)).toBe(16);
+  expect(writingRate(25, 0)).toBe(12);
+  expect(writingRate(300, 25)).toBe(16);
 });

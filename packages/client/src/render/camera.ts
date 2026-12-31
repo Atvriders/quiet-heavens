@@ -127,3 +127,8 @@ export function motionResolution(native: number, moving: boolean, slowFrames: nu
   if (!moving || slowFrames < 2) return native;
   return Math.min(native, native > 1 ? 1 : 0.75);
 }
+
+// A quick succession of key events needs more time between map paints.
+export function writingRate(now: number, last?: number) {
+  return last !== undefined && now - last < 120 ? 12 : 16;
+}

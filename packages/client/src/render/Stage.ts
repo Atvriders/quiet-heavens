@@ -15,7 +15,7 @@ import {
   type StructureView,
   type WeatherNow,
 } from '@qh/contracts';
-import { Camera, foot, cameraSeat, motionResolution } from './camera.js';
+import { Camera, foot, cameraSeat, motionResolution, writingRate } from './camera.js';
 import { Island } from './island.js';
 import { prefersReducedMotion } from './murmur.js';
 import { interpolate } from './scene.js';
@@ -500,14 +500,18 @@ export class Stage {
   // Leave room for layout and input dispatch between paints in the Voice.
   // The simulation and socket keep their normal cadence.
   private writingTimer?: number;
+  private lastInput?: number;
   writing() {
     if (!this.ready) return;
-    if (this.writingTimer == null) this.app.ticker.maxFPS = 16;
+    const now = performance.now();
+    this.app.ticker.maxFPS = writingRate(now, this.lastInput);
+    this.lastInput = now;
     window.clearTimeout(this.writingTimer);
     this.writingTimer = window.setTimeout(() => {
       this.writingTimer = undefined;
+      this.lastInput = undefined;
       this.app.ticker.maxFPS = 0;
-    }, 240);
+    }, 180);
   }
   frameSpeaker(id: number | null, covered: DOMRect[] = []) {
     this.speakerFrame = undefined;
