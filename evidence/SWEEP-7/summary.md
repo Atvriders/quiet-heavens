@@ -1,6 +1,6 @@
 # SWEEP-7: What was left open, once more
 
-Nothing was blocked; one more behaviour-preserving pass over action selection and the full round kept all suites, probe, judge and balance green, while the 300-person and noisy S3-120 speed limits stay open and measured.
+Nothing was blocked; the gate's eco repetition failure was repaired by more varied gossip lines and preferring lines not recently in the air, and the full round stays green with the 300-person and noisy S3-120 speed limits still known.
 
 Written by `round7/task.mjs` after everything held.
 
@@ -8,7 +8,7 @@ Written by `round7/task.mjs` after everything held.
 - No new code was asked for.
 - Tests from before this round that were changed: none.
 - **Known, not solved:**
-  - 300 people: the no-minds stress scene stays over the 8 % speed limit (about +11 to +13 %, 3180-3334 ms vs 2859-2930 ms); direct quarantine is ~50 ms and the rest is the social-RNG world trajectory; seven behaviour-preserving attempts are recorded in evidence/P15.9/notes.md and SWEEP-7 evidence
+  - 300 people: the no-minds stress scene stays over the 8 % speed limit (about +11 to +14 %, 3180-3334 ms vs 2859-2930 ms); direct quarantine is ~50 ms and the rest is the social-RNG world trajectory; seven behaviour-preserving attempts are recorded in evidence/P15.9/notes.md and SWEEP-7 evidence
   - S3-120: the 120-person world crossed the 8 % limit in some alternating runs (+7 to +11 %, 2566-2707 ms vs 2398-2463 ms) though other runs passed; same measurements and optimisations are recorded in evidence/P15.9/notes.md
 
 ## Played (109 of 109 checks)
@@ -27,5 +27,5 @@ Written by `round7/task.mjs` after everything held.
 - ok [S6-60] guiding light: more people come to it than to the same spot without it: 89 hours spent there in six days, 6 without the light
 - ok [M6-60] guiding light: more people come to it than to the same spot without it: 82 hours spent there in six days, 0 without the light
 - ok [S3-120] guiding light: more people come to it than to the same spot without it: 163 hours spent there in six days, 5 without the light
-- ok [S3-120] a world that has run on for 150 days is as fast as it was at the beginning: a day costs 621 ms at the beginning and 365 ms after 150 days (at most twice as much)
-- ok [S6-60] a world that has run on for 150 days is as fast as it was at the beginning: a day costs 441 ms at the beginning and 293 ms after 150 days (at most twice as much)
+- ok [S3-120] a world that has run on for 150 days is as fast as it was at the beginning: a day costs 644 ms at the beginning and 365 ms after 150 days (at most twice as much)
+- ok [S6-60] a world that has run on for 150 days is as fast as it was at the beginning: a day costs 461 ms at the beginning and 287 ms after 150 days (at most twice as much)

@@ -112,7 +112,11 @@ export function lineFor(t: Thought, k: Knowing, rng: Rng, after = '', freshOnly 
   const own = (c: Choice): number | undefined => k.view.recent.own(k.me.id, c.line.id);
   const fresh = all.filter((c) => own(c) === undefined);
   let pick: Choice | undefined;
-  if (fresh.length > 0) pick = rng.weighted(fresh, fresh.map((c) => c.weight * (k.view.recent.air(c.line.id) ? 0.2 : 1)));
+  if (fresh.length > 0) {
+    const quiet = fresh.filter((c) => !k.view.recent.air(c.line.id));
+    const pool = quiet.length > 0 ? quiet : fresh;
+    pick = rng.weighted(pool, pool.map((c) => c.weight));
+  }
   else if (!freshOnly) pick = [...all].sort((a, b) => own(a)! - own(b)!)[0];
   if (!pick) return null;
   const values = { ...commonSlots(k), ...pronouns(t, k), ...t.slots };
