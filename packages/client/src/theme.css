@@ -728,7 +728,7 @@ button.qh-bubble-prayer{background:#372944f5;color:#ffe39c;border:1px solid #e2b
 .qh-write,.qh-talk-tools{display:flex;align-items:center;justify-content:space-between;gap:7px}
 .qh-write{align-items:flex-end}
 .qh-write button{height:40px;padding:6px 15px}
-.qh-voice .qh-write textarea{min-width:0;resize:none;min-height:40px;max-height:126px}
+.qh-voice .qh-write textarea{field-sizing:content;min-width:0;resize:none;min-height:40px;max-height:126px}
 .qh-voice .qh-check,.qh-talk-tools small{font-size:13px}
 .qh-voice .qh-check input{margin:0}
 @media(max-width:760px),(max-height:590px){

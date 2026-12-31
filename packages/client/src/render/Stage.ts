@@ -463,6 +463,18 @@ export class Stage {
   onHumanClick(cb: (id: number) => void) {
     this.onHuman = cb;
   }
+  // Leave room for layout and input dispatch between paints in the Voice.
+  // The simulation and socket keep their normal cadence.
+  private writingTimer?: number;
+  writing() {
+    if (!this.ready) return;
+    if (this.writingTimer == null) this.app.ticker.maxFPS = 24;
+    window.clearTimeout(this.writingTimer);
+    this.writingTimer = window.setTimeout(() => {
+      this.writingTimer = undefined;
+      this.app.ticker.maxFPS = 0;
+    }, 240);
+  }
   frameSpeaker(id: number | null, covered: DOMRect[] = []) {
     this.speakerFrame = undefined;
     if (id == null) return;
@@ -630,6 +642,7 @@ export class Stage {
   destroy() {
     if (this.life.signal.aborted) return;
     this.life.abort();
+    window.clearTimeout(this.writingTimer);
     this.resize?.disconnect();
     if (this.ready) this.app.destroy(true, { children: true });
     this.ready = false;

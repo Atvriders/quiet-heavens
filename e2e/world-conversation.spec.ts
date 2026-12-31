@@ -55,3 +55,51 @@ test('a group has no suggestions', async ({ page, request, context }) => {
   await expect(page.getByTestId('voice-text')).toBeVisible();
   await expect(page.getByTestId('talk-ask')).toHaveCount(0);
 });
+
+test('typing does not synchronously measure every keystroke and respects a new draft', async ({
+  page,
+  request,
+  context,
+}) => {
+  const { url } = await grove(request, context);
+  await speak(page, url);
+  const field = page.getByTestId('voice-text');
+  await field.focus();
+  const start = await field.evaluate((el) => {
+    const native = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollHeight')!.get!;
+    el.dataset.reads = '0';
+    Object.defineProperty(el, 'scrollHeight', {
+      get() {
+        el.dataset.reads = String(Number(el.dataset.reads) + 1);
+        return native.call(el);
+      },
+    });
+    return el.clientHeight;
+  });
+  const draft = 'Tell me about your family. ';
+  await field.pressSequentially(draft);
+  await expect(field).toHaveValue(draft);
+  if (await page.evaluate(() => CSS.supports('field-sizing', 'content')))
+    expect(await field.getAttribute('data-reads')).toBe('0');
+  await field.fill(draft.repeat(12));
+  const grown = await field.evaluate((el) => el.clientHeight);
+  expect(grown).toBeGreaterThan(start);
+  expect(grown).toBeLessThanOrEqual(126);
+  await field.fill('How are you?');
+  await expect.poll(() => field.evaluate((el) => el.clientHeight)).toBe(start);
+  let go!: () => void;
+  const pause = new Promise<void>((resolve) => {
+    go = resolve;
+  });
+  await page.route('**/threads/*/messages', async (route) => {
+    if (route.request().method() === 'POST') await pause;
+    await route.continue();
+  });
+  const sending = page.waitForRequest((r) => r.url().endsWith('/messages') && r.method() === 'POST');
+  await field.press('Enter');
+  await sending;
+  await field.fill('And yesterday?');
+  go();
+  await expect(page.getByTestId('voice-message')).toHaveCount(2);
+  await expect(field).toHaveValue('And yesterday?');
+});

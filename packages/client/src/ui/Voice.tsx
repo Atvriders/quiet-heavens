@@ -5,7 +5,7 @@ import { Listeners } from './Listeners.js';
 import { Portrait, Village } from './Portrait.js';
 import { coveredRects } from './Drawer.js';
 import { actions, sentence } from './words.js';
-import { useContext, useLayoutEffect, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useMemo, useContext, useLayoutEffect, useCallback, useEffect, useRef, useState } from 'react';
 import { MESSAGE_MAX, type TalkView, type MessageView, type ThreadView } from '@qh/contracts';
 import { api } from '../api/http.js';
 import { replyTypingDelayMs } from './typingDelay.js';
@@ -78,7 +78,7 @@ function Conversation({
   }, [stage, heroId, editing]);
   const [thread, setThread] = useState<ThreadView | null>(null);
   const [messages, setMessages] = useState<MessageView[]>([]);
-  const [text, setText] = useState('');
+  const draft = useRef('');
   const [commandment, setCommandment] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -124,7 +124,6 @@ function Conversation({
       view.removeEventListener('scroll', fit);
     };
   }, [editing]);
-  const field = useRef<HTMLTextAreaElement>(null);
   const generation = useRef(0);
   const load = useCallback(async () => {
     try {
@@ -199,7 +198,7 @@ function Conversation({
     return () => box.close(active);
   }, [active, box]);
 
-  const send = async (line = text) => {
+  const send = async (line: string) => {
     if (!line.trim() || busy || reason) return;
     generation.current++;
     setBusy(true);
@@ -222,8 +221,8 @@ function Conversation({
         text: line.trim(),
         kind: commandment ? 'commandment' : 'speech',
       });
-      setText('');
       await load();
+      return true;
     } catch (err) {
       setError(
         (err as Error).message.replace(
@@ -238,17 +237,26 @@ function Conversation({
   };
 
   const pending = thread?.pending ?? 0;
-  const visibleMessages = messages.filter(
-    (m) => !(isHumanReply(m) && (revealAt.current.get(m.id) ?? 0) > now),
-  );
-  const delaying = messages.some((m) => isHumanReply(m) && (revealAt.current.get(m.id) ?? 0) > now);
-
+  // Only the next reveal can change what is visible. A quiet thread needs no clock.
+  const { visibleMessages, nextReply } = useMemo(() => {
+    let nextReply = Infinity;
+    const visibleMessages = messages.filter((m) => {
+      const at = typingDelay ? revealAt.current.get(m.id) : undefined;
+      if (at === undefined || at <= now) return true;
+      nextReply = Math.min(nextReply, at);
+      return false;
+    });
+    return { visibleMessages, nextReply };
+  }, [messages, now, typingDelay]);
+  const delaying = Number.isFinite(nextReply);
   useEffect(() => {
-    if (pending === 0 && !holdTyping && !delaying) return;
-    setNow(Date.now());
-    const timer = window.setInterval(() => setNow(Date.now()), 100);
-    return () => clearInterval(timer);
-  }, [pending, holdTyping, delaying]);
+    if (!delaying) return;
+    const timer = window.setTimeout(
+      () => setNow(Math.max(nextReply, Date.now())),
+      Math.max(0, nextReply - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [nextReply, delaying]);
 
   const thinking = busy || holdTyping || delaying || pending > 0;
   const privateTalk =
@@ -278,17 +286,6 @@ function Conversation({
   const empty = !visibleMessages.length && !thinking;
   const prompts = privateTalk && loaded ? suggestions(talk, empty) : [];
   const trip = privateTalk && talk?.errand;
-  useLayoutEffect(() => {
-    const el = field.current;
-    if (!el) return;
-    const grow = () => {
-      el.style.height = 'auto';
-      el.style.height = el.scrollHeight + 2 + 'px';
-    };
-    grow();
-    window.addEventListener('resize', grow);
-    return () => window.removeEventListener('resize', grow);
-  }, [text, editing]);
   useLayoutEffect(() => {
     const el = history.current;
     if (!el) return;
@@ -422,24 +419,7 @@ function Conversation({
             </p>
           </div>
         )}
-        {visibleMessages.map((m) => (
-          <p
-            key={m.id}
-            data-testid="voice-message"
-            className={m.author.kind === 'creator' ? 'qh-voice-mine' : 'qh-voice-theirs'}
-          >
-            <strong>
-              {m.author.kind === 'creator' ? 'You' : m.author.kind === 'human' ? m.author.name : 'Murmur'}:
-            </strong>{' '}
-            {m.text}
-            {m.author.kind === 'human' && m.native ? (
-              <em className="qh-native" data-testid="voice-native">
-                {' '}
-                {m.native.startsWith('(') ? m.native : `(${m.native})`}
-              </em>
-            ) : null}
-          </p>
-        ))}
+        <HistoryLines visibleMessages={visibleMessages} />
         {pending > 0 || holdTyping || delaying ? (
           <p className="qh-voice-typing" data-testid="voice-typing">
             {murmur
@@ -452,45 +432,14 @@ function Conversation({
       </div>
       <div className="qh-compose">
         {prompts.length > 0 && <Suggestions lines={prompts} empty={empty} disabled={thinking} send={send} />}
-        <div className="qh-write">
-          <textarea
-            disabled={!!reason}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            maxLength={MESSAGE_MAX}
-            data-testid="voice-text"
-            ref={field}
-            rows={1}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                void send();
-              }
-            }}
-            placeholder="Speak, and it will be heard."
-            aria-label="Speak to them"
-          />
-          <button
-            type="button"
-            onClick={() => void send()}
-            disabled={busy || !text.trim() || !!reason}
-            data-testid="voice-send"
-          >
-            Send
-          </button>
-        </div>
-        <div className="qh-talk-tools">
-          <label className="qh-check">
-            <input
-              type="checkbox"
-              checked={commandment}
-              onChange={(e) => setCommandment(e.target.checked)}
-              data-testid="voice-commandment"
-            />
-            As a commandment
-          </label>
-          <small>{text.length > 0 && text.length + ' / ' + MESSAGE_MAX}</small>
-        </div>
+        <VoiceInput
+          draft={draft}
+          busy={busy}
+          reason={reason}
+          send={send}
+          commandment={commandment}
+          setCommandment={setCommandment}
+        />
       </div>
       {reason && messages.length > 0 && <p role="status">{reason}</p>}
       {error ? (
@@ -550,5 +499,113 @@ function Suggestions({
         );
       })}
     </div>
+  );
+}
+
+const HistoryLines = memo(function HistoryLines({ visibleMessages }: { visibleMessages: MessageView[] }) {
+  return visibleMessages.map((m) => (
+    <p
+      key={m.id}
+      data-testid="voice-message"
+      className={m.author.kind === 'creator' ? 'qh-voice-mine' : 'qh-voice-theirs'}
+    >
+      <strong>
+        {m.author.kind === 'creator' ? 'You' : m.author.kind === 'human' ? m.author.name : 'Murmur'}:
+      </strong>{' '}
+      {m.text}
+      {m.author.kind === 'human' && m.native ? (
+        <em className="qh-native" data-testid="voice-native">
+          {' '}
+          {m.native.startsWith('(') ? m.native : `(${m.native})`}
+        </em>
+      ) : null}
+    </p>
+  ));
+});
+
+// Keep keystrokes local. Updating the draft must not reconcile the conversation or the map.
+function VoiceInput({
+  draft,
+  busy,
+  reason,
+  send,
+  commandment,
+  setCommandment,
+}: {
+  draft: { current: string };
+  busy: boolean;
+  reason: string | null;
+  send: (line: string) => Promise<boolean | undefined>;
+  commandment: boolean;
+  setCommandment: (value: boolean) => void;
+}) {
+  const { stage } = useContext(Village);
+  const [text, setText] = useState(() => draft.current);
+  const field = useRef<HTMLTextAreaElement>(null);
+  async function submit() {
+    if ((await send(text)) && draft.current === text) {
+      draft.current = '';
+      setText('');
+    }
+  }
+  useLayoutEffect(() => {
+    const el = field.current;
+    if (!el || CSS.supports('field-sizing', 'content')) return;
+    const grow = () => {
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 2 + 'px';
+    };
+    grow();
+    window.addEventListener('resize', grow);
+    return () => window.removeEventListener('resize', grow);
+  }, [text]);
+
+  return (
+    <>
+      {' '}
+      <div className="qh-write">
+        <textarea
+          disabled={!!reason}
+          value={text}
+          onChange={(e) => {
+            draft.current = e.target.value;
+            setText(e.target.value);
+            stage?.writing();
+          }}
+          maxLength={MESSAGE_MAX}
+          data-testid="voice-text"
+          ref={field}
+          rows={1}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              void submit();
+            }
+          }}
+          placeholder="Speak, and it will be heard."
+          aria-label="Speak to them"
+        />
+        <button
+          type="button"
+          onClick={() => void submit()}
+          disabled={busy || !text.trim() || !!reason}
+          data-testid="voice-send"
+        >
+          Send
+        </button>
+      </div>
+      <div className="qh-talk-tools">
+        <label className="qh-check">
+          <input
+            type="checkbox"
+            checked={commandment}
+            onChange={(e) => setCommandment(e.target.checked)}
+            data-testid="voice-commandment"
+          />
+          As a commandment
+        </label>
+        <small>{text.length > 0 && text.length + ' / ' + MESSAGE_MAX}</small>
+      </div>
+    </>
   );
 }
