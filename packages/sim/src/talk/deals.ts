@@ -127,12 +127,7 @@ export function takeDeal(
     dueTick: (diaryDay(state.tick) + 30 + 1) * DAY - 36,
   };
   h.deal = d;
-  if (d.first === 'they') {
-    if (!startDealErrand(state, h, d, d.later)) {
-      h.deal = undefined;
-      if (d.failedWord.trim()) tellTheVoice(state, h, d.failedWord, { threadId: d.threadId, messageId: d.messageId }, true);
-    }
-  }
+  if (d.first === 'they' && !startDealErrand(state, h, d, d.later)) failDeal(state, h, d);
 }
 
 function keepDeal(state: WorldState, h: Human, d: DealState): void {
@@ -174,7 +169,7 @@ export function wonderFor(state: WorldState, kind: string, seenBy?: readonly Hum
       if (d.errandStarted) continue;
       d.seenTick = state.tick;
       d.errandStarted = true;
-      if (!startDealErrand(state, h, d, false)) h.deal = undefined;
+      if (!startDealErrand(state, h, d, false)) failDeal(state, h, d);
     } else {
       if (d.voiceDone) continue;
       d.voiceDone = true;
@@ -204,7 +199,7 @@ export function dealsHourly(state: WorldState): void {
       if (d.first === 'voice') {
         d.seenTick = state.tick;
         d.errandStarted = true;
-        if (!startDealErrand(state, h, d, false)) h.deal = undefined;
+        if (!startDealErrand(state, h, d, false)) failDeal(state, h, d);
       } else {
         d.seenTick = state.tick;
         d.voiceDone = true;

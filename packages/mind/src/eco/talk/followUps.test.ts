@@ -1,5 +1,6 @@
+import { VOICE_WORKS } from '@qh/contracts';
 import { expect, it } from 'vitest';
-import { people, talkWith } from './testing.js';
+import { factsOf, people, talkWith } from './testing.js';
 
 it('remembers the hurt it just mentioned when asked what the voice did', () => {
   const p = talkWith(people()[0]!);
@@ -35,4 +36,15 @@ it.each([
 it('does not answer an injury question with an inventory', () => {
   const answer = talkWith(people()[0]!).say('have you been hurt');
   expect(answer.ids.some((id) => id.includes('self.things'))).toBe(false);
+});
+
+it.each(['field', 'ship'])('checks for an unfinished field or existing ship before trading rain for a boat (%s)', (kind) => {
+  const person = people()[0]!;
+  const village = factsOf(person).village;
+  village.known = VOICE_WORKS.ship[0]!.needs.slice();
+  village.building = kind === 'field' ? kind : null;
+  village.stands = kind === 'ship' ? [kind] : [];
+  const reply = talkWith(person).say('If I send rain, will you build a boat?');
+  expect(reply.left.deal).toBeNull();
+  expect(reply.ids.some((id) => id.includes(kind === 'ship' ? 'what/there' : 'what/busy'))).toBe(true);
 });

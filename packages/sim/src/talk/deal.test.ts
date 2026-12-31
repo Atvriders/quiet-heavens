@@ -28,6 +28,21 @@ const untilDone = (sim: ReturnType<typeof village>, h: Human): ReturnType<typeof
 };
 
 describe('R7 C-DEAL: a deal with the voice', () => {
+  it('reports a failed start if a promised build becomes impossible before the rain', () => {
+    const sim = village({ adults: 4, children: 0, food: 250, trust: 0.8, seed: 103 });
+    clear(sim, 20);
+    until(sim, 9 * 60);
+    const h = sim.state.humans[0]!;
+    const d = deal(sim, h, 'If I send rain, will you gather some wood for me?');
+    // A pending deal is saved independently of the current village's knowledge.
+    Object.assign(h.deal!, { act: 'BUILD', targetText: 'ship' });
+    for (const human of sim.state.humans) human.knowledge = [];
+    const events = sim.performWonder({ kind: 'rain', targetId: null });
+    expect(h.errand).toBeUndefined();
+    expect(h.deal).toBeUndefined();
+    expect(toldBy(events, h)).toEqual([d.failed]);
+  });
+
   it('they begin: they do their part, say so, and thank when the voice has done its own', () => {
     const sim = village({ adults: 4, children: 0, food: 250, trust: 0.8, seed: 101 });
     clear(sim, 20);

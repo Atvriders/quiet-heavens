@@ -173,6 +173,12 @@ function dealTurn(k: Knowing, d: Deal, rng: Rng, message: string): DealTurn | nu
     if (k.me.stage !== 'adult' && k.me.stage !== 'elder') return lack(`build ${thingText(requested)}`, 'young');
     const option = workOption(requested, k.talk.village.known);
     if (!option) return cannot(`build ${thingText(requested)}`);
+    // Apply the same site checks to a bargain as to a direct building request.
+    const { stands, building } = k.talk.village;
+    const blocked = stands?.includes(option.kind) ? 'there' : building && building !== option.kind ? 'busy' : null;
+    if (blocked) {
+      return { thought: { matter: ask, facet: 'what', state: blocked, slots: { thing: thingText(option.kind) } }, deal: null };
+    }
     target = option.kind;
     doWord = dealDo('BUILD', target, p);
     deedWord = dealDeed('BUILD', target, p);
