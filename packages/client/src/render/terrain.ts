@@ -162,6 +162,7 @@ export class Landscape {
   private sand: Path2D;
   private scrub: Path2D;
   readonly stream: Path2D;
+  private overview?: { key: string; image: HTMLCanvasElement; scale: number };
   private cache?: { ctx: Brush; scale: number; x: number; y: number; key: string };
 
   constructor(readonly map: StaticMap) {
@@ -200,6 +201,33 @@ export class Landscape {
       (left - buffer.x + cam.width / cam.scale) * buffer.scale > buffer.ctx.canvas.width ||
       (top - buffer.y + cam.height / cam.scale) * buffer.scale > buffer.ctx.canvas.height
     ) {
+      // During a drag or an easing zoom, reuse one bounded, world-aligned
+      // terrain image. Keep the sharp close-up in case we pan straight back.
+      // Only bare terrain belongs here. The river, season and snow can change it.
+      if (cam.moving) {
+        const h = this.map.size * 32;
+        const span = 2 * h + 160;
+        if (!this.overview || this.overview.key !== key) {
+          const scale = Math.min(1, 2560 / span);
+          const b = surface(span * scale, (h + 160) * scale);
+          b.scale(scale, scale);
+          b.translate(h + 80, 80);
+          this.paint(b, band, season, drought, snow, -h - 80, -80, scale);
+          this.overview = { key, scale, image: b.canvas };
+        }
+        const { image, scale } = this.overview;
+        if (
+          left < -h - 80 ||
+          top < -80 ||
+          left + cam.width / cam.scale > h + 80 ||
+          top + cam.height / cam.scale > h + 80
+        ) {
+          c.fillStyle = this.sea(c);
+          c.fillRect(left - 1, top - 1, cam.width / cam.scale + 2, cam.height / cam.scale + 2);
+        }
+        c.drawImage(image, -h - 80, -80, image.width / scale, image.height / scale);
+        return;
+      }
       const margin = 140;
       const ctx = surface((cam.width + margin * 2) * ratio, (cam.height + margin * 2) * ratio);
       buffer = this.cache = {
@@ -228,6 +256,11 @@ export class Landscape {
     c.drawImage(ctx.canvas, x, y, ctx.canvas.width / scale, ctx.canvas.height / scale);
   }
 
+  private sea(c: Brush) {
+    const h = this.map.size * 32;
+    return grad(c, -h * 0.67, 0, h * 0.48, h, '#143b60', '#176c82', '#168693', '#145271', '#172f56');
+  }
+
   private paint(
     c: Brush,
     band: string,
@@ -253,8 +286,7 @@ export class Landscape {
       c.lineWidth = width;
       c.stroke(p);
     };
-    const sea = grad(c, -h * 0.67, 0, h * 0.48, h, '#143b60', '#176c82', '#168693', '#145271', '#172f56');
-    c.fillStyle = sea;
+    c.fillStyle = this.sea(c);
     c.fillRect(x - 2, y - 2, w + 4, height + 4);
     stroke(shore, '#228597', 135);
     stroke(shore, '#249eaa', 84);

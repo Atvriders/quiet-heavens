@@ -17,6 +17,10 @@ export class Camera {
   width = 1;
   height = 1;
   size = 0;
+  private dragTail = 0;
+  get moving() {
+    return !!this.target || this.dragTail > 0;
+  }
   private target: { x: number; y: number; scale: number } | undefined;
   resize(width: number, height: number) {
     this.x += (width - this.width) / 2;
@@ -55,6 +59,7 @@ export class Camera {
   }
   pan(dx: number, dy: number) {
     this.target = undefined;
+    if (dx || dy) this.dragTail = 140;
     this.x += dx;
     this.y += dy;
   }
@@ -70,6 +75,7 @@ export class Camera {
     this.target = { x, y, scale };
   }
   update(dt: number, reduced: boolean) {
+    this.dragTail = Math.max(0, this.dragTail - dt);
     const t = this.target;
     if (!t) return;
     const a = reduced ? 1 : 1 - Math.exp(-dt / 95);

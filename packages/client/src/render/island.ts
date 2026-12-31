@@ -557,24 +557,32 @@ export class Island {
     }
     // Only cast shadows of rooted objects change with the clock. Dynamic feet
     // have their own short contact shadow below.
-    const shadowKey = sunKey.join() + ':' + shadows.join();
     casting = false;
-    if (this.shade?.key !== shadowKey) {
-      const b = surface(cam.width * dpr, cam.height * dpr);
-      b.scale(dpr, dpr);
-      b.translate(cam.x, cam.y);
-      b.scale(z, z);
+    const drawShadows = (b: Brush) => {
       for (let i = 0; i < shadows.length; i += 4)
         shadow(shadows[i]!, shadows[i + 1]!, shadows[i + 2]!, shadows[i + 3]!);
       b.fillStyle = '#163e4430';
       b.fill(castShadow);
       b.fillStyle = '#122c3821';
       b.fill(contactShadow);
-      this.shade = { key: shadowKey, canvas: b.canvas };
+      castShadow = new Path2D();
+      contactShadow = new Path2D();
+    };
+    if (cam.moving) {
+      // A moving view has no use for a fresh screen-sized shadow canvas each frame.
+      drawShadows(c);
+    } else {
+      const shadowKey = sunKey.join() + ':' + shadows.join();
+      if (this.shade?.key !== shadowKey) {
+        const b = surface(cam.width * dpr, cam.height * dpr);
+        b.scale(dpr, dpr);
+        b.translate(cam.x, cam.y);
+        b.scale(z, z);
+        drawShadows(b);
+        this.shade = { key: shadowKey, canvas: b.canvas };
+      }
+      c.drawImage(this.shade.canvas, -cam.x / z, -cam.y / z, cam.width / z, cam.height / z);
     }
-    castShadow = new Path2D();
-    contactShadow = new Path2D();
-    c.drawImage(this.shade.canvas, -cam.x / z, -cam.y / z, cam.width / z, cam.height / z);
     for (const fire of this.scene.wildfires) {
       if (this.water.depth(fire.x, fire.y) >= 0) continue;
       const [x, y] = foot(fire.x, fire.y);

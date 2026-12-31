@@ -180,8 +180,10 @@ export class Stage {
         if (track && !this.pointers.size) {
           const p = interpolate(track, now, this.reduced);
           const a = this.reduced ? 1 : 1 - Math.exp(-dt / 145);
-          cam.x += (focusX - cam.scale * p.x - cam.x) * a;
-          cam.y += (focusY - cam.scale * (p.y - (this.speakerFrame ? 21 : 12)) - cam.y) * a;
+          const x = focusX - cam.scale * p.x,
+            y = focusY - cam.scale * (p.y - (this.speakerFrame ? 21 : 12));
+          cam.x = Math.abs(x - cam.x) < 0.02 ? x : cam.x + (x - cam.x) * a;
+          cam.y = Math.abs(y - cam.y) < 0.02 ? y : cam.y + (y - cam.y) * a;
         }
         cam.update(dt, this.reduced);
         this.onMapFrame?.(cam.x, cam.y, cam.scale);

@@ -133,3 +133,23 @@ describe('read-only scene details', () => {
     expect([a(), a(), a()]).toEqual([b(), b(), b()]);
   });
 });
+
+it('reuses moving scenery until the camera settles, even between wheel events', () => {
+  const c = new Camera();
+  c.size = 64;
+  c.resize(1440, 900);
+  c.fit();
+  expect(c.moving).toBe(false);
+  c.pan(60, 20);
+  c.update(16, false);
+  expect(c.moving).toBe(true);
+  c.update(65, false);
+  expect(c.moving).toBe(true);
+  c.update(160, false);
+  expect(c.moving).toBe(false);
+  c.zoom(710, 420, 0.6);
+  for (let i = 0; i < 16; i++) c.update(16, false);
+  expect(c.moving).toBe(true);
+  for (let i = 0; i < 70; i++) c.update(16, false);
+  expect(c.moving).toBe(false);
+});
