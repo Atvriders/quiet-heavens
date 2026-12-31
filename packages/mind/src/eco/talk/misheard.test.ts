@@ -170,4 +170,28 @@ describe('R7 what they still mishear', () => {
     expect(a.ids.join(), a.text).toContain('self.trust');
     expect(a.text.toLowerCase(), a.text).toMatch(/myself|self|own|me\b/);
   });
+
+  // Found in the review of 2.2.0: with nobody to make up with, they went off to make peace with nobody.
+  it('"You should forgive them" is about whoever they are at odds with, and nobody sets out when there is nobody', () => {
+    const calm = ready();
+    for (const x of factsOf(calm.req).people) Object.assign(x, { open: undefined, liking: Math.max(x.liking, 15), tie: x.tie === 'rival' ? 'friend' : x.tie });
+    const a = calm.say('You should forgive them.');
+    expect(a.left.errand, a.text).toBeNull();
+    expect(a.ids.join(), a.text).toContain('village.cold/who/none');
+
+    const cross = ready();
+    const people_ = factsOf(cross.req).people;
+    for (const x of people_) Object.assign(x, { open: undefined, liking: Math.max(x.liking, 15), tie: x.tie === 'rival' ? 'friend' : x.tie });
+    const foe = people_.find((x) => x.alive && !['partner', 'child', 'parent', 'sibling'].includes(x.tie))!;
+    Object.assign(foe, { open: true, liking: -45, tie: 'rival' });
+    const b = cross.say('You should forgive them.');
+    expect(b.left.errand, b.text).toMatchObject({ act: 'TALK', target: foe.name, then: 'peace' });
+    const c = cross.say('Make up with ' + foe.name + '.');
+    expect(c.left.errand, c.text).toMatchObject({ act: 'TALK', target: foe.name, then: 'peace' });
+
+    const none = calm.say('If you make up with them, I will send rain.');
+    expect(none.left.deal, none.text).toBeNull();
+    const some = cross.say('If you make up with them, I will send rain.');
+    if (some.left.deal) expect(some.left.deal, some.text).toMatchObject({ act: 'TALK', target: foe.name, then: 'peace' });
+  });
 });

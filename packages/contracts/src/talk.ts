@@ -217,6 +217,12 @@ export interface DealKnown {
   tick: number;
 }
 
+/** C-DEAL §5: how the last deal between them ended: both did their part, the voice never did its own, they could not do theirs, or it was called off */
+export interface DealEnded extends Pick<DealKnown, 'act' | 'who' | 'wonder'> {
+  ended: 'kept' | 'broken' | 'failed' | 'off';
+  tick: number;
+}
+
 /** C-ADVICE: what somebody really has on their mind today and could ask the voice about: turn.advice_makeup and so on. */
 export const DOUBTS = ['makeup', 'court', 'gift', 'teach', 'build', 'hunt', 'rest', 'explore'] as const;
 export interface Doubt {
@@ -270,6 +276,8 @@ export interface TalkFacts {
   /** what they could not do now if the voice asked for it, and why not */
   lacks: Array<{ act: ActionKind; lack: Lack }>;
   deal: DealKnown | null;
+  /** missing: there never was one that ended */
+  lastDeal?: DealEnded;
   /** at most three, the most pressing one first */
   doubts: Doubt[];
   days: DayKnown[];
@@ -337,6 +345,8 @@ export interface TalkLeft {
   state: TalkState;
   errand: ErrandAsked | null;
   deal: DealAsked | null;
+  /** C-ERRAND §6: the voice has taken back what it asked for, or its deal, and they leave it */
+  off?: 'errand' | 'deal';
   /** the words for what this message announced: when it has come, and when it has not */
   foretold: { came: string; not: string } | null;
   /** C-ATTITUDE: how it felt to hear this message, from −0.9 (cruel) to 0.6 (warm) */

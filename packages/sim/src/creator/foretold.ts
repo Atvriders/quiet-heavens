@@ -77,6 +77,9 @@ export function fromTickFor(state: WorldState, h: Human, what: ForetoldKind): nu
       return wet(weatherDay(state, today)) ? Math.max(now, dayEnd(now)) : now;
     case 'storm':
       return stormy(weatherDay(state, today)) ? Math.max(now, dayEnd(now)) : now;
+    case 'dry':
+      // Said in the rain, it is about the days that follow.
+      return wet(weatherDay(state, today)) ? Math.max(now, dayEnd(now)) : now;
     case 'dark':
       if (nowWeather.dark && state.darkHours && state.darkHours.until > now) return state.darkHours.until;
       return now;
@@ -153,8 +156,9 @@ export function comes(state: WorldState, h: Human, f: ForetoldState): boolean {
       return daysCheck(state, f, stormy);
     case 'dry': {
       if (state.tick < f.dueTick) return false;
-      const first = diaryDay(f.tick);
+      const first = diaryDay(f.fromTick);
       const last = diaryDay(f.dueTick) - 1;
+      if (first > last) return false;
       for (let day = first; day <= last; day += 1) {
         if (wet(weatherDay(state, day))) return false;
       }

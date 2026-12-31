@@ -37,7 +37,7 @@ import { emitMemoryWrite, type MemoryWrite } from './memoryEvents.js';
 import { applyRetellText, bestStoryForListener, tellStoryDirect } from '../story/stories.js';
 import { ideaWarns, warn } from '../flood/warned.js';
 import { takeDeal } from '../talk/deals.js';
-import { takeErrand } from '../talk/errands.js';
+import { callOff, takeErrand } from '../talk/errands.js';
 import { noteMoment } from '../talk/diary.js';
 import { recordGossipTold } from '../talk/gossip.js';
 import { resolveGreatWater } from '../flood/decide.js';
@@ -664,10 +664,12 @@ function applyReply(state: WorldState, h: Human, payload: Record<string, unknown
   if (out.left) {
     h.talk = out.left.state;
     heardTone(h, out.left.tone);
+    if (out.left.off) callOff(state, h, out.left.off);
     if (out.left.errand) takeErrand(state, h, out.left.errand, resolveTarget(state, h, out.left.errand.target), { threadId: Number(payload.threadId ?? 0), messageId: Number(payload.messageId ?? 0) });
     if (out.left.deal) takeDeal(state, h, out.left.deal, resolveTarget(state, h, out.left.deal.target), { threadId: Number(payload.threadId ?? 0), messageId: Number(payload.messageId ?? 0) });
     if (out.left.foretold) {
-      const newest = [...(h.foretold ?? [])].filter((f) => f.status === 'open').sort((a, b) => b.tick - a.tick)[0];
+      // The words belong to what this very message announced: people also answer while the world stands still.
+      const newest = h.foretold?.find((f) => f.status === 'open' && f.messageId === Number(payload.messageId ?? 0));
       if (newest) {
         newest.came = out.left.foretold.came;
         newest.not = out.left.foretold.not;

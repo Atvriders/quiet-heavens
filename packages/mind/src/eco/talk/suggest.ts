@@ -12,6 +12,8 @@ import type { TalkData } from './types.js';
 const FOLLOW = [['why', 'Why?', /./], ['who', 'Who was with you?', /^(?:day|event)\./], ['where', 'Where was that?', /^(?:day|event)\./], ['more', 'Tell me more.', /./]] as const;
 /** What goes on talking about itself; after a greeting or a joke there is nothing to ask further. */
 const TALKED_OF = new Set(['self', 'fav', 'day', 'work', 'person', 'village', 'event', 'world', 'voice', 'big']);
+/** While they are busy for the voice, it can take that back (C-ERRAND §6). */
+const TAKE_BACK = "You don't have to do that any more.";
 const ERRANDS: Readonly<Record<string, string>> = { FISHING: 'ask.fish', HUNTING: 'ask.hunt', FORAGING: 'ask.food', BUILDING: 'ask.build', COOKING: 'ask.cook', CRAFTING: 'ask.craft' };
 /** How much a kind of question is worth, when there is one. */
 const WORTH: Readonly<Record<string, number>> = { life: 3, people: 2.6, day: 2.2, ask: 2, self: 2, village: 1.6, voice: 1.3, play: 1.1, world: 1, big: 1 };
@@ -71,8 +73,9 @@ export function suggestionsFor(now: TalkFacts, me: NamedId, data: TalkData, seed
   }
   const ideas = ideasFor(talk, (cell) => ways.has(cell) && !asked.has(cell) && !data.matters.get(cell.split('/')[0]!)?.todo, (matter) => data.matters.get(matter)?.act?.kind ?? null);
   const kinds = Object.keys(ideas).filter((k) => ideas[k]!.length > 0).map((k) => ({ k, at: rng.next() ** (1 / WORTH[k]!) })).sort((a, b) => b.at - a.at);
+  const room = talk.errand ? most - 1 : most;
   for (const { k } of kinds) {
-    if (out.length >= most) break;
+    if (out.length >= room) break;
     for (let tries = 0; tries < 4; tries++) {
       const idea = rng.pick(ideas[k]!);
       const text = rng.pick(ways.get(idea.cell)!).replaceAll('<x>', idea.who?.name ?? '').replaceAll('<place>', talk.world.places[0]?.name ?? 'the hill');
@@ -81,5 +84,5 @@ export function suggestionsFor(now: TalkFacts, me: NamedId, data: TalkData, seed
       break;
     }
   }
-  return out;
+  return talk.errand ? [...out, TAKE_BACK] : out;
 }

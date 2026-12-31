@@ -260,4 +260,36 @@ describe('R7 C-FORETOLD: what the voice announces', () => {
     expect(ra!.tick).toBe(rb!.tick);
     expect(stateHash(again)).toBe(stateHash(sim));
   });
+
+  // Found in the review of 2.2.0: people answer while the world stands still, so two announcements can have the same tick.
+  it('keeps the right words for two things announced in the same moment, and for one announced again', () => {
+    const sim = village({ adults: 2, children: 0, food: 200, trust: 0.6, seed: 13 });
+    const h = sim.state.humans[0]! as Human;
+    weather(sim, 12, [[1, 'rain']]);
+    const at = sim.state.tick;
+    const rain = say(sim, h, 'It will rain tomorrow.').left.foretold!;
+    const storm = say(sim, h, 'A storm is coming.').left.foretold!;
+    expect(sim.state.tick).toBe(at);
+    const words = (what: string) => h.foretold!.filter((f) => f.what === what).map((f) => [f.came, f.not]);
+    expect(words('rain')).toEqual([[rain.came, rain.not]]);
+    expect(words('storm')).toEqual([[storm.came, storm.not]]);
+    // The rain is announced again. That changes nothing, least of all what they will say about the storm.
+    say(sim, h, 'It will rain tomorrow.');
+    expect(h.foretold).toHaveLength(2);
+    expect(words('storm')).toEqual([[storm.came, storm.not]]);
+  });
+
+  it('"It will not rain tomorrow", said in the rain, is judged by tomorrow; "today" is judged by today', () => {
+    const start = (text: string, seed: number): Human => {
+      const sim = village({ adults: 2, children: 0, food: 200, trust: 0.6, seed });
+      weather(sim, 4, [[0, 'rain']]);
+      const h = sim.state.humans[0]! as Human;
+      tell(sim, h, text);
+      expect(h.foretold).toMatchObject([{ what: 'dry', status: 'open' }]);
+      sim.step(2 * DAY);
+      return h;
+    };
+    expect(start('It will not rain tomorrow.', 13).foretold![0]!.status).toBe('came');
+    expect(start('It will not rain today.', 17).foretold![0]!.status).toBe('not');
+  });
 });

@@ -228,6 +228,8 @@ export interface Human {
   foretold?: import('../creator/foretold.js').ForetoldState[];
   /** ext: r7 C-DEAL: the one deal with the voice that is still open */
   deal?: import('../talk/deals.js').DealState;
+  /** ... and how the last one ended */
+  lastDeal?: import('@qh/contracts').DealEnded;
 }
 
 export function freshTraits(partial?: Partial<Traits>): Traits {

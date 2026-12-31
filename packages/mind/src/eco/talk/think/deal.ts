@@ -52,6 +52,15 @@ export function willingForDeal(k: Knowing, act: ActionKind, skill: string | null
 const deal: Answerer = (u, k) => {
   const d = k.talk.deal;
   if (u.facet === 'why') return [say({ ...u, facet: 'what' }, 'no')];
+  // "Forget our deal", after they have done their part.
+  if (d?.done && u.facet === 'next') return [say(u, 'late', { thing: askedWonder(d.wonder) })];
+  const last = k.talk.lastDeal;
+  if (!d && last && daysAgo(k, last.tick) <= 30) {
+    // It is over, but nobody has forgotten it yet.
+    if (last.ended === 'off') return [say({ ...u, facet: 'is' }, 'off')];
+    const target = last.act === 'BUILD' ? null : last.who;
+    return [say({ ...u, facet: 'next' }, { kept: 'kept', broken: 'late', failed: 'failed' }[last.ended], { do: dealDo(last.act, target, last.who ? { name: last.who } : null), thing: askedWonder(last.wonder) })];
+  }
   if (!d) return [say({ ...u, facet: 'is' }, 'none')];
   const target = d.act === 'BUILD' ? null : d.who;
   return [say({ ...u, facet: 'is' }, 'open', { do: dealDo(d.act, target, d.who ? { name: d.who } : null), thing: askedWonder(d.wonder) })];

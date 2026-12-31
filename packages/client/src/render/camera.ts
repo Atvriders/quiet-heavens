@@ -128,6 +128,13 @@ export function motionResolution(native: number, moving: boolean, slowFrames: nu
   return Math.min(native, native > 1 ? 1 : 0.75);
 }
 
+// A map picture of a sharp screen can take a quarter of a second without
+// graphics acceleration, and every letter waits for it. Until the writer rests,
+// draw such a map at ordinary sharpness.
+export function writingResolution(native: number, writing: boolean, cost: number) {
+  return writing && native > 1 && cost > 70 ? 1 : native;
+}
+
 // A quick succession of key events needs more time between map paints.
 export function writingRate(now: number, last?: number) {
   return last !== undefined && now - last < 120 ? 12 : 16;

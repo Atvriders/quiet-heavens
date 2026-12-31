@@ -431,7 +431,7 @@ const RANK: Record<Understood['by'], number> = { waits: 6, order: 5, ask: 5, way
 /** Greetings and thanks are heard, but whatever else is said comes first. */
 const POLITENESS = new Set(['act.greet', 'act.bye', 'act.thanks', 'act.ok', 'act.laugh', 'act.yes', 'act.wow', 'act.silence']);
 
-function understood(by: Understood['by'], matter: string, facet: Facet, sure: number, text: string, more: Partial<Understood> = {}): Understood {
+export function understood(by: Understood['by'], matter: string, facet: Facet, sure: number, text: string, more: Partial<Understood> = {}): Understood {
   return { by, matter, facet, sure, who: [], word: null, said: null, day: null, text, rank: (POLITENESS.has(matter) ? 1.5 : RANK[by]) + sure, ...more };
 }
 

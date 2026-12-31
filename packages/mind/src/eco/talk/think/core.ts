@@ -80,6 +80,9 @@ export const whoIs = (k: Knowing, id: number | undefined): PersonKnown | null =>
 export const other = (u: Understood, k: Knowing): PersonKnown | null => whoIs(k, u.who[0]);
 export const heShe = (p: Pick<PersonKnown, 'name' | 'sex'>): Record<'other' | 'he' | 'him' | 'his', string> =>
   p.sex === 'F' ? { other: p.name, he: 'she', him: 'her', his: 'her' } : { other: p.name, he: 'he', him: 'him', his: 'his' };
+/** Whom they have somebody to forgive: an open quarrel first, then whoever they like least. */
+export const atOdds = (k: Knowing): PersonKnown | null =>
+  k.talk.people.filter((p) => p.alive && (p.open === true || p.liking <= -10)).sort((a, b) => Number(b.open === true) - Number(a.open === true) || a.liking - b.liking || a.id - b.id)[0] ?? null;
 export const living = (k: Knowing, tie: PersonKnown['tie']): PersonKnown[] => k.talk.people.filter((p) => p.tie === tie && p.alive);
 
 /** The newest moments of these kinds, the one the talk is about before all others. */

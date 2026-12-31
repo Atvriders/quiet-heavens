@@ -5,7 +5,7 @@ It happened. {event}, and I thought of you at once.
 
 ## next/not
 I waited for {thing}, the way you said. I waited for nothing.
-You promised me {thing}. I'm still standing here with empty hands.
+You told me {thing} would come. I kept looking out, and nothing came.
 
 ## next/spared
 You said {who} would die. {who} is alive. I've never been so glad that you were wrong.

@@ -1,6 +1,6 @@
 import { calendarAt, type HumanView, type WeatherNow } from '@qh/contracts';
 import { describe, expect, it } from 'vitest';
-import { Camera, foot, iso, motionResolution, writingRate } from './camera.js';
+import { Camera, foot, iso, motionResolution, writingRate, writingResolution } from './camera.js';
 import { interpolate, Scene, spread, trackTo } from './scene.js';
 import { sampler } from './paint.js';
 import { sunlight } from './atmosphere.js';
@@ -167,4 +167,14 @@ it('gives a burst of keystrokes more room without throttling a slow writer', () 
   expect(writingRate(0, undefined)).toBe(16);
   expect(writingRate(25, 0)).toBe(12);
   expect(writingRate(300, 25)).toBe(16);
+});
+
+// Found in the review of 2.2.0: on a sharp or scaled screen every picture of the map cost up to a quarter of a second while somebody wrote.
+it('draws the map at ordinary sharpness while somebody writes on a slow computer with a sharp screen', () => {
+  expect(writingResolution(2, true, 230)).toBe(1);
+  expect(writingResolution(1.25, true, 95)).toBe(1);
+  expect(writingResolution(2, false, 230)).toBe(2);
+  // A computer that draws quickly keeps its sharp map, and an ordinary screen has nothing to give up.
+  expect(writingResolution(2, true, 17)).toBe(2);
+  expect(writingResolution(1, true, 230)).toBe(1);
 });

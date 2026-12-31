@@ -38,6 +38,10 @@ I've seen {thing}. You keep your word. Not many do.
 I said I'd {do}, and you said something about {thing}.
 We have a deal. I {do}, you give {thing}.
 
+## is/off
+We had one, and you called it off.
+Not any more. You took it back, remember?
+
 ## is/none
 We haven't agreed on anything, you and I.
 A deal? I'd remember that.

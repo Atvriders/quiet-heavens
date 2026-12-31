@@ -2,7 +2,7 @@ import { LACKS, VOICE_WORKS, thingText, type ActionKind, type Lack, type VoiceWo
 import { wordsOf } from '../../nlu/intent.js';
 import type { Thought, Understood } from '../types.js';
 import { deedText, doText, nameIn } from '../words.js';
-import { always, belief, daysAgo, hurting, is, living, mood, needs, other, say, thisDay, when, type Answerer, type Knowing } from './core.js';
+import { always, atOdds, belief, daysAgo, hurting, is, living, mood, needs, other, say, thisDay, when, type Answerer, type Knowing } from './core.js';
 
 /** C-MATTERS: what the voice does by speaking, what it says about itself, what it claims, and what it asks for. */
 
@@ -208,9 +208,12 @@ export const ASK: Record<string, Answerer> = {
   'ask.believe': (u, k) => [say({ ...u, facet: 'what' }, belief(k))],
   'ask.promise': (u, k) => [say({ ...u, facet: 'what' }, belief(k) === 'doubting' || thisDay(k, 'promise') < 0.25 ? 'no' : 'yes')],
   'ask.makeup': (u, k) => {
-    const p = other(u, k);
-    const strife = p?.open === true;
-    return p && !strife && p.liking > -10 && u.facet === 'what' ? [say(u, 'none', { other: p.name }, { who: [p.id] }), ...ask(u, k)] : ask(u, k);
+    if (u.facet !== 'what') return ask(u, k);
+    // "You should forgive them": whoever it is. With nobody to forgive nobody sets out.
+    const p = other(u, k) ?? atOdds(k);
+    if (!p) return [say({ ...u, matter: 'village.cold', facet: 'who' }, 'none')];
+    const them = { ...u, who: [p.id] };
+    return p.open !== true && p.liking > -10 ? [say(them, 'none', { other: p.name }, { who: [p.id] }), ...ask(them, k)] : ask(them, k);
   },
 };
 

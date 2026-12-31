@@ -278,6 +278,9 @@ or tell you they'll go tomorrow. The line below their name shows the errand. **S
 again** so they can do the work. Others may help with a building. Its card tells you who
 began it for you.
 
+Changed your mind? Tell them “Never mind” or “You don't have to go fishing”, and they
+leave it.
+
 Go on exploring. When someone reports back, choose **Listen** beside their portrait to
 open the conversation. They can tell you what stopped them, too. The number on **Voice**
 counts conversations with something new. Open **All conversations** to catch up, even

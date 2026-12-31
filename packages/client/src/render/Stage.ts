@@ -15,7 +15,7 @@ import {
   type StructureView,
   type WeatherNow,
 } from '@qh/contracts';
-import { Camera, foot, cameraSeat, motionResolution, writingRate } from './camera.js';
+import { Camera, foot, cameraSeat, motionResolution, writingRate, writingResolution } from './camera.js';
 import { Island } from './island.js';
 import { prefersReducedMotion } from './murmur.js';
 import { interpolate } from './scene.js';
@@ -225,12 +225,19 @@ export class Stage {
     );
     // Resize before the render pass, at most once down and once up per gesture.
     const native = this.app.renderer.resolution;
-    let slowFrames = 0;
+    let slowFrames = 0,
+      cost = 0;
     this.app.ticker.add((ticker) => {
       const cam = this.camera;
       if (!cam.moving || this.reduced) slowFrames = 0;
       else if (ticker.elapsedMS >= 30) slowFrames++;
-      const res = motionResolution(native, cam.moving, slowFrames);
+      const writing = performance.now() < this.writingUntil;
+      // Only a picture that nothing holds back shows what one costs here.
+      if (!cam.moving && !writing) cost += (Math.min(ticker.elapsedMS, 400) - cost) * 0.2;
+      const res = Math.min(
+        motionResolution(native, cam.moving, slowFrames),
+        writingResolution(native, writing, cost),
+      );
       if (this.app.renderer.resolution !== res) {
         this.app.renderer.resize(cam.width, cam.height, res);
         canvas.style.width = cam.width + 'px';
@@ -435,6 +442,7 @@ export class Stage {
     const fresh = !this.island || this.island.land.map.seed !== map.seed || this.camera.size !== map.size;
     this.island?.land.dispose();
     this.island = new Island(map);
+    this.island.land.density = Math.min(window.devicePixelRatio || 1, 2);
     if (typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined') {
       try {
         this.island.land.prepareWith(
@@ -501,11 +509,13 @@ export class Stage {
   // The simulation and socket keep their normal cadence.
   private writingTimer?: number;
   private lastInput?: number;
+  private writingUntil = 0;
   writing() {
     if (!this.ready) return;
     const now = performance.now();
     this.app.ticker.maxFPS = writingRate(now, this.lastInput);
     this.lastInput = now;
+    this.writingUntil = now + 1500;
     window.clearTimeout(this.writingTimer);
     this.writingTimer = window.setTimeout(() => {
       this.writingTimer = undefined;

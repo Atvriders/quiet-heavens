@@ -6,7 +6,7 @@ import type { Human, TargetRef } from '../humans/model.js';
 import { comes, fromTickFor, type ForetoldState } from '../creator/foretold.js';
 import { weatherDay } from '../weather/table.js';
 import { diaryDay, noteMoment } from './diary.js';
-import { takeErrand } from './errands.js';
+import { endDeal, takeErrand } from './errands.js';
 import { tellTheVoice } from './tell.js';
 
 /**
@@ -85,8 +85,16 @@ function startDealErrand(state: WorldState, h: Human, d: DealState, later: boole
     done: d.doneWord, failed: d.failedWord, lacking: d.lackingWord,
     wonder: d.wonder, first: d.first, late: d.lateWord, kept: d.keptWord,
   };
+  const before = h.errand;
   takeErrand(state, h, asked, d.target, { threadId: d.threadId, messageId: d.messageId });
-  return h.errand !== undefined;
+  return h.errand !== undefined && h.errand !== before;
+}
+
+/** The wonder was seen: now it is their turn, as soon as they have finished what else they do for the voice. */
+function theirTurn(state: WorldState, h: Human, d: DealState): void {
+  d.seenTick = state.tick;
+  d.errandStarted = true;
+  if (!h.errand && !startDealErrand(state, h, d, false)) failDeal(state, h, d);
 }
 
 /** C-DEAL §3: an agreed deal is kept like an errand; one is open at a time. */
@@ -131,7 +139,7 @@ export function takeDeal(
 }
 
 function keepDeal(state: WorldState, h: Human, d: DealState): void {
-  h.deal = undefined;
+  endDeal(state, h, 'kept');
   h.belief.trustInVoice = Math.max(0, Math.min(1, h.belief.trustInVoice + 0.08));
   noteMoment(state, h, state.tick, { kind: 'kept', part: 'got', who: [], w: 8 });
   emit(state, 'promise.kept', { promiseId: nextPromiseId(state), humanId: h.id, text: promiseText(d) });
@@ -139,7 +147,7 @@ function keepDeal(state: WorldState, h: Human, d: DealState): void {
 }
 
 function breakDeal(state: WorldState, h: Human, d: DealState): void {
-  h.deal = undefined;
+  endDeal(state, h, 'broken');
   h.belief.trustInVoice = Math.max(0, Math.min(1, h.belief.trustInVoice - 0.1));
   const doubt = 'A promise was not kept.';
   if (!h.belief.doubts.includes(doubt)) {
@@ -167,9 +175,7 @@ export function wonderFor(state: WorldState, kind: string, seenBy?: readonly Hum
     if (d.wonder !== kind || (seen && !seen.has(h.id))) continue;
     if (d.first === 'voice') {
       if (d.errandStarted) continue;
-      d.seenTick = state.tick;
-      d.errandStarted = true;
-      if (!startDealErrand(state, h, d, false)) failDeal(state, h, d);
+      theirTurn(state, h, d);
     } else {
       if (d.voiceDone) continue;
       d.voiceDone = true;
@@ -197,9 +203,7 @@ export function dealsHourly(state: WorldState): void {
     const waitingForWonder = (d.first === 'they' && !d.voiceDone) || (d.first === 'voice' && !d.errandStarted);
     if (waitingForWonder && naturalWonderCame(state, h, d)) {
       if (d.first === 'voice') {
-        d.seenTick = state.tick;
-        d.errandStarted = true;
-        if (!startDealErrand(state, h, d, false)) failDeal(state, h, d);
+        theirTurn(state, h, d);
       } else {
         d.seenTick = state.tick;
         d.voiceDone = true;
@@ -207,6 +211,11 @@ export function dealsHourly(state: WorldState): void {
     }
     if (!h.deal) continue;
     const cur = h.deal;
+    // Another errand came between: now that it is over, they turn to their part of the deal (again).
+    if (!h.errand && (cur.first === 'they' ? !cur.done : cur.errandStarted)) {
+      const later = cur.later && diaryDay(state.tick) === diaryDay(cur.tick);
+      if (!startDealErrand(state, h, cur, later)) { failDeal(state, h, cur); continue; }
+    }
     if (cur.first === 'they') {
       if (!cur.done) continue;
       if (cur.voiceDone) { keepDeal(state, h, cur); continue; }
@@ -225,6 +234,6 @@ export function dealsHourly(state: WorldState): void {
 
 /** C-DEAL §4: when their own part fails, they say so and the voice owes nothing. */
 export function failDeal(state: WorldState, h: Human, d: DealState): void {
-  h.deal = undefined;
+  endDeal(state, h, 'failed');
   if (d.failedWord.trim()) tellTheVoice(state, h, d.failedWord, { threadId: d.threadId, messageId: d.messageId }, true);
 }

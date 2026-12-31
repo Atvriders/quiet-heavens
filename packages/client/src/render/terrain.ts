@@ -193,6 +193,8 @@ export class Landscape {
     this.water = tiles.filter((t) => ['river', 'ford', 'lake', 'ocean', 'shallows'].includes(t.biome));
   }
 
+  /** the sharpness of the screen itself */
+  density = 1;
   private worker?: Worker;
   private requested?: string;
   prepareWith(worker: Worker) {
@@ -241,7 +243,8 @@ export class Landscape {
     }
     const left = -cam.x / cam.scale,
       top = -cam.y / cam.scale;
-    const ratio = Math.min(dpr, 1.5),
+    // A softer picture while somebody writes keeps the ground it already has.
+    const ratio = Math.min(cam.moving ? dpr : Math.max(dpr, this.density), 1.5),
       res = cam.scale * ratio;
     let buffer = this.cache;
     if (

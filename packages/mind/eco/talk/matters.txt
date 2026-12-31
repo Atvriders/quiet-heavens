@@ -1338,7 +1338,7 @@ next/got 5 {who}
 = event.foretold: what you announced
 words come_true you_were_right was_i_right as_i_said
 next/came 20 {event!} | the voice had announced it and it came; they say so on their own: {event} is "it rained", "the storm came", "Bay died"
-next/not 16 {thing!} | the voice had announced it and it did not come: {thing} is "the rain", "the storm", "the wolves"; never put "is", "was" or "has" after it
+next/not 16 {thing!} | the voice had announced it and it did not come: {thing} is "the rain", "the storm", "the wolves", welcome or feared, so never say that they had longed for it; never put "is", "was" or "has" after it
 next/spared 12 {who!} | the voice had said that {who} would die, and {who} is alive; a name stands for {who}
 is/came 10 {event!} | "Was I right?": yes
 is/not 8 {thing!} | no
@@ -3058,6 +3058,7 @@ next/late 14 {thing!} | they did their part days ago and are still waiting
 next/kept 14 {thing!} | the voice has given what it had promised
 is/open 10 {do} {thing} | "Do we have a deal?", "What did we agree on?"
 what/not 12 {do!} {thing!} | what happens if the voice does not do its part
+is/off 6 | there was one, and the voice called it off
 is/none 6 | there is none
 why/no 8 | why they do not want to
 more 5

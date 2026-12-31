@@ -1,4 +1,4 @@
-import { LACKS, Rng, TICKS_PER_DAY, VOICE_WORKS, thingText, type ActionKind, type ErrandAsked, type ItemKind, type Lack, type VoiceWork } from '@qh/contracts';
+import { LACKS, Rng, TICKS_PER_DAY, VOICE_WORKS, thingText, type ActionKind, type DealEnded, type ErrandAsked, type ItemKind, type Lack, type VoiceWork } from '@qh/contracts';
 import { emit } from '../core/events.js';
 import { humanById } from '../core/humansIndex.js';
 import type { WorldState } from '../core/state.js';
@@ -45,6 +45,8 @@ export interface Errand {
   done: string;
   failed: string;
   lacking: string;
+  /** C-DEAL §3: this is their part of the deal; no other errand settles it */
+  forDeal?: true;
 }
 export interface Gained {
   thing: string | null;
@@ -102,6 +104,11 @@ export function takeErrand(state: WorldState, h: Human, asked: ErrandAsked, targ
     ...(voiceKind ? { today: { day: diaryDay(state.tick), ticks: 0 } } : {}),
     ...thread, done: asked.done, failed: asked.failed, lacking: asked.lacking,
   };
+  // While it is their turn in a deal, the same thing asked once more ("Go and get the wood now!") is still that one deal.
+  const deal = h.deal;
+  if (deal && deal.act === asked.act && deal.targetText === asked.target && (deal.first === 'they' ? !deal.done : deal.errandStarted)) {
+    Object.assign(h.errand, { forDeal: true, done: deal.doneWord, failed: deal.failedWord, lacking: deal.lackingWord });
+  }
   if (!asked.later) setOut(state, h);
 }
 
@@ -132,23 +139,47 @@ function setOut(state: WorldState, h: Human): void {
 /** "{got}. My arms are shaking." -> "Three fish. My arms are shaking." */
 const filled = (text: string, slot: '{got}' | '{why}', value: string): string => text.replaceAll(slot, value).replace(/(^|[.!?…]\s+)([a-z])/g, (_all, before: string, letter: string) => `${before}${letter.toUpperCase()}`);
 
+/** C-DEAL §5: a deal is over, and they keep in mind how it ended. */
+export function endDeal(state: WorldState, h: Human, ended: DealEnded['ended']): void {
+  const { act, who, wonder } = h.deal!;
+  h.deal = undefined;
+  h.lastDeal = { act, who, wonder, ended, tick: state.tick };
+}
+
+/** C-ERRAND §6: the voice has taken back what it asked for. They leave it, and nobody owes anything. */
+export function callOff(state: WorldState, h: Human, what: 'errand' | 'deal'): void {
+  const e = h.errand;
+  // Their own part is all that was left of a deal in which the voice has done its own: they are even.
+  if (h.deal && !h.deal.done && (what === 'deal' || e?.forDeal)) endDeal(state, h, h.deal.errandStarted ? 'kept' : 'off');
+  if (!e || (what === 'deal' && !e.forDeal)) return;
+  h.errand = undefined;
+  if (e.step === null) return;
+  if (h.forcedAction === e.step) {
+    h.forcedAction = null;
+    h.forcedTarget = undefined;
+  }
+  if (h.action?.kind === e.step && !LEFT_ALONE.has(e.step)) {
+    h.action = null;
+    h.path = null;
+    h.pathIndex = 0;
+  }
+}
+
 function report(state: WorldState, h: Human, ok: boolean, got = 'it'): void {
   const e = h.errand!;
   const deal = h.deal;
   const text = ok ? filled(e.done, '{got}', got) : e.lack ? filled(e.lacking, '{why}', LACKS[e.lack]) : e.failed;
   h.errand = undefined;
   noteMoment(state, h, state.tick, { kind: 'errand', part: 'did', who: e.target?.kind === 'human' && e.target.id !== undefined ? [e.target.id] : [], thing: e.act, qty: ok ? 1 : 0, w: 5 });
-  if (deal) {
+  if (deal && e.forDeal) {
     if (deal.first === 'they') {
       if (ok) {
         deal.done = true;
         deal.doneTick = state.tick;
-      } else {
-        h.deal = undefined;
-      }
+      } else endDeal(state, h, 'failed');
     } else {
       // C-DEAL §3: when the voice began, their part is the end of the deal.
-      h.deal = undefined;
+      endDeal(state, h, ok ? 'kept' : 'failed');
     }
   }
   tellTheVoice(state, h, text, e, true);

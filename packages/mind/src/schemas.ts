@@ -112,6 +112,7 @@ const ErrandOut = z.object({ act: z.enum(ACTION_KINDS), target: z.string().max(6
 export const TalkLeftOut = z.object({
   state: TalkStateOut, errand: ErrandOut.nullable(),
   deal: ErrandOut.extend({ wonder: z.string().min(1).max(30), first: z.enum(['they', 'voice']), late: ShortText, kept: ShortText }).nullable(),
+  off: z.enum(['errand', 'deal']).optional(),
   foretold: z.object({ came: ShortText.min(1), not: ShortText.min(1) }).nullable(), tone: z.number().min(-1).max(1),
 });
 export const NameOut = z.object({

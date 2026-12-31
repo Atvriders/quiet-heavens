@@ -120,6 +120,22 @@ describe('R7 C-DEAL: bargains in the mind', () => {
     expect(second.left.deal).toBeNull();
   });
 
+  it('a deal that is over is not forgotten: they know how it ended', () => {
+    const asked = (ended: 'kept' | 'broken' | 'failed', days: number, text = 'What about our deal?') => {
+      const p = at();
+      const talk = factsOf(p.req);
+      talk.lastDeal = { act: 'GATHER_WOOD', who: null, wonder: 'rain', ended, tick: talk.tick - days * 144 };
+      return p.say(text, 10);
+    };
+    expect(asked('kept', 1).ids.join()).toContain('deal/next/kept');
+    expect(asked('kept', 1).text).toMatch(/rain/i);
+    expect(asked('kept', 1, 'Do we have a deal?').ids.join()).toContain('deal/next/kept');
+    expect(asked('broken', 2).ids.join()).toContain('deal/next/late');
+    expect(asked('failed', 0).ids.join()).toContain('deal/next/failed');
+    // After a month nobody counts it any more.
+    expect(asked('kept', 40).ids.join()).toContain('deal/is/none');
+  });
+
   it('a threat is no deal', () => {
     const p = at();
     const threat = p.say('If you do not gather wood, I will send rain.', 10);

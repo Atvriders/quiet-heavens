@@ -3,11 +3,12 @@ import { FORETOLD, LACKS, Rng, TICKS_PER_DAY, thingText } from '@qh/contracts';
 import type { EcoPartRecord, EcoWorldView } from '../types.js';
 import { answersTo, asksIn, type Ask, type EcoAnswer } from '../ask.js';
 import { understandIntent } from '../nlu/intent.js';
-import { NAMESPACE, indexing, readSentence, sameDays, sentencesOf, tidied, whoIsMeant, type Index } from './read.js';
+import { NAMESPACE, indexing, readSentence, sameDays, sentencesOf, tidied, understood, whoIsMeant, type Index } from './read.js';
 import { canSay, fits, lineFor, sentencesIn, type Spoken } from './say.js';
 import { hurtAfter, stanceAfter, toneIn } from './attitude.js';
+import { takenBack, type TakenBack } from './callOff.js';
 import { think, type Knowing } from './think/index.js';
-import { belief } from './think/core.js';
+import { atOdds, belief } from './think/core.js';
 import { askedTarget, dealDeed, dealDo, willingForDeal, workOption } from './think/deal.js';
 import { dealIn, type Deal } from './deals.js';
 import { askedWonder, craftDoing, doText } from './words.js';
@@ -154,7 +155,8 @@ function dealTurn(k: Knowing, d: Deal, rng: Rng, message: string): DealTurn | nu
     };
   }
   const ask = d.ask;
-  const p: PersonKnown | null = d.who === null ? null : k.talk.people.find((x) => x.id === d.who) ?? null;
+  const p: PersonKnown | null = d.who !== null ? k.talk.people.find((x) => x.id === d.who) ?? null : ask === 'ask.makeup' ? atOdds(k) : null;
+  if (ask === 'ask.makeup' && !p) return null; // nobody to make up with is no bargain
   let actKind: ActionKind;
   let skill: string | null = null;
   let aimPerson = false;
@@ -309,9 +311,16 @@ export function talkTo({ req, view, data, lent }: Asked): Answered | null {
   interface Heard { at: number; rank: number; u: Understood; old: EcoAnswer[] }
   const heard: Heard[] = [];
   let before_: Understood | null = null;
+  let off: TakenBack['off'] = null;
   sentencesOf(message).forEach((sentence, at) => {
     // "You look sad today. What's going on?" is one question.
     if (before_?.matter === 'self.mood' && WHATS_UP.test(sentence)) return;
+    const back = takenBack(sentence, k);
+    if (back) {
+      off ??= back.off;
+      heard.push({ at, u: understood('order', back.matter, back.facet, 0.95, sentence), old: [], rank: 6 });
+      return;
+    }
     const asked = facts ? asksIn(sentence, me.name, facts.about) : { questions: [], rest: sentence };
     const u = readSentence(sentence, whoIsMeant(sentence, talk, me, index.isWord), talk, data, index);
     before_ = u;
@@ -382,7 +391,8 @@ export function talkTo({ req, view, data, lent }: Asked): Answered | null {
   const parts: EcoPartRecord[] = [...pieces].sort((a, b) => a.at - b.at).flatMap((p) => p.spoken.parts);
   const kept = pieces.map((p) => p.thought?.keep).find((x) => x) ?? null;
   const deal: DealAsked | null = null;
-  const left: TalkLeft = { state: { ...stateAfter(k, first, turn, kept, about), hurt }, errand, deal, foretold, tone };
+  // Something new in the same breath takes the place of the old by itself.
+  const left: TalkLeft = { state: { ...stateAfter(k, first, turn, kept, about), hurt }, errand, deal, ...(off && !errand ? { off } : {}), foretold, tone };
   return { text, parts, left, stance };
 }
 
